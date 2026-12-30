@@ -1,0 +1,34 @@
+# .deb and .rpm, made by core/tools/package.sh.
+name: pwnger-cli
+arch: amd64
+version: ${VERSION}
+section: net
+maintainer: Pwnger <pwnger@users.noreply.github.com>
+homepage: https://github.com/Pwnger/linux-client
+license: AGPL-3.0-only
+description: |-
+  Private messenger over the Tor network, for the console
+  Text, voice messages, photos and files without a phone number, an e-mail
+  address or servers of our own. There has been no external audit yet.
+contents:
+  - {src: target/release/pwnger-cli, dst: /usr/bin/pwnger-cli}
+  - {src: LICENSE, dst: /usr/share/doc/pwnger-cli/copyright}
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.39)
+      - libgcc-s1
+      - liblzma5
+    # Bridges that hide Tor where it is blocked.
+    recommends: [obfs4proxy, snowflake-client]
+  rpm:
+    # Names of libraries are the same in Fedora and openSUSE, names of packages are not.
+    depends:
+      - libc.so.6(GLIBC_2.39)(64bit)
+      - libgcc_s.so.1()(64bit)
+      - liblzma.so.5()(64bit)
+    recommends: [obfs4]
+deb:
+  compression: xz
+rpm:
+  compression: zstd

@@ -1,0 +1,144 @@
+//! Disappearing messages and reactions in a chat.
+
+use std::rc::Rc;
+
+use adw::prelude::*;
+use msgr_core::fading::USUAL;
+use msgr_core::model::{Message, Reacted, Standing};
+use msgr_core::reactions;
+
+use crate::App;
+use crate::dialogs::{dialog, note};
+use crate::tr::{fill, span, tr};
+
+/// The time span in words, 0 means off.
+pub(crate) fn words(seconds: u32) -> String {
+    if seconds == 0 { tr("off").into() } else { span(seconds) }
+}
+
+/// A line in the middle of the chat: who changed the time.
+pub(crate) fn event(m: &Message, seconds: u32, other: &str) -> String {
+    let name = m.from.as_ref().map_or(other, |(_, name)| name);
+    let who = if m.outgoing { tr("You") } else { name };
+    let words_ = tr("{name}: disappearing messages: {time}");
+    fill(words_, &[("name", who), ("time", &words(seconds))])
+}
+
+impl App {
+    pub(crate) fn ask_timer(self: &Rc<Self>) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        let Some(now) = self.check(client.timer(id)) else { return };
+        let title = tr("Disappearing messages");
+        let (dialog, body) = dialog("timer", title);
+        body.append(&note(tr(
+            "New messages will be erased for everyone: your own after this time since sending, \
+             others after reading. A message that has not been delivered yet stays with you while we \
+             keep trying. This does not stop a screenshot or a copy.",
+        )));
+        // In a group the leader sets the time.
+        let ours = self.group().is_none_or(|g| g.leads && g.standing == Standing::Member);
+        if !ours {
+            let text = tr("The leader sets the time for everyone");
+            body.append(&note(text));
+        }
+        let list = adw::PreferencesGroup::new();
+        let mut spans = USUAL.to_vec();
+        // Another client may have set a time that is not in our list.
+        if !spans.contains(&now) {
+            spans.push(now);
+            spans.sort_unstable();
+        }
+        let mut first: Option<gtk::CheckButton> = None;
+        for seconds in spans {
+            let mark = gtk::CheckButton::builder().active(seconds == now).build();
+            mark.set_group(first.as_ref());
+            first.get_or_insert_with(|| mark.clone());
+            let row = adw::ActionRow::builder().name(format!("timer-{seconds}"));
+            let row = row.title(words(seconds)).activatable_widget(&mark).sensitive(ours).build();
+            row.add_prefix(&mark);
+            list.add(&row);
+            let app = self.clone();
+            mark.connect_toggled(move |mark| {
+                let Some(client) = app.client().filter(|_| mark.is_active()) else { return };
+                let done = client.set_timer(id, seconds);
+                let Some(dialog) = app.window.visible_dialog() else { return };
+                if done.is_ok() {
+                    dialog.set_widget_name(&format!("timer {seconds}"));
+                } else {
+                    // Drawn anew: the mark returns to the time in force. What went wrong is told there.
+                    dialog.force_close();
+                    app.ask_timer();
+                    app.check(done);
+                }
+            });
+        }
+        body.append(&list);
+        dialog.set_widget_name(&format!("timer {now}"));
+        dialog.present(Some(&self.window));
+    }
+
+    /// The other side has changed the time while the choice is on the screen.
+    pub(crate) fn renew_timer(self: &Rc<Self>) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        let Some(dialog) = self.window.visible_dialog() else { return };
+        let name = dialog.widget_name();
+        if let Some(shown) = name.strip_prefix("timer ")
+            && let Some(now) = self.check(client.timer(id))
+            && *shown != now.to_string()
+        {
+            dialog.force_close();
+            self.ask_timer();
+        }
+    }
+
+    /// Puts a reaction, and takes our own same one away.
+    fn react(self: &Rc<Self>, seq: u64, emoji: &str, mine: bool) -> bool {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return false };
+        self.check(client.react(id, seq, if mine { "" } else { emoji })).is_some()
+    }
+
+    pub(crate) fn ask_reaction(self: &Rc<Self>, m: &Message) {
+        let (dialog, body) = dialog("reaction", tr("Reaction"));
+        let grid = gtk::FlowBox::builder()
+            .min_children_per_line(6)
+            .max_children_per_line(6)
+            .selection_mode(gtk::SelectionMode::None)
+            .homogeneous(true)
+            .build();
+        for emoji in reactions::USUAL {
+            let mine = m.reactions.iter().any(|r| r.mine && r.emoji == emoji);
+            let button = gtk::Button::builder().name(format!("emoji-{emoji}")).label(emoji);
+            let button = button.css_classes(["flat", "emoji"]).build();
+            if mine {
+                button.add_css_class("suggested-action");
+            }
+            let (app, window, seq) = (self.clone(), dialog.clone(), m.seq);
+            button.connect_clicked(move |_| {
+                if app.react(seq, emoji, mine) {
+                    window.close();
+                }
+            });
+            grid.append(&button);
+        }
+        body.append(&grid);
+        dialog.present(Some(&self.window));
+    }
+
+    /// Reactions under a message: a press adds the same one or takes ours away.
+    pub(crate) fn reactions(self: &Rc<Self>, m: &Message) -> gtk::Box {
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        for Reacted { emoji, count, mine } in m.reactions.clone() {
+            let label = if count > 1 { format!("{emoji} {count}") } else { emoji.clone() };
+            let button = gtk::ToggleButton::builder().name(format!("reacted-{emoji}"));
+            let button = button.label(label).active(mine).css_classes(["reacted"]).build();
+            let (app, seq) = (self.clone(), m.seq);
+            button.connect_clicked(move |button| {
+                if !app.react(seq, &emoji, mine) {
+                    button.set_active(mine);
+                }
+            });
+            row.append(&button);
+        }
+        row
+    }
+}

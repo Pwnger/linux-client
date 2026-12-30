@@ -1,0 +1,73 @@
+# Snap, from the root of the repository: `cp -r crates/window/snap . && snapcraft pack`,
+# or on Ubuntu 26.04 without a virtual machine `sudo snapcraft pack --destructive-mode`.
+name: pwnger
+title: Pwnger
+version: '0.1.2'
+summary: Private messages without a phone number
+description: |
+  Text, voice messages, photos and files over the Tor network, without a phone number, an e-mail
+  address or servers of our own. When there is no internet, messages go to people nearby.
+
+  There has been no external audit yet: do not trust it with anyone's safety.
+
+  Remove it with `snap remove --purge pwnger`: without `--purge` the system keeps a copy of the
+  encrypted messages for a month.
+license: AGPL-3.0-only
+website: https://github.com/Pwnger/linux-client
+icon: crates/window/dist/com.pwnall.pwnger.svg
+base: core26
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+slots:
+  # The second start shows the window of the first one: they find each other by this name.
+  one-window:
+    interface: dbus
+    bus: session
+    name: com.pwnall.pwnger
+
+apps:
+  pwnger:
+    command: bin/pwnger
+    command-chain: [bin/one-place]
+    extensions: [gnome]
+    desktop: share/applications/com.pwnall.pwnger.desktop
+    common-id: com.pwnall.pwnger
+    slots: [one-window]
+    plugs:
+      - network
+      - network-bind
+      - audio-playback
+      - audio-record
+      - bluez
+      - camera
+      - login-session-observe
+      - screen-inhibit-control
+
+parts:
+  pwnger:
+    plugin: rust
+    source: .
+    rust-channel: 1.101.0
+    build-packages: [clang, cmake, libasound2-dev, libclang-dev, libdbus-1-dev, pkg-config]
+    stage-packages: [libasound2t64, libasound2-plugins]
+    override-build: |
+      cargo build --release --locked -p pwnger
+      install -Dm755 target/release/pwnger -t "$CRAFT_PART_INSTALL/bin/"
+      install -Dm755 snap/one-place -t "$CRAFT_PART_INSTALL/bin/"
+      install -Dm644 crates/window/dist/com.pwnall.pwnger.desktop -t "$CRAFT_PART_INSTALL/share/applications/"
+      sed -i 's|^Icon=.*|Icon=${SNAP}/meta/gui/icon.svg|' "$CRAFT_PART_INSTALL/share/applications/com.pwnall.pwnger.desktop"
+      install -Dm644 crates/window/dist/com.pwnall.pwnger.svg -t "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/"
+      install -Dm644 crates/window/dist/com.pwnall.pwnger.metainfo.xml -t "$CRAFT_PART_INSTALL/share/metainfo/"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/pwnger/copyright"
+  # The helper that `arti` starts for bridges that hide Tor. The `tor` of the same archive is not used.
+  lyrebird:
+    plugin: nil
+    source: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
+    source-checksum: sha256/a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7
+    override-build: |
+      install -Dm755 pluggable_transports/lyrebird -t "$CRAFT_PART_INSTALL/bin/" ||
+        install -Dm755 tor/pluggable_transports/lyrebird -t "$CRAFT_PART_INSTALL/bin/"
+      install -Dm644 docs/lyrebird.txt "$CRAFT_PART_INSTALL/share/doc/lyrebird/copyright"

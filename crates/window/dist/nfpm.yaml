@@ -1,0 +1,46 @@
+# .deb and .rpm, made by core/tools/package.sh.
+name: pwnger
+arch: amd64
+version: ${VERSION}
+section: net
+maintainer: Pwnger <pwnger@users.noreply.github.com>
+homepage: https://github.com/Pwnger/linux-client
+license: AGPL-3.0-only
+description: |-
+  Private messenger over the Tor network
+  Text, voice messages, photos and files without a phone number, an e-mail
+  address or servers of our own. Works with people nearby when there is no
+  internet. There has been no external audit yet.
+contents:
+  - {src: target/release/pwnger, dst: /usr/bin/pwnger}
+  - {src: crates/window/dist/com.pwnall.pwnger.desktop, dst: /usr/share/applications/com.pwnall.pwnger.desktop}
+  - {src: crates/window/dist/com.pwnall.pwnger.svg, dst: /usr/share/icons/hicolor/scalable/apps/com.pwnall.pwnger.svg}
+  - {src: crates/window/dist/com.pwnall.pwnger.metainfo.xml, dst: /usr/share/metainfo/com.pwnall.pwnger.metainfo.xml}
+  - {src: LICENSE, dst: /usr/share/doc/pwnger/copyright}
+overrides:
+  deb:
+    depends:
+      - libadwaita-1-0 (>= 1.5)
+      - libasound2t64 | libasound2
+      - libc6 (>= 2.39)
+      - libdbus-1-3
+      - libgcc-s1
+      - libgtk-4-1 (>= 4.14)
+      - liblzma5
+    # Bridges that hide Tor where it is blocked.
+    recommends: [obfs4proxy, snowflake-client, fonts-noto-color-emoji]
+  rpm:
+    # Names of libraries are the same in Fedora and openSUSE, names of packages are not.
+    depends:
+      - libadwaita-1.so.0(LIBADWAITA_1_0)(64bit)
+      - libasound.so.2(ALSA_0.9)(64bit)
+      - libc.so.6(GLIBC_2.39)(64bit)
+      - libdbus-1.so.3()(64bit)
+      - libgcc_s.so.1()(64bit)
+      - libgtk-4.so.1()(64bit)
+      - liblzma.so.5()(64bit)
+    recommends: [obfs4]
+deb:
+  compression: xz
+rpm:
+  compression: zstd

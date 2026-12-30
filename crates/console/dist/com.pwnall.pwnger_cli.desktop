@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Pwnger (console)
+Name[ru]=Pwnger (консоль)
+Comment=Private messages without a phone number
+Comment[ru]=Личная переписка без номера телефона
+Exec=pwnger-cli
+Icon=com.pwnall.pwnger_cli
+Terminal=true
+NoDisplay=true
+Categories=Network;InstantMessaging;ConsoleOnly;

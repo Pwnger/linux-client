@@ -1,0 +1,578 @@
+//! The messenger window: login, contacts, chat. All the logic is in `msgr-core`.
+
+use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Weak};
+
+use adw::prelude::*;
+use gtk::{gdk, gio, glib};
+use msgr_core::client::{Client, ClientError, Event, Options};
+use msgr_core::db::DbError;
+use tokio::task::JoinHandle;
+
+mod audio;
+mod channels;
+mod chat;
+mod contacts;
+mod dialogs;
+mod emphasis;
+mod fading;
+mod files;
+mod groups;
+mod guard;
+mod letter;
+mod link;
+mod qr;
+mod settings;
+mod shelf;
+mod start;
+mod stories;
+#[cfg(test)]
+mod tests;
+mod tr;
+mod welcome;
+
+use tr::tr;
+
+#[derive(Clone)]
+pub struct Config {
+    pub db: PathBuf,
+    pub settings: PathBuf,
+    /// A second launch shows the already open window.
+    pub single: bool,
+    pub options: Options,
+    pub runtime: tokio::runtime::Handle,
+    /// Whether the system has locked its screen or slept since the last question, for systems that do not tell it by themselves over D-Bus.
+    pub locked: fn() -> bool,
+    /// Keeps all windows of the program out of pictures and recordings of the screen or lets them in again. `None` where
+    /// the system cannot do that.
+    pub conceal: Option<fn(bool)>,
+}
+
+/// The open database. It disappears on locking, together with the keys.
+struct Session {
+    client: Arc<Client>,
+    task: JoinHandle<()>,
+}
+
+struct App {
+    config: Config,
+    settings: RefCell<settings::Settings>,
+    window: adw::ApplicationWindow,
+    toasts: adw::ToastOverlay,
+    pages: gtk::Stack,
+    split: adw::NavigationSplitView,
+    start: start::Start,
+    contacts: contacts::Contacts,
+    chat: chat::Chat,
+    session: RefCell<Option<Session>>,
+    /// The previous session: while background work holds it, the database is busy.
+    closing: RefCell<Weak<Client>>,
+    /// When the person last did something in the window.
+    touched: Cell<i64>,
+    #[cfg(target_os = "linux")]
+    watching: RefCell<Vec<gio::SignalSubscription>>,
+    /// The unread messages of every chat at the previous event.
+    unread: RefCell<HashMap<u32, u32>>,
+    /// How many times the database was opened or closed: work started before that belongs to nobody.
+    turns: Cell<u32>,
+    /// When the system file dialog was opened.
+    choosing: Cell<Option<i64>>,
+    /// Closes that dialog.
+    picker: RefCell<gio::Cancellable>,
+    /// The letter that a dialog shows something of.
+    showing: RefCell<Option<(u64, glib::WeakRef<adw::Dialog>)>>,
+    /// The message being answered.
+    quoted: Cell<Option<u64>>,
+    /// Blurred attachments that have been opened already.
+    opened: RefCell<HashSet<u64>>,
+    /// The open chat.
+    current: Cell<Option<u32>>,
+    /// The same while it is on the screen.
+    active: Cell<Option<u32>>,
+    recorder: RefCell<Option<audio::Recorder>>,
+    /// Updates the recording time on the screen.
+    ticking: RefCell<Option<glib::SourceId>>,
+    player: RefCell<Option<(u64, audio::Player)>>,
+    /// The letter it plays.
+    heard: Cell<Option<(u32, u64)>>,
+    /// How many times sound was cut off: anything decoded after that must not play.
+    hushed: Cell<u32>,
+    /// A recording is on its way into the chat and may still come back.
+    sending: Cell<bool>,
+    /// A one-time letter is being opened, and while this says so somebody still waits for it.
+    wanted: RefCell<Option<Arc<AtomicBool>>>,
+    /// The voice buttons now in the chat.
+    voices: RefCell<HashMap<u64, gtk::Button>>,
+    /// The last notification: it must be taken off a screen that is not its own.
+    said: RefCell<Option<adw::Toast>>,
+    pictures: RefCell<HashMap<u64, chat::Photo>>,
+    /// Small pictures of people and stories. `None` while they are read.
+    faces: RefCell<HashMap<u64, Option<gdk::Texture>>>,
+    renew: stories::Renew,
+    /// Our photo is being changed.
+    facing: Cell<bool>,
+    /// Some letters on the screen are about stories.
+    tales: Cell<bool>,
+    members: RefCell<Option<groups::Members>>,
+    /// The open question about an invitation, and the group.
+    invited: RefCell<Option<(u32, adw::Dialog)>>,
+    link: RefCell<Option<link::Link>>,
+    /// Takes out of the open search what is not there any more.
+    finding: RefCell<Option<Box<dyn Fn()>>>,
+    /// The field of the open search.
+    sought: glib::WeakRef<gtk::SearchEntry>,
+}
+
+const STYLE: &str = "
+.bubble { padding: 8px 12px; border-radius: 14px; }
+.mine { background: alpha(@accent_bg_color, 0.25); }
+.theirs { background: alpha(@window_fg_color, 0.08); }
+/* The time on a coloured background: the usual paleness cannot be read there. */
+.bubble .dim-label { opacity: 0.8; }
+.tight { padding: 0 6px; min-height: 24px; }
+.emoji { font-size: 1.5em; padding: 4px; }
+.reacted { padding: 0 8px; min-height: 26px; border-radius: 13px; }
+.quote { padding: 4px 8px; border-left: 3px solid @accent_color; border-radius: 6px;
+         font-weight: normal; }
+.ring { padding: 2px; border: 2px solid alpha(@window_fg_color, 0.3); }
+.ring.new { border-color: @accent_color; }
+.aimed, .bubble:focus-visible { outline: 2px solid @accent_color; }
+.react { opacity: 0; transition: opacity 120ms; }
+.bubble:hover .react, .react:focus-visible { opacity: 1; }
+.bubble { transition: transform 150ms ease-out; }
+.pulled-left { transform: translateX(-24px); }
+.pulled-right { transform: translateX(24px); }
+.beta { margin-top: 8px; padding: 3px 10px; border-radius: 99px;
+        background: @accent_bg_color; color: @accent_fg_color; }
+.fact { padding: 12px 14px; }
+.fact.good image { color: @accent_color; }
+.fact.bad image { color: @warning_color; }
+@keyframes arrives { from { opacity: 0; transform: translateY(28px); } }
+@keyframes lands { from { opacity: 0; transform: rotate(-160deg) scale(0.2); } }
+.here .arrives { animation: arrives 520ms cubic-bezier(0.2, 1.25, 0.35, 1) both; }
+.here .lands { animation: lands 900ms cubic-bezier(0.2, 1.2, 0.35, 1) both; }
+.words { font-family: monospace; font-size: 1.1em; }
+";
+
+pub fn application(config: Config) -> adw::Application {
+    let alone = gio::ApplicationFlags::NON_UNIQUE;
+    let app = adw::Application::builder()
+        .application_id("com.pwnall.pwnger")
+        .flags(if config.single { gio::ApplicationFlags::empty() } else { alone })
+        .build();
+    let config = RefCell::new(Some(config));
+    app.connect_activate(move |app| {
+        // A second launch and a press on a notification show the same window.
+        match (config.take(), app.active_window()) {
+            (Some(config), _) => drop(App::open(app, config)),
+            (None, Some(window)) => window.present(),
+            _ => {}
+        }
+    });
+    app
+}
+
+impl App {
+    fn open(app: &adw::Application, config: Config) -> Rc<Self> {
+        let settings = settings::Settings::load(&config.settings);
+        tr::choose(settings.language);
+        gtk::Window::set_default_icon_name("com.pwnall.pwnger");
+        let css = gtk::CssProvider::new();
+        css.load_from_string(&(STYLE.to_owned() + &welcome::delays()));
+        if let Some(display) = gdk::Display::default() {
+            let priority = gtk::STYLE_PROVIDER_PRIORITY_APPLICATION;
+            gtk::style_context_add_provider_for_display(&display, &css, priority);
+        }
+        let pages = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade);
+        let pages = pages.hhomogeneous(false);
+        let pages = pages.build();
+        let toasts = adw::ToastOverlay::new();
+        toasts.set_child(Some(&pages));
+        let window = adw::ApplicationWindow::builder()
+            .application(app)
+            .title("Pwnger")
+            .default_width(920)
+            .default_height(640)
+            .width_request(360)
+            .height_request(400)
+            .content(&toasts)
+            .build();
+        let (start, contacts, chat) =
+            (start::Start::new(), contacts::Contacts::new(), chat::Chat::new());
+        let split = adw::NavigationSplitView::builder()
+            .sidebar(&contacts.page)
+            .content(&chat.page)
+            .min_sidebar_width(300.0)
+            .build();
+        let narrow = adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            640.0,
+            adw::LengthUnit::Px,
+        );
+        let breakpoint = adw::Breakpoint::new(narrow);
+        breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
+        window.add_breakpoint(breakpoint);
+        pages.add_named(&start.page, Some("start"));
+        pages.add_named(&split, Some("main"));
+
+        let app = Rc::new(Self {
+            config,
+            settings: RefCell::new(settings),
+            window,
+            toasts,
+            pages,
+            split,
+            start,
+            contacts,
+            chat,
+            session: RefCell::default(),
+            closing: RefCell::default(),
+            touched: Cell::new(guard::uptime()),
+            #[cfg(target_os = "linux")]
+            watching: RefCell::default(),
+            unread: RefCell::default(),
+            turns: Cell::default(),
+            choosing: Cell::default(),
+            picker: RefCell::default(),
+            showing: RefCell::default(),
+            quoted: Cell::default(),
+            opened: RefCell::default(),
+            current: Cell::default(),
+            active: Cell::default(),
+            recorder: RefCell::default(),
+            ticking: RefCell::default(),
+            player: RefCell::default(),
+            heard: Cell::default(),
+            hushed: Cell::default(),
+            sending: Cell::default(),
+            wanted: RefCell::default(),
+            finding: RefCell::default(),
+            sought: glib::WeakRef::new(),
+            voices: RefCell::default(),
+            said: RefCell::default(),
+            pictures: RefCell::default(),
+            faces: RefCell::default(),
+            renew: RefCell::default(),
+            facing: Cell::default(),
+            tales: Cell::default(),
+            members: RefCell::default(),
+            invited: RefCell::default(),
+            link: RefCell::default(),
+        });
+        app.connect_start();
+        app.connect_welcome();
+        app.connect_contacts();
+        app.connect_chat();
+        app.connect_letters();
+        app.guard();
+        app.window.connect_is_active_notify({
+            let app = Rc::downgrade(&app);
+            move |_| {
+                let Some(app) = app.upgrade() else { return };
+                if app.window.is_active() {
+                    if let Some(client) = app.client() {
+                        client.hasten();
+                    }
+                    // What came while the window was aside is read now.
+                    app.show_messages();
+                } else {
+                    app.veil();
+                }
+                app.stories_changed();
+                app.notify_unread();
+            }
+        });
+        // Letters that arrived under a dialog are seen once it is gone, and what is for one viewing is always hidden.
+        let turned = app.act(|app| {
+            app.conceal();
+            app.saw();
+        });
+        app.window.connect_visible_dialog_notify(move |_| turned());
+        // The window keeps `App` alive until it is closed. Once closed, the keys are wiped.
+        let keep = Cell::new(Some(app.clone()));
+        app.window.connect_close_request(move |_| {
+            if let Some(app) = keep.take() {
+                app.close_session();
+            }
+            glib::Propagation::Proceed
+        });
+        app.show_start();
+        app.window.present();
+        app
+    }
+
+    /// A handler that does not own the window: otherwise a closed one would stay in memory.
+    fn act(self: &Rc<Self>, run: impl Fn(&Rc<Self>) + 'static) -> impl Fn() + 'static {
+        let app = Rc::downgrade(self);
+        move || {
+            if let Some(app) = app.upgrade() {
+                run(&app);
+            }
+        }
+    }
+
+    fn client(&self) -> Option<Arc<Client>> {
+        self.session.borrow().as_ref().map(|s| s.client.clone())
+    }
+
+    fn toast(&self, text: &str) {
+        // A new notification replaces the previous one: from a queue it would pop up on the wrong screen.
+        self.hush();
+        // Forms have their own place for words: a popup would cover the buttons.
+        let form = self.window.visible_dialog().and_then(|d| d.child()?.last_child());
+        let start = self.pages.visible_child_name().is_some_and(|n| n == "start");
+        let notice = form.and_downcast::<gtk::Label>();
+        let login = || self.start.place().cloned().filter(|_| start);
+        if let Some(notice) = notice.or_else(login) {
+            return notice.set_label(text);
+        }
+        // What failed behind a locked screen waits for whoever comes back.
+        let timeout = if start { 0 } else { 5 };
+        let toast = adw::Toast::builder().use_markup(false).title(text).timeout(timeout).build();
+        self.toasts.add_toast(toast.clone());
+        self.said.replace(Some(toast));
+    }
+
+    fn hush(&self) {
+        if let Some(toast) = self.said.take() {
+            toast.dismiss();
+        }
+    }
+
+    /// Shows the error, if there is one.
+    fn check<T>(self: &Rc<Self>, result: Result<T, ClientError>) -> Option<T> {
+        let report = |e| {
+            if e == ClientError::Db(DbError::Erased) {
+                // The duress password was given: there is nothing more to show.
+                self.lock();
+            }
+            self.toast(tr::error(e));
+        };
+        result.map_err(report).ok()
+    }
+
+    /// Heavy work off the interface thread, with the result back on it. If the window was locked in the
+    /// meantime, the result is shown to nobody.
+    fn background<T: Send + 'static>(
+        self: &Rc<Self>,
+        work: impl FnOnce() -> T + Send + 'static,
+        then: impl FnOnce(&Rc<Self>, T) + 'static,
+    ) {
+        let app = self.clone();
+        let before = self.turns.get();
+        glib::spawn_future_local(async move {
+            if let Ok(done) = gio::spawn_blocking(work).await
+                && app.turns.get() == before
+            {
+                then(&app, done);
+            }
+        });
+    }
+
+    /// The same for a button, or for all of a dialog that has several. A second press would do it again, and its refusal
+    /// would cover the first answer.
+    fn background_by<T: Send + 'static>(
+        self: &Rc<Self>,
+        button: &impl IsA<gtk::Widget>,
+        work: impl FnOnce() -> T + Send + 'static,
+        then: impl FnOnce(&Rc<Self>, T) + 'static,
+    ) {
+        button.set_sensitive(false);
+        let button = button.clone();
+        self.background(work, move |app, done| {
+            button.set_sensitive(true);
+            then(app, done);
+        });
+    }
+
+    fn open_session(self: &Rc<Self>, client: Client) {
+        self.hush();
+        let client = Arc::new(client);
+        let mut events = client.events();
+        let task = self.config.runtime.spawn({
+            let client = client.clone();
+            async move {
+                // shortcut: BlueZ only, other systems exchange nearby over the local network until they get their own.
+                #[cfg(target_os = "linux")]
+                tokio::join!(client.run(), msgr_bluetooth::run(client.clone()));
+                #[cfg(not(target_os = "linux"))]
+                client.run().await;
+            }
+        });
+        let app = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            use tokio::sync::broadcast::error::RecvError;
+            let mut known = Default::default();
+            loop {
+                let event = events.recv().await;
+                let Some(app) = app.upgrade() else { return };
+                if !matches!(event, Ok(Event::Status) | Err(RecvError::Closed)) {
+                    // How many letters wait to be sent. They go with a chat that is removed or hidden, too.
+                    app.show_status();
+                    if let Some(prune) = &*app.finding.borrow() {
+                        prune();
+                    }
+                }
+                match event {
+                    Ok(Event::Messages(id)) if app.current.get() == Some(id) => {
+                        app.show_messages();
+                        app.renew_timer();
+                    }
+                    Ok(Event::Status) => app.show_status(),
+                    Ok(_) => {
+                        // Read before the header is drawn: a name that comes in between is noticed the next time.
+                        let names = app.known();
+                        app.show_contacts();
+                        // They stand in quotes, notices and groups too. Among stories everything is drawn anew anyway.
+                        if known != names && !app.tales.get() {
+                            app.show_messages();
+                        }
+                        known = names;
+                        app.stories_changed();
+                    }
+                    // We fell behind: read everything again.
+                    Err(RecvError::Lagged(_)) => {
+                        app.show_contacts();
+                        app.show_messages();
+                        app.stories_changed();
+                        app.renew_timer();
+                    }
+                    Err(RecvError::Closed) => return,
+                }
+                app.notify_unread();
+            }
+        });
+        self.session.replace(Some(Session { client, task }));
+        self.turns.set(self.turns.get().wrapping_add(1));
+        self.touched.set(guard::uptime());
+        self.unread.take();
+        self.show_contacts();
+        self.show_status();
+        self.select(None);
+        self.pages.set_visible_child_name("main");
+    }
+
+    /// About a new message while the window is out of sight. The name and the text only if the person decided so.
+    fn notify_unread(&self) {
+        let (Some(client), Some(app)) = (self.client(), self.window.application()) else { return };
+        let (Ok(all), Ok(groups)) = (client.contacts(), client.groups()) else { return };
+        let Ok(channels) = client.channels() else { return };
+        // Say nothing about a hidden chat, even while it is revealed.
+        let counts = all.iter().map(|c| (c.id, c.unread, c.hidden));
+        let counts = counts.chain(groups.iter().map(|g| (g.id, g.unread, g.hidden)));
+        let counts = counts.chain(channels.iter().map(|c| (c.id, c.unread, c.hidden)));
+        let now: HashMap<_, _> =
+            counts.filter(|c| !c.2).map(|(id, unread, _)| (id, unread)).collect();
+        let quiet = self.window.is_active() || now.values().all(|n| *n == 0);
+        let before = self.unread.replace(now.clone());
+        if quiet {
+            return app.withdraw_notification("unread");
+        }
+        let grown = |(id, n): (&u32, &u32)| (before.get(id).unwrap_or(&0) < n).then_some(*id);
+        let (Some(id), kind) = (now.iter().find_map(grown), self.settings.borrow().notify) else {
+            return;
+        };
+        if kind == 0 {
+            return;
+        }
+        let name = self.name_of(id).filter(|_| kind > 1);
+        let last = client.newest(id).ok().flatten();
+        // The desktop keeps notifications: a disappearing letter would stay there.
+        let text = last.filter(|m| kind > 2 && m.fading.is_none()).map(|m| chat::gist(&m.body));
+        // The desktop may interpret markup: other people's text must not bring any.
+        let plain = |t: String| t.replace('<', "‹").replace('&', "＆");
+        let title = name.map_or_else(|| "Pwnger".into(), plain);
+        let note = gio::Notification::new(&title);
+        let text = text.filter(|t| !t.is_empty()).map(plain);
+        note.set_body(Some(&text.unwrap_or_else(|| tr("New message").into())));
+        app.send_notification(Some("unread"), &note);
+    }
+
+    fn change_settings(&self, change: impl FnOnce(&mut settings::Settings)) {
+        change(&mut self.settings.borrow_mut());
+        if self.settings.borrow().save(&self.config.settings).is_err() {
+            self.toast(tr("The settings were not saved"));
+        }
+    }
+
+    /// Labels are set when the window is created, so it is opened anew.
+    fn switch_language(self: &Rc<Self>, tag: &'static str) -> Option<Rc<Self>> {
+        self.change_settings(|s| s.language = tag);
+        let program = self.window.application().and_downcast::<adw::Application>()?;
+        let next = Self::open(&program, self.config.clone());
+        next.start.untold.set(self.start.untold.get());
+        self.window.close();
+        Some(next)
+    }
+
+    /// What is ours in the clipboard is a link of an invitation, a piece of a chat or the recovery words.
+    fn forget_copied(&self) {
+        let display = WidgetExt::display(&self.window);
+        for clipboard in [display.clipboard(), display.primary_clipboard()] {
+            if clipboard.is_local() {
+                let _ = clipboard.set_content(gdk::ContentProvider::NONE);
+            }
+        }
+    }
+
+    fn close_session(&self) {
+        self.hush();
+        while let Some(dialog) = self.window.visible_dialog() {
+            dialog.force_close();
+        }
+        self.renew.take();
+        self.facing.set(false);
+        self.turns.set(self.turns.get().wrapping_add(1));
+        self.choosing.set(None);
+        // It names the file, and nobody waits for the answer any more.
+        self.picker.borrow().cancel();
+        self.unwanted();
+        self.sending.set(false);
+        self.stop_recording();
+        self.stop_sound();
+        self.voices.take();
+        self.pictures.take();
+        self.faces.take();
+        self.opened.take();
+        // The keys go now whatever happens.
+        let _ = self.keep_draft();
+        self.current.set(None);
+        self.active.set(None);
+        self.chat.clear();
+        self.contacts.clear();
+        self.forget_copied();
+        if let Some(app) = self.window.application() {
+            app.withdraw_notification("unread");
+        }
+        if let Some(Session { client, task }) = self.session.take() {
+            task.abort();
+            self.closing.replace(Arc::downgrade(&client));
+            // The database closes when all exchanges have stopped: that is not waited for on the window thread.
+            drop(client);
+        }
+    }
+
+    /// Wipes the keys, the database and everything shown from memory.
+    fn lock(self: &Rc<Self>) {
+        self.close_session();
+        self.show_start();
+    }
+}
+
+/// An icon button with a label for the mouse and the screen reader.
+fn icon_button(name: &str, icon: &str, label: &str) -> gtk::Button {
+    let button = gtk::Button::builder().name(name).icon_name(icon).tooltip_text(label).build();
+    button.update_property(&[gtk::accessible::Property::Label(label)]);
+    button
+}
+
+fn menu_button(icon: &str, label: &str, menu: &gio::Menu) -> gtk::MenuButton {
+    let button = gtk::MenuButton::builder().icon_name(icon).tooltip_text(label).menu_model(menu);
+    let button = button.build();
+    button.update_property(&[gtk::accessible::Property::Label(label)]);
+    button
+}

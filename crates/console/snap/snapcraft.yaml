@@ -1,0 +1,44 @@
+# Snap, from the root of the repository: `cp -r crates/console/snap . && snapcraft pack`,
+# or on Ubuntu 26.04 without a virtual machine `sudo snapcraft pack --destructive-mode`.
+name: pwnger-cli
+title: Pwnger (console)
+version: '0.1.2'
+summary: Private messages without a phone number, from the console
+description: |
+  Text, photos and files over the Tor network from the console, without a phone number, an e-mail
+  address or servers of our own: `pwnger-cli a.db`. The database has to lie in your home folder.
+
+  There has been no external audit yet: do not trust it with anyone's safety.
+license: AGPL-3.0-only
+website: https://github.com/Pwnger/linux-client
+icon: crates/console/dist/com.pwnall.pwnger_cli.svg
+base: core26
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+apps:
+  pwnger-cli:
+    command: bin/pwnger-cli
+    plugs: [home, network, network-bind, removable-media]
+
+parts:
+  pwnger-cli:
+    plugin: rust
+    source: .
+    rust-channel: 1.101.0
+    build-packages: [clang, cmake, libclang-dev, pkg-config]
+    override-build: |
+      cargo build --release --locked -p pwnger-cli
+      install -Dm755 target/release/pwnger-cli -t "$CRAFT_PART_INSTALL/bin/"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/pwnger-cli/copyright"
+  # The helper that `arti` starts for bridges that hide Tor. The `tor` of the same archive is not used.
+  lyrebird:
+    plugin: nil
+    source: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
+    source-checksum: sha256/a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7
+    override-build: |
+      install -Dm755 pluggable_transports/lyrebird -t "$CRAFT_PART_INSTALL/bin/" ||
+        install -Dm755 tor/pluggable_transports/lyrebird -t "$CRAFT_PART_INSTALL/bin/"
+      install -Dm644 docs/lyrebird.txt "$CRAFT_PART_INSTALL/share/doc/lyrebird/copyright"

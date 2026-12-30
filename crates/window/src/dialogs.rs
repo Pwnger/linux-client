@@ -1,0 +1,1069 @@
+//! Dialogs: invitations, safety code, bridges and mailbox, exchange without internet, password and words.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+use msgr_core::client::{Client, ClientError};
+use msgr_core::media::{MAX_PICTURE, read_most};
+use msgr_net::tor::{Rules, missing, parse_bridges, parse_countries, show_countries};
+use msgr_words::first::Paper;
+use zeroize::Zeroizing;
+
+use crate::tr::{fill, tr};
+use crate::welcome::{PASSWORD, progress};
+use crate::{App, icon_button, qr};
+
+/// Where goes what was read from the camera, a picture or the clipboard, and whether our camera saw it.
+/// `false` means this does not belong here.
+pub(crate) type Put = Rc<dyn Fn(&str, bool) -> bool>;
+
+fn name_later() -> gtk::Label {
+    note(tr("The name may stay empty: then the contact is shown the way they call themselves."))
+}
+
+/// A dialog with a title and a column of content.
+pub(crate) fn dialog(name: &str, title: &str) -> (adw::Dialog, gtk::Box) {
+    let body = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .margin_top(12)
+        .margin_bottom(6)
+        .margin_start(18)
+        .margin_end(18)
+        .build();
+    let view = adw::ToolbarView::builder()
+        .content(
+            &gtk::ScrolledWindow::builder()
+                // Without sideways scrolling the height is computed from the real width, and the dialog is not cut off.
+                .hscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .child(&body)
+                .build(),
+        )
+        .build();
+    view.add_top_bar(&adw::HeaderBar::new());
+    view.set_vexpand(true);
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    column.append(&view);
+    column.append(&notice());
+    let dialog = adw::Dialog::builder().name(name).title(title).content_width(440);
+    let dialog = dialog.child(&column).build();
+    outlive_layout(&dialog);
+    // Buttons own the dialog and it owns them: a closed one would never leave memory.
+    dialog.connect_unmap(|d| {
+        let d = d.clone();
+        glib::idle_add_local_once(move || {
+            if d.parent().is_none() {
+                d.set_child(gtk::Widget::NONE);
+            }
+        });
+    });
+    (dialog, body)
+}
+
+/// A line for errors and hints. Its room is always there: an open dialog no longer grows.
+pub(crate) fn notice() -> gtk::Label {
+    gtk::Label::builder()
+        .name("notice")
+        .wrap(true)
+        .margin_start(18)
+        .margin_end(18)
+        .margin_bottom(12)
+        .css_classes(["heading"])
+        .accessible_role(gtk::AccessibleRole::Alert)
+        .build()
+}
+
+/// If the window is narrowed while a dialog is closing, libadwaita 1.7 frees it in the middle of its own
+/// layout, and the program crashes. A reference held until the loop is next idle prevents this.
+pub(crate) fn outlive_layout(dialog: &impl IsA<gtk::Widget>) {
+    dialog.connect_unmap(|d| {
+        let d = d.clone();
+        glib::idle_add_local_once(move || drop(d));
+    });
+}
+
+pub(crate) fn note(text: &str) -> gtk::Label {
+    gtk::Label::builder().label(text).wrap(true).xalign(0.0).build()
+}
+
+/// The main button of a dialog, also triggered by Enter.
+pub(crate) fn main_button(dialog: &adw::Dialog, name: &str, label: &str) -> gtk::Button {
+    let button = gtk::Button::builder().name(name).label(label).halign(gtk::Align::Center);
+    let button = button.css_classes(["pill", "suggested-action"]).build();
+    dialog.set_default_widget(Some(&button));
+    button
+}
+
+pub(crate) fn rows(all: &[&adw::EntryRow]) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::new();
+    for (i, row) in all.iter().enumerate() {
+        // Enter goes to the next field, and from the last one presses the main button.
+        match all.get(i + 1).map(|next| (*next).clone()) {
+            Some(next) => row.connect_entry_activated(move |_| {
+                next.grab_focus();
+            }),
+            None => {
+                row.set_activates_default(true);
+                continue;
+            }
+        };
+    }
+    all.iter().for_each(|row| group.add(*row));
+    group
+}
+
+pub(crate) fn shown(text: &gtk::TextBuffer) -> glib::GString {
+    text.text(&text.start_iter(), &text.end_iter(), false)
+}
+
+/// A secret string and its copy button.
+fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
+    let label = gtk::Label::builder()
+        .name(name)
+        .label(text)
+        .selectable(true)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::Char)
+        .lines(3)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .hexpand(true)
+        .build();
+    let copy = icon_button(&format!("{name}-copy"), "edit-copy-symbolic", tr("Copy"));
+    copy.set_valign(gtk::Align::Center);
+    let text = Zeroizing::new(text.to_owned());
+    copy.connect_clicked(move |b| b.clipboard().set_text(&text));
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    row.append(&label);
+    row.append(&copy);
+    (row, copy)
+}
+
+impl App {
+    pub(crate) fn connect_dialogs(self: &Rc<Self>) {
+        type Action = fn(&Rc<App>);
+        let actions: [(&str, Action); 30] = [
+            ("group", App::ask_group),
+            ("channel", App::ask_channel),
+            ("link", App::show_link),
+            ("members", App::ask_members),
+            ("leave", App::ask_leave),
+            ("invite", App::ask_invite),
+            ("photo", |app| app.choose_photo(false)),
+            ("photo-once", |app| app.choose_photo(true)),
+            ("file", App::choose_file),
+            ("find", App::find_everywhere),
+            ("find-here", App::find_here),
+            ("pin", App::toggle_pin),
+            ("hide", App::ask_hide),
+            ("backup", App::ask_backup),
+            ("join", |app| app.ask_join("", None)),
+            ("connection", App::ask_connection),
+            ("network", App::ask_network),
+            ("offline", App::ask_offline),
+            ("words", App::ask_words),
+            ("password", App::ask_password),
+            ("duress", App::ask_duress),
+            ("settings", App::ask_settings),
+            ("lock", App::lock),
+            ("code", App::show_code),
+            ("timer", App::ask_timer),
+            ("rename", App::ask_rename),
+            ("person", App::show_person),
+            ("stories", App::ask_stories),
+            ("profile", App::ask_profile),
+            ("delete", App::ask_delete),
+        ];
+        for (name, run) in actions {
+            // The menu is not visible before login, but shortcuts and D-Bus always are.
+            let run = self.act(move |app| app.client().iter().for_each(|_| run(app)));
+            let action = gio::SimpleAction::new(name, None);
+            action.connect_activate(move |_, _| run());
+            self.window.add_action(&action);
+        }
+    }
+
+    /// Asks for a name if none was entered.
+    pub(crate) fn named(&self, name: &adw::EntryRow) -> bool {
+        let given = !name.text().trim().is_empty();
+        if !given {
+            self.toast(tr("Enter a name"));
+            name.grab_focus();
+        }
+        given
+    }
+
+    fn ask_invite(self: &Rc<Self>) {
+        let (dialog, body) = dialog("invite", tr("Invite"));
+        let name = adw::EntryRow::builder().name("invite-name");
+        let name = name.title(tr("Name for the contact")).build();
+        let create = main_button(&dialog, "invite-create", tr("Create a link"));
+        body.append(&rows(&[&name]));
+        body.append(&name_later());
+        body.append(&create);
+        let (app, window) = (self.clone(), dialog.clone());
+        create.connect_clicked(move |_| {
+            let Some(client) = app.client() else { return };
+            if let Some((id, link)) = app.check(client.invite(&name.text())) {
+                window.close();
+                app.show_invite(id, &link);
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    fn show_invite(self: &Rc<Self>, id: u32, link: &str) {
+        let about = tr(
+            "If you are together, let the person point a camera at the code: both of you are verified \
+             at once. If not, give the link only to them, over a channel you trust, and compare the \
+             security code later. The link works for 7 days and for one contact.",
+        );
+        self.show_code_for(tr("Invitation"), about, link, Some(id));
+    }
+
+    /// A link as a line and as a QR code. The code of an invitation (`contact`) is live: a screenshot of it verifies nothing.
+    pub(crate) fn show_code_for(
+        self: &Rc<Self>,
+        title: &str,
+        about: &str,
+        link: &str,
+        contact: Option<u32>,
+    ) {
+        let (dialog, body) = dialog("invitation", title);
+        body.append(&note(about));
+        let fresh = {
+            let (app, link) = (Rc::downgrade(self), Zeroizing::new(link.to_owned()));
+            move || {
+                let live =
+                    contact.and_then(|id| app.upgrade()?.client()?.live_code(id, &link).ok());
+                qr::draw(live.as_ref().unwrap_or(&link))
+            }
+        };
+        if let Some(texture) = fresh() {
+            let label = fill(tr("{title}: QR code"), &[("title", title)]);
+            let picture = gtk::Picture::builder().name("invite-qr").paintable(&texture);
+            let picture = picture.alternative_text(label).height_request(360);
+            let picture = picture.can_shrink(true).build();
+            body.append(&picture);
+            if contact.is_some() {
+                // The mark in the code changes every half a minute, so we draw more often.
+                glib::timeout_add_seconds_local(10, move || {
+                    if !picture.is_mapped() {
+                        return glib::ControlFlow::Break;
+                    }
+                    picture.set_paintable(fresh().as_ref());
+                    glib::ControlFlow::Continue
+                });
+            }
+        }
+        let (row, copy) = copyable("invite-link", link);
+        let app = self.clone();
+        copy.connect_clicked(move |_| app.toast(tr("Link copied")));
+        body.append(&row);
+        dialog.set_focus(Some(&copy));
+        dialog.present(Some(&self.window));
+    }
+
+    /// `given` is a link from a letter.
+    /// `seq` is the letter the link was in.
+    pub(crate) fn ask_join(self: &Rc<Self>, given: &str, seq: Option<u64>) {
+        let (dialog, body) = dialog("join", tr("Link or QR code"));
+        body.append(&note(tr("Both an invitation from a person and a link to a channel will do.")));
+        let link = adw::EntryRow::builder().name("join-link");
+        let link = link.title(tr("Link")).build();
+        let name = adw::EntryRow::builder().name("join-name");
+        let name = name.title(tr("Name for the contact")).build();
+        let accept = main_button(&dialog, "join-accept", tr("Accept"));
+        body.append(&rows(&[&link, &name]));
+        let later = name_later();
+        body.append(&later);
+        body.append(&accept);
+        // A channel has its own name, there is no need to ask for it.
+        let field = name.clone();
+        link.connect_changed(move |link| {
+            let channel = Client::is_channel(&link.text());
+            field.set_visible(!channel);
+            later.set_visible(!channel);
+            link.set_activates_default(channel);
+        });
+        link.set_text(given);
+        body.append(&note(tr("You can scan a QR code instead of the link:")));
+        // What our camera has seen: such an invitation verifies both, one sent as a picture does not.
+        let met = Rc::new(RefCell::new(None));
+        let (field, seen) = (link.clone(), met.clone());
+        let put: Put = Rc::new(move |text, camera| {
+            let invite = text.starts_with("msgr:") || Client::is_channel(text);
+            if invite {
+                field.set_text(text);
+                seen.replace(camera.then(|| text.to_owned()));
+            }
+            invite
+        });
+        body.append(&self.readers("join", &put));
+        let (app, window) = (self.clone(), dialog.clone());
+        accept.connect_clicked(move |_| {
+            let Some(client) = app.client() else { return };
+            let link = link.text();
+            let opened = if Client::is_channel(&link) {
+                client.follow_channel(&link)
+            } else {
+                let met = met.borrow().as_deref() == Some(link.as_str());
+                let join = if met { Client::meet } else { Client::join };
+                join(&client, &link, &name.text())
+            };
+            if let Some(id) = app.check(opened) {
+                window.close();
+                app.select(Some(id));
+            }
+        });
+        if let Some(seq) = seq {
+            self.bind(seq, &dialog);
+        }
+        dialog.present(Some(&self.window));
+    }
+
+    /// Three ways to avoid typing a long string by hand.
+    fn readers(self: &Rc<Self>, id: &str, put: &Put) -> gtk::Box {
+        type Source = fn(&Rc<App>, Put);
+        let all: [(&str, &str, Source); 3] = [
+            ("camera", tr("Camera"), App::scan),
+            ("file", tr("File…"), App::choose_qr),
+            ("paste", tr("Clipboard"), App::paste_qr),
+        ];
+        let row = gtk::Box::builder().spacing(8).homogeneous(true).build();
+        for (name, label, read) in all.into_iter().skip(usize::from(!qr::CAMERA)) {
+            let button = gtk::Button::builder().name(format!("{id}-{name}")).label(label);
+            // In a narrow window all three stay in a row only while there is room for them.
+            let button = button.can_shrink(true).css_classes(["tight"]).build();
+            let (app, put) = (self.clone(), put.clone());
+            button.connect_clicked(move |_| read(&app, put.clone()));
+            row.append(&button);
+        }
+        row
+    }
+
+    /// A live picture from the camera until the needed code is found in it.
+    fn scan(self: &Rc<Self>, put: Put) {
+        let (dialog, body) = dialog("camera", tr("Camera"));
+        body.append(&note(tr(
+            "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere.",
+        )));
+        let view = gtk::Picture::builder().name("camera-view").height_request(300);
+        let view = view.alternative_text(tr("Camera frame")).build();
+        body.append(&view);
+        dialog.present(Some(&self.window));
+        let (app, mut frames) = (self.clone(), qr::camera());
+        let (open, mut closed) = tokio::sync::oneshot::channel::<()>();
+        let open = Cell::new(Some(open));
+        dialog.connect_closed(move |_| drop(open.take()));
+        glib::spawn_future_local(async move {
+            loop {
+                let frame = tokio::select! {
+                    frame = frames.recv() => frame,
+                    // The receiver goes with us, and that turns the camera off.
+                    _ = &mut closed => return,
+                };
+                let Some(frame) = frame else { break };
+                view.set_paintable(qr::texture(&frame).as_ref());
+                if frame.link.is_some_and(|found| put(&found, true)) {
+                    dialog.close();
+                    return;
+                }
+            }
+            dialog.close();
+            app.toast(tr("The camera is unavailable"));
+        });
+    }
+
+    fn choose_qr(self: &Rc<Self>, put: Put) {
+        self.pick(&gtk::FileDialog::new(), false, move |app, file| {
+            if let Some(path) = file.path() {
+                app.read_qr(put, move || read_most(&path, MAX_PICTURE));
+            }
+        });
+    }
+
+    fn paste_qr(self: &Rc<Self>, put: Put) {
+        let (app, before) = (self.clone(), self.turns.get());
+        self.window.clipboard().read_texture_async(gio::Cancellable::NONE, move |got| match got {
+            _ if app.turns.get() != before => {}
+            Ok(Some(texture)) => app.read_qr(put, move || Ok(texture.save_to_png_bytes().to_vec())),
+            _ => app.paste_text(put),
+        });
+    }
+
+    /// The clipboard holds no picture: it may hold the string itself.
+    fn paste_text(self: &Rc<Self>, put: Put) {
+        let (app, before) = (self.clone(), self.turns.get());
+        self.window.clipboard().read_text_async(gio::Cancellable::NONE, move |got| {
+            // Locked meanwhile: this is not for the start screen.
+            if app.turns.get() != before {
+                return;
+            }
+            if !got.ok().flatten().is_some_and(|text| put(text.trim(), false)) {
+                app.toast(tr("There is nothing suitable in the clipboard"));
+            }
+        });
+    }
+
+    pub(crate) fn read_qr(
+        self: &Rc<Self>,
+        put: Put,
+        raw: impl FnOnce() -> Result<Vec<u8>, ClientError> + Send + 'static,
+    ) {
+        self.background(
+            move || qr::from_picture(&raw()?),
+            move |app, found| {
+                if let Some(found) = app.check(found)
+                    && !found.is_some_and(|text| put(&text, false))
+                {
+                    app.toast(tr("There is no suitable code in the picture"));
+                }
+            },
+        );
+    }
+
+    fn ask_settings(self: &Rc<Self>) {
+        const MINUTES: [i32; 5] = [0, 1, 5, 15, 60];
+        let (dialog, body) = dialog("settings", tr("Settings"));
+        let now = self.settings.borrow().clone();
+        let names = [tr("Never"), tr("1 minute"), tr("5 minutes"), tr("15 minutes"), tr("1 hour")];
+        let after = adw::ComboRow::builder()
+            .name("settings-after")
+            .title(tr("Lock when idle"))
+            .model(&gtk::StringList::new(&names))
+            .build();
+        let chosen = MINUTES.iter().position(|m| *m == now.lock_after).unwrap_or(0);
+        after.set_selected(u32::try_from(chosen).unwrap_or(0));
+        let app = self.clone();
+        after.connect_selected_notify(move |row| {
+            if let Some(minutes) = MINUTES.get(row.selected() as usize) {
+                app.change_settings(|s| s.lock_after = *minutes);
+            }
+        });
+        let screen = adw::SwitchRow::builder()
+            .name("settings-screen")
+            .title(tr("Lock when the screen locks"))
+            .subtitle(tr("And when the computer goes to sleep"))
+            .active(now.lock_with_screen)
+            .build();
+        let app = self.clone();
+        screen.connect_active_notify(move |s| {
+            app.change_settings(|all| all.lock_with_screen = s.is_active());
+        });
+        let kinds =
+            [tr("Nothing"), tr("Just that a message arrived"), tr("Name"), tr("Name and text")];
+        let notify = adw::ComboRow::builder()
+            .name("settings-notify")
+            .title(tr("What notifications show"))
+            .subtitle(tr(
+                "The desktop, and anyone looking at the screen, can see the name and the text",
+            ))
+            .model(&gtk::StringList::new(&kinds))
+            .selected(u32::try_from(now.notify).unwrap_or(1))
+            .build();
+        let app = self.clone();
+        notify.connect_selected_notify(move |row| {
+            let kind = i32::try_from(row.selected()).unwrap_or(1);
+            app.change_settings(|all| all.notify = kind);
+        });
+        let blur = adw::SwitchRow::builder()
+            .name("settings-blur")
+            .title(tr("Blur photos"))
+            .subtitle(tr("A photo you receive opens when you click it"))
+            .active(now.blur)
+            .build();
+        let app = self.clone();
+        blur.connect_active_notify(move |s| {
+            app.change_settings(|all| all.blur = s.is_active());
+            app.show_messages();
+        });
+        let concealed = adw::SwitchRow::builder()
+            .name("settings-concealed")
+            .title(tr("Hide the window from screenshots"))
+            .subtitle(tr("And from recordings of the screen and assistants that look at it"))
+            .active(now.concealed)
+            // Where the system cannot do that, the switch would lie.
+            .visible(self.config.conceal.is_some())
+            .build();
+        let app = self.clone();
+        concealed.connect_active_notify(move |s| {
+            app.change_settings(|all| all.concealed = s.is_active());
+            app.conceal();
+        });
+        let group = adw::PreferencesGroup::builder().description(tr("While locked, the program erases the keys and receives no messages. \
+             They wait with the senders or in the mailbox for up to 14 days. The language is changed on the \
+             sign-in screen: menu, Lock."));
+        let group = group.build();
+        group.add(&after);
+        group.add(&screen);
+        group.add(&notify);
+        group.add(&blur);
+        group.add(&concealed);
+        body.append(&group);
+        let drop = gtk::Button::builder().name("drop-hidden").halign(gtk::Align::Center);
+        let drop = drop.css_classes(["destructive-action"]);
+        let drop = drop.label(tr("Delete hidden chats…")).build();
+        let app = self.clone();
+        drop.connect_clicked(move |_| app.ask_drop_hidden());
+        body.append(&drop);
+        body.append(&note(tr("For when you forgot the password of hidden chats.")));
+        let papers = adw::PreferencesGroup::new();
+        for (paper, action) in [(Paper::Privacy, "win.privacy"), (Paper::Terms, "win.terms")] {
+            let row = adw::ActionRow::builder().title(paper.title()).activatable(true);
+            papers.add(&row.action_name(action).build());
+        }
+        body.append(&papers);
+        dialog.present(Some(&self.window));
+    }
+
+    fn ask_network(self: &Rc<Self>) {
+        let Some(client) = self.client() else { return };
+        let Some((rules, (link, direct))) =
+            self.check(client.rules().and_then(|r| Ok((r, client.addresses()?))))
+        else {
+            return;
+        };
+        let (dialog, body) = dialog("network", tr("Network"));
+        let group = |title: &str, about: &str| {
+            let group = adw::PreferencesGroup::builder().title(title).description(about).build();
+            body.append(&group);
+            group
+        };
+        let entry = |name: &str, title: &str, text: &str| {
+            adw::EntryRow::builder().name(name).title(title).text(text).build()
+        };
+
+        let first = group(
+            tr("Mailbox"),
+            tr("Keeps letters while you are away. Its owner sees when they arrive, but not who \
+                 they are from or what they say. Without it letters wait on the sender's device."),
+        );
+        let link = link.as_ref().map_or("", |l| l.as_str());
+        let mailbox = entry("network-mailbox", tr("Mailbox link"), link);
+        let only_mailbox = adw::SwitchRow::builder()
+            .name("network-only-mailbox")
+            .title(tr("Through the mailbox only"))
+            .subtitle(tr(
+                "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels",
+            ))
+            .active(!direct)
+            .build();
+        first.add(&mailbox);
+        first.add(&only_mailbox);
+
+        let second = group(
+            tr("Tor bridges"),
+            tr(
+                "If Tor is blocked, the program tries built-in bridges by itself; it needs lyrebird for them. \
+                 Your own are tried first: one per line, get fresh ones at bridges.torproject.org.",
+            ),
+        );
+        let lines = gtk::TextView::builder()
+            .name("network-bridges")
+            .monospace(true)
+            .accepts_tab(false)
+            .wrap_mode(gtk::WrapMode::Char)
+            .top_margin(8)
+            .bottom_margin(8)
+            .left_margin(8)
+            .right_margin(8)
+            .build();
+        lines.update_property(&[gtk::accessible::Property::Label(tr("Tor bridges"))]);
+        lines.buffer().set_text(&rules.bridges.join("\n"));
+        let frame = gtk::ScrolledWindow::builder().min_content_height(90).max_content_height(180);
+        let frame = frame.propagate_natural_height(true).css_classes(["card"]).child(&lines);
+        let frame = frame.overflow(gtk::Overflow::Hidden);
+        second.add(&frame.build());
+        let only_bridges = adw::SwitchRow::builder()
+            .name("network-only-bridges")
+            .title(tr("Through bridges only"))
+            .subtitle(tr("Never contact the Tor network directly"))
+            .active(rules.only_bridges)
+            .build();
+        let switches = adw::PreferencesGroup::new();
+        switches.add(&only_bridges);
+        body.append(&switches);
+
+        body.append(&note(tr("The mailbox link and bridges can come from a QR code:")));
+        let (to_mailbox, to_lines) = (mailbox.clone(), lines.buffer());
+        let put: Put = Rc::new(move |text, _| {
+            if text.starts_with("msgrbox:") {
+                to_mailbox.set_text(text);
+                return true;
+            }
+            let Ok(new) = parse_bridges(text) else { return false };
+            let mut all: Vec<String> =
+                shown(&to_lines).lines().map(|l| l.trim().to_owned()).collect();
+            all.retain(|l| !l.is_empty() && !new.contains(l));
+            all.extend(new);
+            to_lines.set_text(&all.join("\n"));
+            true
+        });
+        body.append(&self.readers("network", &put));
+
+        let third = group(
+            tr("Countries to avoid"),
+            tr(
+                "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 \
+                 Eyes countries: many Tor relays are there, so connecting may take longer. \
+                 Only the first Tor relay or a bridge sees your internet address: it will not be in \
+                 these countries, unless it is a bridge you have added yourself.",
+            ),
+        );
+        let entries =
+            entry("network-entry", tr("For the entry"), &show_countries(&rules.avoid_entry));
+        third.add(&entries);
+
+        let save = main_button(&dialog, "network-save", tr("Save"));
+        body.append(&save);
+        let (app, window) = (self.clone(), dialog.clone());
+        save.connect_clicked(move |_| {
+            let Some(client) = app.client() else { return };
+            let typed = shown(&lines.buffer());
+            let read = || {
+                let empty = typed.trim().is_empty();
+                Ok(Rules {
+                    bridges: if empty { Vec::new() } else { parse_bridges(&typed)? },
+                    only_bridges: only_bridges.is_active(),
+                    avoid_entry: parse_countries(&entries.text())?,
+                    ..Rules::default()
+                })
+            };
+            let Some(rules) = app.check(read()) else { return };
+            let lacking = missing(&rules.bridges).join(", ");
+            let direct = !only_mailbox.is_active();
+            let saved = client.set_network(rules, Some(&mailbox.text()), direct);
+            if app.check(saved).is_none() {
+                return;
+            }
+            window.close();
+            if !lacking.is_empty() {
+                let why = tr("These bridges need the program lyrebird: {bridges}");
+                app.toast(&fill(why, &[("bridges", &lacking)]));
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Writes what the switch says. Not written — the switch goes back to what is in force.
+    fn obey(
+        self: &Rc<Self>,
+        switch: &adw::SwitchRow,
+        set: impl Fn(&Client, bool) -> Result<(), ClientError> + 'static,
+    ) {
+        let (app, now) = (self.clone(), Cell::new(switch.is_active()));
+        switch.connect_active_notify(move |s| {
+            let Some(client) = app.client().filter(|_| s.is_active() != now.get()) else { return };
+            if app.check(set(&client, s.is_active())).is_some() {
+                now.set(s.is_active());
+            } else {
+                s.set_active(now.get());
+            }
+        });
+    }
+
+    fn ask_offline(self: &Rc<Self>) {
+        let Some(client) = self.client() else { return };
+        let (dialog, body) = dialog("offline", tr("Without internet"));
+        let switch = adw::SwitchRow::builder()
+            .name("offline-switch")
+            .title(tr("Exchange with devices nearby"))
+            .subtitle(if cfg!(target_os = "linux") {
+                tr("Local network and Bluetooth. Everyone around can see that the program is running")
+            } else {
+                tr("Local network. Everyone around can see that the program is running")
+            })
+            .active(client.offline().unwrap_or(false))
+            .build();
+        self.obey(&switch, Client::set_offline);
+        let share = adw::SwitchRow::builder()
+            .name("offline-share")
+            .title(tr("Share internet with people nearby"))
+            .subtitle(tr("Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. \
+                 You cannot read them or see who they are for"))
+            .active(client.status().share)
+            .build();
+        switch.bind_property("active", &share, "sensitive").sync_create().build();
+        self.obey(&share, Client::set_share);
+        let group = adw::PreferencesGroup::new();
+        group.add(&switch);
+        group.add(&share);
+        body.append(&group);
+        body.append(&note(tr(
+            "A file works too: save a bundle, carry it to another device and open it there. \
+             Only the addressee can read it.",
+        )));
+        let save = gtk::Button::builder().name("offline-save");
+        let save = save.label(tr("Save a bundle…")).build();
+        let open = gtk::Button::builder().name("offline-open");
+        let open = open.label(tr("Open a bundle…")).build();
+        body.append(&save);
+        body.append(&open);
+        let app = self.clone();
+        save.connect_clicked(move |_| {
+            let files = gtk::FileDialog::builder().initial_name("exchange.msgr").build();
+            app.pick(&files, true, App::save_bundle);
+        });
+        let app = self.clone();
+        open.connect_clicked(move |_| app.pick(&gtk::FileDialog::new(), false, App::open_bundle));
+        dialog.present(Some(&self.window));
+    }
+
+    pub(crate) fn save_bundle(self: &Rc<Self>, file: &gio::File) {
+        let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
+        self.background(
+            move || client.export_file(&path),
+            |app, result| {
+                if app.check(result).is_some() {
+                    app.toast(tr("Bundle saved"));
+                }
+            },
+        );
+    }
+
+    pub(crate) fn open_bundle(self: &Rc<Self>, file: &gio::File) {
+        let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
+        self.background(
+            move || client.import_file(&path),
+            |app, result| {
+                let Some(sum) = app.check(result) else { return };
+                let words = tr("For you: {own}, to pass on: {carried}");
+                let (own, carried) = (sum.own.to_string(), sum.carried.to_string());
+                app.toast(&fill(words, &[("own", &own), ("carried", &carried)]));
+            },
+        );
+    }
+
+    /// `last` — the end of the first start.
+    pub(crate) fn words_dialog(&self, words: &str, last: bool) {
+        let (dialog, body) = dialog("words", tr("24 words"));
+        if last {
+            body.append(&progress(PASSWORD + 1));
+        }
+        body.append(&note(tr(
+            "Write the words down on paper, in order. Whoever knows them can pose as you. \
+             Nobody can recover lost words.",
+        )));
+        let numbered: Vec<String> =
+            words.split(' ').enumerate().map(|(i, w)| format!("{:2}. {w}", i + 1)).collect();
+        let grid = gtk::Grid::builder().row_spacing(4).column_spacing(24);
+        // A screen reader reads the words in a row, without making one walk through 24 labels.
+        let grid = grid.halign(gtk::Align::Center).focusable(true);
+        let grid = grid.accessible_role(gtk::AccessibleRole::Group).build();
+        grid.update_property(&[gtk::accessible::Property::Label(&numbered.join(", "))]);
+        for (i, text) in (0i32..).zip(&numbered) {
+            let label = gtk::Label::builder().label(text).xalign(0.0).css_classes(["words"]);
+            let label = label.accessible_role(gtk::AccessibleRole::Presentation);
+            grid.attach(&label.build(), i / 12, i % 12, 1, 1);
+        }
+        body.append(&grid);
+        let done = main_button(&dialog, "words-done", tr("I wrote them down"));
+        let window = dialog.clone();
+        done.connect_clicked(move |_| {
+            window.close();
+        });
+        body.append(&done);
+        dialog.present(Some(&self.window));
+    }
+
+    /// Asks for the password and passes it on.
+    fn with_password(
+        self: &Rc<Self>,
+        why: &str,
+        then: impl Fn(&Rc<Self>, Zeroizing<String>) + 'static,
+    ) {
+        let (dialog, body) = dialog("confirm", why);
+        let row = adw::PasswordEntryRow::builder().name("confirm-password");
+        let row = row.title(tr("Password")).build();
+        let ok = main_button(&dialog, "confirm-ok", tr("Show"));
+        body.append(&rows(&[row.upcast_ref()]));
+        body.append(&ok);
+        let (app, window) = (self.clone(), dialog.clone());
+        ok.connect_clicked(move |_| {
+            let password = Zeroizing::new(row.text().to_string());
+            row.set_text("");
+            window.close();
+            then(&app, password);
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    fn ask_words(self: &Rc<Self>) {
+        self.with_password(tr("Recovery words"), |app, password| {
+            let Some(client) = app.client() else { return };
+            app.background(
+                move || client.words(&password),
+                |app, words| {
+                    if let Some(words) = app.check(words) {
+                        app.words_dialog(&words, false);
+                    }
+                },
+            );
+        });
+    }
+
+    fn ask_password(self: &Rc<Self>) {
+        let (dialog, body) = dialog("password", tr("Change password"));
+        let row = |name: &str, title: &str| {
+            adw::PasswordEntryRow::builder().name(name).title(title).build()
+        };
+        let old = row("password-old", tr("Old password"));
+        let new = row("password-new", tr("New password"));
+        let again = row("password-again", tr("New password again"));
+        let save = main_button(&dialog, "password-save", tr("Change"));
+        body.append(&rows(&[old.upcast_ref(), new.upcast_ref(), again.upcast_ref()]));
+        body.append(&save);
+        let (app, window) = (self.clone(), dialog.clone());
+        save.connect_clicked(move |save| {
+            let Some(client) = app.client() else { return };
+            let [old, new, again] =
+                [&old, &new, &again].map(|r| Zeroizing::new(r.text().to_string()));
+            if let Some(problem) = crate::start::bad_password(&new, &again) {
+                return app.toast(problem);
+            }
+            let window = window.clone();
+            app.background_by(
+                save,
+                move || client.change_password(&old, &new),
+                move |app, result| {
+                    if app.check(result).is_some() {
+                        window.close();
+                        app.toast(tr("Password changed"));
+                    }
+                },
+            );
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// The password that erases everything instead of logging in.
+    fn ask_duress(self: &Rc<Self>) {
+        let Some(client) = self.client() else { return };
+        let (dialog, body) = dialog("duress", tr("Duress password"));
+        body.append(&note(tr(
+            "If someone forces you to open the program, give this password instead of the real \
+             one. The messages, contacts and identity on this computer are erased for good, and a \
+             new empty identity opens as if you had simply logged in. It works wherever the \
+             program asks for the password. Only the 24 words bring the identity back; contacts \
+             and messages cannot be recovered. Choose a password you will not type by mistake.",
+        )));
+        let row = |name: &str, title: &str| {
+            adw::PasswordEntryRow::builder().name(name).title(title).build()
+        };
+        let real = row("duress-real", tr("Real password"));
+        let new = row("duress-new", tr("Duress password"));
+        let again = row("duress-again", tr("Duress password again"));
+        body.append(&rows(&[real.upcast_ref(), new.upcast_ref(), again.upcast_ref()]));
+        let save = main_button(&dialog, "duress-save", tr("Save"));
+        body.append(&save);
+        let set = {
+            // Weak: the buttons in it hold this closure, and what was typed would stay in memory with them.
+            let (app, window, body) = (self.clone(), dialog.clone(), body.downgrade());
+            move |duress: Option<Zeroizing<String>>| {
+                let (Some(client), Some(body)) = (app.client(), body.upgrade()) else { return };
+                let (window, real) = (window.clone(), Zeroizing::new(real.text().to_string()));
+                let done = if duress.is_some() {
+                    tr("The duress password is set")
+                } else {
+                    tr("The duress password is removed")
+                };
+                app.background_by(
+                    &body,
+                    move || client.set_duress(&real, duress.as_deref().map(String::as_str)),
+                    move |app, result| {
+                        if app.check(result).is_some() {
+                            window.close();
+                            app.toast(done);
+                        }
+                    },
+                );
+            }
+        };
+        if client.has_duress().unwrap_or_default() {
+            let off = gtk::Button::builder().name("duress-off").css_classes(["pill"]);
+            let off = off.label(tr("Remove")).halign(gtk::Align::Center).build();
+            let set = set.clone();
+            off.connect_clicked(move |_| set(None));
+            body.append(&off);
+        }
+        let app = self.clone();
+        save.connect_clicked(move |_| {
+            let [new, again] = [&new, &again].map(|r| Zeroizing::new(r.text().to_string()));
+            match crate::start::bad_password(&new, &again) {
+                Some(problem) => app.toast(problem),
+                None => set(Some(new)),
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    fn show_code(self: &Rc<Self>) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        let Some(code) = self.check(client.safety_code(id)) else { return };
+        let Some(code) = code else {
+            return self.toast(tr("The contact has not replied yet"));
+        };
+        let (dialog, body) = dialog("code", tr("Security code"));
+        body.append(&note(tr("When you meet, point your camera at the other person's code and let them scan yours. \
+             Apart, compare the digits by voice. If they match, nobody stands between you. If not, do \
+             not write anything important.")));
+        let groups: Vec<&str> = code.split(' ').collect();
+        let lines: Vec<String> = groups.chunks(4).map(|c| c.join(" ")).collect();
+        let label = gtk::Label::builder().name("code-text").label(lines.join("\n"));
+        let label = label.css_classes(["title-3", "words"]).focusable(true).build();
+        // Digit by digit: otherwise a screen reader would read each group as tens of thousands.
+        let digits: Vec<String> = code.chars().filter(|c| *c != ' ').map(String::from).collect();
+        let groups: Vec<String> = digits.chunks(5).map(|g| g.join(" ")).collect();
+        label.update_property(&[gtk::accessible::Property::Label(&groups.join(", "))]);
+        body.append(&label);
+        let verified = client.contacts();
+        let verified = verified.is_ok_and(|all| all.iter().any(|c| c.id == id && c.verified));
+        let switch = adw::SwitchRow::builder()
+            .name("code-verified")
+            .title(tr("The code matches"))
+            .active(verified)
+            .build();
+        self.obey(&switch, move |client, on| {
+            // A scanned code has been written down already.
+            let all = client.contacts().unwrap_or_default();
+            let done = all.iter().any(|c| c.id == id && c.verified == on);
+            if done { Ok(()) } else { client.set_verified(id, on) }
+        });
+        // Once the code matches there is nothing left to compare.
+        let compare = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        compare.set_visible(!switch.is_active());
+        let part = compare.downgrade();
+        switch.connect_active_notify(move |s| {
+            if let Some(part) = part.upgrade() {
+                part.set_visible(!s.is_active());
+            }
+        });
+        body.append(&compare);
+        let mark = client.safety_mark(id).ok().flatten();
+        if let Some(texture) = mark.and_then(|mark| qr::draw(&mark)) {
+            let picture = gtk::Picture::builder().name("code-qr").paintable(&texture);
+            let picture = picture.alternative_text(tr("QR code")).height_request(200);
+            compare.append(&picture.build());
+        }
+        let scan = gtk::Button::builder().name("code-scan").halign(gtk::Align::Center);
+        let scan = scan.label(tr("Scan the code with a camera")).visible(qr::CAMERA).build();
+        let (app, mark) = (self.clone(), switch.clone());
+        scan.connect_clicked(move |_| {
+            let (next, mark) = (app.clone(), mark.clone());
+            app.scan(Rc::new(move |text, _| {
+                text.starts_with("msgrsee:") && next.compare(id, text, &mark)
+            }));
+        });
+        compare.append(&scan);
+        let group = adw::PreferencesGroup::new();
+        group.add(&switch);
+        body.append(&group);
+        dialog.present(Some(&self.window));
+    }
+
+    /// Compares the code taken from the other screen with our own. `true` means the code was read, whatever it was.
+    pub(crate) fn compare(self: &Rc<Self>, id: u32, code: &str, mark: &adw::SwitchRow) -> bool {
+        let Some(client) = self.client() else { return true };
+        let result = client.compare(id, code);
+        if let Ok(same) = result {
+            mark.set_active(same);
+        }
+        let text = match result {
+            Ok(true) => tr("The code matches: contact verified"),
+            Ok(false) => tr("The code does NOT match. Someone may be standing between you"),
+            Err(e) => crate::tr::error(e),
+        };
+        // The camera dialog closes: the words are needed in the one under it.
+        let (app, before) = (self.clone(), self.turns.get());
+        glib::timeout_add_local_once(std::time::Duration::from_millis(500), move || {
+            if app.turns.get() == before {
+                app.toast(text);
+            }
+        });
+        true
+    }
+
+    fn ask_rename(self: &Rc<Self>) {
+        let Some(id) = self.current.get() else { return };
+        let (dialog, body) = dialog("rename", tr("Rename"));
+        let name = adw::EntryRow::builder().name("rename-name");
+        let name = name.title(tr("New name")).build();
+        let known = self.client().and_then(|c| c.contacts().ok()).unwrap_or_default();
+        if let Some(contact) = known.iter().find(|c| c.id == id) {
+            name.set_text(&contact.name);
+        }
+        let save = main_button(&dialog, "rename-save", tr("Save"));
+        body.append(&rows(&[&name]));
+        body.append(&save);
+        let (app, window, before) = (self.clone(), dialog.clone(), name.text());
+        save.connect_clicked(move |_| {
+            let Some(client) = app.client() else { return };
+            // Everything was erased: the old name stays. Nothing was changed: a name of their own may have come meanwhile.
+            let kept = name.text().trim().is_empty() || name.text().trim() == before;
+            if kept || app.check(client.rename(id, &name.text())).is_some() {
+                window.close();
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    fn ask_delete(self: &Rc<Self>) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        let yes = tr("Delete");
+        if let Some(g) = self.group() {
+            let text = if g.leads {
+                tr(
+                    "The group will be dissolved, and its messages and attachments will be erased on \
+                     this device.",
+                )
+            } else {
+                tr("You will leave the group, and its messages and attachments will be erased on \
+                     this device.")
+            };
+            let title = tr("Delete the group?");
+            return self
+                .sure(title, text, yes, move |app, _| app.erase_chat(id, Client::remove_group));
+        }
+        if let Some(c) = self.channel() {
+            let text = if c.mine {
+                tr("The channel will end for everyone: nobody can continue it. The posts will be \
+                     erased on this device; readers keep theirs.")
+            } else {
+                tr("The posts will be erased on this device. You can return with the same link.")
+            };
+            let title = tr("Delete the channel?");
+            return self
+                .sure(title, text, yes, move |app, _| app.erase_chat(id, Client::remove_channel));
+        }
+        let mut text = tr(
+            "Messages and attachments will be erased on this device. Your contact keeps theirs.",
+        )
+        .to_owned();
+        let shared = client.shared_groups(id).unwrap_or_default();
+        if !shared.is_empty() {
+            let still = tr(
+                "You will stay together in groups and see each other's messages there: {groups}",
+            );
+            text += "\n\n";
+            text += &fill(still, &[("groups", &shared.join(", "))]);
+        }
+        let title = tr("Delete the contact?");
+        self.sure(title, &text, yes, move |app, _| app.erase_chat(id, Client::remove_contact));
+    }
+
+    /// Wiping a long history takes a while.
+    fn erase_chat(self: &Rc<Self>, id: u32, remove: fn(&Client, u32) -> Result<(), ClientError>) {
+        let Some(client) = self.client() else { return };
+        self.background(
+            move || remove(&client, id),
+            move |app, result| {
+                if app.check(result).is_some() {
+                    app.chat_gone(id);
+                }
+            },
+        );
+    }
+}

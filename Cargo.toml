@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/window", "crates/console"]
+exclude = ["core"]
+
+[workspace.package]
+version = "0.1.2"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# `arti` with the changes of the core: core/tools/vendor.py.
+[patch.crates-io]
+tor-circmgr = { path = "core/vendor/tor-circmgr" }
+tor-dirclient = { path = "core/vendor/tor-dirclient" }
+tor-dirmgr = { path = "core/vendor/tor-dirmgr" }
+tor-hsservice = { path = "core/vendor/tor-hsservice" }
+tor-persist = { path = "core/vendor/tor-persist" }

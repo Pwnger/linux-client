@@ -1,0 +1,2457 @@
+//! A real window on X11 and Wayland: the test presses buttons, the peer answers through the test bed.
+//! Screenshots: `MSGR_SHOTS=<folder> cargo test pictures_for`, the folder must exist.
+
+use std::io::{BufRead, BufReader};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::Ordering;
+use std::time::{Duration, Instant};
+
+use msgr_core::identity::Seed;
+use msgr_core::media::{MAX_PICTURE, decode_voice, encode_voice, read_most};
+use msgr_core::model::{Attached, Body, Kind, Message, MessageStatus, Spot, Standing};
+use msgr_core::styled::{BOLD, Run, STRIKE};
+use msgr_net::local::Local;
+use msgr_net::net::Net;
+use msgr_net::text::encode_link;
+use msgr_words::first::{consent, facts, slogan};
+use zeroize::Zeroizing;
+
+use super::*;
+use crate::tr::fill;
+
+struct Server(Child);
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn temp(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("msgr-ui-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// Runs `scenario` in a separate process: GTK has one display and one language per process.
+fn run_scenario(scenario: &str, dir: &Path, language: &str, port: u16, display: &[(&str, String)]) {
+    // Files stand in for the microphone and the speaker.
+    let tone: Vec<u8> = (0..48_000)
+        .flat_map(|i| (((i as f32 * 0.2).sin() * 9000.0) as i16).to_le_bytes())
+        .collect();
+    std::fs::write(dir.join("mic.raw"), tone).unwrap();
+    let asound = format!(
+        "pcm.!default {{ type file slave.pcm {{ type null }} format raw file \"{0}/speaker.raw\" \
+         infile \"{0}/mic.raw\" }}\nctl.!default {{ type hw card 0 }}\n",
+        dir.display()
+    );
+    std::fs::write(dir.join("asound.conf"), asound).unwrap();
+    // Our own D-Bus instead of the real ones: both session and system.
+    let mut bus = Command::new("dbus-daemon");
+    bus.args(["--session", "--nofork", "--print-address=1"]).stdout(Stdio::piped());
+    let mut bus = Server(bus.stderr(Stdio::null()).spawn().unwrap());
+    let mut address = String::new();
+    BufReader::new(bus.0.stdout.take().unwrap()).read_line(&mut address).unwrap();
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &format!("tests::{scenario}"), "--ignored", "--nocapture"])
+        .env_remove("DISPLAY")
+        .env_remove("WAYLAND_DISPLAY")
+        .envs(display.iter().map(|(k, v)| (k, v)))
+        .env("ALSA_CONFIG_PATH", dir.join("asound.conf"))
+        .env("DBUS_SESSION_BUS_ADDRESS", address.trim())
+        .env("DBUS_SYSTEM_BUS_ADDRESS", address.trim())
+        .env("GSETTINGS_BACKEND", "memory")
+        .env("LANGUAGE", language)
+        .env("LC_ALL", "C.UTF-8")
+        .env("GSK_RENDERER", "cairo")
+        .env("GTK_A11Y", "none")
+        .env("MSGR_TEST_DIR", dir)
+        .env("MSGR_TEST_PORT", port.to_string())
+        .status()
+        .unwrap();
+    assert!(status.success(), "{status}");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+fn on_x11(scenario: &str, language: &str, port: u16) {
+    let dir = temp(scenario);
+    let mut server = Command::new("Xvfb");
+    server.args(["-displayfd", "1", "-screen", "0", "1000x720x24", "-nolisten", "tcp"]);
+    let mut server = Server(server.stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap());
+    let mut number = String::new();
+    BufReader::new(server.0.stdout.take().unwrap()).read_line(&mut number).unwrap();
+    let display = format!(":{}", number.trim());
+    let display = [("DISPLAY", display), ("GDK_BACKEND", "x11".into())];
+    run_scenario(scenario, &dir, language, port, &display);
+}
+
+#[test]
+fn window_on_x11_in_russian() {
+    on_x11("scenario", "ru", 29100);
+}
+
+#[test]
+fn desk_on_x11_in_russian() {
+    on_x11("desk", "ru", 29200);
+}
+
+#[test]
+fn stories_on_x11_in_russian() {
+    on_x11("tales", "ru", 29300);
+}
+
+/// The pictures of the public README: window.png and window.ru.png.
+#[test]
+fn pictures_for_the_readme() {
+    on_x11("poster", "en", 29400);
+    on_x11("poster", "ru", 29450);
+}
+
+#[test]
+fn closed_windows_leave_memory() {
+    on_x11("leaks", "en", 29250);
+}
+
+#[test]
+fn window_on_wayland_in_english() {
+    let dir = temp("wayland");
+    let runtime = dir.join("run");
+    std::fs::create_dir_all(&runtime).unwrap();
+    let mut server = Command::new("weston");
+    server.args(["--backend=headless", "--socket=msgr-test", "--idle-time=0"]);
+    server.env("XDG_RUNTIME_DIR", &runtime).stdout(Stdio::null()).stderr(Stdio::null());
+    let _server = Server(server.spawn().unwrap());
+    let start = Instant::now();
+    while !runtime.join("msgr-test").exists() {
+        assert!(start.elapsed() < Duration::from_secs(10), "weston did not start");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let display = [
+        ("WAYLAND_DISPLAY", "msgr-test".into()),
+        ("XDG_RUNTIME_DIR", runtime.display().to_string()),
+        ("GDK_BACKEND", "wayland".into()),
+    ];
+    run_scenario("scenario", &dir, "en", 29150, &display);
+}
+
+// --- scenario helpers ---
+
+fn pump() {
+    while glib::MainContext::default().iteration(false) {}
+    std::thread::sleep(Duration::from_millis(5));
+}
+
+fn until<T>(what: &str, mut ready: impl FnMut() -> Option<T>) -> T {
+    let start = Instant::now();
+    loop {
+        pump();
+        if let Some(t) = ready() {
+            return t;
+        }
+        assert!(start.elapsed() < Duration::from_secs(20), "waited in vain: {what}");
+    }
+}
+
+fn walk(root: &gtk::Widget, visit: &mut dyn FnMut(&gtk::Widget) -> bool) -> Option<gtk::Widget> {
+    if visit(root) {
+        return Some(root.clone());
+    }
+    let mut child = root.first_child();
+    while let Some(c) = child {
+        if let Some(found) = walk(&c, visit) {
+            return Some(found);
+        }
+        child = c.next_sibling();
+    }
+    None
+}
+
+impl App {
+    fn find<W: IsA<gtk::Widget>>(&self, name: &str) -> Option<W> {
+        walk(self.window.upcast_ref(), &mut |w| w.widget_name() == name && w.is_mapped())?
+            .downcast()
+            .ok()
+    }
+
+    fn get<W: IsA<gtk::Widget>>(&self, name: &str) -> W {
+        until(name, || self.find(name))
+    }
+
+    fn click(&self, name: &str) {
+        self.get::<gtk::Button>(name).emit_clicked();
+        pump();
+    }
+
+    /// Picks something in the menu of a letter.
+    fn letter(self: &Rc<Self>, seq: u64, action: &str) {
+        self.letter_menu(&self.get(&format!("letter-{seq}")), None, false);
+        // Headless Wayland has no mouse, and without one it opens no menus.
+        if std::env::var_os("DISPLAY").is_some() {
+            self.menu_is_open();
+        }
+        self.pick_in_menu(action);
+    }
+
+    fn menu_is_open(&self) {
+        until("the menu", || self.chat.menu.is_mapped().then_some(()));
+    }
+
+    /// The menu of a letter by hand, once more if the chat was drawn anew under it.
+    #[track_caller]
+    fn menu_by<W: IsA<gtk::Widget>>(&self, on: impl Fn() -> W, at: (f32, f32), then: &str) {
+        for _ in 0..5 {
+            self.mouse(&on(), at, then);
+            for _ in 0..20 {
+                if self.chat.menu.is_mapped() {
+                    return;
+                }
+                self.pause(50);
+            }
+        }
+        panic!("no menu");
+    }
+
+    fn pick_in_menu(&self, action: &str) {
+        self.chat.menu.popdown();
+        self.chat.menu.activate_action(&format!("letter.{action}"), None).unwrap();
+        pump();
+    }
+
+    /// The real mouse of the virtual screen: it comes to this point of the widget and does the rest.
+    fn mouse(&self, on: &impl IsA<gtk::Widget>, (x, y): (f32, f32), then: &str) {
+        let at = on.compute_point(&self.window, &gtk::graphene::Point::new(x, y)).unwrap();
+        let (left, top) = self.window.surface_transform();
+        let (x, y) = (f64::from(at.x()) + left, f64::from(at.y()) + top);
+        let go = format!(
+            "xdotool search --onlyvisible --name '^Pwnger$' mousemove --window %1 {x:.0} {y:.0} sleep 0.1 {then}"
+        );
+        let mut hand = Command::new("sh").args(["-c", &go]).spawn().unwrap();
+        assert!(until("xdotool", || hand.try_wait().unwrap()).success());
+        self.pause(100);
+    }
+
+    /// Agrees to the "are you sure" question.
+    fn agree(&self) {
+        let button = until("question", || {
+            let dialog = self.window.visible_dialog()?.downcast::<adw::AlertDialog>().ok()?;
+            let label = dialog.response_label("yes");
+            walk(dialog.upcast_ref(), &mut |w| {
+                let button = w.downcast_ref::<gtk::Button>();
+                button.is_some_and(|b| b.label().is_some_and(|l| l == label) && w.is_mapped())
+            })
+        });
+        button.downcast::<gtk::Button>().unwrap().emit_clicked();
+        until("reply", || {
+            let dialog = self.window.visible_dialog();
+            dialog.is_none_or(|d| !d.is::<adw::AlertDialog>()).then_some(())
+        });
+    }
+
+    fn fill(&self, name: &str, text: &str) {
+        self.get::<gtk::Widget>(name).dynamic_cast::<gtk::Editable>().unwrap().set_text(text);
+    }
+
+    fn action(&self, name: &str) {
+        gtk::prelude::WidgetExt::activate_action(&self.window, name, None).unwrap();
+        pump();
+    }
+
+    /// Waits for a label that contains this text.
+    fn see(&self, text: &str) {
+        until(text, || {
+            walk(self.window.upcast_ref(), &mut |w| {
+                w.downcast_ref::<gtk::Label>()
+                    .is_some_and(|l| l.text().contains(text) && w.is_mapped())
+            })
+        });
+    }
+
+    fn gone(&self, name: &str) {
+        until(name, || self.find::<gtk::Widget>(name).is_none().then_some(()));
+    }
+
+    fn pause(&self, ms: u64) {
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_millis(ms) {
+            pump();
+        }
+    }
+
+    fn shot(&self, name: &str) {
+        let (Some(dir), Ok(display)) = (std::env::var_os("MSGR_SHOTS"), std::env::var("DISPLAY"))
+        else {
+            return;
+        };
+        self.pause(500);
+        let file = Path::new(&dir).join(format!("{name}.png"));
+        let mut import = Command::new("import");
+        import.args(["-display", &display, "-window", "root"]).arg(file);
+        assert!(import.status().unwrap().success());
+    }
+}
+
+type Shown = Rc<RefCell<Vec<(String, String)>>>;
+
+/// A desktop that shows notifications: it collects titles and texts.
+fn desktop() -> (gio::DBusConnection, Shown) {
+    const XML: &str = "<node><interface name='org.freedesktop.Notifications'>
+        <method name='Notify'><arg type='s'/><arg type='u'/><arg type='s'/><arg type='s'/>
+        <arg type='s'/><arg type='as'/><arg type='a{sv}'/><arg type='i'/>
+        <arg type='u' direction='out'/></method>
+        <method name='CloseNotification'><arg type='u'/></method>
+        </interface></node>";
+    let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).unwrap();
+    let shown = Rc::new(RefCell::new(Vec::new()));
+    let info = gio::DBusNodeInfo::for_xml(XML).unwrap();
+    let info = info.lookup_interface("org.freedesktop.Notifications").unwrap();
+    let log = shown.clone();
+    bus.register_object("/org/freedesktop/Notifications", &info)
+        .method_call(move |_, _, _, _, method, args, call| {
+            if method == "Notify" {
+                let text = |i| args.child_value(i).str().unwrap().to_owned();
+                log.borrow_mut().push((text(3), text(4)));
+                return call.return_value(Some(&(7u32,).to_variant()));
+            }
+            log.borrow_mut().clear();
+            call.return_value(None);
+        })
+        .build()
+        .unwrap();
+    own_name(&bus, "org.freedesktop.Notifications");
+    (bus, shown)
+}
+
+fn own_name(bus: &gio::DBusConnection, name: &str) {
+    let got = Rc::new(Cell::new(false));
+    let set = got.clone();
+    let flags = gio::BusNameOwnerFlags::NONE;
+    gio::bus_own_name_on_connection(bus, name, flags, move |_, _| set.set(true), |_, _| ());
+    until(name, || got.get().then_some(()));
+}
+
+/// A closed window must leave memory together with every dialog it ever showed.
+fn forgotten(app: Rc<App>, what: &str) {
+    let old = Rc::downgrade(&app);
+    drop(app);
+    until(&format!("{what}: the window left memory"), || (old.strong_count() == 0).then_some(()));
+}
+
+/// A screen whose state we only ask for.
+static LOCKED: AtomicBool = AtomicBool::new(false);
+static CONCEALED: AtomicBool = AtomicBool::new(false);
+
+/// The folder, the network and the window of one scenario.
+struct Lab {
+    dir: PathBuf,
+    /// "The internet is cut" is a file with that name.
+    cut: PathBuf,
+    options: Options,
+    runtime: tokio::runtime::Runtime,
+}
+
+impl Lab {
+    fn new() -> Self {
+        let dir = PathBuf::from(std::env::var_os("MSGR_TEST_DIR").unwrap());
+        let lan_port = std::env::var("MSGR_TEST_PORT").unwrap().parse().unwrap();
+        let net = dir.join("net");
+        std::fs::create_dir_all(&net).unwrap();
+        let cut = net.join("cut");
+        let pause = Duration::from_millis(100);
+        let options = Options {
+            net: Some(Net::Local(Local::new(net))),
+            pause,
+            lan_port,
+            nameless: msgr_words::nameless,
+        };
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        Self { dir, cut, options, runtime }
+    }
+
+    fn config(&self, db: &str) -> Config {
+        Config {
+            db: self.dir.join("home").join(db),
+            settings: self.dir.join("home/settings.ini"),
+            single: false,
+            options: self.options.clone(),
+            runtime: self.runtime.handle().clone(),
+            locked: || LOCKED.load(Ordering::Relaxed),
+            conceal: Some(|on| CONCEALED.store(on, Ordering::Relaxed)),
+        }
+    }
+
+    fn person(&self, name: &str) -> Arc<Client> {
+        let seed = Seed::generate().unwrap();
+        Arc::new(Client::create(&self.dir.join(name), "x", &seed, self.options.clone()).unwrap())
+    }
+
+    fn run(&self, c: &Arc<Client>) -> JoinHandle<()> {
+        let c = c.clone();
+        self.runtime.spawn(async move { c.run().await })
+    }
+}
+
+impl App {
+    /// Makes up a password and closes the words of the new identity.
+    fn begin(&self) {
+        for button in ["hello-next", "truth-accept", "me-next"] {
+            self.click(button);
+        }
+        self.fill("password", "верный пароль");
+        self.fill("again", "верный пароль");
+        self.click("submit");
+        self.click("words-done");
+        self.gone("words-done");
+    }
+
+    fn letters(&self) -> Vec<gtk::Widget> {
+        let mut all = Vec::new();
+        walk(self.chat.list.upcast_ref(), &mut |w| {
+            if w.widget_name().starts_with("letter-") {
+                all.push(w.clone());
+            }
+            false
+        });
+        all
+    }
+
+    fn found(&self, count: usize) {
+        until("search results", || {
+            let list: gtk::ListBox = self.find("found")?;
+            let rows = std::iter::successors(list.first_child(), WidgetExt::next_sibling);
+            (rows.filter(WidgetExt::is_mapped).count() == count).then_some(())
+        });
+    }
+}
+
+/// Replies, search, hidden and pinned chats, attachments, verification at a meeting, the backup.
+#[test]
+#[ignore = "run by closed_windows_leave_memory"]
+fn leaks() {
+    let lab = Lab::new();
+    gtk::init().unwrap();
+    adw::init().unwrap();
+    let program = application(Config { single: true, ..lab.config("none.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    // Keeps the program alive between windows.
+    let _hold = program.hold();
+    let empty = App::open(&program, lab.config("0.db"));
+    empty.window.close();
+    forgotten(empty, "login");
+    let pages = "invite find find-here hide backup join connection network offline words password \
+                 duress settings group channel code timer rename delete stories profile person";
+    let app = App::open(&program, lab.config("a.db"));
+    app.begin();
+    app.client().unwrap().invite("Борис").unwrap();
+    app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+    let mut held = Vec::new();
+    for name in pages.split_whitespace() {
+        let before = Rc::strong_count(&app);
+        app.action(&format!("win.{name}"));
+        app.pause(50);
+        while let Some(dialog) = app.window.visible_dialog() {
+            dialog.force_close();
+        }
+        app.pause(400);
+        if Rc::strong_count(&app) != before {
+            held.push((name, Rc::strong_count(&app) - before));
+        }
+    }
+    assert!(held.is_empty(), "{held:?}");
+    app.window.close();
+    forgotten(app, "chat");
+}
+
+/// An evening in a few letters.
+#[test]
+#[ignore = "run by pictures_for_the_readme"]
+fn poster() {
+    let lab = Lab::new();
+    gtk::init().unwrap();
+    adw::init().unwrap();
+    let program = application(Config { single: true, ..lab.config("none.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    let app = App::open(&program, lab.config("a.db"));
+    app.begin();
+    let client = app.client().unwrap();
+    let english = std::env::var("LANGUAGE").unwrap() == "en";
+    let [name, boris, vera, hiking, weather, there, sunset, tomorrow, six, tent, clear] = if english
+    {
+        [
+            "Anna",
+            "Boris",
+            "Vera",
+            "Hiking",
+            "Mountain weather",
+            "Are you there yet?",
+            "Almost! Look at this sunset",
+            "Beautiful! I am in tomorrow",
+            "I have the tickets, see you at six",
+            "The tent is on me",
+            "Down to -2 at night, clear by day",
+        ]
+    } else {
+        [
+            "Анна",
+            "Борис",
+            "Вера",
+            "Поход",
+            "Погода в горах",
+            "Доехали?",
+            "Почти! Смотри, какой закат",
+            "Красота! Завтра с вами",
+            "Билеты у меня, встречаемся в шесть",
+            "Палатку беру я",
+            "Ночью до минус двух, днём ясно",
+        ]
+    };
+    let last = |c: &Client, chat| c.messages(chat, 1).unwrap().pop();
+    let mut running = Vec::new();
+    let mut meet = |who: &str| {
+        let friend = lab.person(who);
+        running.push(lab.run(&friend));
+        let (id, link) = client.invite(who).unwrap();
+        let at = friend.join(&link, name).unwrap();
+        until("contact added", || {
+            client.contacts().unwrap().iter().any(|c| c.id == id && c.confirmed).then_some(())
+        });
+        (friend, id, at)
+    };
+    let (friend, chat, me) = meet(boris);
+    let (other, _, me_too) = meet(vera);
+    let read = |chat: u32, text: &str| {
+        until(text, || last(&client, chat).filter(|m| m.body == Body::Text(text.into())));
+    };
+
+    let feed = other.create_channel(weather).unwrap();
+    other.send_text(feed, clear).unwrap();
+    let news = client.follow_channel(&other.channels().unwrap()[0].link).unwrap();
+    read(news, clear);
+    let group = client.create_group(hiking, name).unwrap();
+    client.invite_to_group(group, chat).unwrap();
+    let called = |g: &msgr_core::groups::GroupView| g.standing == Standing::Invited;
+    let theirs = until("the call", || friend.groups().unwrap().pop().filter(called)).id;
+    friend.join_group(theirs, boris).unwrap();
+    let joined = |g: &msgr_core::groups::GroupView| g.standing == Standing::Member;
+    until("two in the group", || friend.groups().unwrap().pop().filter(joined));
+    friend.send_text(theirs, tent).unwrap();
+    read(group, tent);
+    other.send_text(me_too, six).unwrap();
+
+    app.select(Some(chat));
+    client.send_text(chat, there).unwrap();
+    until("read", || last(&friend, me).filter(|m| m.body == Body::Text(there.into())));
+    friend.send_text(me, sunset).unwrap();
+    read(chat, sunset);
+    let (jpeg, kind) = msgr_core::media::prepare_photo(&evening()).unwrap();
+    friend.send_media(me, jpeg, kind).unwrap();
+    until("photo", || {
+        last(&client, chat).filter(|m| matches!(m.body, Body::Media { ready: true, .. }))
+    });
+    let sway = |i: usize| ((i as f32 * 0.06).sin() * ((i / 1600 * 7) % 11) as f32 * 1400.0) as i16;
+    let (voice, kind) = encode_voice(&(0..112_000).map(sway).collect::<Vec<_>>()).unwrap();
+    friend.send_media(me, voice, kind).unwrap();
+    let voice =
+        |m: Message| matches!(m.body, Body::Media { ready: true, kind: Kind::Voice { .. }, .. });
+    until("voice", || last(&client, chat).filter(|m| voice(m.clone())));
+    client.send_text(chat, tomorrow).unwrap();
+    until("read", || last(&friend, me).filter(|m| m.body == Body::Text(tomorrow.into())));
+    app.see(tr("delivered"));
+    app.shot(if english { "window" } else { "window.ru" });
+    app.window.close();
+    running.iter().for_each(JoinHandle::abort);
+}
+
+/// A sun over the sea, as a file.
+fn evening() -> Vec<u8> {
+    let mix = |a: [f32; 3], b: [f32; 3], t: f32| {
+        image::Rgb([0, 1, 2].map(|i| (a[i] + (b[i] - a[i]) * t) as u8))
+    };
+    let (dark, warm, light) = ([59.0, 42.0, 94.0], [240.0, 138.0, 75.0], [255.0, 208.0, 138.0]);
+    let picture = image::RgbImage::from_fn(1200, 520, |x, y| {
+        let (x, y) = (x as f32 / 1200.0, y as f32 / 520.0);
+        let hill = 0.62 - 0.16 * (1.0 - ((x - 0.16) / 0.24).powi(2));
+        if y > 0.62 {
+            mix([196.0, 97.0, 63.0], [29.0, 27.0, 58.0], (y - 0.62) / 0.38)
+        } else if y > hill {
+            image::Rgb([38, 28, 58])
+        } else if (2.3 * (x - 0.64)).hypot(y - 0.53) < 0.085 {
+            image::Rgb([255, 241, 201])
+        } else if y < 0.42 {
+            mix(dark, warm, y / 0.42)
+        } else {
+            mix(warm, light, (y - 0.42) / 0.2)
+        }
+    });
+    let mut out = std::io::Cursor::new(Vec::new());
+    picture.write_to(&mut out, image::ImageFormat::Png).unwrap();
+    out.into_inner()
+}
+
+/// Stories both ways, who is shown them, what people say about themselves, and not a word of a hidden chat.
+#[test]
+#[ignore = "run by stories_on_x11_in_russian"]
+fn tales() {
+    let lab = Lab::new();
+    gtk::init().unwrap();
+    adw::init().unwrap();
+    let program = application(Config { single: true, ..lab.config("none.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    let app = App::open(&program, lab.config("a.db"));
+    app.begin();
+    let client = app.client().unwrap();
+    let picture =
+        image::RgbImage::from_fn(600, 800, |x, y| image::Rgb([(x / 3) as u8, (y / 4) as u8, 120]));
+    let path = lab.dir.join("photo.png");
+    picture.save(&path).unwrap();
+    let photo = gio::File::for_path(&path);
+    // Nobody is there to be shown anything.
+    app.publish_photo(&photo);
+    app.see(tr::error(ClientError::NoReaders));
+
+    let friend = lab.person("b.db");
+    let running = lab.run(&friend);
+    let (_, link) = client.invite("Борис").unwrap();
+    let at_b = friend.join(&link, "Анна").unwrap();
+    until("contacts added", || client.contacts().unwrap()[0].confirmed.then_some(()));
+    assert!(app.find::<gtk::Button>("ring-1").is_none());
+
+    // Ours: who has seen it and when, and what they say about it, with a picture from our own copy.
+    app.action("win.stories");
+    app.see("Увидят контактов: 1.");
+    app.publish_photo(&photo);
+    app.see("Контакты будут видеть её 24 часа");
+    let id = until("the friend has the history", || friend.stories().unwrap().pop()).id;
+    app.see("Посмотрели 0 из 1");
+    friend.open_story(at_b, &id).unwrap();
+    let blob = until("history loaded", || match friend.stories().unwrap()[0].state {
+        msgr_core::stories::Loaded::Ready(blob) => Some(blob),
+        _ => None,
+    });
+    assert_eq!(friend.media(blob).unwrap().unwrap()[..2], [0xff, 0xd8]);
+    friend.watch_story(at_b, &id).unwrap();
+    app.see("Посмотрели 1 из 1");
+    app.shot("40-stories");
+    // All who have seen it stand on a page of their own, with a search. The one chosen is written to.
+    app.select(None);
+    let mine = client.my_stories().unwrap()[0].seq;
+    app.get::<gtk::Widget>(&format!("my-story-{mine}")).activate();
+    app.fill("viewers-find", "вера");
+    app.see("Ничего не нашлось");
+    app.gone("viewer-1");
+    app.fill("viewers-find", " бор");
+    let row = app.get::<gtk::Widget>("viewer-1");
+    app.shot("40-viewers");
+    row.activate();
+    until("chat", || (app.current.get() == Some(1)).then_some(()));
+    until("dialogs closed", || app.window.visible_dialog().is_none().then_some(()));
+    friend.answer_story(at_b, &id, "🔥", true).unwrap();
+    app.see("Реакция на вашу историю");
+    let seq = client.messages(1, 1).unwrap()[0].seq;
+    until("preview", || {
+        let line: gtk::Box = app.find(&format!("about-story-{seq}"))?;
+        line.first_child()?.is::<adw::Clamp>().then_some(())
+    });
+    friend.answer_story(at_b, &id, "Где это?", false).unwrap();
+    app.see("Ответ на вашу историю");
+    app.shot("41-answers");
+
+    // Theirs: a ring at the name, loaded only when opened, an answer goes to the chat.
+    let publish = |data: &[u8], kind| {
+        let blob = friend.new_file().unwrap();
+        friend.write_file(blob, 0, data).unwrap();
+        friend.publish_story(&Attached { kind, blob, name: String::new(), once: false }).unwrap();
+        friend.my_stories().unwrap().last().unwrap().seq
+    };
+    let (jpeg, kind) = msgr_core::media::prepare_photo(&std::fs::read(&path).unwrap()).unwrap();
+    let first = publish(&jpeg, kind);
+    assert!(app.get::<gtk::Button>("ring-1").has_css_class("new"));
+    app.pause(300);
+    assert_eq!(client.stories().unwrap()[0].state, msgr_core::stories::Loaded::No);
+    app.click("ring-1");
+    app.get::<gtk::Picture>("story-photo");
+    app.shot("42-story");
+    if app.window.is_active() {
+        until("the friend knows", || friend.my_stories().unwrap()[0].seen.first().copied());
+    } else {
+        // Nobody is in front of the screen.
+        assert!(!client.stories().unwrap()[0].seen);
+        client.watch_story(1, &client.stories().unwrap()[0].id).unwrap();
+    }
+    app.click("smile-👍");
+    app.fill("story-text", "Красиво");
+    app.click("story-send");
+    let told = |text: &str| {
+        until(text, || {
+            let all = friend.messages(at_b, 9).unwrap().into_iter();
+            let mut told = all.filter(|m| m.story.is_some() && !m.outgoing);
+            told.find(|m| m.body == Body::Text(text.into()))
+        })
+    };
+    assert!(told("👍").story.unwrap().reaction && !told("Красиво").story.unwrap().reaction);
+    assert_eq!(app.get::<gtk::Entry>("story-text").text(), "");
+    assert!(!app.get::<gtk::Button>("story-next").is_sensitive());
+    // There is no player here: a video is saved, and that is the viewing.
+    let video = publish(&[7; 300_000], Kind::Video { width: 480, height: 640, ms: 5000 });
+    until("second one", || app.get::<gtk::Button>("story-next").is_sensitive().then_some(()));
+    // What is being written belongs to its story.
+    app.fill("story-text", "О первой");
+    app.click("story-next");
+    assert_eq!(app.get::<gtk::Entry>("story-text").text(), "");
+    app.click("story-back");
+    assert_eq!(app.get::<gtk::Entry>("story-text").text(), "О первой");
+    app.click("story-next");
+    app.see("Видео: эта программа не умеет его показать");
+    app.get::<gtk::Button>("story-save");
+    let theirs = client.stories().unwrap().remove(1);
+    let msgr_core::stories::Loaded::Ready(blob) = theirs.state else { panic!("not loaded") };
+    let saved = lab.dir.join("saved");
+    app.save_story(&gio::File::for_path(&saved), blob, (1, theirs.id));
+    app.see("Сохранено. Этот файл уже не зашифрован");
+    assert_eq!(std::fs::read(&saved).unwrap(), [7; 300_000]);
+    assert!(client.stories().unwrap()[1].seen);
+    // The author takes back the one on the screen: what is being written was not about another one.
+    friend.drop_story(video).unwrap();
+    app.gone("story-text");
+    app.see("Этой истории больше нет");
+    until("everything viewed", || {
+        (!app.find::<gtk::Button>("ring-1")?.has_css_class("new")).then_some(())
+    });
+
+    // Who is shown: everybody but, only those, and by lists.
+    let (waits, _) = client.invite("Ещё не ответил").unwrap();
+    client.set_audience(true, &[waits], &[]).unwrap();
+    app.action("win.stories");
+    app.click("story-audience");
+    app.get::<adw::SwitchRow>("audience-1").set_active(true);
+    app.see("опубликованную сейчас, увидят: 0");
+    // Marked in the console, they stay so whatever else is changed here.
+    assert_eq!(client.audience().unwrap().people, [1, waits]);
+    client.remove_contact(waits).unwrap();
+    app.click("list-new");
+    app.click("list-save");
+    app.see("Введите имя");
+    app.fill("list-name", "Свои <b>");
+    app.get::<adw::SwitchRow>("member-1").set_active(true);
+    app.click("list-save");
+    let list = until("list", || client.lists().unwrap().pop());
+    assert_eq!((list.name.as_str(), &list.people[..]), ("Свои <b>", &[1][..]));
+    let titled = |name: &str| {
+        until("name in the viewer list", || {
+            (app.get::<adw::SwitchRow>("audience-1").title() == name).then_some(())
+        });
+    };
+    client.rename(1, "Борис Борисович").unwrap();
+    titled("Борис Борисович");
+    client.rename(1, "Борис").unwrap();
+    titled("Борис");
+    // Marked elsewhere, as when their other contact is deleted: the switch follows and saves nothing.
+    let before = client.audience().unwrap();
+    client.set_audience(before.all, &[], &before.lists).unwrap();
+    client.rename(1, "Борис").unwrap();
+    until("mark removed", || (!app.get::<adw::SwitchRow>("audience-1").is_active()).then_some(()));
+    assert!(client.audience().unwrap().people.is_empty());
+    client.set_audience(before.all, &[1], &before.lists).unwrap();
+    client.rename(1, "Борис").unwrap();
+    until("mark in place", || app.get::<adw::SwitchRow>("audience-1").is_active().then_some(()));
+    app.get::<adw::ComboRow>("audience-kind").set_selected(1);
+    app.see("опубликованную сейчас, увидят: 1");
+    app.get::<adw::SwitchRow>("audience-1").set_active(false);
+    app.see("опубликованную сейчас, увидят: 0");
+    app.get::<adw::SwitchRow>(&format!("audience-list-{}", list.id)).set_active(true);
+    app.see("опубликованную сейчас, увидят: 1");
+    app.shot("43-audience");
+    let now = client.audience().unwrap();
+    assert!(!now.all && now.people.is_empty() && now.lists == [list.id]);
+    app.click(&format!("list-{}", list.id));
+    app.click("list-drop");
+    app.see("опубликованную сейчас, увидят: 0");
+    assert!(client.lists().unwrap().is_empty());
+    client.set_audience(true, &[], &[]).unwrap();
+    app.see("опубликованную сейчас, увидят: 1");
+    while let Some(dialog) = app.window.visible_dialog() {
+        dialog.force_close();
+    }
+
+    // What we say about ourselves and what they say.
+    app.action("win.profile");
+    app.see("Фото нет");
+    app.set_face(Some(&photo));
+    app.see("Фото поставлено ");
+    app.fill("profile-about", "  Рисую\tмосты ");
+    app.see("Строка о себе: ");
+    app.get::<adw::EntryRow>("profile-about").emit_by_name::<()>("apply", &[]);
+    assert_eq!(app.get::<adw::EntryRow>("profile-about").text(), "Рисую мосты");
+    app.fill("profile-name", "Анна\tКонстантиновна");
+    app.see("Ваше имя: 16 из 16");
+    app.get::<adw::EntryRow>("profile-name").emit_by_name::<()>("apply", &[]);
+    assert_eq!(app.get::<adw::EntryRow>("profile-name").text(), "Анна Константино");
+    app.shot("44-profile");
+    until("the friend has the profile", || {
+        let of = friend.contacts().unwrap().remove(0);
+        let calls = of.calls.as_deref() == Some("Анна Константино");
+        (of.photo.is_some() && of.about == "Рисую мосты" && calls).then_some(())
+    });
+    app.click("profile-remove");
+    app.see("Фото нет");
+    until("photo removed", || friend.contacts().unwrap()[0].photo.is_none().then_some(()));
+    app.window.visible_dialog().unwrap().close();
+    friend.set_about("На связи <b>").unwrap();
+    friend.set_photo(Some(&std::fs::read(&path).unwrap())).unwrap();
+    app.action("win.person");
+    app.see("На связи <b>");
+    app.see("Фото поставлено ");
+    // A name of theirs is only told.
+    friend.set_name("Боб <i>").unwrap();
+    app.see("Называет себя «Боб <i>»");
+    app.see("Борис теперь называет себя «Боб <i>»");
+    app.shot("45-person");
+    client.rename(1, "Боб <i>").unwrap();
+    app.gone("person-calls");
+    client.rename(1, "Борис").unwrap();
+    app.click("person-stories");
+    app.get::<gtk::Picture>("story-photo");
+
+    // Hidden: neither the ring nor who has seen ours, until the password is named.
+    client.hide(1, "тихий омут").unwrap();
+    until("viewing closed", || app.find::<gtk::Entry>("story-text").is_none().then_some(()));
+    // The profile below it says no less about them.
+    until("profile closed", || app.window.visible_dialog().is_none().then_some(()));
+    app.select(None);
+    app.gone("ring-1");
+    app.action("win.stories");
+    app.see("Посмотрели 0 из 0");
+    app.see("Увидят контактов: 0.");
+    assert!(app.find::<gtk::Widget>("stories-of-1").is_none());
+    until("pictures of the hidden one erased", || (app.faces.borrow().len() == 1).then_some(()));
+    assert!(client.reveal("тихий омут").unwrap());
+    app.see("Посмотрели 1 из 1");
+    app.get::<gtk::Widget>("stories-of-1").activate();
+    app.get::<gtk::Picture>("story-photo");
+    app.veil();
+    app.gone("ring-1");
+    assert!(app.window.visible_dialog().is_none());
+
+    // Taken back: gone on both sides.
+    client.reveal("тихий омут").unwrap();
+    client.unhide(1).unwrap();
+    let seq = client.my_stories().unwrap()[0].seq;
+    app.action("win.stories");
+    app.click(&format!("unstory-{seq}"));
+    app.agree();
+    app.see("Пока ничего");
+    until("the friend does not have it either", || {
+        friend.stories().unwrap().is_empty().then_some(())
+    });
+    friend.drop_story(first).unwrap();
+    app.gone("ring-1");
+    app.window.visible_dialog().unwrap().force_close();
+    app.window.close();
+    forgotten(app, "stories");
+    running.abort();
+}
+
+/// From the greeting to the password: the terms are read on the way, and a way back loses nothing.
+fn first_start(app: &Rc<App>, dir: &Path) {
+    let theme = gtk::IconTheme::for_display(&WidgetExt::display(&app.window));
+    assert!(welcome::SIGNS.iter().all(|sign| theme.has_icon(sign)), "a picture is missing");
+    let part = |to: f64| {
+        let bar = app.get::<gtk::ProgressBar>("steps");
+        until("the way so far", || ((bar.fraction() - to).abs() < 0.01).then_some(()));
+    };
+    app.see(slogan());
+    part(0.2);
+    app.see("Beta");
+    app.pause(1200);
+    app.shot("1-hello");
+    assert!(app.find::<gtk::Button>("back").is_none());
+    app.click("hello-next");
+    part(0.4);
+    for (_, title, about) in facts() {
+        app.see(title);
+        app.see(about);
+    }
+    app.see(consent());
+    app.pause(1700);
+    app.shot("1-truth");
+    let (width, height) = app.window.default_size();
+    app.window.set_default_size(360, 640);
+    app.pause(300);
+    app.shot("1-truth-narrow");
+    app.window.set_default_size(width, height);
+    app.action("win.terms");
+    app.see(msgr_words::first::Paper::Terms.title());
+    app.shot("1-terms");
+    app.window.visible_dialog().unwrap().force_close();
+    app.click("truth-accept");
+    part(0.6);
+    app.fill("me-name", "Анна-Мария-Луиза-Шарлотта");
+    assert_eq!(app.get::<adw::EntryRow>("me-name").text(), "Анна-Мария-Луиза");
+    app.fill("me-name", "Анна");
+    app.fill("me-about", "Люблю тишину");
+    let file = dir.join("me.png");
+    std::fs::write(&file, b"not a picture").unwrap();
+    app.new_face(&gio::File::for_path(&file));
+    app.see(tr("Not recognized"));
+    assert!(app.find::<gtk::Button>("me-remove").is_none());
+    std::fs::write(&file, evening()).unwrap();
+    app.new_face(&gio::File::for_path(&file));
+    let about: adw::EntryRow = app.get("me-about");
+    about.emit_by_name::<()>("entry-activated", &[]);
+    assert_eq!(app.start.welcome.step(), welcome::PROFILE, "gone without the photo");
+    app.get::<gtk::Button>("me-remove");
+    app.window.set_default_size(360, 640);
+    app.pause(800);
+    app.shot("1-me-narrow");
+    app.window.set_default_size(width, height);
+    app.pause(300);
+    app.shot("1-me");
+    app.click("me-next");
+    part(0.8);
+    app.click("back");
+    part(0.6);
+    assert_eq!(app.get::<adw::EntryRow>("me-name").text(), "Анна");
+    app.click("me-next");
+    app.pause(500);
+    // The screen is locked on the way: what was typed goes, and the way begins again.
+    app.leave_start();
+    app.see(slogan());
+    assert!(app.start.language.is_visible());
+    app.click("hello-next");
+    app.click("truth-accept");
+    assert!(
+        app.get::<adw::EntryRow>("me-name").text().is_empty() && !app.start.language.is_visible()
+    );
+    // The same while the database is being made, and then that fails.
+    app.click("me-next");
+    app.fill("password", "верный пароль");
+    app.fill("again", "верный пароль");
+    let created = std::fs::create_dir_all(app.config.db.parent().unwrap());
+    created.and_then(|()| std::fs::write(&app.config.db, "taken")).unwrap();
+    // Without a turn of the loop between them: it may fail at once.
+    let submit: gtk::Button = app.get("submit");
+    submit.emit_clicked();
+    assert!(!submit.is_sensitive() && !app.start.welcome.back.is_sensitive());
+    app.leave_start();
+    app.see(slogan());
+    let said = app.said.borrow().as_ref().map(adw::Toast::timeout);
+    assert!(app.start.welcome.back.is_sensitive() && said == Some(0), "it says why");
+    std::fs::remove_file(&app.config.db).unwrap();
+    app.click("hello-next");
+    app.click("truth-accept");
+    app.fill("me-name", "Анна");
+    app.fill("me-about", "Люблю тишину");
+    app.new_face(&gio::File::for_path(&file));
+    app.get::<gtk::Button>("me-remove");
+    app.click("me-next");
+    app.pause(500);
+}
+
+fn emphasis_and_links(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    let entry: gtk::Entry = app.get("entry");
+    let style = |name: &str, from, to| {
+        entry.select_region(from, to);
+        entry.activate_action(&format!("style.{name}"), None).unwrap();
+    };
+    let bold = |start, end| Run { start, end, style: BOLD };
+    let written = || app.chat.emphasis.read(&entry).runs();
+    entry.set_text("Завтра в семь");
+    style("bold", 0, 6);
+    assert_eq!(written(), [bold(0, 12)]);
+    // Letters typed inside belong to the word, those at its edges do not, and what is deleted takes its style along.
+    let type_in = |text: &str, mut at: i32| entry.insert_text(text, &mut at);
+    type_in("и", 3);
+    type_in("!", 7);
+    type_in("Да, ", 0);
+    // What is drawn has to be what is sent.
+    let drawn = || {
+        let all = entry.attributes().unwrap().attributes();
+        all.iter().map(|a| (a.start_index(), a.end_index())).collect::<Vec<_>>()
+    };
+    assert_eq!((entry.text().as_str(), written()), ("Да, Завитра! в семь", vec![bold(6, 20)]));
+    assert_eq!(drawn(), [(6, 20)]);
+    entry.delete_text(7, 8);
+    assert_eq!((written(), drawn()), (vec![bold(6, 18)], vec![(6, 18)]));
+    entry.delete_text(0, 1);
+    assert_eq!(drawn(), [(4, 16)]);
+    type_in("Д", 0);
+    // All of it has the style already only the second time.
+    style("strike", 4, 13);
+    style("bold", 0, 6);
+    style("bold", 0, 6);
+    let kept = app.chat.emphasis.read(&entry);
+    let struck = Run { start: 6, end: 10, style: STRIKE };
+    let both = Run { start: 10, end: 18, style: BOLD | STRIKE };
+    let tail = Run { start: 18, end: 22, style: STRIKE };
+    assert_eq!(kept.runs(), [struck, both, tail]);
+    app.shot("24-emphasis");
+    // Another chat has its own draft, and this one comes back as it was.
+    app.select(None);
+    assert!(written().is_empty());
+    app.select(Some(1));
+    assert_eq!(app.chat.emphasis.read(&entry), kept);
+    app.click("send");
+    let text = |m: Message| if let Body::Text(t) = m.body { Some(t) } else { None };
+    let got = until("the words with their styles", || {
+        text(friend.messages(at_b, 1).unwrap().pop()?).filter(|t| *t == kept)
+    });
+    assert_eq!(got.runs(), kept.runs());
+    assert!(entry.text().is_empty() && client.draft(1).unwrap().text.is_empty());
+
+    // A link only asks, and what it asks about is the address, not what is written.
+    let channel = client.create_channel("Свой").unwrap();
+    let own = client.channels().unwrap().remove(0).link.to_string();
+    client.remove_channel(channel).unwrap();
+    friend.send_text(at_b, format!("<b>тут</b> https://пример.рф/ и {own}")).unwrap();
+    app.see("<b>тут</b> https://пример.рф/ и");
+    let seq = client.messages(1, 1).unwrap()[0].seq;
+    let press = |address: &str| {
+        let label: gtk::Label = app.get(&format!("text-{seq}"));
+        assert!(label.emit_by_name::<bool>("activate-link", &[&address]));
+    };
+    press("https://xn--e1afmkfd.xn--p1ai/");
+    app.see("Название сайта: пример.рф\n\nhttps://xn--e1afmkfd.xn--p1ai/");
+    app.shot("25-link");
+    let dialog = app.window.visible_dialog().unwrap().downcast::<adw::AlertDialog>().unwrap();
+    dialog.emit_by_name::<()>("response", &[&"copy"]);
+    dialog.force_close();
+    press(&own);
+    until("our own link", || (app.find::<gtk::Editable>("join-link")?.text() == own).then_some(()));
+    app.window.visible_dialog().unwrap().close();
+    // The question about a link goes with its letter.
+    press("https://xn--e1afmkfd.xn--p1ai/");
+    app.see("Название сайта: пример.рф");
+    client.remove_message(1, seq).unwrap();
+    until("the question is closed", || app.window.visible_dialog().is_none().then_some(()));
+}
+
+/// The letter shows only the smile, and only under the mouse. The rest is in its menu; two clicks or a pull answer it.
+fn letters_and_the_mouse(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    friend.send_text(at_b, "Первое слово и ещё несколько").unwrap();
+    app.see("Первое слово и ещё несколько");
+    let seq = client.messages(1, 1).unwrap()[0].seq;
+    app.jump(seq);
+    app.pause(2500);
+    let (letter, words) = (format!("letter-{seq}"), format!("text-{seq}"));
+    let bubble = || app.get::<gtk::Widget>(&letter);
+    let answered = || {
+        let quoted = app.quoted.take();
+        app.chat.show_quote("");
+        quoted == Some(seq)
+    };
+    // A widget counts from inside its padding.
+    let edge = (-6.0, -4.0);
+    let react = app.get::<gtk::Button>(&format!("react-{seq}"));
+    let seen = || react.state_flags().contains(gtk::StateFlags::PRELIGHT);
+    app.mouse(&app.chat.entry, (5.0, 5.0), "");
+    app.shot("33-letter");
+    assert!(!seen() && !bubble().state_flags().contains(gtk::StateFlags::PRELIGHT));
+    app.mouse(&bubble(), edge, "");
+    assert!(bubble().state_flags().contains(gtk::StateFlags::PRELIGHT));
+    app.shot("33-letter-hover");
+
+    // Over the words themselves, where GTK would select one.
+    app.mouse(&app.get::<gtk::Label>(&words), (20.0, 8.0), "click 1");
+    assert!(!answered());
+    app.pause(500);
+    app.mouse(&app.get::<gtk::Label>(&words), (20.0, 8.0), "click --repeat 2 --delay 60 1");
+    assert!(answered() && app.get::<gtk::Label>(&words).selection_bounds().is_none());
+    // What has been typed already is not selected: the next key would replace it.
+    app.chat.entry.set_text("начатое");
+    app.pause(500);
+    let label = app.get::<gtk::Label>(&words);
+    app.mouse(&label, (20.0, 8.0), "click --repeat 2 --delay 60 1 sleep 0.1 key a");
+    assert!(answered());
+    until("typed on", || (app.chat.entry.text().chars().count() == 8).then_some(()));
+    app.chat.entry.set_text("");
+    assert!(app.chat.entry.has_focus() || app.chat.entry.focus_child().is_some());
+    app.pause(500);
+
+    // By the edge of the letter: a short way is nothing, a long one is a reply. The words are selected as before.
+    let pull = |way: i32| {
+        let part = way / 4;
+        let step = format!("mousemove_relative --sync -- {part} 0 sleep 0.05 ");
+        format!("mousedown 1 sleep 0.05 {}", step.repeat(4))
+    };
+    app.mouse(&bubble(), edge, &(pull(32) + "mouseup 1"));
+    assert!(!answered());
+    app.mouse(&bubble(), edge, &pull(80));
+    assert!(bubble().has_css_class("pulled-right"));
+    app.shot("33-letter-pulled");
+    app.mouse(&bubble(), (edge.0 + 80.0, edge.1), "mouseup 1");
+    assert!(answered() && !bubble().has_css_class("pulled-right"));
+    // Again if the chat was drawn anew under the mouse.
+    let (from, to) = until("the words are selected", || {
+        app.mouse(&app.get::<gtk::Label>(&words), (4.0, 8.0), &(pull(80) + "mouseup 1"));
+        app.get::<gtk::Label>(&words).selection_bounds()
+    });
+    assert!(!answered());
+    let chosen = "Первое слово и ещё несколько".chars().skip(from as usize);
+    let chosen = chosen.take((to - from) as usize).collect::<String>();
+
+    let copied = || {
+        let got = Rc::new(RefCell::new(None));
+        let put = got.clone();
+        app.window.clipboard().read_text_async(gio::Cancellable::NONE, move |text| {
+            put.replace(text.ok().flatten());
+        });
+        until("the clipboard", || got.take()).to_string()
+    };
+    app.menu_by(|| app.get::<gtk::Label>(&words), (20.0, 8.0), "click 3");
+    app.shot("33-letter-menu");
+    app.pick_in_menu("copy");
+    assert_eq!(copied(), chosen);
+    app.get::<gtk::Label>(&words).select_region(0, 0);
+    app.letter(seq, "copy");
+    assert_eq!(copied(), "Первое слово и ещё несколько");
+    // The list is drawn anew under an open menu, and the menu still knows its letter.
+    app.menu_by(bubble, edge, "click 3");
+    app.show_messages();
+    // Even if newer ones have pushed it off the list.
+    app.chat.letters.take();
+    app.pick_in_menu("reply");
+    assert!(answered());
+    app.show_messages();
+    assert!(app.chat.menu.activate_action("letter.save", None).is_err(), "nothing to save");
+    // With the keyboard alone, and the list is drawn anew in between.
+    bubble().grab_focus();
+    app.show_messages();
+    let focus = gtk::prelude::GtkWindowExt::focus(&app.window).unwrap();
+    assert_eq!(crate::letter::letter_of(&focus).unwrap().widget_name(), letter);
+    app.menu_by(|| app.chat.entry.clone(), (5.0, 5.0), "key Menu");
+    app.pick_in_menu("erase");
+    app.see("Сотрётся только на этом устройстве");
+    // Deleted while its menu is open: nothing to answer any more.
+    app.window.visible_dialog().unwrap().force_close();
+    app.letter_menu(&bubble(), None, false);
+    app.menu_is_open();
+    client.remove_message(1, seq).unwrap();
+    app.gone(&letter);
+    app.pick_in_menu("reply");
+    assert!(!answered());
+}
+
+#[test]
+#[ignore = "started by desk_on_x11_in_russian"]
+fn desk() {
+    let lab = Lab::new();
+    gtk::init().unwrap();
+    adw::init().unwrap();
+    let (_bus, shown) = desktop();
+    let program = application(Config { single: true, ..lab.config("none.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    let app = App::open(&program, lab.config("a.db"));
+    app.begin();
+    let client = app.client().unwrap();
+    let words = client.words("верный пароль").unwrap();
+
+    // An invitation taken from our screen verifies both.
+    app.action("win.invite");
+    app.fill("invite-name", "Борис");
+    app.click("invite-create");
+    let link = app.get::<gtk::Label>("invite-link").label().to_string();
+    let picture = app.get::<gtk::Picture>("invite-qr").paintable().unwrap();
+    let picture = picture.downcast::<gdk::Texture>().unwrap().save_to_png_bytes();
+    let live = qr::from_picture(&picture).unwrap().unwrap();
+    assert!(live.starts_with(&link) && live.len() > link.len());
+    app.window.visible_dialog().unwrap().close();
+    let friend = lab.person("b.db");
+    let running = lab.run(&friend);
+    let at_b = friend.meet(&live, "Анна").unwrap();
+    app.see("Код сверен");
+    assert!(friend.contacts().unwrap()[0].verified);
+    app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+
+    // The security code from the other screen: the right one matches, a foreign one removes the mark.
+    app.action("win.code");
+    app.shot("21-code");
+    let mark: adw::SwitchRow = app.get("code-verified");
+    assert!(
+        app.find::<gtk::Picture>("code-qr").is_none_or(|p| !p.is_mapped()),
+        "nothing left to verify"
+    );
+    mark.set_active(false);
+    let theirs = friend.safety_mark(at_b).unwrap().unwrap();
+    let picture = app.get::<gtk::Picture>("code-qr").paintable().unwrap();
+    let picture = picture.downcast::<gdk::Texture>().unwrap().save_to_png_bytes();
+    assert_eq!(qr::from_picture(&picture).unwrap().as_ref(), Some(&theirs));
+    let last = if theirs.ends_with('0') { "1" } else { "0" };
+    assert!(app.compare(1, &format!("{}{last}", &theirs[..theirs.len() - 1]), &mark));
+    app.see("Код НЕ совпал");
+    assert!(!client.contacts().unwrap()[0].verified);
+    assert!(app.compare(1, &theirs, &mark));
+    app.see("Код совпал: контакт проверен");
+    assert!(client.contacts().unwrap()[0].verified && mark.is_active());
+    app.window.visible_dialog().unwrap().close();
+
+    // A reply with a quote both ways; a tap on the quote leads to the message, even the oldest one.
+    friend.send_text(at_b, "Где <b>встретимся</b>?").unwrap();
+    app.see("Где <b>встретимся</b>?");
+    let asked = client.messages(1, 1).unwrap()[0].seq;
+    app.letter(asked, "reply");
+    app.get::<gtk::Box>("quote");
+    app.click("unquote");
+    app.gone("quote");
+    app.letter(asked, "reply");
+    let offered = |name: &str| app.find::<gtk::Widget>(name).is_some();
+    let offers = || ["attach", "record", "send"].map(offered);
+    assert_eq!(offers(), [true, true, false]);
+    app.fill("entry", "  ");
+    pump();
+    assert_eq!(offers(), [true, true, false], "there is nothing to send yet");
+    app.fill("entry", "У моста");
+    pump();
+    assert_eq!(offers(), [false, false, true]);
+    app.shot("22-reply");
+    app.click("send");
+    app.gone("quote");
+    assert_eq!(offers(), [true, true, false]);
+    let answer =
+        until("the friend has the answer", || friend.messages(at_b, 9).unwrap().pop()?.quote);
+    assert!(answer.outgoing && answer.body == Body::Text("Где <b>встретимся</b>?".into()));
+    let ours = client.messages(1, 1).unwrap()[0].seq;
+    for i in 0..40 {
+        friend.send_text(at_b, format!("письмо {i}")).unwrap();
+    }
+    app.see("письмо 39");
+    app.chat.shown.set(5);
+    app.show_messages();
+    app.pause(200);
+    // A few more if the last letters to be written were not the last to come.
+    assert!((5..=10).contains(&app.letters().len()));
+    app.jump(ours);
+    app.see("Борис: Где <b>встретимся</b>?");
+    let aimed = until("the letter is in sight", || {
+        app.letters().into_iter().find(|w| w.has_css_class("aimed"))
+    });
+    assert_eq!(aimed.widget_name(), format!("letter-{ours}"));
+    until("scrolled", || {
+        let view = app.chat.scroll.upcast_ref::<gtk::Widget>();
+        let at = aimed.compute_bounds(view)?;
+        (at.y() >= -1.0 && at.y() + at.height() <= view.height() as f32 + 1.0).then_some(())
+    });
+    app.shot("23-quote");
+    letters_and_the_mouse(&app, &friend, at_b);
+    app.jump(ours);
+    // A new name of theirs stands in the quote at once.
+    client.rename(1, "Боря").unwrap();
+    app.see("Боря: Где <b>встретимся</b>?");
+    client.rename(1, "Борис").unwrap();
+    app.see("Борис: Где <b>встретимся</b>?");
+    app.click(&format!("quoted-{ours}"));
+    emphasis_and_links(&app, &friend, at_b);
+
+    // The search: in a chat and in all at once, a result opens the message.
+    app.action("win.find-here");
+    app.fill("find-words", "МОСТА");
+    app.found(1);
+    app.fill("find-words", "нет такого");
+    app.see("Ничего не нашлось");
+    app.found(0);
+    app.window.visible_dialog().unwrap().close();
+    app.gone("find-words");
+    app.select(None);
+    app.click("find");
+    app.fill("find-words", "письмо 1");
+    app.found(11);
+    app.fill("find-words", "борис");
+    app.found(1);
+    // What was found says what was typed: it goes together with the word, though nothing was hidden.
+    app.veil();
+    assert!(app.get::<gtk::ListBox>("found").row_at_index(0).is_none());
+    app.fill("find-words", "письмо 17");
+    app.found(1);
+    app.see("письмо 17");
+    app.shot("24-search");
+    let row = app.get::<gtk::ListBox>("found").row_at_index(0).unwrap();
+    row.emit_activate();
+    until("the found one is opened", || {
+        app.letters().into_iter().find(|w| w.has_css_class("aimed"))
+    });
+    assert_eq!(app.current.get(), Some(1));
+
+    // Notifications: without a name and text by default, then as the person decides.
+    if !app.window.is_active() {
+        app.change_settings(|s| s.notify = 1);
+        for (kind, want) in [
+            (1, ("Pwnger", "Новое сообщение")),
+            (2, ("Борис", "Новое сообщение")),
+            (3, ("Борис", "вид 3 ‹b>")),
+        ] {
+            shown.borrow_mut().clear();
+            app.change_settings(|s| s.notify = kind);
+            friend.send_text(at_b, format!("вид {kind} <b>")).unwrap();
+            let (title, body) = until("notification", || shown.borrow().last().cloned());
+            assert_eq!((title.as_str(), body.as_str()), want);
+        }
+        shown.borrow_mut().clear();
+        app.change_settings(|s| s.notify = 0);
+        friend.send_text(at_b, "тихо").unwrap();
+        app.see("тихо");
+        app.pause(200);
+        assert!(shown.borrow().is_empty());
+        app.change_settings(|s| s.notify = 3);
+    }
+
+    // Pin and hide: until the password is typed into the search the chat is nowhere, yet messages come.
+    let group = client.create_group("Поход", "Аня").unwrap();
+    app.action("win.pin");
+    until("pinned", || client.contacts().unwrap()[0].pinned.then_some(()));
+    app.action("win.hide");
+    app.fill("hide-password", "мало");
+    app.click("hide-ok");
+    app.see("Наименьшая длина пароля");
+    app.fill("hide-password", "тихий омут");
+    app.shot("25-hide");
+    app.fill("entry", "недописанное");
+    app.click("hide-ok");
+    app.gone("contact-1");
+    app.see("Чат скрыт");
+    app.see("Выберите контакт");
+    shown.borrow_mut().clear();
+    friend.send_text(at_b, "тайное письмо").unwrap();
+    until("arrived", || {
+        friend.messages(at_b, 1).unwrap()[0].status.eq(&MessageStatus::Delivered).then_some(())
+    });
+    app.pause(200);
+    assert!(shown.borrow().is_empty(), "the notification gave away a hidden chat");
+    let reveal = || {
+        app.click("find");
+        app.fill("find-words", "тайное");
+        app.see("Ничего не нашлось");
+        app.fill("find-words", "тихий омут");
+        app.gone("find-words");
+        app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+        app.see("тайное письмо");
+    };
+    reveal();
+    let draft = client.draft(1).unwrap().text;
+    assert_eq!(draft, "недописанное");
+    app.fill("entry", "");
+    app.shot("26-revealed");
+    app.click("find");
+    app.choosing.set(Some(crate::guard::uptime()));
+    app.veil();
+    assert!(app.current.get().is_some(), "choosing a file does not hide the hidden");
+    app.choosing.set(None);
+    app.veil();
+    app.gone("contact-1");
+    assert!(app.current.get().is_none() && app.window.visible_dialog().is_none());
+    // Typed, and the window went aside before the search began.
+    app.click("find");
+    app.fill("find-words", "тихий омут");
+    app.veil();
+    assert_eq!(app.get::<gtk::SearchEntry>("find-words").text(), "");
+    app.pause(1500);
+    assert!(app.find::<gtk::ListBoxRow>("contact-1").is_none());
+    app.window.visible_dialog().unwrap().force_close();
+    app.gone("find-words");
+    reveal();
+    app.action("win.hide");
+    until("no longer hidden", || (!client.contacts().unwrap()[0].hidden).then_some(()));
+    app.veil();
+    app.get::<gtk::ListBoxRow>("contact-1");
+    app.select(Some(group));
+    app.action("win.hide");
+    app.fill("hide-password", "забытый пароль");
+    app.click("hide-ok");
+    app.gone(&format!("contact-{group}"));
+    app.action("win.settings");
+    app.click("drop-hidden");
+    app.agree();
+    app.see("Скрытые чаты удалены");
+    app.window.visible_dialog().unwrap().close();
+    assert!(!client.reveal("забытый пароль").unwrap());
+
+    // Attachments: the progress of the download, the blur until a tap, saving as an ordinary file.
+    app.select(Some(1));
+    app.change_settings(|s| s.blur = true);
+    let picture = image::RgbImage::from_fn(900, 600, |x, y| {
+        image::Rgb([(x * 7) as u8, (y * 5) as u8, (x * y) as u8])
+    });
+    let mut raw = std::io::Cursor::new(Vec::new());
+    picture.write_to(&mut raw, image::ImageFormat::Png).unwrap();
+    let (photo, kind) = msgr_core::media::prepare_photo(raw.get_ref()).unwrap();
+    friend.send_media(at_b, photo.clone(), kind).unwrap();
+    let blob = until("photo", || match client.messages(1, 1).unwrap().pop()?.body {
+        Body::Media { blob, ready: true, .. } => Some(blob),
+        _ => None,
+    });
+    app.get::<gtk::Button>(&format!("open-{blob}"));
+    app.shot("27-blurred");
+    app.click(&format!("open-{blob}"));
+    app.gone(&format!("open-{blob}"));
+    let saved = lab.dir.join("saved");
+    app.save_file(&gio::File::for_path(&saved), blob, kind);
+    app.see("Сохранено. Этот файл уже не зашифрован");
+    assert_eq!(std::fs::read(&saved).unwrap(), photo);
+    app.save_file(&gio::File::for_path(lab.dir.join("нет/такой")), blob, kind);
+    app.see(tr::error(ClientError::Db(DbError::Io)));
+    let (voice, kind) = encode_voice(&vec![5000; 16_000]).unwrap();
+    friend.send_media(at_b, voice, kind).unwrap();
+    let blob = until("voice", || match client.messages(1, 1).unwrap().pop()?.body {
+        Body::Media { blob, ready: true, kind: Kind::Voice { .. }, .. } => Some(blob),
+        _ => None,
+    });
+    app.save_file(&gio::File::for_path(&saved), blob, kind);
+    until("sound in the file", || {
+        let file = std::fs::read(&saved).ok()?;
+        (file.starts_with(b"RIFF") && file.len() > 32_000).then_some(())
+    });
+    let coming = Message { progress: Some((1, 4)), ..client.messages(1, 1).unwrap().remove(0) };
+    let mut coming = Message { status: MessageStatus::Received, ..coming };
+    let Body::Media { ready, .. } = &mut coming.body else { panic!("not an attachment") };
+    *ready = false;
+    app.chat.list.append(&app.bubble(&coming, ""));
+    assert_eq!(app.get::<gtk::ProgressBar>("progress").fraction(), 0.25);
+
+    // Any file as it is; a one-time letter is shown once; a place opens on a site; a letter is deleted.
+    let last = |c: &Client, id: u32| c.messages(id, 1).unwrap().pop().unwrap();
+    let report = lab.dir.join("отчёт.pdf");
+    std::fs::write(&report, [7; 300_000]).unwrap();
+    app.send_dropped(&gio::File::for_path(&report), (app.current.get(), app.quoted.get()));
+    // It goes where it was dropped.
+    app.select(None);
+    until("the friend has the file", || match last(&friend, at_b).body {
+        Body::Media { kind: Kind::File, blob, name, ready: true, .. } if name == "отчёт.pdf" => {
+            (friend.media(blob).unwrap()? == [7; 300_000]).then_some(())
+        }
+        _ => None,
+    });
+    app.select(Some(1));
+    app.see("отчёт.pdf, 0.3 МБ");
+    let big = lab.dir.join("big.bin");
+    std::fs::File::create(&big).unwrap().set_len(70 << 20).unwrap();
+    app.send_any(&gio::File::for_path(&big), 1, None);
+    app.see("а в этом чате советуем до 66.0 МБ");
+    app.shot("30-heavy");
+    app.window.visible_dialog().unwrap().close();
+    friend.send_path(at_b, None, &report).unwrap();
+    let seq = until("file", || Some(last(&client, 1)).filter(|m| !m.outgoing)).seq;
+    until("the whole letter", || match last(&client, 1).body {
+        Body::Media { ready: true, .. } => Some(()),
+        _ => None,
+    });
+    // It was being answered: the quote goes with it, what was typed stays.
+    app.letter(seq, "reply");
+    app.fill("entry", "ответ");
+    app.letter(seq, "erase");
+    app.see("Сотрётся только на этом устройстве");
+    app.agree();
+    app.gone(&format!("letter-{seq}"));
+    app.see("Сообщения, на которое вы отвечали, больше нет");
+    app.gone("quote");
+    assert_eq!(app.get::<gtk::Entry>("entry").text(), "ответ");
+    app.fill("entry", "");
+    // Whatever is in a channel stays there for its readers, so nothing in it can be for one viewing.
+    let once = || app.window.lookup_action("photo-once").unwrap().is_enabled();
+    assert!(once());
+    let feed = client.create_channel("Вести").unwrap();
+    app.select(Some(feed));
+    assert!(!once());
+    app.select(Some(1));
+    assert!(once());
+
+    app.send_photo(
+        &gio::File::for_path({
+            let path = lab.dir.join("photo.png");
+            std::fs::write(&path, raw.get_ref()).unwrap();
+            path
+        }),
+        true,
+        1,
+        None,
+    );
+    app.see("Фото · на один просмотр");
+    let seq = until("the friend has the view-once one", || match last(&friend, at_b) {
+        Message { body: Body::Media { ready: true, once: true, .. }, seq, .. } => Some(seq),
+        _ => None,
+    });
+    friend.drop_file(friend.open_once(at_b, seq).unwrap()).unwrap();
+    let (jpeg, kind) = msgr_core::media::prepare_photo(raw.get_ref()).unwrap();
+    friend.answer_media(at_b, None, jpeg, kind, true).unwrap();
+    let mine = |client: &Client| match last(client, 1) {
+        Message {
+            outgoing: false, body: Body::Media { ready: true, once: true, .. }, seq, ..
+        } => Some(seq),
+        _ => None,
+    };
+    let seq = until("view-once", || mine(&client));
+    // An invitation waits for the one who comes back, a photo does not, whatever lies over or under them.
+    app.ask_join("", Some(seq));
+    app.sure("?", "", "!", |_, _| {});
+    app.aside();
+    app.window.visible_dialog().unwrap().force_close();
+    assert_eq!(app.window.visible_dialog().unwrap().widget_name(), "join");
+    app.close_once();
+    assert!(app.window.visible_dialog().is_none());
+    app.ask_join("", None);
+    app.click(&format!("once-{seq}"));
+    app.see("исчезнет навсегда");
+    app.shot("31-once");
+    // Hidden from captures even by those who have switched that off.
+    let hide = |on: bool| {
+        app.settings.borrow_mut().concealed = on;
+        app.conceal();
+        CONCEALED.load(Ordering::Relaxed)
+    };
+    assert!(hide(false));
+    // Even under another dialog.
+    app.sure("?", "", "!", |_, _| {});
+    assert!(hide(false) && app.window.visible_dialog().unwrap().widget_name() != "once");
+    app.window.visible_dialog().unwrap().force_close();
+    assert!(client.open_once(1, seq).is_err(), "the file is still on disk");
+    app.aside();
+    assert!(!hide(false) && hide(true));
+    app.window.visible_dialog().filter(|d| d.widget_name() == "join").unwrap().force_close();
+    app.see("Фото · уже удалено");
+    let (jpeg, kind) = msgr_core::media::prepare_photo(raw.get_ref()).unwrap();
+    friend.answer_media(at_b, None, jpeg, kind, true).unwrap();
+    let seq = until("another view-once one", || mine(&client).filter(|new| *new != seq));
+    app.click(&format!("once-{seq}"));
+    // Minimised while it was being opened: either its turn had not come and it is still there, or it is gone.
+    app.close_once();
+    if let Ok(blob) = client.open_once(1, seq) {
+        client.drop_file(blob).unwrap();
+    }
+    app.gone(&format!("once-{seq}"));
+    assert!(app.window.visible_dialog().is_none(), "waits for the one who comes back");
+    // The database is busy; the person leaves, comes back and opens the same letter: the first opening ends in
+    // nothing and must not take the second one with it.
+    let (jpeg, kind) = msgr_core::media::prepare_photo(raw.get_ref()).unwrap();
+    friend.answer_media(at_b, None, jpeg, kind, true).unwrap();
+    let seq = until("a third view-once one", || mine(&client).filter(|new| *new != seq));
+    // Shown and marked as read: from here on the window itself has nothing to write.
+    app.get::<gtk::Button>(&format!("once-{seq}"));
+    until("read", || client.contacts().unwrap().iter().all(|c| c.unread == 0).then_some(()));
+    let ((busy, is_busy), (free, is_free)) =
+        (std::sync::mpsc::channel(), std::sync::mpsc::channel());
+    let holder = std::thread::spawn({
+        let client = client.clone();
+        move || {
+            client.open_once_for(1, seq, || {
+                busy.send(()).unwrap();
+                // Not for ever: the window may be waiting for the database itself, to mark a letter as read.
+                is_free.recv_timeout(Duration::from_secs(5)).unwrap_or(false)
+            })
+        }
+    });
+    is_busy.recv().unwrap();
+    app.click(&format!("once-{seq}"));
+    app.close_once();
+    app.click(&format!("once-{seq}"));
+    let _ = free.send(false);
+    assert!(holder.join().unwrap().is_err());
+    app.see("исчезнет навсегда");
+    app.close_once();
+    let (voice, kind) = encode_voice(&vec![5000; 16_000]).unwrap();
+    friend.answer_media(at_b, None, voice, kind, true).unwrap();
+    let seq = until("view-once voice", || mine(&client).filter(|new| *new != seq));
+    // It would sound into our own recording, and there is no second time.
+    app.click("record");
+    app.click(&format!("once-{seq}"));
+    app.see(tr("Send or discard your recording first"));
+    assert!(!last(&client, 1).spent);
+    app.click("cancel");
+    app.click(&format!("once-{seq}"));
+    if crate::audio::Player::start().is_ok() {
+        app.see("Голос · уже удалено");
+    } else {
+        app.see(tr("Sound is unavailable"));
+        assert!(!last(&client, 1).spent, "spent and not heard");
+    }
+    friend.answer_media(at_b, None, vec![1; 90], Kind::Circle { ms: 900 }, true).unwrap();
+    app.see("Видеокружок · на один просмотр, эта программа пока не умеет его показать");
+
+    let spot = Spot { lat: 488_583_710, lon: 22_944_810, accuracy: 8 };
+    friend.send_spot(at_b, None, spot, false).unwrap();
+    let seq =
+        until("location", || Some(last(&client, 1)).filter(|m| matches!(m.body, Body::Spot(_))))
+            .seq;
+    app.click(&format!("place-{seq}"));
+    app.see("узнает это место");
+    app.shot("32-place");
+    app.window.visible_dialog().unwrap().close();
+    // Nothing of a letter outlives it, not even in a dialog.
+    app.click(&format!("place-{seq}"));
+    app.see("узнает это место");
+    client.remove_message(1, seq).unwrap();
+    until("the map is closed", || app.window.visible_dialog().is_none().then_some(()));
+    // For one viewing the coordinates are not in the chat, and with the window they are gone.
+    friend
+        .send_spot(at_b, None, Spot { lat: -338_567_844, lon: 1_512_152_967, accuracy: 12 }, true)
+        .unwrap();
+    let seq = until("view-once location", || mine(&client).filter(|new| *new != seq));
+    app.gone(&format!("place-{seq}"));
+    app.click(&format!("once-{seq}"));
+    app.see("-33.856784, 151.215297");
+    assert!(client.open_once(1, seq).is_err(), "the location is still on disk");
+    app.click(&format!("place-{seq}"));
+    app.see("узнает это место");
+    app.close_once();
+    app.see("Геопозиция · уже удалено");
+
+    // More than 16 MiB waits for the person and can be put off again.
+    std::fs::File::create(&big).unwrap().set_len(17 << 20).unwrap();
+    friend.send_path(at_b, None, &big).unwrap();
+    let seq = until("big file", || Some(last(&client, 1)).filter(|m| m.held)).seq;
+    // Without a network it cannot arrive before we put it off.
+    std::fs::write(&lab.cut, "").unwrap();
+    app.see("big.bin, 17.8 МБ");
+    app.see("Ждёт вашего решения");
+    app.click(&format!("hold-{seq}"));
+    until("loading is in progress", || (!last(&client, 1).held).then_some(()));
+    app.click(&format!("hold-{seq}"));
+    until("loading is postponed", || last(&client, 1).held.then_some(()));
+    client.remove_message(1, seq).unwrap();
+    std::fs::remove_file(&lab.cut).unwrap();
+
+    // The backup: it needs its own words and a whole file, and a failure does no harm to the old database.
+    app.action("win.backup");
+    app.get::<gtk::Button>("backup-save");
+    app.shot("28-backup");
+    let copy = lab.dir.join("copy.msgrbak");
+    app.save_backup(&gio::File::for_path(&copy));
+    app.see("Копия сохранена");
+    app.window.visible_dialog().unwrap().close();
+    drop(client);
+    app.window.close();
+    until("closing", || program.active_window().is_none().then_some(()));
+    let whole = std::fs::read(&copy).unwrap();
+    let broken = lab.dir.join("broken.msgrbak");
+    std::fs::write(&broken, &whole[..whole.len() - 1]).unwrap();
+    let app = App::open(&program, lab.config("a.db"));
+    app.start.over.set(true);
+    app.start.set_mode(start::Mode::Restore);
+    app.fill("words", &words);
+    app.fill("password", "новое место");
+    app.fill("again", "новое место");
+    app.start.choose(Some(broken));
+    app.see("broken.msgrbak");
+    app.shot("29-restore");
+    app.click("submit");
+    app.see(tr::error(ClientError::BadBackup));
+    assert!(app.config.db.exists(), "the old database is not in place");
+    app.start.choose(Some(copy));
+    app.click("submit");
+    app.see("Переписка вернулась");
+    app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+    app.see("У моста");
+    app.fill("entry", "я вернулась");
+    app.click("send");
+    until("letter after restore", || {
+        let all = friend.messages(at_b, 5).unwrap().into_iter();
+        all.map(|m| m.body).find(|b| *b == Body::Text("я вернулась".into()))
+    });
+    app.window.close();
+    running.abort();
+}
+
+#[test]
+#[ignore = "started by window_on_x11_in_russian and window_on_wayland_in_english"]
+fn scenario() {
+    let lab = Lab::new();
+    let (dir, cut) = (lab.dir.clone(), lab.cut.clone());
+    let ms = Duration::from_millis;
+    let config = |db: &str| lab.config(db);
+    gtk::init().unwrap();
+    adw::init().unwrap();
+
+    let (session_bus, shown) = desktop();
+
+    // An ordinary launch shows the window, a repeated one shows the same, closing leaves nothing behind.
+    let program = application(Config { single: true, ..config("first.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    program.activate();
+    let window = until("window", || program.active_window());
+    program.activate();
+    pump();
+    assert_eq!(program.windows().len(), 1);
+    window.close();
+    until("closing", || program.active_window().is_none().then_some(()));
+
+    let app = App::open(&program, config("a.db"));
+    first_start(&app, &dir);
+    app.fill("password", "короткий"[..6].as_ref());
+    app.click("submit");
+    app.see(tr("At least 8 characters are needed"));
+    app.fill("password", "верный пароль");
+    app.fill("again", "другой пароль");
+    app.click("submit");
+    app.see(tr("Passwords do not match"));
+    app.shot("1-start");
+    app.fill("again", "верный пароль");
+    // Locked while the database is being made: the words are still shown, after the login.
+    let submit: gtk::Button = app.get("submit");
+    submit.emit_clicked();
+    app.leave_start();
+    until("made", || submit.is_sensitive().then_some(()));
+    assert!(app.client().is_none() && app.find::<gtk::Button>("words-done").is_none());
+    app.fill("password", "верный пароль");
+    app.click("submit");
+    app.get::<gtk::Button>("words-done");
+    let client = app.client().unwrap();
+    let card = client.card().unwrap();
+    assert_eq!((card.name.as_str(), card.about.as_str()), ("Анна", "Люблю тишину"));
+    assert!(card.photo.is_some());
+    let words = client.words("верный пароль").unwrap();
+    app.see(&format!(" 1. {}", words.split(' ').next().unwrap()));
+    app.see(&format!("24. {}", words.split(' ').next_back().unwrap()));
+    app.shot("2-words");
+    app.click("words-done");
+    app.gone("words-done");
+    assert!(app.said.borrow().is_none(), "a notification stayed from the login screen");
+
+    // Network: without a connection the program offers bridges and does not save a wrong one.
+    until("connection", || (client.status().net == msgr_net::net::State::Ready).then_some(()));
+    app.gone("state");
+    std::fs::write(&cut, "").unwrap();
+    app.see(tr("No internet, waiting for it"));
+    app.shot("12-offline");
+    app.action("win.network");
+    app.get::<adw::SwitchRow>("network-only-bridges").set_active(true);
+    app.click("network-save");
+    // With lyrebird on the computer the built-in bridges are enough.
+    let rules = msgr_net::tor::Rules { only_bridges: true, ..Default::default() };
+    if msgr_net::tor::no_way(&rules) {
+        app.see(tr("Add bridges first"));
+    } else {
+        app.gone("network-save");
+        app.action("win.network");
+    }
+    let lines: gtk::TextView = app.get("network-bridges");
+    let only_mailbox: adw::SwitchRow = app.get("network-only-mailbox");
+    app.get::<adw::SwitchRow>("network-only-bridges").set_active(true);
+    lines.buffer().set_text("опечатка");
+    app.click("network-save");
+    app.see(tr("Not recognized"));
+    let bridge = |n: u8| format!("192.0.2.{n}:443 0123456789ABCDEF0123456789ABCDEF0123456{n}");
+    lines.buffer().set_text(&bridge(1));
+    app.window.clipboard().set_text(&format!("['{}', '{}']", bridge(1), bridge(2)));
+    app.click("network-paste");
+    let both = format!("{}\n{}", bridge(1), bridge(2));
+    until("bridges from the clipboard", || (dialogs::shown(&lines.buffer()) == both).then_some(()));
+    app.fill("network-entry", "страна");
+    app.click("network-save");
+    app.see(tr("Not recognized"));
+    app.fill("network-entry", "de, fr");
+    only_mailbox.set_active(true);
+    app.click("network-save");
+    app.see(tr("This needs a mailbox: add its link first"));
+    only_mailbox.set_active(false);
+    app.shot("13-network");
+    let mailbox = encode_link("msgrbox:1:", Zeroizing::new(vec![9; 80]));
+    app.window.clipboard().set_text(&mailbox);
+    app.click("network-paste");
+    app.click("network-save");
+    app.gone("network-save");
+    let rules = client.rules().unwrap();
+    assert!(rules.only_bridges && rules.bridges.join("\n") == both);
+    assert_eq!(rules.avoid_entry, [*b"DE", *b"FR"]);
+    assert_eq!(client.addresses().unwrap(), (Some(mailbox), true));
+    std::fs::remove_file(&cut).unwrap();
+    app.see(tr("the mailbox does not answer"));
+    app.click("connection");
+    app.click("reconnect");
+    let log: gtk::TextView = app.get("journal");
+    until("connection log", || {
+        dialogs::shown(&log.buffer()).contains(tr("Starting over at your request")).then_some(())
+    });
+    app.shot("14-connection");
+    app.click("connection-network");
+    app.gone("journal");
+    app.fill("network-mailbox", "");
+    app.click("network-save");
+    app.gone("network-save");
+    assert_eq!(client.addresses().unwrap(), (None, true));
+
+    // Invitation: the link, the QR code and the clipboard carry the same thing.
+    app.action("win.invite");
+    app.fill("invite-name", "Борис <b>");
+    app.click("invite-create");
+    let link = app.get::<gtk::Label>("invite-link").label().to_string();
+    let picture = app.get::<gtk::Picture>("invite-qr").paintable().unwrap();
+    let invitation = picture.downcast::<gdk::Texture>().unwrap();
+    let live = qr::from_picture(&invitation.save_to_png_bytes()).unwrap().unwrap();
+    assert!(live.starts_with(&link), "the code holds the same link and the live screen mark");
+    app.click("invite-link-copy");
+    app.see(tr("Link copied"));
+    app.shot("3-invite");
+    app.window.visible_dialog().unwrap().close();
+
+    let friend = lab.person("b.db");
+    let run = |c: &Arc<Client>| lab.run(c);
+    let friend_task = run(&friend);
+    let at_b = friend.join(&link, "Анна").unwrap();
+    app.see(tr("Code not verified"));
+    let row: gtk::ListBoxRow = app.get("contact-1");
+    row.emit_activate();
+    app.get::<gtk::Entry>("entry");
+
+    // The chat. Markup in someone else's text stays text.
+    app.get::<gtk::Entry>("entry").emit_activate();
+    app.fill("entry", "Привет! Как добрался?");
+    app.click("send");
+    let texts = |c: &Client, id: u32| -> Vec<String> {
+        let all = c.messages(id, 50).unwrap().into_iter().filter(|m| !m.outgoing);
+        all.filter_map(|m| if let Body::Text(t) = m.body { Some(t.plain()) } else { None })
+            .collect()
+    };
+    until("the friend has the message", || {
+        (texts(&friend, at_b) == ["Привет! Как добрался?"]).then_some(())
+    });
+    friend.send_text(at_b, "Хорошо <b>&amp;</b> быстро").unwrap();
+    app.see("Хорошо <b>&amp;</b> быстро");
+    app.see(tr("delivered"));
+    // Only what is on the screen has been read: the rest of a long page has not.
+    friend.send_text(at_b, "высоко\n".repeat(60)).unwrap();
+    until("the end of a long letter", || {
+        let newest = app.client().unwrap().newest(1).unwrap().unwrap().seq;
+        (app.on_screen() == [newest]).then_some(())
+    });
+    app.jump(app.client().unwrap().messages(1, 50).unwrap()[0].seq);
+    until("the beginning", || (app.on_screen().len() > 1).then_some(()));
+    let end = app.chat.scroll.vadjustment();
+    end.set_value(end.upper());
+    friend.send_text(at_b, "Хорошо <b>&amp;</b> быстро").unwrap();
+    app.see("Хорошо <b>&amp;</b> быстро");
+    if !app.window.is_active() {
+        let (title, body) = until("notification", || shown.borrow().last().cloned());
+        assert_eq!(title, "Pwnger");
+        assert_eq!(body, tr("New message"), "no foreign text in the notification");
+    }
+
+    // Reactions both ways and disappearing messages.
+    let last = app.client().unwrap().messages(1, 1).unwrap().remove(0).seq;
+    app.click(&format!("react-{last}"));
+    app.shot("4-reaction");
+    app.click("emoji-🔥");
+    let reacted = |c: &Client, id: u32| {
+        let all = c.messages(id, 50).unwrap().into_iter().flat_map(|m| m.reactions);
+        all.map(|r| (r.emoji, r.mine)).collect::<Vec<_>>()
+    };
+    until("the friend has the reaction", || {
+        (reacted(&friend, at_b) == [("🔥".into(), false)]).then_some(())
+    });
+    let theirs = friend.messages(at_b, 50).unwrap().into_iter().find(|m| !m.outgoing).unwrap();
+    friend.react(at_b, theirs.seq, "👍").unwrap();
+    app.get::<gtk::ToggleButton>("reacted-👍");
+    app.click("reacted-🔥");
+    until("reaction removed", || (reacted(&friend, at_b) == [("👍".into(), true)]).then_some(()));
+    app.action("win.timer");
+    ActionRowExt::activate(&app.get::<adw::ActionRow>("timer-3600"));
+    until("the friend has the timer", || (friend.timer(at_b).unwrap() == 3600).then_some(()));
+    app.shot("4-timer");
+    app.window.visible_dialog().unwrap().close();
+    let timer = |seconds| {
+        let words = fading::words(seconds);
+        let words = [("name", tr("You")), ("time", words.as_str())];
+        fill(tr("{name}: disappearing messages: {time}"), &words)
+    };
+    app.see(&timer(3600));
+    app.change_settings(|s| s.notify = 3);
+    shown.borrow_mut().clear();
+    friend.send_text(at_b, "Это исчезнет").unwrap();
+    app.see(&fill(tr("disappears: {time}"), &[("time", &fading::words(3600))]));
+    if !app.window.is_active() {
+        let (_, body) = until("notification", || shown.borrow().last().cloned());
+        assert_eq!(body, tr("New message"), "a disappearing letter does not stay on the desktop");
+    }
+    app.change_settings(|s| s.notify = 1);
+    app.shot("4-fading");
+    app.action("win.timer");
+    friend.set_timer(at_b, 0).unwrap();
+    until("the choice on the screen follows the other side", || {
+        let dialog = app.window.visible_dialog();
+        dialog.is_some_and(|d| d.widget_name() == "timer 0").then_some(())
+    });
+    app.window.visible_dialog().unwrap().close();
+    app.see(&fill(
+        tr("{name}: disappearing messages: {time}"),
+        &[("name", "Борис <b>"), ("time", tr("off"))],
+    ));
+
+    app.action("win.code");
+    let code = app.get::<gtk::Label>("code-text").label().replace('\n', " ");
+    assert_eq!(Some(code), friend.safety_code(at_b).unwrap());
+    app.shot("4-code");
+    let (matches, scan) =
+        (app.get::<adw::SwitchRow>("code-verified"), app.get::<gtk::Button>("code-scan"));
+    for on in [true, false, true] {
+        matches.set_active(on);
+        assert_eq!(scan.parent().unwrap().get_visible(), !on, "nothing left to verify");
+        // Three turns within one frame make the switch of GTK stay in memory.
+        app.pause(300);
+    }
+    drop((matches, scan));
+    app.window.visible_dialog().unwrap().close();
+    app.see(&[tr("online"), tr("code verified")].join(" · "));
+
+    // Photos both ways; a damaged one is shown as damaged.
+    let picture = image::RgbImage::from_fn(900, 600, |x, y| image::Rgb([x as u8, y as u8, 120]));
+    let photo = dir.join("photo.png");
+    picture.save(&photo).unwrap();
+    app.send_photo(&gio::File::for_path(&photo), false, 1, None);
+    let media = |c: &Client, id: u32, want: fn(&Kind) -> bool| {
+        c.messages(id, 50).unwrap().into_iter().filter(|m| !m.outgoing).find_map(|m| match m.body {
+            Body::Media { kind, blob, ready: true, .. } if want(&kind) => c.media(blob).unwrap(),
+            _ => None,
+        })
+    };
+    let jpeg = until("the friend has the photo", || {
+        media(&friend, at_b, |k| matches!(k, Kind::Photo { .. }))
+    });
+    assert_eq!(image::load_from_memory(&jpeg).unwrap().width(), 900);
+    friend.send_media(at_b, jpeg, Kind::Photo { width: 900, height: 600 }).unwrap();
+    let pictures = |n: usize| {
+        until("photo in the window", || {
+            let mut seen = 0;
+            walk(app.chat.list.upcast_ref(), &mut |w| {
+                seen += usize::from(w.is::<gtk::Picture>());
+                false
+            });
+            (seen == n).then_some(())
+        });
+    };
+    pictures(2);
+    // The room for a photo follows its proportions, with no empty margins.
+    let size = |w: &gtk::Widget| (w.width(), w.height());
+    until("photo size", || {
+        let shown = walk(app.chat.list.upcast_ref(), &mut |w| w.is::<gtk::Picture>())?;
+        let (w, h) = size(&shown);
+        ((h - w * 2 / 3).abs() < 3 && (200..=320).contains(&h)).then_some(())
+    });
+    friend.send_media(at_b, vec![7; 900], Kind::Photo { width: 9, height: 9 }).unwrap();
+    app.see(tr("Damaged photo"));
+    app.send_photo(&gio::File::for_path(dir.join("нет.png")), false, 1, None);
+    app.see(tr("Not found"));
+
+    // Voice: recording from the "microphone" and playback into the "speaker".
+    app.click("record");
+    app.see(&fill(tr("Recording {time}"), &[("time", "0:00")]));
+    assert!(
+        app.find::<gtk::Button>("send").is_none(),
+        "the draft will not be sent instead of the voice"
+    );
+    assert!(app.find::<gtk::Entry>("entry").is_none(), "the draft does not cover the recording");
+    app.click("cancel");
+    app.see(tr("Recording discarded"));
+    assert!(app.recorder.borrow().is_none());
+    app.click("record");
+    app.see("");
+    assert!(app.recorder.borrow().is_some(), "recording did not start");
+    let start = Instant::now();
+    while start.elapsed() < ms(300) {
+        pump();
+    }
+    app.click("record");
+    let voice = until("the friend has the voice", || {
+        media(&friend, at_b, |k| matches!(k, Kind::Voice { .. }))
+    });
+    let loud = decode_voice(&voice).unwrap().iter().filter(|s| s.unsigned_abs() > 3000).count();
+    assert!(loud > 1000, "silence in the recording");
+    let (short, kind) = encode_voice(&vec![5000; 16_000]).unwrap();
+    friend.send_media(at_b, short, kind).unwrap();
+    app.see("0:01");
+    // The letter we answer has disappeared: the recording goes on, and is sent alone.
+    client.send_text(1, "скоро исчезнет").unwrap();
+    let newest = || client.messages(1, 1).unwrap().remove(0);
+    let gone = newest().seq;
+    app.letter(gone, "reply");
+    app.click("record");
+    client.remove_message(1, gone).unwrap();
+    let start = Instant::now();
+    while start.elapsed() < ms(300) {
+        pump();
+    }
+    app.see(tr("The message you were answering is gone"));
+    assert!(app.recorder.borrow().is_some() && app.quoted.get().is_none());
+    app.click("record");
+    until("the recording is sent", || {
+        let m = newest();
+        (m.outgoing && matches!(m.body, Body::Media { kind: Kind::Voice { .. }, .. })).then_some(())
+    });
+    // What was selected to be copied stays selected when the list is built anew.
+    let text: gtk::Label = until("letter text", || {
+        let mut found = None;
+        walk(app.chat.list.upcast_ref(), &mut |w| {
+            found = w.clone().downcast().ok().filter(|_| w.widget_name().starts_with("text-"));
+            found.is_some()
+        });
+        found
+    });
+    // A mouse selects what is on the screen, and this one may be far above it.
+    let view: gtk::Viewport = app.chat.scroll.child().and_downcast().unwrap();
+    view.set_scroll_to_focus(false);
+    text.grab_focus();
+    text.select_region(0, 2);
+    let name = text.widget_name();
+    app.show_messages();
+    assert_eq!(app.get::<gtk::Label>(&name).selection_bounds(), Some((0, 2)));
+    app.get::<gtk::Entry>("entry").grab_focus();
+    app.shot("5-chat");
+    until("end of the conversation on screen", || {
+        let a = app.chat.scroll.vadjustment();
+        (a.upper() > a.page_size() && a.value() + a.page_size() >= a.upper() - 1.0).then_some(())
+    });
+    let play = until("play button", || {
+        let mut last = None;
+        walk(app.chat.list.upcast_ref(), &mut |w| {
+            if w.widget_name().starts_with("play-") {
+                last = w.clone().downcast::<gtk::Button>().ok();
+            }
+            false
+        });
+        last
+    });
+    play.emit_clicked();
+    let blob: u64 = play.widget_name().strip_prefix("play-").unwrap().parse().unwrap();
+    let icon = || app.voices.borrow()[&blob].icon_name().unwrap();
+    until("stop button", || icon().contains("stop").then_some(()));
+    let speaker = dir.join("speaker.raw");
+    until("sound", || std::fs::metadata(&speaker).ok().filter(|f| f.len() > 32_000));
+    until("silence after the end", || app.player.borrow().is_none().then_some(()));
+    assert!(icon().contains("start"));
+    play.emit_clicked();
+    until("what was heard can be replayed", || app.player.borrow().is_some().then_some(()));
+    play.emit_clicked();
+    assert!(app.player.borrow().is_none(), "a second press stops it");
+    // Its handler owns the window.
+    drop(play);
+    let (long, kind) = encode_voice(&vec![5000; 16_000 * 60]).unwrap();
+    friend.send_media(at_b, long, kind).unwrap();
+    app.see("1:00");
+    let long = newest();
+    let Body::Media { blob, .. } = long.body else { panic!() };
+    until("its button", || {
+        app.find::<gtk::Button>(&format!("play-{blob}")).map(|b| b.emit_clicked())
+    });
+    until("the long voice sounds", || app.player.borrow().is_some().then_some(()));
+    // Even if its row has left the page.
+    friend.send_text(at_b, "поверх голосового").unwrap();
+    app.see("поверх голосового");
+    app.chat.shown.set(1);
+    app.show_messages();
+    assert!(app.player.borrow().is_some() && !app.voices.borrow().contains_key(&blob));
+    let start = Instant::now();
+    client.remove_message(1, long.seq).unwrap();
+    until("it is cut short", || app.player.borrow().is_none().then_some(()));
+    assert!(start.elapsed() < Duration::from_secs(30), "it was heard to the end");
+
+    // A button loads older messages.
+    app.chat.shown.set(1);
+    app.show_messages();
+    app.click("earlier");
+    app.see("Привет! Как добрался?");
+
+    // A group: first we create one, then we are invited.
+    app.action("win.group");
+    app.fill("group-name", "Поход <b>");
+    // Our own name stands there already.
+    assert_eq!(app.get::<adw::EntryRow>("group-me").text(), "Анна");
+    app.fill("group-me", "");
+    app.click("group-create");
+    app.see(tr("Enter a name"));
+    app.fill("group-me", "Аня");
+    app.click("group-create");
+    app.click("member-invite");
+    app.see(tr("Not answered yet"));
+    let theirs = |standing: Standing| {
+        until("the friend has the group", || {
+            friend.groups().unwrap().into_iter().find(|g| g.standing == standing)
+        })
+    };
+    friend.join_group(theirs(Standing::Invited).id, "Боря").unwrap();
+    app.see(tr("Code verified"));
+    let chat = theirs(Standing::Member).id;
+    app.shot("5-members");
+    app.window.visible_dialog().unwrap().close();
+    app.see(&fill(tr("Members: {count}"), &[("count", "2")]));
+    app.fill("entry", "Всем привет");
+    app.click("send");
+    until("letter in the group", || (texts(&friend, chat) == ["Всем привет"]).then_some(()));
+    friend.send_text(chat, "И тебе").unwrap();
+    app.see("И тебе");
+    app.see(&format!("{}: Борис <b>", tr("Joined the group")));
+    app.shot("5-group");
+    app.action("win.members");
+    app.click("member-remove");
+    app.agree();
+    app.window.visible_dialog().unwrap().close();
+    theirs(Standing::Out);
+    app.see(&format!("{}: Борис <b>", tr("No longer in the group")));
+    app.action("win.delete");
+    app.agree();
+    app.see(tr("Choose a contact"));
+    assert!(app.client().unwrap().groups().unwrap().is_empty());
+
+    let id = friend.create_group("Дача", "Боря").unwrap();
+    friend.invite_to_group(id, at_b).unwrap();
+    app.see(&fill(tr("{name} invites you to the group"), &[("name", "Борис <b>")]));
+    let ours = || app.client().unwrap().groups().unwrap().into_iter().next();
+    let open = || {
+        let row = format!("contact-{}", until("invitation", ours).id);
+        app.get::<gtk::ListBoxRow>(&row).emit_activate();
+    };
+    open();
+    app.shot("5-accept");
+    app.click("accept-decline");
+    until("refusal", || ours().is_none().then_some(()));
+    until("the friend has the refusal", || {
+        friend.groups().unwrap()[0].invited.is_empty().then_some(())
+    });
+    friend.invite_to_group(id, at_b).unwrap();
+    open();
+    // Taken back while the question is open: neither it nor an empty chat stays.
+    let asked = || friend.groups().unwrap().into_iter().find(|g| g.id == id)?.invited.pop();
+    let us = until("invited again", asked).peer;
+    friend.remove_member(id, &us).unwrap();
+    app.gone("accept-join");
+    app.see(tr("Choose a contact"));
+    friend.invite_to_group(id, at_b).unwrap();
+    open();
+    // The name from a group that was deleted has gone with it, the one from the profile stands there.
+    assert_eq!(app.get::<adw::EntryRow>("group-me").text(), "Анна");
+    app.fill("group-me", "Аня");
+    app.click("accept-join");
+    app.see(&fill(tr("Members: {count}"), &[("count", "2")]));
+    app.action("win.leave");
+    app.agree();
+    app.see(tr("You are no longer in the group"));
+    app.action("win.delete");
+    app.agree();
+
+    // A channel: a friend reads ours, we read someone else's.
+    app.action("win.channel");
+    app.fill("channel-name", "Вести <b>");
+    app.click("channel-create");
+    app.see(tr(
+        "Whoever gets this link can read the channel and pass the link on. It cannot be revoked.",
+    ));
+    app.shot("5-channel-link");
+    app.window.visible_dialog().unwrap().close();
+    app.see(tr("Your channel"));
+    app.fill("entry", "Воду дадут в шесть");
+    app.click("send");
+    app.see("Воду дадут в шесть");
+    let feed = app.client().unwrap().channels().unwrap()[0].link.clone();
+    let theirs = friend.follow_channel(&feed).unwrap();
+    until("the friend has the post", || {
+        (texts(&friend, theirs) == ["Воду дадут в шесть"]).then_some(())
+    });
+    app.action("win.delete");
+    app.agree();
+    app.see(tr("Choose a contact"));
+
+    friend.remove_channel(theirs).unwrap();
+    let theirs = friend.create_channel("Погода").unwrap();
+    friend.send_text(theirs, "Завтра снег").unwrap();
+    let feed = friend.channels().unwrap()[0].link.clone();
+    app.action("win.join");
+    app.window.clipboard().set_text(&feed);
+    app.click("join-paste");
+    app.gone("join-name");
+    app.click("join-accept");
+    app.see("Завтра снег");
+    app.see(tr("You read this channel"));
+    app.see(tr("Only the owner of the channel can write here"));
+    app.gone("entry");
+    app.shot("5-channel");
+    app.action("win.delete");
+    app.agree();
+    until("unsubscribed", || app.client().unwrap().channels().unwrap().is_empty().then_some(()));
+    app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+
+    // Without internet: the switch and a bundle as a file.
+    app.action("win.offline");
+    app.get::<adw::SwitchRow>("offline-switch").set_active(true);
+    app.see(&fill(tr("nearby: {count}"), &[("count", "0")]));
+    let share = app.get::<adw::SwitchRow>("offline-share");
+    assert!(share.is_sensitive() && !share.is_active(), "others' only with permission");
+    share.set_active(true);
+    assert!(app.client().unwrap().status().share);
+    share.set_active(false);
+    drop(share);
+    app.shot("6-offline");
+    app.get::<adw::SwitchRow>("offline-switch").set_active(false);
+    app.window.visible_dialog().unwrap().close();
+    let bundle = gio::File::for_path(dir.join("bundle"));
+    app.save_bundle(&bundle);
+    app.see(tr("Bundle saved"));
+    app.open_bundle(&bundle);
+    app.see(&fill(tr("For you: {own}, to pass on: {carried}"), &[("own", "0"), ("carried", "0")]));
+
+    // libadwaita frees a closing dialog in the middle of layout if the window is being narrowed then.
+    for ms in (0..200).step_by(40) {
+        app.action("win.offline");
+        app.pause(300);
+        app.window.visible_dialog().unwrap().close();
+        app.pause(ms);
+        app.window.set_default_size(360, 640);
+        app.pause(100);
+        app.window.set_default_size(900, 640);
+        app.pause(100);
+    }
+
+    app.window.set_default_size(360, 640);
+    app.shot("8-narrow");
+    // Back at the list nobody sees that a recording goes on.
+    app.click("record");
+    assert!(app.recorder.borrow().is_some());
+    app.split.set_show_content(false);
+    until("recording cancelled", || app.recorder.borrow().is_none().then_some(()));
+    app.see(tr("Recording discarded"));
+    app.split.set_show_content(true);
+    app.action("win.rename");
+    let name: adw::EntryRow = app.get("rename-name");
+    assert_eq!(name.text(), "Борис <b>");
+    app.shot("9-narrow-rename");
+    app.fill("rename-name", "   ");
+    app.click("rename-save");
+    app.gone("rename-name");
+    assert_eq!(client.contacts().unwrap()[0].name, "Борис <b>", "an empty name is not saved");
+    app.action("win.rename");
+    app.fill("rename-name", "Борис Иванович");
+    app.click("rename-save");
+    app.see("Борис Иванович");
+
+    // Invited through the window: the contact appears and waits for an answer.
+    let (_, other_link) = friend.invite("Анна два").unwrap();
+    app.fill("entry", "недописанное Борису");
+    app.action("win.join");
+    let field: adw::EntryRow = app.get("join-link");
+    app.window.clipboard().set_text("просто текст");
+    app.click("join-paste");
+    app.see(tr("There is nothing suitable in the clipboard"));
+    app.window.clipboard().set_text(&other_link);
+    app.click("join-paste");
+    until("link from the clipboard", || (field.text() == *other_link).then_some(()));
+    app.window.clipboard().set_texture(&invitation);
+    app.click("join-paste");
+    until("code from the clipboard", || (field.text() == live).then_some(()));
+    let empty = photo.clone();
+    app.read_qr(Rc::new(|_, _| true), move || read_most(&empty, MAX_PICTURE));
+    app.see(tr("There is no suitable code in the picture"));
+    // With `MSGR_CAMERA=1` an invitation must be in front of the camera: this checks a virtual one (vivid).
+    let camera = std::env::var_os("MSGR_CAMERA").is_some();
+    if camera || !Path::new("/dev/video0").exists() {
+        field.set_text("");
+        app.click("join-camera");
+        if camera {
+            until("code from the camera", || field.text().starts_with("msgr:").then_some(()));
+            app.gone("camera-view");
+        } else {
+            app.see(tr("The camera is unavailable"));
+        }
+    }
+    app.shot("10-join");
+    app.fill("join-link", &other_link);
+    app.fill("join-name", "Вера");
+    app.click("join-accept");
+    app.gone("join-accept");
+    assert_eq!(app.get::<gtk::Entry>("entry").text(), "", "the draft stayed with its contact");
+    app.see("Вера");
+    app.select(Some(1));
+    assert_eq!(app.get::<gtk::Entry>("entry").text(), "недописанное Борису");
+
+    // Password: change, lock, wrong, right, words by password.
+    app.action("win.password");
+    app.fill("password-old", "верный пароль");
+    app.fill("password-new", "новый пароль");
+    app.fill("password-again", "новый пароль!");
+    app.click("password-save");
+    app.see(tr("Passwords do not match"));
+    app.fill("password-again", "новый пароль");
+    app.click("password-save");
+    let save = app.find::<gtk::Button>("password-save");
+    assert!(save.is_none_or(|b| !b.is_sensitive()), "a second press would do it again");
+    app.see(tr("Password changed"));
+    let weak = Arc::downgrade(&client);
+    drop(client);
+    app.window.clipboard().set_text("ссылка");
+    app.action("win.lock");
+    assert!(app.window.clipboard().content().is_none(), "the link stayed in the clipboard");
+    assert!(app.client().is_none());
+    let left = walk(app.window.upcast_ref(), &mut |w| {
+        w.downcast_ref::<gtk::Label>().is_some_and(|l| l.label().contains("Борис"))
+    });
+    assert!(left.is_none(), "the contact name stayed on the locked screen");
+    until("keys erased", || (weak.strong_count() == 0).then_some(()));
+    until("notifications from the previous screen are gone", || {
+        let toast = |w: &gtk::Widget| w.css_name() == "toast" && w.is_mapped();
+        walk(app.window.upcast_ref(), &mut |w| toast(w)).is_none().then_some(())
+    });
+    app.shot("7-locked");
+    app.fill("password", "верный пароль");
+    app.click("submit");
+    app.see(tr("Wrong password"));
+    let unlock = || {
+        app.fill("password", "новый пароль");
+        app.click("submit");
+        app.see("Борис Иванович");
+    };
+    unlock();
+    app.select(Some(1));
+    assert_eq!(app.get::<gtk::Entry>("entry").text(), "недописанное Борису");
+    app.fill("entry", "");
+
+    // Settings are saved; the window locks itself: on inactivity, with the screen and through logind.
+    app.action("win.settings");
+    app.shot("11-settings");
+    app.get::<adw::ComboRow>("settings-after").set_selected(2);
+    app.get::<adw::ComboRow>("settings-notify").set_selected(3);
+    assert!(CONCEALED.load(Ordering::Relaxed), "hidden from screenshots without being asked");
+    app.get::<adw::SwitchRow>("settings-concealed").set_active(false);
+    assert!(!CONCEALED.load(Ordering::Relaxed));
+    app.window.visible_dialog().unwrap().close();
+    let saved = settings::Settings::load(&app.config.settings);
+    assert_eq!((saved.lock_after, saved.lock_with_screen, saved.notify), (5, true, 3));
+    assert!(!saved.concealed);
+    let locked = |why: &str| until(why, || app.client().is_none().then_some(()));
+    app.touched.set(guard::uptime() - 299);
+    locked("lock on idle");
+    unlock();
+    let screen = |on: bool| {
+        let (path, name) = ("/org/gnome/ScreenSaver", "org.gnome.ScreenSaver");
+        let on = (on,).to_variant();
+        session_bus.emit_signal(None, path, name, "ActiveChanged", Some(&on)).unwrap();
+    };
+    screen(false);
+    app.pause(200);
+    assert!(app.client().is_some(), "an unlocked screen locks nothing");
+    screen(true);
+    locked("lock with the screen");
+    // The screen is locked before the password has been checked: nothing may open behind it.
+    app.fill("password", "новый пароль");
+    app.click("submit");
+    screen(true);
+    until("typed words are gone", || {
+        app.get::<adw::PasswordEntryRow>("password").text().is_empty().then_some(())
+    });
+    until("the login is over", || app.get::<gtk::Button>("submit").is_sensitive().then_some(()));
+    assert!(app.client().is_none(), "it opened on a locked screen");
+    unlock();
+    LOCKED.store(true, Ordering::Relaxed);
+    locked("lock with a screen that says nothing itself");
+    LOCKED.store(false, Ordering::Relaxed);
+    unlock();
+    let system_bus = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE).unwrap();
+    own_name(&system_bus, "org.freedesktop.login1");
+    let (path, name) = ("/org/freedesktop/login1/session/_31", "org.freedesktop.login1.Session");
+    system_bus.emit_signal(None, path, name, "Lock", None).unwrap();
+    locked("lock by logind");
+    unlock();
+    app.action("win.words");
+    app.fill("confirm-password", "новый пароль");
+    app.click("confirm-ok");
+    app.click("words-done");
+    app.gone("words-done");
+
+    // Work that finishes after locking shows nothing.
+    app.background(
+        || std::thread::sleep(Duration::from_millis(200)),
+        |app, ()| app.toast("поздно"),
+    );
+    app.action("win.lock");
+    app.pause(500);
+    assert_eq!(
+        app.get::<gtk::Label>("notice").label(),
+        "",
+        "the result of the work is seen on the login screen"
+    );
+    unlock();
+
+    // Removing a contact.
+    app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+    app.see("Хорошо <b>&amp;</b> быстро");
+    app.action("win.delete");
+    let delete = until("delete button", || {
+        walk(app.window.upcast_ref(), &mut |w| {
+            let button = w.downcast_ref::<gtk::Button>();
+            button.and_then(|b| b.label()).as_deref() == Some(tr("Delete"))
+        })
+    });
+    delete.downcast::<gtk::Button>().unwrap().emit_clicked();
+    app.gone("contact-1");
+    app.window.close();
+    friend_task.abort();
+    forgotten(app, "long talk");
+
+    // Recovery from words gives the same identity.
+    let app = App::open(&program, config("restored.db"));
+    let first = app.settings.borrow().language;
+    let other = if first == "ru" { "en" } else { "ru" };
+    app.see(slogan());
+    let next = app.switch_language(other).unwrap();
+    next.see(slogan());
+    forgotten(app, "first language");
+    let app = next.switch_language(first).unwrap();
+    forgotten(next, "second language");
+    app.click("hello-words");
+    app.see(consent());
+    app.shot("1-restore");
+    app.click("switch");
+    app.click("hello-words");
+    app.fill("words", "не те слова");
+    app.fill("password", "третий пароль");
+    app.fill("again", "третий пароль");
+    app.click("submit");
+    app.see(tr("Not recognized"));
+    app.fill("words", &words);
+    app.click("submit");
+    until("login", || app.client());
+    assert_eq!(*app.client().unwrap().words("третий пароль").unwrap(), *words);
+    app.window.close();
+    until("closing", || program.active_window().is_none().then_some(()));
+
+    // Forgotten password: the old database is set aside, and the words bring the identity back.
+    let app = App::open(&program, config("restored.db"));
+    app.click("switch");
+    let again = until("start over", || {
+        walk(app.window.upcast_ref(), &mut |w| {
+            let button = w.downcast_ref::<gtk::Button>();
+            button.and_then(|b| b.label()).as_deref() == Some(tr("Start over"))
+        })
+    });
+    again.downcast::<gtk::Button>().unwrap().emit_clicked();
+    // Until there is a new database the old one stays in place: the password may still be remembered.
+    let old = dir.join("home/restored.db.old1");
+    app.fill("words", "не те слова");
+    app.fill("password", "четвёртый пароль");
+    app.fill("again", "четвёртый пароль");
+    app.click("submit");
+    app.see(tr("Not recognized"));
+    assert!(app.config.db.exists() && !old.exists());
+    app.fill("words", &words);
+    app.click("submit");
+    until("login", || app.client());
+    assert!(app.config.db.exists() && old.exists());
+
+    // The duress password: set it, remove it, set it again and give it instead of the real one.
+    let duress = |button: &str| {
+        app.action("win.duress");
+        app.fill("duress-real", "четвёртый пароль");
+        app.fill("duress-new", "под принуждением");
+        app.fill("duress-again", "под принуждением");
+        app.shot("14-duress");
+        app.click(button);
+        app.gone(button);
+        app.client().unwrap().has_duress().unwrap()
+    };
+    assert!(duress("duress-save") && !duress("duress-off") && duress("duress-save"));
+    app.action("win.words");
+    app.fill("confirm-password", "под принуждением");
+    app.click("confirm-ok");
+    until("closed", || app.client().is_none().then_some(()));
+    app.see(tr("Wrong password"));
+    assert!(!old.exists(), "the postponed database remained");
+    app.fill("password", "под принуждением");
+    app.click("submit");
+    until("login", || app.client());
+    assert_ne!(*app.client().unwrap().words("под принуждением").unwrap(), *words);
+    app.window.close();
+}

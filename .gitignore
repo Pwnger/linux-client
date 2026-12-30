@@ -1,0 +1,6 @@
+/target
+/crates/*/dist/cargo-sources.json
+/.flatpak-builder/
+/snap/
+/*.snap
+/*.flatpak

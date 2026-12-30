@@ -1,0 +1,749 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"X-Name: Русский\n"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "Символов: {count}, а помещается {most}"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "Введите «да», чтобы принять и продолжить, terms или privacy — чтобы прочитать:"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "да"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "Новая личность. Чтобы восстановить старую, введите 24 слова, иначе — Enter:"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "24 слова прежней личности:"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "Файл резервной копии, если он есть, иначе — Enter:"
+
+#: first.rs
+msgid "New password: "
+msgstr "Новый пароль: "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "Нужно не меньше 8 символов"
+
+#: first.rs
+msgid "Once more: "
+msgstr "Ещё раз: "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "Пароли не совпадают"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Запишите слова на бумаге по порядку. Кто их знает, тот может выдать себя за вас. Потерянные слова не восстановит никто."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "Когда запишете, нажмите Enter:"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "Ни телефона, ни почты. Ключи создаются здесь и остаются здесь."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "Что вас ждёт"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "Расскажите о себе"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "Это видят только ваши контакты. Любое поле можно оставить пустым, а позже всё изменить: /name, /about, а фото — /face."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "Ваше имя, до 16 символов:"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "Строка о себе, до 64 символов:"
+
+#: first.rs
+msgid "New password"
+msgstr "Новый пароль"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Он открывает переписку на этом устройстве. Забытый пароль не вернёт никто."
+
+#: first.rs
+msgid "24 words"
+msgstr "24 слова"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite сделает ссылку для первого контакта, /help покажет все команды."
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "знакомы: {name}"
+
+#: main.rs
+msgid "Database password: "
+msgstr "Пароль базы: "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "Теперь сотрите базу на старом устройстве: две копии одной личности мешают друг другу. Того, что появилось после копии, здесь нет."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "Готово. Слова для восстановления покажет /words."
+
+#: main.rs
+msgid "the network is off"
+msgstr "сеть выключена"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "подключение к Tor: {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "на связи через Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "интернета нет, ждём"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "до сети Tor не достучаться, пробуем снова; помогут мосты: /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "нет"
+
+#: main.rs
+msgid "works"
+msgstr "работает"
+
+#: main.rs
+msgid "does not answer"
+msgstr "не отвечает"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "ящик: {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "ждут отправки: {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "обмен рядом: {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "устройств рядом: {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "через людей рядом: {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "делимся интернетом: {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
+msgstr "{name} зовёт вас в группу: /accept {number} <ваше имя>. Участники узнают это имя, ваш постоянный отпечаток, один для всех групп, и когда вы в сети"
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "ждём ведущего"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "вы ведёте группу"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "вы в группе"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "вы больше не в группе"
+
+#: main.rs
+msgid "channel"
+msgstr "канал"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "журнал не продолжает прочитанное: владелец вернул старую копию или показывает разным людям разное; дальше не читаем. Начать заново: удалите канал и откройте ссылку снова"
+
+#: main.rs
+msgid "your channel"
+msgstr "ваш канал"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "ищем владельца"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "вы читаете канал"
+
+#: main.rs
+msgid "first look at the numbers: /members"
+msgstr "сначала посмотрите номера: /members"
+
+#: main.rs stories.rs
+msgid "you"
+msgstr "вы"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "ещё знакомимся"
+
+#: main.rs
+msgid "verified"
+msgstr "код сверен"
+
+#: main.rs
+msgid "leader"
+msgstr "ведущий"
+
+#: main.rs
+msgid "invited"
+msgstr "ждём ответа"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "группа вернулась из резервной копии, и удалённые после неё снова в списке. Удалите их ещё раз и наберите {command}: до этого список никому не уйдёт, и писать в группу нельзя"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "у участников разные списки: сверьте состав с ведущим лично"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "есть список новее, ждём его от ведущего"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "новых: {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "приглашение просрочено"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "ждём ответа"
+
+#: main.rs
+msgid "online"
+msgstr "на связи"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "через группу «{group}»"
+
+#: main.rs
+msgid ", a new story"
+msgstr ", новая история"
+
+#: main.rs
+msgid "hidden"
+msgstr "скрытая"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "для канала программа держит службу, хотя для писем она выключена"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "закончится для всех, вернуть нельзя; если уверены: {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "переписка удалена, но связь останется, пока вы вместе в группах: {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "скрытые беседы видны до /conceal"
+
+#: main.rs
+msgid "nothing found"
+msgstr "ничего не нашлось"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "копия сохранена, в ней нет исчезающих сообщений, вложений на один просмотр и неотправленных записей. Если вы ведёте канал, делайте её заново после последней записи: иначе после восстановления читатели не получат новых"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "Сверьте с собеседником: {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "контакт ещё не ответил"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "принято своих: {own}, взято на передачу: {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "пароль под принуждением задан"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "мостов: {bridges}; только через них: {only}; не входим через: {entry}; ящик: {mailbox}; своя служба: {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "для мостов {bridges} не установлена программа lyrebird"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "большой файл: {size}, советуем до {advised}. Читатели берут его, пока вы в сети; /delete удалит его только здесь"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "большой файл: {size}, советуем до {advised}. Он передаётся, пока вы оба в сети; /delete прекратит отправку, но файл ещё может дойти"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "место {place}, ±{count} м"
+
+#: main.rs
+msgid "photo"
+msgstr "фото"
+
+#: main.rs
+msgid "voice"
+msgstr "голос"
+
+#: main.rs
+msgid "video"
+msgstr "видео"
+
+#: main.rs
+msgid "video circle"
+msgstr "видеокружок"
+
+#: main.rs
+msgid "file"
+msgstr "файл"
+
+#: main.rs
+msgid "location"
+msgstr "геопозиция"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} на один раз"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} на один раз; откроет только телефон"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} на один раз; откроет программа с окном"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} с"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "исчезающие сообщения выключены"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "исчезающие сообщения: {time}"
+
+#: main.rs
+msgid "place"
+msgstr "место"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "большой файл ({size}) ждёт вашего согласия: /open {chat}, затем /get"
+
+#: main.rs stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "файл загружается: {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "уже удалено"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "теперь в группе: {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "больше не в группе: {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} теперь называет себя «{name}»; имя, которое видите вы, меняет /rename после /open {chat}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "реакций нет"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(реакция на историю) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(об истории) {text}"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "исходного сообщения нет"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "не получили: {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "не доставлено"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "отправитель передумал"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "файл не пришёл"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <файл базы>      пароль спрашивается или берётся из MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [имя]            пригласить: выводит ссылку; без имени контакт назван так, как он называет себя сам"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <ссылка> [имя]     принять приглашение"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <номер>     контакты; выберите собеседника и просто пишите"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <файл>, /file <файл>   отправить фото или любой файл как есть"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <файл>       фото на один просмотр"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <номер> <файл>     сохранить вложение"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <файл>, /voice-once <файл>   голосовое сообщение: 16-битные отсчёты без заголовка, моно, 16 кГц"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     получать большой файл; остановить, позже он продолжится"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <номер>          удалить у себя N-е сообщение с конца и убрать из очереди;\n"
+"                           уже начатая доставка может удаться, запись канала остаётся в канале"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <текст>       ответить на N-е сообщение с конца"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <эмодзи>|off [N]  реакция на последнее письмо собеседника или на N-е с конца"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   how long after reading new messages disappear;\n"
+"                           what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   через сколько после прочтения исчезают новые сообщения;\n"
+"                           то, что уже напечатано в терминале, не исчезнет"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  код безопасности и отметка, что он совпал"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <слова>            поиск по всем беседам"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              держать открытую беседу первой в списке"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         скрыть открытую беседу под отдельным паролем; /find с ним покажет\n"
+"                           её до /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         удалить всё скрытое, если пароль забыт"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <имя>, /remove <номер>   переименовать, удалить контакт или группу с перепиской"
+
+#: main.rs
+msgid "Groups"
+msgstr "Группы"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <ваше имя> <название>     новая группа, её ведёте вы"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <номер контакта>, /members  позвать в открытую группу, кто в ней"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <номер в списке>           убрать участника или отозвать приглашение"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         группа вернулась из копии, и список в ней верный"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <номер группы> <ваше имя>   согласиться; участники узнают это имя"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   выйти или отказаться, а ведущему — распустить группу"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <номер в списке>  написать участнику лично"
+
+#: main.rs
+msgid "Channels"
+msgstr "Каналы"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <название>      новый канал: пишете только вы, читают все, у кого есть ссылка"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <ссылка>, /link  читать канал; ссылка на открытый канал"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "Истории и профиль"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 истории контактов и ваши; каждая живёт 24 часа"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <номер> <файл>    загрузить историю в файл; автор увидит, кто это сделал и когда"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <номер> <текст>  ответить на историю в чате; один эмодзи — реакция"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <файл фото>, /unstory <номер>   показать фото на 24 часа; удалить историю"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [номера]    показывать истории всем, кроме этих контактов и списков, или только им"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <номера,через,запятую> <список>, /people off <список>   ваши списки контактов, по имени или номеру;\n"
+"                           кроме вас, их не видит никто"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <имя>|off          ваше имя для контактов, до 16 знаков"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <текст>|off       строка о себе, до 64 знаков; без текста — что сказано сейчас"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <файл>|off         ваше фото"
+
+#: main.rs
+msgid "Network"
+msgstr "Сеть"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  связь с сетью Tor, ящик, очередь"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         журнал связи с Tor; начать её заново"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <файл>|off      свои мосты Tor: по одному в строке; встроенные пробуются сами"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     никогда не обращаться к сети Tor напрямую"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries"
+msgstr ""
+"  /avoid RU BY|off         страны, через которые в Tor не входить;\n"
+"                           5eyes, 9eyes, 14eyes — сразу все страны 5, 9 и 14 глаз"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <ссылка>|off    почтовый ящик: письма ждут в нём, пока вас нет"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           держать ли свою службу; off — только через ящик"
+
+#: main.rs
+msgid "Without internet"
+msgstr "Без интернета"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <файл>, /import <файл>   обмен пачкой"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             обмен с устройствами рядом"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            людям рядом можно пользоваться вашим интернетом"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   24 слова для восстановления"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <файл>           вся переписка одним файлом; открыть его можно только 24 словами:\n"
+"                           новая база спросит о нём после слов"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     пароль под принуждением: вместо входа стирает всё без возврата и\n"
+"                           открывает новую личность; прежнюю вернут только 24 слова"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         условия использования и политика приватности"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[фото {number}, поставлено {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "новая история, смотрите /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "историю сейчас не найти, попробуйте позже"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "истории больше нет"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "история сохранена: {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "посмотрели {seen} из {all}"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "едет в ящик: {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "просмотрена"
+
+#: stories.rs
+msgid "new"
+msgstr "новая"
+
+#: stories.rs
+msgid "no stories"
+msgstr "историй нет"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "истории видят все контакты, сейчас {count}"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "истории видят все контакты, сейчас {count}, кроме: {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "истории видят {count}, только: {names}"

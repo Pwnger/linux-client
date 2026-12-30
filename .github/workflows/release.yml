@@ -1,0 +1,122 @@
+# A tag `v*` puts .deb, .rpm and .AppImage of both programs into the release and proves that Flatpak and Snap still build.
+# By hand (Actions → Release → Run workflow) it does the same without a release.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    # The oldest system the packages promise to work on.
+    runs-on: ubuntu-24.04
+    strategy: &both
+      matrix:
+        include:
+          - {name: pwnger, folder: crates/window, id: com.pwnall.pwnger}
+          - {name: pwnger-cli, folder: crates/console, id: com.pwnall.pwnger_cli}
+    steps:
+      - &code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - run: >-
+          sudo apt-get update -q && sudo apt-get install -y -q
+          adwaita-icon-theme clang cmake dbus-daemon libadwaita-1-dev libasound2-dev libclang-dev libdbus-1-dev
+          libgdk-pixbuf2.0-bin libgtk-4-dev liblzma-dev librsvg2-common squashfs-tools xvfb
+      - run: test "$GITHUB_REF_TYPE" != tag || grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: cargo build --release --locked -p ${{ matrix.name }}
+      - run: core/tools/package.sh ${{ matrix.folder }}
+      - run: sudo apt-get install -y -q ./target/dist/*.deb
+      # 124: it was still running when the time was up.
+      - name: Both packages open a window
+        if: matrix.name == 'pwnger'
+        run: |
+          for program in pwnger ./target/dist/*.AppImage; do
+            code=0
+            timeout 20 xvfb-run -a dbus-run-session "$program" "$RUNNER_TEMP/a.db" || code=$?
+            test "$code" = 124
+          done
+      - name: Both packages start
+        if: matrix.name == 'pwnger-cli'
+        run: |
+          for program in pwnger-cli ./target/dist/*.AppImage; do
+            out=$("$program")
+            grep -F 'pwnger-cli <' <<< "$out"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.name }}
+          # The sums are made anew for both programs together.
+          path: |
+            target/dist
+            !target/dist/SHA256SUMS
+          if-no-files-found: error
+
+  flatpak:
+    runs-on: ubuntu-26.04
+    strategy: *both
+    steps:
+      - *code
+      - run: sudo apt-get update -q && sudo apt-get install -y -q dbus-daemon flatpak flatpak-builder xvfb
+      - run: flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - run: python3 core/tools/flatpak.py > ${{ matrix.folder }}/dist/cargo-sources.json
+      - run: flatpak-builder --user --install --install-deps-from=flathub --force-clean --repo=target/repo target/flatpak ${{ matrix.folder }}/dist/${{ matrix.id }}.yml
+      - name: It opens a window
+        if: matrix.name == 'pwnger'
+        run: |
+          code=0
+          timeout 20 xvfb-run -a dbus-run-session flatpak run com.pwnall.pwnger || code=$?
+          test "$code" = 124
+      - name: It starts
+        if: matrix.name == 'pwnger-cli'
+        run: out=$(flatpak run com.pwnall.pwnger_cli) && grep -F 'pwnger-cli <' <<< "$out"
+      - run: flatpak build-bundle target/repo ${{ matrix.name }}.flatpak ${{ matrix.id }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flatpak-${{ matrix.name }}
+          path: ${{ matrix.name }}.flatpak
+          if-no-files-found: error
+
+  snap:
+    # The system of `base: core26`: no virtual machine is needed.
+    runs-on: ubuntu-26.04
+    strategy: *both
+    steps:
+      - *code
+      - run: cp -r ${{ matrix.folder }}/snap .
+      - run: sudo snap install snapcraft --classic
+      - run: sudo snapcraft pack --destructive-mode
+      - run: sudo snap install --dangerous ./*.snap
+      - if: matrix.name == 'pwnger-cli'
+        run: out=$(snap run pwnger-cli) && grep -F 'pwnger-cli <' <<< "$out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snap-${{ matrix.name }}
+          path: '*.snap'
+          if-no-files-found: error
+
+  release:
+    # Started by hand, even on a tag, it only builds.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [packages, flatpak, snap]
+    runs-on: ubuntu-24.04
+    # The only job that may write here, and it runs nothing of ours or of the libraries.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd dist && sha256sum -- * > "$RUNNER_TEMP/sums" && mv "$RUNNER_TEMP/sums" SHA256SUMS)
+          gh release view "$GITHUB_REF_NAME" > /dev/null ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --title "${GITHUB_REF_NAME#v}" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber

@@ -1,0 +1,4 @@
+#!/bin/sh
+# The usual folder is copied at every update, and what was deleted would live on in the old copy.
+export XDG_DATA_HOME="$SNAP_USER_COMMON/data"
+exec "$@"

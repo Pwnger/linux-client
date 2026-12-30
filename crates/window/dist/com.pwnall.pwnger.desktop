@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pwnger
+Comment=Private messages without a phone number
+Comment[ru]=Личная переписка без номера телефона
+Exec=pwnger
+Icon=com.pwnall.pwnger
+Terminal=false
+Categories=Network;InstantMessaging;GTK;
+StartupWMClass=com.pwnall.pwnger

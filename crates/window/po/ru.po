@@ -1,0 +1,1693 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"X-Name: Русский\n"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "Канал"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "Чтение остановлено"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "Ваш канал"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "Ищем владельца"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "Вы читаете канал"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "Нет связи с владельцем"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "Канал не продолжает того, что вы уже прочитали: владелец вернул старую копию или показывает разным людям разное. Новые записи не загружаются. Спросите у владельца, что случилось. Чтобы начать заново, удалите канал и откройте ссылку снова."
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "Писать здесь может только владелец канала"
+
+#: channels.rs
+msgid "New channel"
+msgstr "Новый канал"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "Писать сможете только вы и только с этого устройства, читать — все, у кого есть ссылка. Записи раздаёт само устройство: пока программа закрыта, новые читатели их не получат."
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "Для писем вы выключили свою службу. Для канала программа будет её держать."
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "Название"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "Создать"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "Кто получит эту ссылку, сможет читать канал и передать её дальше. Отозвать её нельзя."
+
+#: channels.rs
+msgid "Channel link"
+msgstr "Ссылка на канал"
+
+#: chat.rs dialogs.rs
+msgid "Security code"
+msgstr "Код безопасности"
+
+#: chat.rs
+msgid "Disappearing messages…"
+msgstr "Исчезающие сообщения…"
+
+#: chat.rs
+msgid "Photo and profile…"
+msgstr "Фото и профиль…"
+
+#: chat.rs
+msgid "Rename…"
+msgstr "Переименовать…"
+
+#: chat.rs
+msgid "Delete contact…"
+msgstr "Удалить контакт…"
+
+#: chat.rs
+msgid "Actions"
+msgstr "Действия"
+
+#: chat.rs
+msgid "Members…"
+msgstr "Участники…"
+
+#: chat.rs
+msgid "Leave the group…"
+msgstr "Выйти из группы…"
+
+#: chat.rs
+msgid "Delete group…"
+msgstr "Удалить группу…"
+
+#: chat.rs groups.rs
+msgid "Members"
+msgstr "Участники"
+
+#: chat.rs
+msgid "Link and QR code"
+msgstr "Ссылка и QR-код"
+
+#: chat.rs
+msgid "Delete channel…"
+msgstr "Удалить канал…"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "Фото…"
+
+#: chat.rs
+msgid "Photo to be seen once…"
+msgstr "Фото на один просмотр…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "Файл как есть…"
+
+#: chat.rs
+msgid "Attach"
+msgstr "Прикрепить"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "Прослушать можно один раз"
+
+#: chat.rs
+msgid "Message"
+msgstr "Сообщение"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "Отменить запись"
+
+#: chat.rs stories.rs
+msgid "Send"
+msgstr "Отправить"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "Не отвечать"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "Выберите контакт"
+
+#: chat.rs
+msgid "Messages"
+msgstr "Переписка"
+
+#: chat.rs
+msgid "Unpin"
+msgstr "Открепить"
+
+#: chat.rs
+msgid "Pin"
+msgstr "Закрепить"
+
+#: chat.rs
+msgid "Stop hiding"
+msgstr "Больше не скрывать"
+
+#: chat.rs
+msgid "Hide…"
+msgstr "Скрыть…"
+
+#: chat.rs
+msgid "Search this chat…"
+msgstr "Найти в чате…"
+
+#: chat.rs
+msgid "Stop and send"
+msgstr "Остановить и отправить"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "Записать голос"
+
+#: chat.rs
+msgid "Recording {time}"
+msgstr "Идёт запись {time}"
+
+#: chat.rs
+msgid "Recorded, not sent: {time}"
+msgstr "Записано, не отправлено: {time}"
+
+#: chat.rs
+msgid "Stop"
+msgstr "Остановить"
+
+#: chat.rs
+msgid "Play"
+msgstr "Прослушать"
+
+#: chat.rs
+msgid "waiting"
+msgstr "ждёт отправки"
+
+#: chat.rs
+msgid "sent"
+msgstr "отправлено"
+
+#: chat.rs
+msgid "delivered"
+msgstr "доставлено"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "не доставлено"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "не удалось загрузить"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "отправитель передумал"
+
+#: chat.rs files.rs stories.rs
+msgid "Photo"
+msgstr "Фото"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "Геопозиция"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "ждём ответа на приглашение"
+
+#: chat.rs
+msgid "code verified"
+msgstr "код сверен"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "код не сверен"
+
+#: chat.rs
+msgid "online"
+msgstr "в сети"
+
+#: chat.rs
+msgid "Contact"
+msgstr "Собеседник"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "Показать более ранние"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "Теперь в группе"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "Больше не в группе"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "{who} теперь называет себя «{name}»"
+
+#: chat.rs
+msgid "The message you were answering is gone"
+msgstr "Сообщения, на которое вы отвечали, больше нет"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "Ждёт вашего решения"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "Вложение загружается"
+
+#: chat.rs
+msgid "Download"
+msgstr "Загрузить"
+
+#: chat.rs
+msgid "Later"
+msgstr "Позже"
+
+#: chat.rs
+msgid "Damaged photo"
+msgstr "Фото повреждено"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "Показать фото"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "Фото размыто, нажмите, чтобы открыть"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "не получили: {count}"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "исчезнет: {time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "Реакция"
+
+#: chat.rs fading.rs groups.rs shelf.rs stories.rs
+msgid "You"
+msgstr "Вы"
+
+#: chat.rs
+msgid "The original message is gone"
+msgstr "Исходного сообщения нет"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "Сохранено. Этот файл уже не зашифрован"
+
+#: chat.rs
+msgid "Send a photo"
+msgstr "Отправить фото"
+
+#: chat.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "Запись обрезана до 5 минут"
+
+#: chat.rs
+msgid "The recording is too short"
+msgstr "Запись слишком короткая"
+
+#: chat.rs
+msgid "The microphone is unavailable"
+msgstr "Микрофон недоступен"
+
+#: chat.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "Микрофон отключился. Записанное ещё можно отправить"
+
+#: chat.rs
+msgid "Recording discarded"
+msgstr "Запись отменена"
+
+#: chat.rs files.rs
+msgid "Sound is unavailable"
+msgstr "Звук недоступен"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "Пригласить…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "Открыть ссылку или QR-код…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "Новая группа…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "Новый канал…"
+
+#: contacts.rs
+msgid "New story…"
+msgstr "Новая история…"
+
+#: contacts.rs
+msgid "Search all chats…"
+msgstr "Поиск по всем чатам…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "Истории…"
+
+#: contacts.rs
+msgid "Your profile…"
+msgstr "Ваш профиль…"
+
+#: contacts.rs
+msgid "Without internet…"
+msgstr "Без интернета…"
+
+#: contacts.rs
+msgid "Network…"
+msgstr "Сеть…"
+
+#: contacts.rs
+msgid "Recovery words…"
+msgstr "Слова восстановления…"
+
+#: contacts.rs
+msgid "Backup…"
+msgstr "Резервная копия…"
+
+#: contacts.rs
+msgid "Change password…"
+msgstr "Сменить пароль…"
+
+#: contacts.rs
+msgid "Duress password…"
+msgstr "Пароль под принуждением…"
+
+#: contacts.rs
+msgid "Settings…"
+msgstr "Настройки…"
+
+#: contacts.rs
+msgid "Lock"
+msgstr "Заблокировать"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "Новый контакт, группа или канал"
+
+#: contacts.rs
+msgid "Menu"
+msgstr "Меню"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "Поиск по всем чатам"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "До сети Tor не достучаться. Могут помочь мосты"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "Мосты…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "Пока никого. Пригласите первого собеседника"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "Контакты"
+
+#: contacts.rs
+msgid "Unread"
+msgstr "Непрочитанные"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "Непрочитанные: {count}"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "Скрытый чат"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "Закреплён"
+
+#: contacts.rs
+msgid "Group"
+msgstr "Группа"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "Приглашение просрочено"
+
+#: contacts.rs
+msgid "Waiting for a reply"
+msgstr "Ждём ответа"
+
+#: contacts.rs groups.rs
+msgid "Code verified"
+msgstr "Код сверен"
+
+#: contacts.rs groups.rs
+msgid "Code not verified"
+msgstr "Код не сверен"
+
+#: contacts.rs
+msgid "Online"
+msgstr "В сети"
+
+#: contacts.rs
+msgid "same identity as {name}"
+msgstr "та же личность, что и {name}"
+
+#: contacts.rs
+msgid "through the group “{group}”"
+msgstr "через группу «{group}»"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "Имя можно не вписывать: тогда контакт показан так, как он называет себя сам."
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "Скопировать"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "Введите имя"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "Пригласить"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "Как назвать контакт"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "Создать ссылку"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "Если вы рядом, пусть человек наведёт камеру на код: вы оба сразу окажетесь проверены. Если нет, передайте ссылку только ему и по каналу, которому доверяете, а потом сверьте код безопасности. Ссылка действует 7 дней и годится для одного контакта."
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "Приглашение"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "{title}: QR-код"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "Ссылка скопирована"
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "Ссылка или QR-код"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "Подойдёт приглашение от человека и ссылка на канал."
+
+#: dialogs.rs
+msgid "Link"
+msgstr "Ссылка"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "Принять"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "Вместо ссылки можно считать QR-код:"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "Камера"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "Файл…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "Из буфера"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "Поднесите QR-код так, чтобы он занял почти весь кадр. Кадры никуда не сохраняются."
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "Кадр с камеры"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "Камера недоступна"
+
+#: dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "В буфере нет ничего подходящего"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "На картинке нет подходящего кода"
+
+#: dialogs.rs
+msgid "Settings"
+msgstr "Настройки"
+
+#: dialogs.rs
+msgid "Never"
+msgstr "Никогда"
+
+#: dialogs.rs
+msgid "1 minute"
+msgstr "1 минута"
+
+#: dialogs.rs
+msgid "5 minutes"
+msgstr "5 минут"
+
+#: dialogs.rs
+msgid "15 minutes"
+msgstr "15 минут"
+
+#: dialogs.rs
+msgid "1 hour"
+msgstr "1 час"
+
+#: dialogs.rs
+msgid "Lock when idle"
+msgstr "Блокировать при бездействии"
+
+#: dialogs.rs
+msgid "Lock when the screen locks"
+msgstr "Блокировать вместе с экраном"
+
+#: dialogs.rs
+msgid "And when the computer goes to sleep"
+msgstr "И когда компьютер засыпает"
+
+#: dialogs.rs
+msgid "Nothing"
+msgstr "Ничего"
+
+#: dialogs.rs
+msgid "Just that a message arrived"
+msgstr "Только что пришло сообщение"
+
+#: dialogs.rs stories.rs
+msgid "Name"
+msgstr "Имя"
+
+#: dialogs.rs
+msgid "Name and text"
+msgstr "Имя и текст"
+
+#: dialogs.rs
+msgid "What notifications show"
+msgstr "Что показывать в уведомлениях"
+
+#: dialogs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "Имя и текст увидит и рабочий стол, и каждый, кто смотрит на экран"
+
+#: dialogs.rs
+msgid "Blur photos"
+msgstr "Размывать фото"
+
+#: dialogs.rs
+msgid "A photo you receive opens when you click it"
+msgstr "Чужое фото в чате откроется по нажатию"
+
+#: dialogs.rs
+msgid "Hide the window from screenshots"
+msgstr "Скрывать окно на снимках экрана"
+
+#: dialogs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "А также от записи экрана и помощников, которые на него смотрят"
+
+#: dialogs.rs
+msgid "While locked, the program erases the keys and receives no messages. They wait with the senders or in the mailbox for up to 14 days. The language is changed on the sign-in screen: menu, Lock."
+msgstr "Заблокированная программа стирает ключи и не получает сообщения. Они дождутся у отправителей или в почтовом ящике, до 14 суток. Язык меняется на экране входа: меню, «Заблокировать»."
+
+#: dialogs.rs
+msgid "Delete hidden chats…"
+msgstr "Удалить скрытые чаты…"
+
+#: dialogs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "Нужно, если вы забыли пароль скрытых чатов."
+
+#: dialogs.rs
+msgid "Network"
+msgstr "Сеть"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "Почтовый ящик"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "Письма ждут в нём, пока вас нет в сети. Хозяин ящика видит, когда они приходят, но не от кого и не что в них. Без ящика письма ждут у отправителя."
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "Ссылка на ящик"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "Только через ящик"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "Меньше расход батареи и трафика: люди находят вас через ящик. Большие файлы можно отправить только в свои каналы"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "Мосты Tor"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself; it needs lyrebird for them. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Если Tor закрыт, программа сама пробует встроенные мосты, для них нужна lyrebird. Свои пробует раньше: по одному в строке, свежие даёт сайт bridges.torproject.org."
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "Только через мосты"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "Никогда не обращаться к сети Tor напрямую"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "Ссылку на ящик и мосты можно считать с QR-кода:"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "Страны, которых избегать"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. Only the first Tor relay or a bridge sees your internet address: it will not be in these countries, unless it is a bridge you have added yourself."
+msgstr "Двухбуквенные коды через пробел: DE FR. 5eyes, 9eyes и 14eyes — страны 5, 9 и 14 глаз: узлов Tor там много, и подключение может занять больше времени. Ваш адрес в интернете видит только первый узел Tor или мост: в этих странах его не будет, если это не мост, который вы добавили сами."
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "Для входа"
+
+#: dialogs.rs stories.rs
+msgid "Save"
+msgstr "Сохранить"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "Для этих мостов нужна программа lyrebird: {bridges}"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "Без интернета"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "Обмен с устройствами рядом"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "Локальная сеть и Bluetooth. Все вокруг увидят, что программа запущена"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "Локальная сеть. Все вокруг увидят, что программа запущена"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "Делиться интернетом с людьми рядом"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "Их зашифрованные письма, фото и голос пойдут через ваш интернет, до 200 МБ в сутки. Прочесть их и узнать адресата вы не сможете"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "Можно и файлом: сохраните пачку, перенесите её на другое устройство и откройте там. Прочесть её сможет только адресат."
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "Сохранить пачку…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "Открыть пачку…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "Пачка сохранена"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "Вам: {own}, на передачу: {carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24 слова"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Запишите слова на бумаге по порядку. Кто их знает, тот может выдать себя за вас. Потерянные слова не восстановит никто."
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "Слова записаны"
+
+#: dialogs.rs start.rs
+msgid "Password"
+msgstr "Пароль"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "Показать"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "Слова восстановления"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "Сменить пароль"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "Старый пароль"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "Новый пароль"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "Новый пароль ещё раз"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "Сменить"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "Пароль изменён"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "Пароль под принуждением"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity on this computer are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Если вас заставляют открыть программу, назовите этот пароль вместо настоящего. Переписка, контакты и личность на этом компьютере сотрутся без возврата, а откроется новая пустая личность, как при обычном входе. Он срабатывает везде, где программа спрашивает пароль. Личность вернут только 24 слова, контакты и сообщения не вернёт ничто. Выберите пароль, который не наберёте по ошибке."
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "Настоящий пароль"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "Пароль под принуждением ещё раз"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "Пароль под принуждением задан"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "Пароль под принуждением убран"
+
+#: dialogs.rs groups.rs
+msgid "Remove"
+msgstr "Убрать"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "Контакт ещё не ответил"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "Встретились — наведите камеру на код собеседника, а он на ваш. Не вместе — сравните цифры голосом. Совпало — между вами нет посредника. Не совпало — не пишите ничего важного."
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "Код совпал"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "QR-код"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "Считать код камерой"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "Код совпал: контакт проверен"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "Код НЕ совпал. Возможно, между вами посредник"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "Переименовать"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "Новое имя"
+
+#: dialogs.rs files.rs shelf.rs stories.rs
+msgid "Delete"
+msgstr "Удалить"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "Группа распустится, а переписка и вложения сотрутся на этом устройстве."
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "Вы выйдете из группы, а переписка и вложения сотрутся на этом устройстве."
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "Удалить группу?"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "Канал закончится для всех: продолжить его не сможет никто. На этом устройстве записи сотрутся, у читателей останутся."
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "Записи сотрутся на этом устройстве. Вернуться можно по той же ссылке."
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "Удалить канал?"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "Переписка и вложения сотрутся на этом устройстве. У собеседника они останутся."
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "Вы останетесь вместе в группах и будете видеть там сообщения друг друга: {groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "Удалить контакт?"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "Жирный"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "Курсив"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "Подчёркнутый"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "Зачёркнутый"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "Браузер откроет её напрямую, не через Tor: сайт увидит ваш IP-адрес."
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "Название сайта: {name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "Открыть ссылку?"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "Отмена"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "Открыть"
+
+#: fading.rs
+msgid "off"
+msgstr "выключено"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "{name}: исчезающие сообщения: {time}"
+
+#: fading.rs
+msgid "Disappearing messages"
+msgstr "Исчезающие сообщения"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "Новые сообщения сотрутся у всех: свои — через этот срок после отправки, чужие — после прочтения. Недоставленное остаётся у вас, пока мы пробуем его передать. От снимка экрана и копии это не защищает."
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "Срок для всех назначает ведущий"
+
+#: files.rs
+msgid "Voice"
+msgstr "Голос"
+
+#: files.rs
+msgid "Video"
+msgstr "Видео"
+
+#: files.rs
+msgid "Video circle"
+msgstr "Видеокружок"
+
+#: files.rs
+msgid "File"
+msgstr "Файл"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "Фото: JPEG, PNG, WebP"
+
+#: files.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "Подойдёт только место на этом компьютере: сначала скопируйте файл сюда"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "Отправить файл как есть"
+
+#: files.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "В нём {size}, а в этом чате советуем до {advised}. Передача идёт, пока вы и собеседник на связи, и после перерыва продолжается с того же места."
+
+#: files.rs
+msgid "Send anyway"
+msgstr "Всё равно отправить"
+
+#: files.rs
+msgid "A big file"
+msgstr "Большой файл"
+
+#: files.rs
+msgid "to be seen once"
+msgstr "на один просмотр"
+
+#: files.rs
+msgid "already deleted"
+msgstr "уже удалено"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "на один просмотр, эта программа пока не умеет его показать"
+
+#: files.rs
+msgid "opens once"
+msgstr "откроется один раз"
+
+#: files.rs
+msgid "Send or discard your recording first"
+msgstr "Сначала отправьте или удалите свою запись"
+
+#: files.rs
+msgid "Playing once"
+msgstr "Звучит один раз"
+
+#: files.rs
+msgid "View once"
+msgstr "Один просмотр"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "Закроете или свернёте — исчезнет навсегда"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "Точность: ±{count} м"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "Открыть на карте"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "Программы с картами на компьютере нет. Сайт, который вы выберете, узнает это место."
+
+#: files.rs
+msgid "Could not open it"
+msgstr "Открыть не удалось"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "Запись больше не будет видна здесь. В канале она остаётся вместе с вложением, и читатели по-прежнему получают её с этого устройства."
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "Оно дошло ещё не до всех, и это устройство больше не будет его отправлять. Копии, которые уже в пути, ещё могут дойти, а у кого оно есть, у тех останется."
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "Сотрётся только на этом устройстве, вместе с вложением."
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "Удалить сообщение?"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "{name} зовёт в группу"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "Ждём ведущего"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "Участников: {count}"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "Вы больше не в группе"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "Группа вернулась из резервной копии: просмотрите участников и подтвердите список"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "У участников разные списки. Сверьте с ведущим лично, кто в группе"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "Ждём от ведущего новый список"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "Ещё знакомимся"
+
+#: groups.rs
+msgid "leader"
+msgstr "ведущий"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "Ваше имя в группе"
+
+#: groups.rs
+msgid "New group"
+msgstr "Новая группа"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent fingerprints."
+msgstr "Список участников меняете только вы и только с этого устройства. Участники узнают имена и постоянные отпечатки друг друга."
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "Приглашение в группу"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent fingerprint and when you are online. The fingerprint identifies you in other groups too."
+msgstr "Если согласитесь, участники узнают имя, которое вы введёте, ваш постоянный отпечаток и когда вы в сети. По отпечатку вас узнают и в других группах."
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "Знакомит участников ведущий. Что это именно они, подтвердит только сверка кодов."
+
+#: groups.rs
+msgid "Join"
+msgstr "Вступить"
+
+#: groups.rs
+msgid "Decline"
+msgstr "Отказаться"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "Удалённые после того, как сделана копия, снова в списке: удалите их ещё раз. Пока вы не подтвердили список, он никому не уйдёт, и писать в группу нельзя."
+
+#: groups.rs
+msgid "The list is right"
+msgstr "Список верный"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "Написать лично"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "Убрать из группы"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "Ещё не ответили"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "Отозвать приглашение"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "Звать можно только тех, кто уже есть в контактах"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "Убрать из группы: {name}"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "Новых сообщений этот человек не получит. То, что уже пришло, у него останется."
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "Распустить группу?"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "Писать в неё больше не сможет никто. Вернуть группу нельзя."
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "Распустить"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "Выйти из группы?"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "Переписка останется. Вернуться можно только по новому приглашению."
+
+#: groups.rs
+msgid "Leave"
+msgstr "Выйти"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "Ответить"
+
+#: letter.rs stories.rs
+msgid "Save to the device"
+msgstr "Сохранить на устройство"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "Удалить у себя"
+
+#: lib.rs
+msgid "New message"
+msgstr "Новое сообщение"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "Настройки не сохранились"
+
+#: link.rs
+msgid "Connection"
+msgstr "Связь"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "На связи через Tor"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "Через людей рядом, медленно"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "Подключение к Tor: {percent} %"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "Нет интернета, ждём"
+
+#: link.rs
+msgid "No connection"
+msgstr "Нет связи"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "ящик не отвечает"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "рядом: {count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "ждут отправки: {count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "Переподключиться"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "Мосты, ящик и страны…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "Журнал Tor"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you lock the app. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "Журнал живёт только в памяти и пропадает при блокировке. Адресов и имён в нём нет. Когда сеть меняется, программа переподключается сама."
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "Скрыть чат"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "Придумайте отдельный пароль, не тот, которым открываете программу. Введите его в общем поиске, и чат появится, пока вы не уйдёте из окна. Сообщения приходят и дальше, но без уведомлений. Забытый пароль не восстановить: такие чаты можно только удалить в настройках."
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "Пароль чата"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "Скрыть"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "Наименьшая длина пароля: {count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "Чат скрыт"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "Удалить скрытые чаты?"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "Все чаты, которые сейчас скрыты, сотрутся на этом устройстве вместе с контактами. Из групп вы выйдете, свои группы и каналы закончатся для всех."
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "Скрытые чаты удалены"
+
+#: shelf.rs
+msgid "Search this chat"
+msgstr "Поиск в этом чате"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "Чат"
+
+#: shelf.rs stories.rs
+msgid "Nothing found"
+msgstr "Ничего не нашлось"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "Резервная копия"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "В файле переписка, вложения и контакты. В нём нет исчезающих сообщений, вложений для одного просмотра, неотправленных записей и настроек этого окна. Откроют его только ваши 24 слова, а изменённый кем-то файл программа не примет."
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "Чтобы вернуть переписку, на новом устройстве выберите «У меня есть 24 слова», введите их и укажите этот файл. Он заменяет всё целиком. С собеседниками программа свяжется сама, когда они будут в сети."
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "Потом сотрите базу на старом устройстве: две копии одной личности мешают друг другу. Контакты и сообщения, появившиеся после копии, не вернутся. Если вы ведёте канал, делайте копию после последней записи в нём: иначе читатели перестанут получать новые."
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "Сохранить копию…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "Копия сохранена"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24 слова через пробел"
+
+#: start.rs
+msgid "Password again"
+msgstr "Пароль ещё раз"
+
+#: start.rs
+msgid "Language"
+msgstr "Язык"
+
+#: start.rs
+msgid "File chosen"
+msgstr "Файл выбран"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "Есть файл резервной копии"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "Введите пароль"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "База на этом устройстве зашифрована"
+
+#: start.rs
+msgid "Unlock"
+msgstr "Открыть"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Он открывает переписку на этом устройстве. Забытый пароль не вернёт никто."
+
+#: start.rs
+msgid "Recovery"
+msgstr "Восстановление"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "Слова вернут личность. Переписку вернёт только файл резервной копии"
+
+#: start.rs
+msgid "Restore"
+msgstr "Восстановить"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "Забыли пароль?"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "Создать новую личность"
+
+#: start.rs
+msgid "Start over?"
+msgstr "Начать заново?"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. The old database stays next to the new one."
+msgstr "Без пароля переписку не открыть, восстановить его нельзя. 24 слова вернут личность, а контакты и сообщения — только файл резервной копии. Прежняя база останется рядом с новой."
+
+#: start.rs
+msgid "Start over"
+msgstr "Начать заново"
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "Переписка вернулась. Сотрите базу на старом устройстве"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "Нужно не меньше 8 символов"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "Пароли не совпадают"
+
+#: stories.rs
+msgid "No photo"
+msgstr "Фото нет"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "Фото поставлено {date}"
+
+#: stories.rs
+msgid "New story"
+msgstr "Новая история"
+
+#: stories.rs
+msgid "Stories"
+msgstr "Истории"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "Реакция на вашу историю"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "Ваша реакция на историю"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "Ответ на вашу историю"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "Ваш ответ на историю"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "Предыдущая история"
+
+#: stories.rs
+msgid "Next story"
+msgstr "Следующая история"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "Этой истории больше нет"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "Отправлено в чат"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "Сейчас её не загрузить: не отвечают ни почтовый ящик автора, ни сам автор."
+
+#: stories.rs
+msgid "Try again"
+msgstr "Попробовать ещё раз"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "{kind}: эта программа не умеет его показать. Сохраните, чтобы посмотреть; автор увидит, что вы это сделали."
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "Эту картинку не удаётся показать"
+
+#: stories.rs
+msgid "Loading"
+msgstr "Загружается"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "Показать фото на 24 часа…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "Показать фото на 24 часа"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "Увидят контактов: {count}. Изменить…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "Ваши"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "Пока ничего"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "От ваших контактов"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "Все просмотрены: {count}"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "Новых: {count}"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "Кто посмотрел"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "Отправляется в почтовый ящик: {percent} %"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "Посмотрели {seen} из {all}"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "Удалить историю"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "Она исчезнет из почтового ящика и у всех, кто в сети. Те, кто её уже видел, могли её сохранить."
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "Удалить историю?"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "Контакты будут видеть её 24 часа"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "Кто видит ваши истории"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "Все контакты, кроме отмеченных"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "Только отмеченные"
+
+#: stories.rs
+msgid "Show to"
+msgstr "Показывать"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "Историю, опубликованную сейчас, увидят: {count}. Уже опубликованные не изменятся."
+
+#: stories.rs
+msgid "Your lists"
+msgstr "Ваши списки"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "Их видите только вы"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "Изменить список"
+
+#: stories.rs
+msgid "New list…"
+msgstr "Новый список…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "Список контактов"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "Удалить список"
+
+#: stories.rs
+msgid "Your profile"
+msgstr "Ваш профиль"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "Выбрать фото…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "Убрать фото"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "Ваше имя: {count} из {most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "Строка о себе: {count} из {most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "Контакты видят имя, фото, день, когда вы его поставили, и строку о себе. Кто назвал вас по-своему, видит своё имя. Те, кого вы знаете только по группе, не видят ничего из этого."
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "Выбрать фото"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "Называет себя «{name}»"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "Продолжить"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "У меня есть 24 слова"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "Принимаю и продолжить"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "Создать профиль"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "Ни телефона, ни почты. Ключи создаются здесь и остаются здесь"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "Что вас ждёт"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "Расскажите о себе"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "Это видят только ваши контакты. Любое поле можно оставить пустым, а позже всё изменить."
+
+#: welcome.rs
+msgid "Back"
+msgstr "Назад"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "Шаг {count} из {most}"
