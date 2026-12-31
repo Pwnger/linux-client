@@ -121,6 +121,8 @@ struct App {
     showing: RefCell<Option<(u64, glib::WeakRef<gtk::Widget>)>>,
     /// The message being answered.
     quoted: Cell<Option<u64>>,
+    /// So many letters were pressed twice. What waits to see whether a press stays alone looks here.
+    doubles: Cell<u32>,
     /// Blurred attachments that have been opened already.
     opened: RefCell<HashSet<u64>>,
     /// The open chat.
@@ -456,6 +458,7 @@ impl App {
             picker: RefCell::default(),
             showing: RefCell::default(),
             quoted: Cell::default(),
+            doubles: Cell::default(),
             opened: RefCell::default(),
             current: Cell::default(),
             active: Cell::default(),

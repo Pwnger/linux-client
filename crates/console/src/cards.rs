@@ -93,9 +93,15 @@ fn shelf(client: &Client, text: &str) -> Result<Shelf, BoxError> {
 
 /// The sticker number `text` of the set `set`.
 fn sticker(client: &Client, set: &str, text: &str) -> Result<(Source, u64), BoxError> {
-    let (shelf, at) = (shelf(client, set)?, place(text)?);
-    let (number, _) = shelf.stickers.get(at).ok_or(ClientError::NotFound)?;
-    Ok((shelf.source, *number))
+    let shelf = shelf(client, set)?;
+    let found = if shelf.source == Source::Mine {
+        // Each has a number of its own: what is left keeps it when another one is dropped.
+        let own = number(text)? as u64;
+        shelf.stickers.iter().find(|(number, _)| *number == own)
+    } else {
+        shelf.stickers.get(place(text)?)
+    };
+    Ok((shelf.source, found.ok_or(ClientError::NotFound)?.0))
 }
 
 /// Only what the person has added is a file.
@@ -208,7 +214,8 @@ fn stickers(all: &[Shelf], emoji: &str) -> Result<(), ClientError> {
     for shelf in all {
         let one = |(at, (number, sticker)): (usize, &(u64, msgr_pack::Sticker))| {
             let fits = found.iter().any(|(of, n, _)| (of, n) == (&shelf.source, number));
-            let word = format!("{} {} {}", at + 1, sticker.word, sticker.emoji.join(""));
+            let shown = if shelf.source == Source::Mine { *number } else { at as u64 + 1 };
+            let word = format!("{shown} {} {}", sticker.word, sticker.emoji.join(""));
             (emoji.is_empty() || fits).then(|| word.trim_end().to_owned())
         };
         let words: Vec<_> = shelf.stickers.iter().enumerate().filter_map(one).collect();

@@ -273,14 +273,15 @@ impl App {
                 if stage.bare() {
                     return;
                 }
-                let quoted = app.upgrade().and_then(|app| app.quoted.get());
+                let state = |app: &Rc<App>| (app.current.get(), app.doubles.get());
+                let before = app.upgrade().map(|app| state(&app));
                 let (app, asked, now) = (app.clone(), asked.clone(), asked.get());
                 let wait = press.widget().map_or(400, |w| w.settings().gtk_double_click_time());
                 let wait = Duration::from_millis(wait.try_into().unwrap_or(400));
                 glib::timeout_add_local_once(wait, move || {
                     let alone = times == 1 && asked.get() == now;
                     // The second press never gets here: the whole chat takes it and answers the letter.
-                    let same = |app: &Rc<App>| alone && app.quoted.get() == quoted;
+                    let same = |app: &Rc<App>| alone && Some(state(app)) == before;
                     if let Some(app) = app.upgrade().filter(same) {
                         app.offer_to_keep(seq);
                     }
@@ -367,7 +368,9 @@ impl App {
         let all = self.chat.stickers.borrow();
         let mut letters: Vec<_> = all.iter().collect();
         letters.sort_by_key(|(seq, _)| std::cmp::Reverse(**seq));
-        let mut moving = all.values().filter(|stage| stage.rounds.get() > 0).count();
+        // One that has left the screen has stopped before its rounds were over.
+        let plays = |stage: &&Rc<Stage>| stage.running.get() && stage.rounds.get() > 0;
+        let mut moving = all.values().filter(plays).count();
         let mut kept = 0;
         for (_, stage) in letters {
             let Some(picture) = stage.picture.upgrade() else { continue };

@@ -1940,6 +1940,10 @@ fn stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
     until("an answer", || app.quoted.get().filter(|to| *to == seq));
     app.pause(1200);
     app.no_dialog();
+    // Also when it is being answered already.
+    app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click --repeat 2 --delay 60 1");
+    app.pause(1200);
+    app.no_dialog();
     app.unquote();
     // The next press offers to keep it, and so it is asked only once.
     app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click 1");

@@ -45,6 +45,7 @@ impl App {
                 && app.channel().is_none()
             {
                 click.set_state(gtk::EventSequenceState::Claimed);
+                app.doubles.set(app.doubles.get().wrapping_add(1));
                 app.answer(&letter);
             }
         });
@@ -222,7 +223,9 @@ impl App {
             };
             add("copy", "edit-copy-symbolic", tr("Copy"), Box::new(copy));
         }
-        if let Body::Media { ready: true, once: false, .. } = m.body {
+        // A set is saved from its own page, under its full name.
+        let whole = matches!(m.body, Body::Media { ready: true, once: false, .. });
+        if whole && !matches!(m.body, Body::Media { kind: Kind::Set { .. }, .. }) {
             let save: Run = Box::new(|app, m| app.ask_save(m));
             add("save", "document-save-symbolic", tr("Save to the device"), save);
         }

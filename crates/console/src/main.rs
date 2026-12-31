@@ -895,6 +895,7 @@ fn in_place(
     let folder = &path.with_file_name(format!("pwnger-{:x}", now.as_nanos()));
     let failed = |e: std::io::Error| match e {
         _ if path.exists() => ClientError::BadInput,
+        e if e.kind() == std::io::ErrorKind::NotFound => ClientError::NotFound,
         e => DbError::from(e).into(),
     };
     std::fs::DirBuilder::new().mode(0o700).create(folder).map_err(failed)?;
@@ -913,7 +914,8 @@ fn in_place(
 
 fn send_file(client: &Client, chat: u32, path: &Path) -> Result<(), BoxError> {
     // Asked first: after the file has gone nothing here may look like a failure to send it.
-    let size = std::fs::metadata(path).map_err(|_| ClientError::NotFound)?.len();
+    // Why it cannot be read is said when it is sent.
+    let size = std::fs::metadata(path).map_or(0, |about| about.len());
     let advised = client.advised(chat)?.into();
     let channel = client.channels()?.iter().any(|c| c.id == chat);
     client.send_path(chat, None, path)?;

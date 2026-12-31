@@ -655,12 +655,14 @@ fn two_processes_share_lists_and_stickers() {
     b.say("/sticker keep 1");
     b.hear("* стикер среди ваших");
     b.say("/stickers");
-    b.hear("my ваши: 1");
+    let own = b.hear("my ваши: ");
+    // Its number is its own and not its place: when one is dropped, the others keep theirs.
+    let own = own.trim().rsplit(' ').next().unwrap();
     b.hear("1 Little devil: ");
-    b.say("/sticker my 1");
+    b.say(&format!("/sticker my {own}"));
     a.hear("Борис: [стикер ");
-    b.say("/sticker drop 1");
-    b.say("/sticker my 1");
+    b.say(&format!("/sticker drop {own}"));
+    b.say(&format!("/sticker my {own}"));
     b.hear("! Не найдено");
     let (raw, _) = msgr_pack::prepare(&std::fs::read(dir.join("p")).unwrap()).unwrap();
     let one = msgr_pack::Sticker { word: "Shade".into(), emoji: vec!["🌗".into()] };
