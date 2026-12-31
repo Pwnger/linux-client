@@ -4,9 +4,9 @@
 
 - The first start takes five steps with a progress bar on top: what the program is; what to expect from it, good and bad, with the terms and the privacy policy to read right there; a photo, a name and a line about yourself, all optional; a password; the 24 words. "I have 24 words" on the first page restores an identity.
 - The "+" button: invite a person, open a link or a QR code, create a group or a channel.
-- The settings, by the tools icon: language, notifications, network and bridges with the Tor log, the mailbox, exchange without internet, recovery words, backup, passwords, lock.
+- The settings, by the tools icon: notifications, network and bridges with the Tor log, the mailbox, exchange without internet, recovery words, backup, passwords, lock. The language is chosen on the first page and on the password page.
 - The ring beside "+" shows the way into Tor and goes away once it has been found. A press opens the settings of the network.
-- The chat menu: search, pin, hide under a password of its own, disappearing messages.
+- On top of a chat: search and disappearing messages. A right click on a chat in the list: pin, hide under a password of its own, delete.
 - A message: the smile for a reaction appears under the mouse. A right click, a long press on a touch screen or the Menu key opens a menu: reply, copy, save the attachment, delete it here. A double click answers at once, and so does pulling the message aside; with a mouse pull it by anything but its words, those are being selected.
 - The microphone gives way to "Send" as soon as there is something to send.
 - The paperclip: a photo, a photo to be seen once, any file up to 256 MiB. The recipient downloads files over 16 MiB on request; after a break the transfer goes on from the same place. Deleting a message that has not been delivered stops sending it from this device; a copy that has already left may still arrive.
