@@ -3,9 +3,11 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use gtk::glib;
 use msgr_words::first::Paper;
 
 use crate::App;
+use crate::cover::finger_words;
 use crate::dialogs::outlive_layout;
 use crate::tr::tr;
 
@@ -45,7 +47,7 @@ impl App {
         let profile = self.general_page(&general);
         self.link_page(&link);
         let own = self.link.borrow().as_ref().map(|link| link.state.downgrade());
-        self.safety_page(&safety);
+        let finger = self.safety_page(&safety);
         about_page(&about);
         let pages = [general, link, safety, about];
         pages.iter().for_each(|page| window.add(page));
@@ -71,7 +73,9 @@ impl App {
         let app = Rc::downgrade(self);
         let draw = move || {
             let Some(app) = app.upgrade() else { return };
-            let Some(card) = app.client().and_then(|client| client.card().ok()) else { return };
+            let Some(client) = app.client() else { return };
+            finger.set_active(client.takes_finger().unwrap_or(false));
+            let Ok(card) = client.card() else { return };
             let (row, avatar) = &profile;
             let named = !card.name.is_empty();
             row.set_title(if named { &card.name } else { tr("Your profile") });
@@ -122,14 +126,28 @@ impl App {
             app.change_settings(|all| all.blur = s.is_active());
             app.show_messages();
         });
+        let background = adw::SwitchRow::builder()
+            .name("settings-background")
+            .title(tr("Keep running when the window is closed"))
+            .subtitle(tr("Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"))
+            .active(now.background)
+            // With a database of its own another start would not find the hidden window.
+            .visible(self.config.single)
+            .build();
+        let app = Rc::downgrade(self);
+        background.connect_active_notify(move |s| {
+            let Some(app) = app.upgrade() else { return };
+            app.change_settings(|all| all.background = s.is_active());
+        });
         let group = adw::PreferencesGroup::new();
         group.add(&notify);
         group.add(&blur);
+        group.add(&background);
         page.add(&group);
         (profile, avatar)
     }
 
-    fn safety_page(self: &Rc<Self>, page: &adw::PreferencesPage) {
+    fn safety_page(self: &Rc<Self>, page: &adw::PreferencesPage) -> adw::SwitchRow {
         let now = self.settings.borrow().clone();
         let names = [tr("Never"), tr("1 minute"), tr("5 minutes"), tr("15 minutes"), tr("1 hour")];
         let after = adw::ComboRow::builder()
@@ -160,7 +178,11 @@ impl App {
         let concealed = adw::SwitchRow::builder()
             .name("settings-concealed")
             .title(tr("Hide the window from screenshots"))
-            .subtitle(tr("And from recordings of the screen and assistants that look at it"))
+            .subtitle(if cfg!(target_os = "macos") {
+                tr("Since macOS 15.4 programs that record the screen may see it all the same")
+            } else {
+                tr("And from recordings of the screen and assistants that look at it")
+            })
             .active(now.concealed)
             // Where the system cannot do that, the switch would lie.
             .visible(self.config.conceal.is_some())
@@ -171,13 +193,15 @@ impl App {
             app.change_settings(|all| all.concealed = s.is_active());
             app.conceal();
         });
-        let group = adw::PreferencesGroup::builder().description(tr("While locked, the program erases the keys and receives no messages. \
-             They wait with the senders or in the mailbox for up to 14 days. The language is changed on the \
-             sign-in screen: lock the program to get there."));
+        let group = adw::PreferencesGroup::builder().description(tr("While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the \
+             locked window erases them. The language is changed on the sign-in screen: log out to get there."));
         let group = group.build();
         group.add(&after);
         group.add(&screen);
         group.add(&concealed);
+        let finger = self.finger_row();
+        group.add(&finger);
+        group.add(&leads("win.pin", "dialog-password-symbolic", tr("PIN of the locked window…")));
         group.add(&leads("win.lock", "system-lock-screen-symbolic", tr("Lock now")));
         page.add(&group);
 
@@ -185,6 +209,7 @@ impl App {
         for (action, icon, title) in [
             ("win.password", "dialog-password-symbolic", tr("Change password…")),
             ("win.duress", "dialog-warning-symbolic", tr("Duress password…")),
+            ("win.duress-pin", "dialog-warning-symbolic", tr("Duress PIN…")),
             ("win.words", "text-x-generic-symbolic", tr("Recovery words…")),
             ("win.backup", "document-save-symbolic", tr("Backup…")),
         ] {
@@ -199,6 +224,45 @@ impl App {
         drop.add_css_class("error");
         group.add(&drop);
         page.add(&group);
+
+        let group = adw::PreferencesGroup::new();
+        let erase = leads("win.erase", "user-trash-symbolic", tr("Delete the account…"));
+        erase.add_css_class("error");
+        group.add(&erase);
+        page.add(&group);
+        finger
+    }
+
+    /// Seen only where there is a reader that knows the person: elsewhere the switch would lie.
+    fn finger_row(self: &Rc<Self>) -> adw::SwitchRow {
+        let on = self.client().is_some_and(|client| client.takes_finger().unwrap_or(false));
+        let (title, about) = finger_words();
+        let row = adw::SwitchRow::builder().name("settings-finger").title(title).subtitle(about);
+        let row = row.active(on).visible(false).build();
+        let app = Rc::downgrade(self);
+        row.connect_active_notify(move |row| {
+            let Some(app) = app.upgrade() else { return };
+            let Some(client) = app.client() else { return };
+            let on = client.takes_finger().unwrap_or(false);
+            if on && !row.is_active() {
+                app.check(client.set_finger(None));
+            } else if !on && row.is_active() {
+                // It comes on after the password.
+                row.set_active(false);
+                let row = row.downgrade();
+                app.ask_to_let_finger(move || {
+                    row.upgrade().iter().for_each(|row| row.set_active(true));
+                });
+            }
+        });
+        if let Some(finger) = self.config.finger {
+            let row = row.downgrade();
+            glib::spawn_future_local(async move {
+                let ready = (finger.ready)().await;
+                row.upgrade().iter().for_each(|row| row.set_visible(ready));
+            });
+        }
+        row
     }
 }
 

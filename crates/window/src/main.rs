@@ -23,6 +23,7 @@ fn main() -> Result<gtk::glib::ExitCode, std::io::Error> {
         runtime: runtime.handle().clone(),
         locked: || false,
         conceal: None,
+        finger: Some(msgr_gtk::finger::FPRINTD),
     };
     Ok(msgr_gtk::application(config).run_with_args::<&str>(&[]))
 }

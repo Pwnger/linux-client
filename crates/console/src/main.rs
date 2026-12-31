@@ -5,7 +5,8 @@ use std::io::IsTerminal;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::task::Poll;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use msgr_core::channels::ChannelView;
 use msgr_core::client::{Client, ClientError, ContactView, Event, Options, Status};
@@ -23,6 +24,7 @@ use rustix::fs::{CWD, RenameFlags, renameat_with};
 use rustix::io::Errno;
 use rustix::process::{Resource, Rlimit, setrlimit};
 use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::signal::unix::{Signal, SignalKind, signal};
 use tokio::sync::broadcast::error::RecvError;
 use zeroize::Zeroizing;
 
@@ -92,6 +94,7 @@ fn text() -> &'static [&'static str] {
         "  /words                   24 recovery words",
         "  /backup <file>           all chats in one file; only the 24 words open it:\n                           a new database asks for it after the words",
         "  /duress, /duress off     the duress password: instead of logging in it erases everything for\n                           good and opens a new identity; only the 24 words bring yours back",
+        "  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n                           contacts are not told",
         "  /terms, /privacy         the terms of use and the privacy policy",
         "  /quit",
     ]
@@ -112,7 +115,9 @@ fn explain(e: &BoxError) -> String {
 #[tokio::main]
 async fn main() -> std::process::ExitCode {
     choose(PO, closest(PO, &system()));
-    match run().await {
+    let done = run().await;
+    msgr_core::db::finish_erasing();
+    match done {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("! {}", explain(&e));
@@ -136,7 +141,7 @@ async fn run() -> Result<(), BoxError> {
     };
     let client = Arc::new(client);
     let mut events = client.events();
-    tokio::spawn({
+    let running = tokio::spawn({
         let client = client.clone();
         async move { client.run().await }
     });
@@ -150,11 +155,24 @@ async fn run() -> Result<(), BoxError> {
     awaited.extend(waits(&client.contacts()?));
     shown.stories.news(&client, true)?;
     let mut net = State::Off;
+    // Killed at once, the program would leave a database half erased: see `finish_erasing`.
+    let mut ends = [SignalKind::interrupt(), SignalKind::terminate(), SignalKind::hangup()]
+        .map(signal)
+        .into_iter()
+        .collect::<Result<Vec<_>, _>>()?;
     loop {
         tokio::select! {
+            () = told_to_end(&mut ends) => {
+                msgr_core::db::finish_erasing();
+                // Not `return`: the read of the terminal would keep the program until the next Enter.
+                std::process::exit(130);
+            }
             line = lines.next_line() => {
                 let Some(line) = line? else { return Ok(()) };
                 let (line, open) = (line.trim(), current);
+                if line == "/delete-account yes" {
+                    break;
+                }
                 let done = command(
                     &client, &mut shown, line, &password, &mut current, &mut listed, &mut awaited,
                 );
@@ -237,6 +255,34 @@ async fn run() -> Result<(), BoxError> {
             }
         }
     }
+    running.abort();
+    // It ends with "aborted", as it was told to.
+    let _ = running.await;
+    drop((client, events));
+    erase(&path).await?;
+    println!("{}", tr("Deleted. Nothing of the account is left here."));
+    Ok(())
+}
+
+async fn told_to_end(ends: &mut [Signal]) {
+    std::future::poll_fn(|cx| {
+        let told = ends.iter_mut().any(|end| end.poll_recv(cx).is_ready());
+        if told { Poll::Ready(()) } else { Poll::Pending }
+    })
+    .await;
+}
+
+/// What is left of the exchanges closes the database when it ends.
+async fn erase(path: &Path) -> Result<(), BoxError> {
+    for _ in 0..100 {
+        match Client::destroy(path) {
+            Err(ClientError::Db(DbError::Busy)) => {
+                tokio::time::sleep(Duration::from_millis(100)).await
+            }
+            done => return Ok(done?),
+        }
+    }
+    Err(ClientError::Db(DbError::Busy).into())
 }
 
 /// A person sits at the other end, not a script.
@@ -441,6 +487,8 @@ fn command(
     match word {
         "" => {}
         "/quit" => return Ok(false),
+        // Without the "yes".
+        "/delete-account" => return Err(ClientError::BadInput.into()),
         "/invite" => {
             let (id, link) = client.invite(rest)?;
             awaited.insert(id);

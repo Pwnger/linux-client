@@ -234,7 +234,7 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 27] = [
+        let actions: [(&str, Action); 30] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
             ("leave", App::ask_leave),
@@ -254,6 +254,9 @@ impl App {
             ("duress", App::ask_duress),
             ("settings", App::ask_settings),
             ("lock", App::lock),
+            ("pin", App::ask_pin),
+            ("duress-pin", App::ask_duress_pin),
+            ("erase", App::ask_farewell),
             ("code", App::show_code),
             ("timer", App::ask_timer),
             ("rename", App::ask_rename),
@@ -270,6 +273,13 @@ impl App {
             action.connect_activate(move |_, _| run());
             self.window.add_action(&action);
         }
+        let Some(program) = self.window.application() else { return };
+        // macOS looks for this name when somebody quits from its menu or from the Dock.
+        let quit = gio::SimpleAction::new("quit", None);
+        let leave = self.act(|app| app.leave());
+        quit.connect_activate(move |_, _| leave());
+        program.add_action(&quit);
+        program.set_accels_for_action("app.quit", &["<Control>q", "<Meta>q"]);
     }
 
     /// Asks for a name if none was entered.
@@ -778,39 +788,50 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    /// Asks for the password and passes it on.
-    fn with_password(
+    /// Asks for the password and does with it what cannot be done without. A wrong one can be corrected.
+    pub(crate) fn with_password<T: Send + 'static>(
         self: &Rc<Self>,
-        why: &str,
-        then: impl Fn(&Rc<Self>, Zeroizing<String>) + 'static,
-    ) {
-        let (dialog, body) = dialog("confirm", why);
-        let row = adw::PasswordEntryRow::builder().name("confirm-password");
+        name: &str,
+        title: &str,
+        about: &str,
+        yes: &str,
+        work: fn(&Client, &str) -> Result<T, ClientError>,
+        then: impl Fn(&Rc<Self>, T) + 'static,
+    ) -> gtk::Button {
+        let (dialog, body) = dialog(name, title);
+        if !about.is_empty() {
+            body.append(&note(about));
+        }
+        let row = adw::PasswordEntryRow::builder().name(format!("{name}-password"));
         let row = row.title(tr("Password")).build();
-        let ok = main_button(&dialog, "confirm-ok", tr("Show"));
         body.append(&rows(&[row.upcast_ref()]));
+        let ok = main_button(&dialog, &format!("{name}-ok"), yes);
         body.append(&ok);
-        let (app, window) = (self.clone(), dialog.clone());
-        ok.connect_clicked(move |_| {
-            let password = Zeroizing::new(row.text().to_string());
-            row.set_text("");
-            window.close();
-            then(&app, password);
-        });
-        dialog.present(Some(&self.window));
-    }
-
-    fn ask_words(self: &Rc<Self>) {
-        self.with_password(tr("Recovery words"), |app, password| {
+        let (app, window, then) = (self.clone(), dialog.downgrade(), Rc::new(then));
+        ok.connect_clicked(move |ok| {
             let Some(client) = app.client() else { return };
-            app.background(
-                move || client.words(&password),
-                |app, words| {
-                    if let Some(words) = app.check(words) {
-                        app.words_dialog(&words, false);
+            let typed = Zeroizing::new(row.text().to_string());
+            let (row, window, then) = (row.downgrade(), window.clone(), then.clone());
+            app.background_by(
+                ok,
+                move || work(&client, &typed),
+                move |app, result| {
+                    if let Some(done) = app.check(result) {
+                        row.upgrade().iter().for_each(|row| row.set_text(""));
+                        window.upgrade().iter().for_each(|window| _ = window.close());
+                        then(app, done);
                     }
                 },
             );
+        });
+        dialog.present(Some(&self.window));
+        ok
+    }
+
+    fn ask_words(self: &Rc<Self>) {
+        let (title, yes) = (tr("Recovery words"), tr("Show"));
+        self.with_password("confirm", title, "", yes, Client::words, |app, words| {
+            app.words_dialog(&words, false);
         });
     }
 

@@ -17,11 +17,13 @@ mod audio;
 mod channels;
 mod chat;
 mod contacts;
+mod cover;
 mod dialogs;
 mod edit;
 mod emphasis;
 mod fading;
 mod files;
+pub mod finger;
 mod glide;
 mod groups;
 mod guard;
@@ -29,6 +31,7 @@ mod letter;
 mod link;
 mod menu;
 mod prefs;
+mod profiles;
 mod qr;
 mod scenes;
 mod settings;
@@ -60,9 +63,11 @@ pub struct Config {
     /// Keeps all windows of the program out of pictures and recordings of the screen or lets them in again. `None` where
     /// the system cannot do that.
     pub conceal: Option<fn(bool)>,
+    /// `None` where nothing can ask for a fingerprint.
+    pub finger: Option<finger::Finger>,
 }
 
-/// The open database. It disappears on locking, together with the keys.
+/// The open database. It stays open while the window is locked: letters go on arriving. The keys leave the memory with it.
 struct Session {
     client: Arc<Client>,
     task: JoinHandle<()>,
@@ -70,6 +75,9 @@ struct Session {
 
 struct App {
     config: Config,
+    /// The account of this window, and its database.
+    profile: u32,
+    db: PathBuf,
     settings: RefCell<settings::Settings>,
     window: adw::ApplicationWindow,
     toasts: adw::ToastOverlay,
@@ -79,6 +87,13 @@ struct App {
     contacts: contacts::Contacts,
     chat: chat::Chat,
     session: RefCell<Option<Session>>,
+    /// The window is locked: `client` is out of reach for everything that shows something.
+    covered: Cell<bool>,
+    /// The window keeps `App` alive until it is closed.
+    alive: RefCell<Option<Rc<App>>>,
+    /// The question to the reader of fingerprints, and whether it has come by itself since the locking.
+    asking: RefCell<Option<glib::JoinHandle<()>>>,
+    asked: Cell<bool>,
     /// The previous session: while background work holds it, the database is busy.
     closing: RefCell<Weak<Client>>,
     /// When the person last did something in the window.
@@ -178,6 +193,8 @@ const STYLE: &str = "
 /* Not \"floating\": libadwaita calls its dialogs so. */
 .afloat { margin: 14px; }
 .afloat.link { margin: 0; padding: 4px; background: @popover_bg_color; }
+.whose > button { min-width: 40px; min-height: 40px; padding: 0; border-radius: 99px;
+        background: @popover_bg_color; box-shadow: 0 2px 8px alpha(black, 0.25); }
 .add > button { min-width: 52px; min-height: 52px; padding: 0; background: @accent_bg_color;
                 color: @accent_fg_color; transition: transform 200ms; }
 .add > button:hover { transform: scale(1.06); }
@@ -233,12 +250,24 @@ pub fn application(config: Config) -> adw::Application {
             _ => {}
         }
     });
+    app.connect_shutdown(|_| msgr_core::db::finish_erasing());
     app
 }
 
 impl App {
+    /// Opens the window on the profile that was used last.
     fn open(app: &adw::Application, config: Config) -> Rc<Self> {
+        Self::open_profile(app, config, None)
+    }
+
+    fn open_profile(app: &adw::Application, config: Config, number: Option<u32>) -> Rc<Self> {
         let settings = settings::Settings::load(&config.settings);
+        let all = profiles::all(&config.db);
+        let last = Some(settings.profile).filter(|last| all.contains(last));
+        let profile = number.or(last).or(all.first().copied()).unwrap_or(1);
+        let db = profiles::place(&config.db, profile);
+        // The window it takes the place of, if there is one.
+        let (width, height) = app.active_window().map_or((920, 640), |old| old.default_size());
         tr::choose(settings.language);
         // GTK 4.14 on Wayland without the settings of GNOME: libadwaita would make everything as narrow as it can be.
         if let Some(screen) = gtk::Settings::default().filter(|screen| screen.gtk_xft_dpi() <= 0) {
@@ -259,8 +288,8 @@ impl App {
         let window = adw::ApplicationWindow::builder()
             .application(app)
             .title("Pwnger")
-            .default_width(920)
-            .default_height(640)
+            .default_width(width)
+            .default_height(height)
             .width_request(360)
             .height_request(400)
             .content(&toasts)
@@ -288,6 +317,8 @@ impl App {
 
         let app = Rc::new(Self {
             config,
+            profile,
+            db,
             settings: RefCell::new(settings),
             window,
             toasts,
@@ -297,6 +328,10 @@ impl App {
             contacts,
             chat,
             session: RefCell::default(),
+            covered: Cell::default(),
+            alive: RefCell::default(),
+            asking: RefCell::default(),
+            asked: Cell::default(),
             closing: RefCell::default(),
             touched: Cell::new(guard::uptime()),
             #[cfg(target_os = "linux")]
@@ -337,6 +372,7 @@ impl App {
         app.connect_contacts();
         app.connect_chat();
         app.connect_letters();
+        app.connect_profiles();
         app.guard();
         app.window.connect_is_active_notify({
             let app = Rc::downgrade(&app);
@@ -348,7 +384,9 @@ impl App {
                     }
                     // What came while the window was aside is read now.
                     app.renew_messages();
+                    app.welcome_back();
                 } else {
+                    app.away_from_finger();
                     app.veil();
                 }
                 app.stories_changed();
@@ -359,19 +397,28 @@ impl App {
         let turned = app.act(|app| {
             app.conceal();
             app.saw();
+            // What a dialog above the settings has changed is seen in them.
+            let settings = app.renew.borrow().get("settings").cloned();
+            settings.iter().for_each(|draw| draw());
         });
         app.window.connect_visible_dialog_notify(move |window| {
             turned();
             window.visible_dialog().iter().for_each(dialogs::close_by_miss);
         });
         glide::connect(&app.window);
-        // The window keeps `App` alive until it is closed. Once closed, the keys are wiped.
-        let keep = Cell::new(Some(app.clone()));
-        app.window.connect_close_request(move |_| {
-            if let Some(app) = keep.take() {
+        app.alive.replace(Some(app.clone()));
+        app.window.connect_close_request({
+            let app = Rc::downgrade(&app);
+            move |_| {
+                let Some(app) = app.upgrade() else { return glib::Propagation::Proceed };
+                if app.step_out() {
+                    return glib::Propagation::Stop;
+                }
+                // Once closed, the keys are wiped.
                 app.close_session();
+                app.alive.take();
+                glib::Propagation::Proceed
             }
-            glib::Propagation::Proceed
         });
         app.show_start();
         app.window.present();
@@ -388,7 +435,13 @@ impl App {
         }
     }
 
+    /// The open database, unless the window is locked.
     fn client(&self) -> Option<Arc<Client>> {
+        self.resident().filter(|_| !self.covered.get())
+    }
+
+    /// The same behind the lock too, for what goes on there without showing anything.
+    fn resident(&self) -> Option<Arc<Client>> {
         self.session.borrow().as_ref().map(|s| s.client.clone())
     }
 
@@ -425,7 +478,7 @@ impl App {
         let report = |e| {
             if e == ClientError::Db(DbError::Erased) {
                 // The duress password was given: there is nothing more to show.
-                self.lock();
+                self.sign_out();
             }
             self.toast(tr::error(e));
         };
@@ -533,8 +586,16 @@ impl App {
         });
         self.session.replace(Some(Session { client, task }));
         self.turns.set(self.turns.get().wrapping_add(1));
-        self.touched.set(guard::uptime());
         self.unread.take();
+        if self.settings.borrow().profile != self.profile {
+            self.change_settings(|s| s.profile = self.profile);
+        }
+        self.come_in();
+    }
+
+    /// Shows the chats of the database that has been opened or uncovered.
+    fn come_in(self: &Rc<Self>) {
+        self.touched.set(guard::uptime());
         self.show_contacts();
         self.show_status();
         self.select(None);
@@ -543,7 +604,8 @@ impl App {
 
     /// About a new message while the window is out of sight. The name and the text only if the person decided so.
     fn notify_unread(&self) {
-        let (Some(client), Some(app)) = (self.client(), self.window.application()) else { return };
+        let program = self.window.application();
+        let (Some(client), Some(app)) = (self.resident(), program) else { return };
         let (Ok(all), Ok(groups)) = (client.contacts(), client.groups()) else { return };
         let Ok(channels) = client.channels() else { return };
         // Say nothing about a hidden chat, even while it is revealed.
@@ -552,15 +614,18 @@ impl App {
         let counts = counts.chain(channels.iter().map(|c| (c.id, c.unread, c.hidden)));
         let now: HashMap<_, _> =
             counts.filter(|c| !c.2).map(|(id, unread, _)| (id, unread)).collect();
-        let quiet = self.window.is_active() || now.values().all(|n| *n == 0);
+        // Over a locked window nobody sees that something has come.
+        let seen = self.window.is_active() && !self.covered.get();
+        let quiet = seen || now.values().all(|n| *n == 0);
         let before = self.unread.replace(now.clone());
         if quiet {
             return app.withdraw_notification("unread");
         }
         let grown = |(id, n): (&u32, &u32)| (before.get(id).unwrap_or(&0) < n).then_some(*id);
-        let (Some(id), kind) = (now.iter().find_map(grown), self.settings.borrow().notify) else {
-            return;
-        };
+        let Some(id) = now.iter().find_map(grown) else { return };
+        // The lock would hide nothing if the desktop showed names and texts beside it.
+        let most = if self.covered.get() { 1 } else { 3 };
+        let kind = self.settings.borrow().notify.min(most);
         if kind == 0 {
             return;
         }
@@ -588,9 +653,9 @@ impl App {
     fn switch_language(self: &Rc<Self>, tag: &'static str) -> Option<Rc<Self>> {
         self.change_settings(|s| s.language = tag);
         let program = self.window.application().and_downcast::<adw::Application>()?;
-        let next = Self::open(&program, self.config.clone());
+        let next = Self::open_profile(&program, self.config.clone(), Some(self.profile));
         next.start.untold.set(self.start.untold.get());
-        self.window.close();
+        self.leave();
         Some(next)
     }
 
@@ -610,7 +675,8 @@ impl App {
         open.iter().rev().for_each(put_away);
     }
 
-    fn close_session(&self) {
+    /// Nothing of the chats stays on the screen or in the caches.
+    fn clear_away(&self) {
         self.hush();
         self.close_dialogs();
         self.shut();
@@ -639,18 +705,19 @@ impl App {
         if let Some(app) = self.window.application() {
             app.withdraw_notification("unread");
         }
+    }
+
+    /// Wipes the keys, the database and everything shown from memory.
+    fn close_session(&self) {
+        self.clear_away();
+        self.unask_finger();
+        self.covered.set(false);
         if let Some(Session { client, task }) = self.session.take() {
             task.abort();
             self.closing.replace(Arc::downgrade(&client));
             // The database closes when all exchanges have stopped: that is not waited for on the window thread.
             drop(client);
         }
-    }
-
-    /// Wipes the keys, the database and everything shown from memory.
-    fn lock(self: &Rc<Self>) {
-        self.close_session();
-        self.show_start();
     }
 }
 

@@ -100,6 +100,11 @@ fn desk_on_x11_in_russian() {
 }
 
 #[test]
+fn accounts_on_x11_in_russian() {
+    on_x11("accounts", "ru", 29180);
+}
+
+#[test]
 fn stories_on_x11_in_russian() {
     on_x11("tales", "ru", 29300);
 }
@@ -390,6 +395,53 @@ fn desktop() -> (gio::DBusConnection, Shown) {
     (bus, shown)
 }
 
+/// `fprintd` with one reader. What is asked of it is written down.
+fn fingerprint_reader() -> (impl Fn(&str), Rc<RefCell<Vec<String>>>, Slow) {
+    const XML: &str = "<node><interface name='net.reactivated.Fprint.Manager'>
+        <method name='GetDefaultDevice'><arg type='o' direction='out'/></method></interface>
+        <interface name='net.reactivated.Fprint.Device'>
+        <method name='ListEnrolledFingers'><arg type='s'/><arg type='as' direction='out'/></method>
+        <method name='Claim'><arg type='s'/></method><method name='Release'/>
+        <method name='VerifyStart'><arg type='s'/></method><method name='VerifyStop'/>
+        <signal name='VerifyStatus'><arg type='s'/><arg type='b'/></signal></interface></node>";
+    const DEVICE: &str = "/net/reactivated/Fprint/Device/0";
+    let bus = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE).unwrap();
+    let node = gio::DBusNodeInfo::for_xml(XML).unwrap();
+    let (asked, slow) = (Rc::new(RefCell::new(Vec::new())), Slow::default());
+    for (path, name) in [("/net/reactivated/Fprint/Manager", "Manager"), (DEVICE, "Device")] {
+        let info = node.lookup_interface(&format!("net.reactivated.Fprint.{name}")).unwrap();
+        let (log, slow) = (asked.clone(), slow.clone());
+        bus.register_object(path, &info)
+            .method_call(move |_, _, _, _, method, _, call| {
+                log.borrow_mut().push(method.to_owned());
+                if let Some(slow) = slow.borrow_mut().as_mut().filter(|_| method == "Claim") {
+                    return slow.push(call);
+                }
+                let device = || glib::variant::ObjectPath::try_from(DEVICE.to_owned()).unwrap();
+                call.return_value(
+                    match method {
+                        "GetDefaultDevice" => Some((device(),).to_variant()),
+                        "ListEnrolledFingers" => Some((vec!["right-index-finger"],).to_variant()),
+                        _ => None,
+                    }
+                    .as_ref(),
+                );
+            })
+            .build()
+            .unwrap();
+    }
+    own_name(&bus, "net.reactivated.Fprint");
+    let says = move |result: &str| {
+        let with = (result, true).to_variant();
+        let name = "net.reactivated.Fprint.Device";
+        bus.emit_signal(None, DEVICE, name, "VerifyStatus", Some(&with)).unwrap();
+    };
+    (says, asked, slow)
+}
+
+/// Requests for the reader that it has not answered yet, if it is slow.
+type Slow = Rc<RefCell<Option<Vec<gio::DBusMethodInvocation>>>>;
+
 fn own_name(bus: &gio::DBusConnection, name: &str) {
     let got = Rc::new(Cell::new(false));
     let set = got.clone();
@@ -445,6 +497,7 @@ impl Lab {
             runtime: self.runtime.handle().clone(),
             locked: || LOCKED.load(Ordering::Relaxed),
             conceal: Some(|on| CONCEALED.store(on, Ordering::Relaxed)),
+            finger: Some(finger::FPRINTD),
         }
     }
 
@@ -526,6 +579,265 @@ fn leaks() {
     assert!(held.is_empty(), "{held:?}");
     app.window.close();
     forgotten(app, "chat");
+}
+
+/// The lock that goes on receiving, the PIN and the finger, several accounts and their end.
+#[test]
+#[ignore = "run by accounts_on_x11_in_russian"]
+fn accounts() {
+    const PASSWORD: &str = "верный пароль";
+    let lab = Lab::new();
+    let (_bus, shown) = desktop();
+    let (says, asked, slow) = fingerprint_reader();
+    gtk::init().unwrap();
+    adw::init().unwrap();
+    let program = application(Config { single: true, ..lab.config("none.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    // Keeps the program alive between windows.
+    let hold = program.hold();
+    let app = App::open(&program, Config { single: true, ..lab.config("a.db") });
+    assert!(!app.start.profiles.is_visible(), "there is nothing to choose from yet");
+    app.begin();
+    let client = app.client().unwrap();
+    let friend = lab.person("b.db");
+    let _running = lab.run(&friend);
+    let (id, link) = client.invite("Борис").unwrap();
+    let at = friend.join(&link, "Анна").unwrap();
+    until("the first letter", || friend.send_text(at, "раз").ok());
+    app.see("раз");
+    app.shot("50-profiles");
+
+    // A PIN, and what it is not.
+    let pin = |app: &Rc<App>, name: &str, password: &str, pin: &str| {
+        // One that is still closing would take the text.
+        app.gone("pin-save");
+        app.action(&format!("win.{name}"));
+        for (field, text) in [("password", password), ("new", pin), ("again", pin)] {
+            app.fill(&format!("pin-{field}"), text);
+        }
+        app.click("pin-save");
+    };
+    app.action("win.duress-pin");
+    app.see(tr("Set a PIN first: the duress PIN is given instead of it"));
+    pin(&app, "pin", PASSWORD, "12a4");
+    app.see(tr("A PIN is 4 to 7 digits"));
+    app.shot("51-pin");
+    app.close();
+    pin(&app, "pin", "не тот пароль", "4821");
+    app.see(tr("Wrong password"));
+    app.close();
+    pin(&app, "pin", PASSWORD, "4821");
+    app.gone("pin-save");
+    assert!(client.takes_pin().unwrap());
+
+    // Behind the lock letters go on arriving, and the desktop learns only that.
+    app.change_settings(|s| s.notify = 3);
+    app.action("win.lock");
+    app.see(tr("Locked"));
+    assert!(app.client().is_none() && app.resident().is_some());
+    assert!(app.start.profiles.is_visible());
+    (0..5).for_each(|_| app.click("submit"));
+    assert!(client.takes_pin().unwrap(), "an empty field counts as a mistake");
+    shown.borrow_mut().clear();
+    friend.send_text(at, "пока закрыто").unwrap();
+    until("a letter behind the lock", || {
+        let last = client.newest(id).unwrap()?;
+        (last.body == Body::Text("пока закрыто".into())).then_some(())
+    });
+    let note = until("a notification", || shown.borrow().last().cloned());
+    assert_eq!(note, ("Pwnger".into(), tr("New message").into()));
+    let told = walk(app.window.upcast_ref(), &mut |w| {
+        let label = w.downcast_ref::<gtk::Label>().map(|l| l.label());
+        label.is_some_and(|l| l.contains("Борис") || l.contains("закрыто"))
+    });
+    assert!(told.is_none(), "the locked window tells something");
+    app.shot("52-locked");
+    let typed = |app: &Rc<App>, text: &str| {
+        app.fill("password", text);
+        app.click("submit");
+        until("the answer", || app.get::<gtk::Button>("submit").is_sensitive().then_some(()));
+    };
+    typed(&app, "0000");
+    app.see(tr("Wrong PIN or password"));
+    typed(&app, "4821");
+    assert!(app.client().is_some());
+    app.see("пока закрыто");
+    app.action("win.lock");
+    (0..5).for_each(|_| typed(&app, "0000"));
+    app.see(tr("Too many mistakes. Only the password opens it now"));
+    typed(&app, "4821");
+    assert!(app.client().is_none(), "the PIN works for ever");
+    typed(&app, PASSWORD);
+    assert!(app.client().is_some());
+
+    // The finger: only if the person lets it, and the reader is not kept.
+    let count = |what: &str| asked.borrow().iter().filter(|name| *name == what).count();
+    app.action("win.lock");
+    app.pause(300);
+    assert!(!app.start.finger.is_visible());
+    typed(&app, "4821");
+    app.action("win.settings");
+    let window = app.window.visible_dialog().and_downcast::<adw::PreferencesDialog>().unwrap();
+    window.set_visible_page_name("security");
+    drop(window);
+    until("the switch", || {
+        app.find::<adw::SwitchRow>("settings-finger").filter(WidgetExt::is_visible)
+    })
+    .set_active(true);
+    app.fill("let-finger-password", PASSWORD);
+    app.click("let-finger-ok");
+    app.gone("let-finger-ok");
+    until("it is on", || app.get::<adw::SwitchRow>("settings-finger").is_active().then_some(()));
+    app.shot("53-security");
+    app.close();
+    app.action("win.lock");
+    // The computer goes to sleep and is locked: that is told twice.
+    app.leave_start();
+    app.get::<gtk::Button>("finger");
+    // The question comes by itself, but once.
+    app.unask_finger();
+    app.asked.set(false);
+    app.welcome_back();
+    until("the reader is asked", || (count("VerifyStart") == 1).then_some(()));
+    let asking = app.asking.take();
+    app.welcome_back();
+    assert!(app.asking.borrow().is_none(), "it is asked again and again");
+    app.asking.replace(asking);
+    app.shot("54-finger");
+    says("verify-swipe-too-short");
+    says("verify-no-match");
+    until("it is asked again", || (count("VerifyStart") == 2).then_some(()));
+    assert!(app.client().is_none());
+    says("verify-match");
+    until("the finger opens it", || app.client());
+    until("the reader is free", || (count("Release") == 1).then_some(()));
+    app.action("win.lock");
+    app.click("finger");
+    until("the reader is asked", || (count("VerifyStart") == 3).then_some(()));
+    // The lock screen of the computer needs the reader now.
+    app.leave_start();
+    until("the reader is free", || (count("Release") == 2).then_some(()));
+    says("verify-match");
+    app.pause(200);
+    assert!(app.client().is_none(), "a finger meant for the computer has opened the window");
+    // It was still opening when the person left.
+    slow.replace(Some(Vec::new()));
+    app.click("finger");
+    until("the reader is wanted", || slow.borrow().as_ref()?.first().map(|_| ()));
+    app.leave_start();
+    app.pause(200);
+    slow.take().into_iter().flatten().for_each(|call| call.return_value(None));
+    until("the reader is free", || (count("Release") == 3).then_some(()));
+    (0..5).for_each(|_| typed(&app, "0000"));
+    assert!(!app.start.finger.is_visible(), "a finger goes on where a PIN does not");
+    typed(&app, PASSWORD);
+
+    // Closed, the window goes on receiving.
+    app.change_settings(|s| s.background = true);
+    app.window.close();
+    until("out of sight", || (!app.window.is_visible()).then_some(()));
+    friend.send_text(at, "за закрытым окном").unwrap();
+    until("a letter behind a closed window", || {
+        let last = app.client()?.newest(id).unwrap()?;
+        (last.body == Body::Text("за закрытым окном".into())).then_some(())
+    });
+    // What another start of the program does.
+    program.active_window().expect("nobody finds the window").present();
+    app.see("за закрытым окном");
+
+    // Another account. The keys of this one go.
+    app.contacts.profiles.popup();
+    app.get::<gtk::Button>("profile.1");
+    app.see(tr("New profile"));
+    app.shot("55-choice");
+    app.contacts.profiles.popdown();
+    let old = Arc::downgrade(&client);
+    drop(client);
+    let second = app.switch_profile(2).unwrap();
+    forgotten(app, "the first profile");
+    until("its keys are erased", || (old.strong_count() == 0).then_some(()));
+    assert_eq!(second.db.file_name().unwrap(), "a2.db");
+    assert!(second.start.profiles.is_visible());
+    second.begin();
+    assert_eq!(settings::Settings::load(&second.config.settings).profile, 2);
+    assert!(second.client().unwrap().contacts().unwrap().is_empty());
+    let words = second.client().unwrap().words(PASSWORD).unwrap();
+
+    // The PIN under duress.
+    pin(&second, "pin", PASSWORD, "4821");
+    second.gone("pin-save");
+    pin(&second, "duress-pin", PASSWORD, "4821");
+    second.see(tr("The PIN and the duress PIN must differ"));
+    second.close();
+    second.client().unwrap().set_finger(Some(PASSWORD)).unwrap();
+    second.action("win.settings");
+    let window = second.window.visible_dialog().and_downcast::<adw::PreferencesDialog>().unwrap();
+    window.set_visible_page_name("security");
+    drop(window);
+    let on =
+        || until("the switch", || second.find::<adw::SwitchRow>("settings-finger")).is_active();
+    assert!(on());
+    pin(&second, "duress-pin", PASSWORD, "1111");
+    second.gone("pin-save");
+    until("the switch tells the truth", || (!on()).then_some(()));
+    second.close();
+    second.action("win.lock");
+    typed(&second, "1111");
+    until("a new identity", || second.client());
+    assert_ne!(*second.client().unwrap().words("1111").unwrap(), *words);
+    second.action("win.lock");
+    typed(&second, "1111");
+    assert!(second.client().is_some());
+
+    // The account is deleted with its password, and nothing is left of it.
+    second.action("win.erase");
+    second.fill("erase-password", "не тот пароль");
+    second.click("erase-ok");
+    second.see(tr("Wrong password"));
+    second.shot("56-erase");
+    second.fill("erase-password", "1111");
+    second.click("erase-ok");
+    until("the database is gone", || (!second.db.exists()).then_some(()));
+    second.see(slogan());
+    assert_eq!(profiles::all(&second.config.db), [1]);
+
+    // The password of the first one is forgotten, and its database is not needed any more.
+    let first = second.switch_profile(1).unwrap();
+    forgotten(second, "the second profile");
+    std::fs::write(lab.dir.join("home/a.db.old1"), "earlier").unwrap();
+    first.click("switch");
+    let button = until("the choice", || {
+        walk(first.window.upcast_ref(), &mut |w| {
+            let button = w.downcast_ref::<gtk::Button>();
+            button.and_then(|b| b.label()).as_deref() == Some(tr("Delete for good"))
+        })
+    });
+    first.shot("57-forgotten");
+    button.downcast::<gtk::Button>().unwrap().emit_clicked();
+    first.see(tr("Delete everything for good?"));
+    first.agree();
+    until("the database is gone", || (!first.db.exists()).then_some(()));
+    assert!(!lab.dir.join("home/a.db.old1").exists(), "an earlier database remained");
+    first.see(slogan());
+
+    // Leaving from the lock erases the keys and ends the program, though closing the window would not.
+    first.begin();
+    let old = Arc::downgrade(&first.client().unwrap());
+    first.action("win.lock");
+    first.click("switch");
+    until("the window is closed", || program.windows().is_empty().then_some(()));
+    forgotten(first, "after leaving");
+    until("the keys are erased", || (old.strong_count() == 0).then_some(()));
+    // So does quitting, whatever is open.
+    let last = App::open(&program, Config { single: true, ..lab.config("a.db") });
+    last.fill("password", PASSWORD);
+    last.click("submit");
+    until("the chats", || last.client());
+    last.action("win.settings");
+    program.activate_action("quit", None);
+    until("the window is closed", || program.windows().is_empty().then_some(()));
+    forgotten(last, "after quitting");
+    drop(hold);
 }
 
 /// An evening in a few letters.
@@ -2637,7 +2949,8 @@ fn scenario() {
     app.click("accept-decline");
     until("refusal", || ours().is_none().then_some(()));
     until("the friend has the refusal", || {
-        friend.groups().unwrap()[0].invited.is_empty().then_some(())
+        let ours = friend.groups().unwrap().into_iter().find(|g| g.id == id).unwrap();
+        ours.invited.is_empty().then_some(())
     });
     friend.invite_to_group(id, at_b).unwrap();
     open();
@@ -2857,7 +3170,7 @@ fn scenario() {
         w.downcast_ref::<gtk::Label>().is_some_and(|l| l.label().contains("Борис"))
     });
     assert!(left.is_none(), "the contact name stayed on the locked screen");
-    until("keys erased", || (weak.strong_count() == 0).then_some(()));
+    assert!(weak.strong_count() > 0, "nothing receives behind the lock");
     until("notifications from the previous screen are gone", || {
         let toast = |w: &gtk::Widget| w.css_name() == "toast" && w.is_mapped();
         walk(app.window.upcast_ref(), &mut |w| toast(w)).is_none().then_some(())
@@ -2998,7 +3311,7 @@ fn scenario() {
     let again = until("start over", || {
         walk(app.window.upcast_ref(), &mut |w| {
             let button = w.downcast_ref::<gtk::Button>();
-            button.and_then(|b| b.label()).as_deref() == Some(tr("Start over"))
+            button.and_then(|b| b.label()).as_deref() == Some(tr("Keep the old database"))
         })
     });
     again.downcast::<gtk::Button>().unwrap().emit_clicked();

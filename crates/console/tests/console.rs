@@ -1,6 +1,7 @@
 //! Real pwnger-cli processes: an invitation and a chat through files and through the test network.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 
+use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -293,13 +294,15 @@ fn two_processes_talk_by_files() {
     a.hear("… ещё не ушло");
     a.quit();
     std::fs::remove_file(dir.join("net/cut")).unwrap();
-    // This password opens an empty database, and the real one no longer fits.
+    // This password opens an empty database, and the real one no longer fits. The old file is erased when the program ends.
+    let old = BufReader::new(File::open(dir.join("a.db")).unwrap());
     let by = |password: &str| {
         let mut run = Command::new(env!("CARGO_BIN_EXE_pwnger-cli"));
         run.arg(dir.join("a.db")).env("MSGR_PASSWORD", password).env("LC_ALL", "ru_RU.UTF-8");
         run.env("MSGR_LAB", dir.join("net")).stdin(Stdio::null()).output().unwrap()
     };
     assert!(by("под принуждением").status.success());
+    assert!(old.bytes().all(|b| b.unwrap() == 0));
     assert!(String::from_utf8(by("стенд").stderr).unwrap().contains("Неверный пароль"));
     let mut c = Console::start(&dir, &["c.db"]);
     c.say(&words);
@@ -319,6 +322,24 @@ fn two_processes_talk_by_files() {
         assert!(!out.status.success());
         assert!(String::from_utf8(out.stderr).unwrap().contains(text));
     }
+    // Told to end by the system, it ends by itself, though it is waiting for a line.
+    let mut c = Console::start(&dir, &["c.db"]);
+    c.say("/words");
+    c.hear(&words);
+    let id = rustix::process::Pid::from_child(&c.process);
+    rustix::process::kill_process(id, rustix::process::Signal::TERM).unwrap();
+    assert_eq!(c.process.wait().unwrap().code(), Some(130));
+
+    // The account is deleted only after the "yes", and with what was set aside before it.
+    std::fs::write(dir.join("c.db.old1"), "earlier").unwrap();
+    let mut c = Console::start(&dir, &["c.db"]);
+    c.say("/delete-account");
+    c.hear("!");
+    c.say("/delete-account yes");
+    c.hear("Удалено");
+    assert!(c.process.wait().unwrap().success());
+    assert!(!dir.join("c.db").exists() && !dir.join("c.db.old1").exists());
+    assert!(dir.join("a.db").exists(), "somebody else's database is gone");
     let help = Command::new(env!("CARGO_BIN_EXE_pwnger-cli")).output().unwrap();
     assert!(String::from_utf8(help.stdout).unwrap().contains("/invite"));
     std::fs::remove_dir_all(dir).unwrap();

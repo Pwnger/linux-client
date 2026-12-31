@@ -12,16 +12,19 @@ use msgr_core::db::DbError;
 use msgr_core::identity::Seed;
 use zeroize::Zeroizing;
 
-use crate::App;
+use crate::cover::finger_words;
 use crate::dialogs::{notice, outlive_layout};
 use crate::tr::{languages, tr};
 use crate::welcome::{HELLO, PASSWORD, PROFILE, Welcome, agreement};
+use crate::{App, icon_button, profiles};
 
 const MIN_PASSWORD: usize = 8;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
     Unlock,
+    /// The database is open, and the window over it is locked.
+    Locked,
     Create,
     Restore,
 }
@@ -30,13 +33,17 @@ pub struct Start {
     pub page: adw::ToolbarView,
     status: adw::StatusPage,
     words: adw::EntryRow,
-    password: adw::PasswordEntryRow,
+    pub password: adw::PasswordEntryRow,
     again: adw::PasswordEntryRow,
     /// The backup file, if there is one.
     copy: adw::ActionRow,
     chosen: RefCell<Option<PathBuf>>,
     submit: gtk::Button,
+    pub finger: gtk::Button,
     switch: gtk::Button,
+    /// Another account, and the name of this one.
+    pub profiles: gtk::MenuButton,
+    pub whose: gtk::Label,
     /// Under the form of recovery: who has the words does not go through the first pages.
     agreement: gtk::Box,
     pub welcome: Welcome,
@@ -46,7 +53,7 @@ pub struct Start {
     /// The password is forgotten: a new database takes the place of the old one, which is set aside.
     pub over: Cell<bool>,
     /// The screen was locked while the login was still going on.
-    left: Cell<bool>,
+    pub left: Cell<bool>,
     /// The identity was made behind a locked screen: its 24 words are still to be shown.
     pub untold: Cell<bool>,
 }
@@ -73,6 +80,9 @@ impl Start {
             .halign(gtk::Align::Center)
             .css_classes(["pill", "suggested-action"])
             .build();
+        let finger = icon_button("finger", "auth-fingerprint-symbolic", finger_words().0);
+        finger.set_halign(gtk::Align::Center);
+        finger.set_css_classes(&["circular", "flat"]);
         let switch = gtk::Button::builder()
             .name("switch")
             .halign(gtk::Align::Center)
@@ -86,6 +96,7 @@ impl Start {
         body.append(&notice);
         body.append(&agreement);
         body.append(&submit);
+        body.append(&finger);
         body.append(&switch);
         let status = adw::StatusPage::builder()
             .icon_name("system-lock-screen-symbolic")
@@ -106,6 +117,13 @@ impl Start {
         header.pack_start(&welcome.back);
         page.add_top_bar(&header);
         page.add_top_bar(&welcome.bar);
+        let whose = gtk::Label::new(None);
+        let profiles = profiles::button("profiles-start", Some(&whose));
+        profiles.set_halign(gtk::Align::Start);
+        profiles.add_css_class("flat");
+        let corner = gtk::Box::builder().margin_start(12).margin_bottom(10).build();
+        corner.append(&profiles);
+        page.add_bottom_bar(&corner);
         let mode = Cell::new(Mode::Unlock);
         let over = Cell::default();
         let chosen = RefCell::default();
@@ -118,7 +136,10 @@ impl Start {
             copy,
             chosen,
             submit,
+            finger,
             switch,
+            profiles,
+            whose,
             agreement,
             welcome,
             language,
@@ -147,14 +168,29 @@ impl Start {
         self.mode.set(mode);
         self.words.set_visible(mode == Mode::Restore);
         self.copy.set_visible(mode == Mode::Restore);
-        self.again.set_visible(mode != Mode::Unlock);
+        self.again.set_visible(matches!(mode, Mode::Create | Mode::Restore));
+        self.finger.set_visible(false);
         self.agreement.set_visible(mode == Mode::Restore);
         // The first page leads to the words.
         self.switch.set_visible(mode != Mode::Create);
+        self.look(mode);
+    }
+
+    /// Only what the page says.
+    pub fn look(&self, mode: Mode) {
+        self.name_field(false);
+        self.offer_languages(mode);
         let (title, about, button) = match mode {
             Mode::Unlock => (
                 tr("Enter the password"),
                 tr("The database on this device is encrypted"),
+                tr("Unlock"),
+            ),
+            Mode::Locked => (
+                tr("Locked"),
+                tr(
+                    "Messages keep arriving. Logging out erases the keys from memory and closes the program",
+                ),
                 tr("Unlock"),
             ),
             Mode::Create => (
@@ -175,9 +211,14 @@ impl Start {
         self.submit.set_label(button);
         self.switch.set_label(match mode {
             Mode::Unlock => tr("Forgot the password?"),
+            Mode::Locked => tr("Log out"),
             Mode::Create => "",
             Mode::Restore => tr("Create a new identity"),
         });
+    }
+
+    pub fn name_field(&self, pin: bool) {
+        self.password.set_title(if pin { tr("PIN or password") } else { tr("Password") });
     }
 
     /// The pages of a new identity, from the greeting to the password.
@@ -197,8 +238,12 @@ impl Start {
 
     fn show(&self, step: usize, alone: bool) {
         self.welcome.show(step, alone);
-        // Another language opens the window anew, without what has been typed on the way.
-        self.language.set_visible(step == HELLO || self.mode.get() == Mode::Unlock);
+        self.offer_languages(self.mode.get());
+    }
+
+    /// Another language opens the window anew, without what has been typed on the way.
+    fn offer_languages(&self, mode: Mode) {
+        self.language.set_visible(self.welcome.step() == HELLO || mode == Mode::Unlock);
     }
 
     /// The label for errors on the page that is shown. The first two have nothing to fill in and no label.
@@ -218,15 +263,17 @@ impl Start {
     }
 
     /// The database is being opened or made. The language opens another window, and that one would not know of it.
-    fn busy(&self, on: bool) {
+    pub fn busy(&self, on: bool) {
         self.submit.set_sensitive(!on);
         self.language.set_sensitive(!on);
         self.switch.set_sensitive(!on);
+        self.profiles.set_sensitive(!on);
+        self.finger.set_sensitive(!on);
         self.copy.set_sensitive(!on);
         self.welcome.back.set_sensitive(!on);
     }
 
-    fn clear(&self) {
+    pub fn clear(&self) {
         for row in [&self.password, &self.again] {
             row.set_text("");
         }
@@ -239,7 +286,9 @@ impl Start {
 
 impl App {
     pub(crate) fn show_start(&self) {
-        let exists = self.config.db.exists();
+        let exists = self.db.exists();
+        // Before the first account there is nothing to choose from.
+        self.start.profiles.set_visible(!profiles::all(&self.config.db).is_empty());
         self.start.clear();
         self.start.over.set(false);
         self.pages.set_visible_child_name("start");
@@ -252,8 +301,20 @@ impl App {
         }
     }
 
-    /// The screen has been locked before anything was open: what was typed goes, and nothing opens behind it.
+    /// The same page over a database that is open.
+    pub(crate) fn show_cover(&self, pin: bool) {
+        self.start.clear();
+        self.start.profiles.set_visible(true);
+        self.pages.set_visible_child_name("start");
+        self.start.set_mode(Mode::Locked);
+        self.start.name_field(pin);
+        self.start.show(PASSWORD, true);
+        self.start.password.grab_focus();
+    }
+
+    /// The screen has been locked while this page stood there: what was typed goes, and nothing opens behind it.
     pub(crate) fn leave_start(&self) {
+        self.unask_finger();
         self.start.clear();
         self.forget_copied();
         self.choosing.set(None);
@@ -273,6 +334,7 @@ impl App {
     pub(crate) fn connect_start(self: &Rc<Self>) {
         let act = self.act(|app| match app.start.mode.get() {
             Mode::Unlock => app.ask_forgotten(),
+            Mode::Locked => app.leave(),
             Mode::Create => {}
             Mode::Restore => app.start.go(HELLO),
         });
@@ -283,6 +345,8 @@ impl App {
         self.start.copy.connect_activated(move |_| act());
         let act = self.act(App::submit);
         self.start.submit.connect_clicked(move |_| act());
+        let act = self.act(App::ask_finger);
+        self.start.finger.connect_clicked(move |_| act());
         let now = languages().iter().position(|(tag, _)| *tag == self.settings.borrow().language);
         self.start.language.set_selected(now.and_then(|i| i.try_into().ok()).unwrap_or(0));
         let act = self.act(|app| {
@@ -297,7 +361,7 @@ impl App {
         });
         self.start.words.connect_entry_activated(move |_| act());
         let act = self.act(|app| {
-            if app.start.mode.get() == Mode::Unlock {
+            if matches!(app.start.mode.get(), Mode::Unlock | Mode::Locked) {
                 app.submit();
             } else {
                 app.start.again.grab_focus();
@@ -315,11 +379,16 @@ impl App {
             Some(tr(
                 "Messages cannot be opened without the password, and it cannot be recovered. \
                  The 24 words bring back the identity; only a backup file brings back contacts and \
-                 messages. The old database stays next to the new one.",
+                 messages. Keep the old database if the password may yet come to mind: it stays next \
+                 to the new one.",
             )),
         );
-        dialog.add_responses(&[("cancel", tr("Cancel")), ("again", tr("Start over"))]);
-        dialog.set_response_appearance("again", adw::ResponseAppearance::Destructive);
+        dialog.add_responses(&[
+            ("cancel", tr("Cancel")),
+            ("again", tr("Keep the old database")),
+            ("erase", tr("Delete for good")),
+        ]);
+        dialog.set_response_appearance("erase", adw::ResponseAppearance::Destructive);
         dialog.set_close_response("cancel");
         outlive_layout(&dialog);
         let app = self.clone();
@@ -328,10 +397,17 @@ impl App {
             app.start.over.set(true);
             app.start.restore();
         });
+        let app = self.clone();
+        dialog.connect_response(Some("erase"), move |_, _| {
+            let title = tr("Delete everything for good?");
+            let text = tr("The database, its keys and the earlier databases on this computer are erased. After that even the \
+                 right password brings nothing back.");
+            app.sure_of(title, text, tr("Delete for good"), App::erase_all);
+        });
         dialog.present(Some(&self.window));
     }
 
-    fn submit(self: &Rc<Self>) {
+    pub(crate) fn submit(self: &Rc<Self>) {
         let s = &self.start;
         // Enter works even while the button is already waiting for an answer.
         if !s.submit.is_sensitive() {
@@ -340,6 +416,9 @@ impl App {
         s.notice.set_label("");
         let (mode, over) = (s.mode.get(), s.over.get());
         let password = Zeroizing::new(s.password.text().to_string());
+        if mode == Mode::Locked {
+            return self.try_cover(password);
+        }
         if mode != Mode::Unlock
             && let Some(problem) = bad_password(&password, &s.again.text())
         {
@@ -348,7 +427,7 @@ impl App {
         let words = (mode == Mode::Restore).then(|| Zeroizing::new(s.words.text().to_string()));
         let copy = s.chosen.borrow().clone().filter(|_| mode == Mode::Restore);
         let (shown, back) = (password.clone(), copy.is_some());
-        let (path, options) = (self.config.db.clone(), self.config.options.clone());
+        let (path, options) = (self.db.clone(), self.config.options.clone());
         let closing = self.closing.borrow().clone();
         s.busy(true);
         let work = move || match mode {
@@ -372,6 +451,10 @@ impl App {
         };
         self.background(work, move |app, result| {
             app.start.busy(false);
+            // After a PIN under duress it still looks locked, and so it fades out.
+            if result.is_err() {
+                app.start.look(app.start.mode.get());
+            }
             let left = app.start.left.take();
             if left && result.is_err() && app.start.mode.get() == Mode::Create {
                 // The profile is gone with the rest, and that must be seen before the password.
@@ -414,10 +497,10 @@ fn open(
     once_closed(closing, || Client::open(path, password, options.clone()))
 }
 
-fn once_closed(
+pub fn once_closed<T>(
     closing: &Weak<Client>,
-    open: impl Fn() -> Result<Client, ClientError>,
-) -> Result<Client, ClientError> {
+    open: impl Fn() -> Result<T, ClientError>,
+) -> Result<T, ClientError> {
     // Not free within 10 seconds: below, the person will see that the database is busy.
     for _ in 0..200 {
         if closing.strong_count() == 0 {

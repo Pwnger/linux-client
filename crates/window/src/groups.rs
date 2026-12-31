@@ -347,17 +347,28 @@ impl App {
         yes: &str,
         then: impl Fn(&Rc<Self>, &Client) + 'static,
     ) {
+        self.sure_of(title, text, yes, move |app| {
+            if let Some(client) = app.client() {
+                then(app, &client);
+            }
+        });
+    }
+
+    /// The same where no database is open.
+    pub(crate) fn sure_of(
+        self: &Rc<Self>,
+        title: &str,
+        text: &str,
+        yes: &str,
+        then: impl Fn(&Rc<Self>) + 'static,
+    ) {
         let dialog = adw::AlertDialog::new(Some(title), Some(text));
         dialog.add_responses(&[("cancel", tr("Cancel")), ("yes", yes)]);
         dialog.set_response_appearance("yes", adw::ResponseAppearance::Destructive);
         dialog.set_close_response("cancel");
         outlive_layout(&dialog);
         let app = self.clone();
-        dialog.connect_response(Some("yes"), move |_, _| {
-            if let Some(client) = app.client() {
-                then(&app, &client);
-            }
-        });
+        dialog.connect_response(Some("yes"), move |_, _| then(&app));
         dialog.present(Some(&self.window));
     }
 }

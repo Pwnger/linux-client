@@ -97,6 +97,10 @@ msgid "connected: {name}"
 msgstr "знакомы: {name}"
 
 #: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "Удалено. От аккаунта здесь ничего не осталось."
+
+#: main.rs
 msgid "Database password: "
 msgstr "Пароль базы: "
 
@@ -689,6 +693,14 @@ msgid ""
 msgstr ""
 "  /duress, /duress off     пароль под принуждением: вместо входа стирает всё без возврата и\n"
 "                           открывает новую личность; прежнюю вернут только 24 слова"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      стереть здесь переписку, контакты, ключи и прежние базы навсегда и выйти;\n"
+"                           контакты об этом не узнают"
 
 #: main.rs
 msgid "  /terms, /privacy         the terms of use and the privacy policy"

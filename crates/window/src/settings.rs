@@ -26,6 +26,10 @@ pub struct Settings {
     pub concealed: bool,
     /// The list of chats shows only the photos.
     pub narrow: bool,
+    /// Closing the window leaves the program running, and letters go on arriving.
+    pub background: bool,
+    /// The profile that was opened last.
+    pub profile: u32,
 }
 
 impl Settings {
@@ -48,6 +52,13 @@ impl Settings {
             blur: file.boolean(GROUP, "blur").unwrap_or(false),
             concealed: on("concealed"),
             narrow: file.boolean(GROUP, "narrow").unwrap_or(false),
+            // The Dock of macOS shows such a program and brings its window back. Elsewhere there is no sign of it yet.
+            background: file.boolean(GROUP, "background").unwrap_or(cfg!(target_os = "macos")),
+            profile: file
+                .integer(GROUP, "profile")
+                .ok()
+                .and_then(|n| n.try_into().ok())
+                .unwrap_or(1),
         }
     }
 
@@ -60,6 +71,8 @@ impl Settings {
         file.set_boolean(GROUP, "blur", self.blur);
         file.set_boolean(GROUP, "concealed", self.concealed);
         file.set_boolean(GROUP, "narrow", self.narrow);
+        file.set_boolean(GROUP, "background", self.background);
+        file.set_integer(GROUP, "profile", self.profile.try_into().unwrap_or(1));
         // Beside a database named by hand another one may lie under this name.
         let mut head = Vec::new();
         let read = std::fs::File::open(path).and_then(|file| file.take(4).read_to_end(&mut head));
@@ -93,6 +106,8 @@ mod tests {
             blur: true,
             concealed: false,
             narrow: true,
+            background: true,
+            profile: 3,
         };
         own.save(&path).unwrap();
         assert_eq!(Settings::load(&path), own);

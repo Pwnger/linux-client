@@ -1,0 +1,358 @@
+//! The lock. It covers the window and leaves the database open, so letters go on arriving. The keys are erased by leaving
+//! the program, and everything is erased by deleting the account.
+
+use std::rc::Rc;
+
+use adw::prelude::*;
+use gtk::glib;
+use msgr_core::client::{Client, ClientError};
+use msgr_core::db::DbError;
+use zeroize::Zeroizing;
+
+use crate::App;
+use crate::dialogs::{dialog, main_button, note, rows};
+use crate::start::{Mode, once_closed};
+use crate::tr::tr;
+
+/// Fewer digits than a password has characters: a PIN is never the password or the one of duress.
+const PIN: std::ops::RangeInclusive<usize> = 4..=7;
+
+fn bad_pin(pin: &str, again: &str) -> Option<&'static str> {
+    if !PIN.contains(&pin.len()) || !pin.bytes().all(|b| b.is_ascii_digit()) {
+        return Some(tr("A PIN is 4 to 7 digits"));
+    }
+    (pin != again).then(|| tr("The PINs do not match"))
+}
+
+impl App {
+    /// Covers everything. Nothing on the screen or in the caches outlives that, but the database stays open.
+    pub(crate) fn lock(self: &Rc<Self>) {
+        let Some(client) = self.client() else { return };
+        self.clear_away();
+        client.conceal();
+        self.covered.set(true);
+        self.show_cover(client.takes_pin().unwrap_or(false));
+        self.offer_finger(&client);
+    }
+
+    /// Asks the reader whether it is there: that takes a while, and the button appears with the answer.
+    fn offer_finger(self: &Rc<Self>, client: &Client) {
+        self.asked.set(false);
+        let Some(finger) = self.config.finger.filter(|_| client.takes_finger().unwrap_or(false))
+        else {
+            return;
+        };
+        let app = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let ready = (finger.ready)().await;
+            // The computer often says twice that it is being locked: that does not make the answer stale.
+            if let Some(app) = app.upgrade().filter(|app| ready && app.covered.get()) {
+                let takes = app.resident().is_some_and(|c| c.takes_finger().unwrap_or(false));
+                app.start.finger.set_visible(takes);
+            }
+        });
+    }
+
+    /// The person has come back to the locked window: the question comes by itself, but once.
+    pub(crate) fn welcome_back(self: &Rc<Self>) {
+        if self.covered.get() && self.start.finger.is_visible() && !self.asked.replace(true) {
+            self.ask_finger();
+        }
+    }
+
+    pub(crate) fn ask_finger(self: &Rc<Self>) {
+        // Not while what was typed is being looked at.
+        let asks = self.covered.get() && self.start.finger.is_sensitive();
+        let Some(finger) = self.config.finger.filter(|_| asks) else { return };
+        self.asked.set(true);
+        self.start.finger.set_sensitive(false);
+        self.start.notice.set_label(if finger.window {
+            ""
+        } else {
+            tr("Touch the fingerprint reader")
+        });
+        let answer = (finger.ask)(tr("open Pwnger"));
+        let app = Rc::downgrade(self);
+        let asking = glib::spawn_future_local(async move {
+            let known = answer.await;
+            let Some(app) = app.upgrade() else { return };
+            app.start.finger.set_sensitive(true);
+            app.start.notice.set_label("");
+            if known {
+                app.uncover();
+            } else {
+                app.toast(tr("Not recognised. The PIN or the password opens it too"));
+            }
+        });
+        self.asking.replace(Some(asking));
+    }
+
+    /// The reader is let go: somebody else may need it now, the lock screen of the computer first of all.
+    pub(crate) fn unask_finger(&self) {
+        if let Some(asking) = self.asking.take() {
+            asking.abort();
+            self.start.finger.set_sensitive(true);
+            self.start.notice.set_label("");
+        }
+    }
+
+    /// The window has lost the focus. The question of the system takes it too.
+    pub(crate) fn away_from_finger(&self) {
+        if self.config.finger.is_some_and(|finger| !finger.window) {
+            self.unask_finger();
+        }
+    }
+
+    pub(crate) fn uncover(self: &Rc<Self>) {
+        if !self.covered.replace(false) {
+            return;
+        }
+        // It may be this very question that has been answered: then there is nothing to stop.
+        self.asking.take();
+        self.turns.set(self.turns.get().wrapping_add(1));
+        self.start.busy(false);
+        self.start.clear();
+        self.come_in();
+        self.client().iter().for_each(|client| client.hasten());
+    }
+
+    pub(crate) fn try_cover(self: &Rc<Self>, typed: Zeroizing<String>) {
+        // Enter on an empty field is not one of the five mistakes.
+        let Some(client) = self.resident().filter(|_| !typed.is_empty()) else { return };
+        // Nothing else may open the window while what was typed is being looked at.
+        self.unask_finger();
+        self.start.busy(true);
+        let (asked, same) = (client.clone(), typed.clone());
+        let work = move || asked.check_screen(&typed);
+        self.background(work, move |app, result| {
+            app.start.busy(false);
+            // The screen has been locked meanwhile: nothing may open behind it.
+            let left = app.start.left.take();
+            match result {
+                Ok(()) if left => {}
+                Ok(()) => app.uncover(),
+                Err(ClientError::Db(DbError::Erased)) => {
+                    let (asks, finger) = (app.start.password.title(), &app.start.finger);
+                    let fingers = finger.is_visible();
+                    app.sign_out();
+                    // The new identity opens as if this had been the password.
+                    if !left {
+                        app.start.password.set_text(&same);
+                        app.submit();
+                        // Another page would show whoever demanded the PIN that it is not an ordinary one.
+                        app.start.look(Mode::Locked);
+                        app.start.password.set_title(&asks);
+                        app.start.finger.set_visible(fingers);
+                    }
+                }
+                Err(e) => {
+                    let pin = client.takes_pin().unwrap_or(false);
+                    app.start.name_field(pin);
+                    // Or the next one would be typed after it.
+                    app.start.password.set_text("");
+                    let finger = &app.start.finger;
+                    finger
+                        .set_visible(finger.is_visible() && client.takes_finger().unwrap_or(false));
+                    let spent = !pin && client.has_pin().unwrap_or(false);
+                    let wrong = e == ClientError::Db(DbError::WrongPassword);
+                    app.toast(match (wrong, pin, spent) {
+                        (true, true, _) => tr("Wrong PIN or password"),
+                        (true, _, true) => tr("Too many mistakes. Only the password opens it now"),
+                        _ => crate::tr::error(e),
+                    });
+                }
+            }
+        });
+    }
+
+    /// Erases the keys and leaves the page where the password is asked for.
+    pub(crate) fn sign_out(self: &Rc<Self>) {
+        self.close_session();
+        self.show_start();
+    }
+
+    /// Erases the keys and ends the program.
+    pub(crate) fn leave(&self) {
+        // Not `close`: with a dialog open, libadwaita closes only that.
+        self.close_session();
+        self.window.destroy();
+        self.alive.take();
+    }
+
+    /// Closing the window only puts it out of sight if the person wants letters to go on arriving.
+    pub(crate) fn step_out(&self) -> bool {
+        let stays = self.settings.borrow().background;
+        // Another start of a program with a database of its own would not find this one.
+        let stays = stays && self.config.single && self.resident().is_some();
+        if stays {
+            self.aside();
+            self.stop_recording();
+            self.stop_sound();
+            self.window.set_visible(false);
+        }
+        stays
+    }
+
+    pub(crate) fn ask_pin(self: &Rc<Self>) {
+        let about = tr(
+            "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only \
+             the password helps. After leaving the program it is always the password.",
+        );
+        self.pin_dialog(
+            "pin",
+            tr("PIN of the locked window"),
+            about,
+            Client::has_pin,
+            Client::set_pin,
+        );
+    }
+
+    pub(crate) fn ask_duress_pin(self: &Rc<Self>) {
+        let Some(client) = self.client() else { return };
+        if !client.has_pin().unwrap_or_default() {
+            return self.toast(tr("Set a PIN first: the duress PIN is given instead of it"));
+        }
+        let about = tr(
+            "If someone forces you to open the locked window, give this PIN instead of the real one. It does what \
+             the duress password does: the messages, contacts and identity on this computer are erased for good, and a \
+             new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by \
+             mistake.",
+        );
+        let (has, set) = (Client::has_duress_pin, Client::set_duress_pin);
+        self.pin_dialog("duress-pin", tr("Duress PIN"), about, has, set);
+    }
+
+    fn pin_dialog(
+        self: &Rc<Self>,
+        name: &str,
+        title: &str,
+        about: &str,
+        has: fn(&Client) -> Result<bool, ClientError>,
+        change: fn(&Client, &str, Option<&str>) -> Result<(), ClientError>,
+    ) {
+        let Some(client) = self.client() else { return };
+        let (dialog, body) = dialog(name, title);
+        body.append(&note(about));
+        let row = |name: &str, title: &str| {
+            adw::PasswordEntryRow::builder().name(name).title(title).build()
+        };
+        let password = row("pin-password", tr("Password"));
+        let (new, again) = (row("pin-new", tr("New PIN")), row("pin-again", tr("New PIN again")));
+        for pin in [&new, &again] {
+            pin.set_input_purpose(gtk::InputPurpose::Pin);
+        }
+        body.append(&rows(&[password.upcast_ref(), new.upcast_ref(), again.upcast_ref()]));
+        let save = main_button(&dialog, "pin-save", tr("Save"));
+        body.append(&save);
+        let set = {
+            // Weak: the buttons in it hold this closure, and what was typed would stay in memory with them.
+            let (app, window, body) = (self.clone(), dialog.downgrade(), body.downgrade());
+            move |pin: Option<Zeroizing<String>>| {
+                let (Some(client), Some(body)) = (app.client(), body.upgrade()) else { return };
+                let (window, password) =
+                    (window.clone(), Zeroizing::new(password.text().to_string()));
+                let done =
+                    if pin.is_some() { tr("The PIN is set") } else { tr("The PIN is removed") };
+                app.background_by(
+                    &body,
+                    move || change(&client, &password, pin.as_deref().map(String::as_str)),
+                    move |app, result| {
+                        if result == Err(ClientError::Db(DbError::SamePassword)) {
+                            app.toast(tr("The PIN and the duress PIN must differ"));
+                        } else if app.check(result).is_some() {
+                            window.upgrade().iter().for_each(|w| _ = w.close());
+                            app.toast(done);
+                        }
+                    },
+                );
+            }
+        };
+        if has(&client).unwrap_or_default() {
+            let off = gtk::Button::builder().name("pin-off").css_classes(["pill"]);
+            let off = off.label(tr("Remove")).halign(gtk::Align::Center).build();
+            let set = set.clone();
+            off.connect_clicked(move |_| set(None));
+            body.append(&off);
+        }
+        let app = self.clone();
+        save.connect_clicked(move |_| {
+            let [new, again] = [&new, &again].map(|r| Zeroizing::new(r.text().to_string()));
+            match bad_pin(&new, &again) {
+                Some(problem) => app.toast(problem),
+                None => set(Some(new)),
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    pub(crate) fn ask_farewell(self: &Rc<Self>) {
+        let about = tr(
+            "The messages, contacts, keys and earlier databases on this computer are erased for good, and the program \
+             starts as on the first day. Contacts are not told: for them you are just offline. Only the 24 words bring \
+             the identity back, and only a backup file brings back the chats.",
+        );
+        let (title, yes) = (tr("Delete the account"), tr("Delete for good"));
+        let work = Client::check_password;
+        let erase = self.with_password("erase", title, about, yes, work, |app, ()| app.erase_all());
+        erase.set_css_classes(&["pill", "destructive-action"]);
+    }
+
+    /// Lets the finger open the window. `then` is told of it.
+    pub(crate) fn ask_to_let_finger(self: &Rc<Self>, then: impl Fn() + 'static) {
+        let (title, about) = finger_words();
+        let work = |client: &Client, password: &str| client.set_finger(Some(password));
+        self.with_password("let-finger", title, about, tr("Turn on"), work, move |_, ()| then());
+    }
+
+    /// Nothing of the account stays on this computer.
+    pub(crate) fn erase_all(self: &Rc<Self>) {
+        self.sign_out();
+        self.start.busy(true);
+        self.start.notice.set_label(tr("Deleting…"));
+        let (closing, path) = (self.closing.borrow().clone(), self.db.clone());
+        // A window closed meanwhile does not stop it halfway.
+        let hold = self.window.application().map(|program| program.hold());
+        let work = move || once_closed(&closing, || Client::destroy(&path));
+        self.background(work, move |app, result| {
+            drop(hold);
+            app.start.busy(false);
+            // The screen may have been locked meanwhile: that was about this, not about the next password.
+            app.start.left.take();
+            app.show_start();
+            app.check(result);
+        });
+    }
+}
+
+/// What opens the window instead of the PIN, and what to know about it.
+pub(crate) fn finger_words() -> (&'static str, &'static str) {
+    if cfg!(windows) {
+        (
+            tr("Unlock with Windows Hello"),
+            tr(
+                "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too",
+            ),
+        )
+    } else {
+        (
+            tr("Unlock with a fingerprint"),
+            tr("Any finger that this computer knows. Somebody can also press yours to it by force"),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pin_is_a_few_digits() {
+        for good in ["4821", "0000000"] {
+            assert_eq!(bad_pin(good, good), None);
+        }
+        for bad in ["", "123", "12345678", "12a4", "١٢٣٤", "12 34"] {
+            assert!(bad_pin(bad, bad).is_some(), "{bad}");
+        }
+        assert!(bad_pin("4821", "4822").is_some());
+    }
+}

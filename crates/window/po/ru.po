@@ -388,6 +388,122 @@ msgstr "Удалить группу…"
 msgid "Delete channel…"
 msgstr "Удалить канал…"
 
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "PIN — это от 4 до 7 цифр"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "PIN не совпадают"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "Коснитесь сканера отпечатков"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "открыть Pwnger"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "Отпечаток не распознан. Можно ввести PIN или пароль"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "Неверный PIN или пароль"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "Слишком много ошибок. Теперь поможет только пароль"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "От 4 до 7 цифр вместо пароля, пока программа запущена. После пяти ошибок подряд поможет только пароль. После выхода из программы всегда нужен пароль."
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "PIN заблокированного окна"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "Сначала задайте обычный PIN: PIN под принуждением называют вместо него"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity on this computer are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "Если вас заставляют открыть заблокированное окно, назовите этот PIN вместо настоящего. Он делает то же, что пароль под принуждением: переписка, контакты и личность на этом компьютере стираются навсегда, и открывается новая пустая личность. С этого момента этот PIN — и её пароль. Выберите цифры, которые не наберёте по ошибке."
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "PIN под принуждением"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "Пароль"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "Новый PIN"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "Новый PIN ещё раз"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "Сохранить"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "PIN задан"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "PIN убран"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "Обычный PIN и PIN под принуждением должны отличаться"
+
+#: cover.rs dialogs.rs groups.rs
+msgid "Remove"
+msgstr "Убрать"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases on this computer are erased for good, and the program starts as on the first day. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "Переписка, контакты, ключи и прежние базы на этом компьютере стираются навсегда, и программа начинает с чистого листа. Контакты об этом не узнают: для них вы просто не в сети. Личность вернут только 24 слова, а переписку — только файл резервной копии."
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "Удалить аккаунт"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "Удалить безвозвратно"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "Включить"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "Удаление…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "Открывать через Windows Hello"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "Палец, лицо или PIN этого компьютера: кто открывает компьютер, откроет и окно"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "Открывать отпечатком"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "Подойдёт любой палец, который знает этот компьютер. Ваш палец могут приложить и силой"
+
 #: dialogs.rs
 msgid "The name may stay empty: then the contact is shown the way they call themselves."
 msgstr "Имя можно не вписывать: тогда контакт показан так, как он называет себя сам."
@@ -536,10 +652,6 @@ msgstr "Двухбуквенные коды через пробел: DE FR. 5eye
 msgid "For the entry"
 msgstr "Для входа"
 
-#: dialogs.rs stories.rs
-msgid "Save"
-msgstr "Сохранить"
-
 #: dialogs.rs
 msgid "These bridges need the program lyrebird: {bridges}"
 msgstr "Для этих мостов нужна программа lyrebird: {bridges}"
@@ -600,17 +712,13 @@ msgstr "Запишите слова на бумаге по порядку. Кт�
 msgid "I wrote them down"
 msgstr "Слова записаны"
 
-#: dialogs.rs start.rs
-msgid "Password"
-msgstr "Пароль"
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "Слова восстановления"
 
 #: dialogs.rs
 msgid "Show"
 msgstr "Показать"
-
-#: dialogs.rs
-msgid "Recovery words"
-msgstr "Слова восстановления"
 
 #: dialogs.rs
 msgid "Change password"
@@ -659,10 +767,6 @@ msgstr "Пароль под принуждением задан"
 #: dialogs.rs
 msgid "The duress password is removed"
 msgstr "Пароль под принуждением убран"
-
-#: dialogs.rs groups.rs
-msgid "Remove"
-msgstr "Убрать"
 
 #: dialogs.rs
 msgid "The contact has not replied yet"
@@ -1241,6 +1345,14 @@ msgid "A photo in a chat opens when you click it"
 msgstr "Фото в чате откроется по нажатию"
 
 #: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "Работать, когда окно закрыто"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "Сообщения продолжают приходить. Повторный запуск программы вернёт окно, а Ctrl+Q или ⌘Q завершит её"
+
+#: prefs.rs
 msgid "Never"
 msgstr "Никогда"
 
@@ -1277,12 +1389,20 @@ msgid "Hide the window from screenshots"
 msgstr "Скрывать окно на снимках экрана"
 
 #: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "Начиная с macOS 15.4 программы записи экрана всё равно могут его увидеть"
+
+#: prefs.rs
 msgid "And from recordings of the screen and assistants that look at it"
 msgstr "А также от записи экрана и помощников, которые на него смотрят"
 
 #: prefs.rs
-msgid "While locked, the program erases the keys and receives no messages. They wait with the senders or in the mailbox for up to 14 days. The language is changed on the sign-in screen: lock the program to get there."
-msgstr "Заблокированная программа стирает ключи и не получает сообщения. Они ждут у отправителей или в почтовом ящике до 14 дней. Язык меняется на экране входа: заблокируйте программу, чтобы туда попасть."
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "Пока окно заблокировано, сообщения приходят, а ключи остаются в памяти. Кнопка «Выйти» на заблокированном окне стирает их. Язык меняется на экране входа: чтобы туда попасть, выйдите."
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "PIN заблокированного окна…"
 
 #: prefs.rs
 msgid "Lock now"
@@ -1295,6 +1415,10 @@ msgstr "Сменить пароль…"
 #: prefs.rs
 msgid "Duress password…"
 msgstr "Пароль под принуждением…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "PIN под принуждением…"
 
 #: prefs.rs
 msgid "Recovery words…"
@@ -1311,6 +1435,18 @@ msgstr "Нужно, если вы забыли пароль скрытых ча�
 #: prefs.rs
 msgid "Delete hidden chats…"
 msgstr "Удалить скрытые чаты…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "Удалить аккаунт…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "Сменить профиль"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "Новый профиль"
 
 #: shelf.rs
 msgid "Hide chat"
@@ -1413,6 +1549,14 @@ msgid "Unlock"
 msgstr "Открыть"
 
 #: start.rs
+msgid "Locked"
+msgstr "Заблокировано"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "Сообщения продолжают приходить. Выход сотрёт ключи из памяти и закроет программу"
+
+#: start.rs
 msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
 msgstr "Он открывает переписку на этом устройстве. Забытый пароль не вернёт никто."
 
@@ -1433,20 +1577,36 @@ msgid "Forgot the password?"
 msgstr "Забыли пароль?"
 
 #: start.rs
+msgid "Log out"
+msgstr "Выйти"
+
+#: start.rs
 msgid "Create a new identity"
 msgstr "Создать новую личность"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "PIN или пароль"
 
 #: start.rs
 msgid "Start over?"
 msgstr "Начать заново?"
 
 #: start.rs
-msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. The old database stays next to the new one."
-msgstr "Без пароля переписку не открыть, восстановить его нельзя. 24 слова вернут личность, а контакты и сообщения — только файл резервной копии. Прежняя база останется рядом с новой."
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "Без пароля переписку не открыть, восстановить его нельзя. 24 слова вернут личность, а контакты и сообщения — только файл резервной копии. Оставьте старую базу, если пароль ещё может вспомниться: она останется рядом с новой."
 
 #: start.rs
-msgid "Start over"
-msgstr "Начать заново"
+msgid "Keep the old database"
+msgstr "Оставить старую базу"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "Удалить всё безвозвратно?"
+
+#: start.rs
+msgid "The database, its keys and the earlier databases on this computer are erased. After that even the right password brings nothing back."
+msgstr "База, её ключи и прежние базы на этом компьютере стираются. После этого даже верный пароль ничего не вернёт."
 
 #: start.rs
 msgid "Your chats are back. Erase the database on the old device"

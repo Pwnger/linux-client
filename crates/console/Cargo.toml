@@ -14,7 +14,7 @@ msgr-net = { path = "../../core/crates/net" }
 msgr-words = { path = "../../core/crates/words" }
 rpassword = "8.0.0"
 rustix = { version = "1.1.7", features = ["fs", "process"] }
-tokio = { version = "1.55.1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "sync"] }
+tokio = { version = "1.55.1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "signal", "sync"] }
 zeroize = "1.9.2"
 
 [dev-dependencies]
