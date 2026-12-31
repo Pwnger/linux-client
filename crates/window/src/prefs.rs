@@ -9,6 +9,7 @@ use msgr_words::first::Paper;
 use crate::App;
 use crate::cover::finger_words;
 use crate::dialogs::outlive_layout;
+use crate::profiles;
 use crate::tr::tr;
 
 /// Minutes without a touch before the window locks.
@@ -93,6 +94,15 @@ impl App {
         let profile = adw::ActionRow::builder().name("win.profile").use_markup(false);
         let profile = profile.activatable(true).action_name("win.profile").title_lines(1).build();
         profile.add_prefix(&avatar);
+        // To the right of the line one's profile is looked at, to the left it is changed for another.
+        let line = gtk::Separator::new(gtk::Orientation::Vertical);
+        line.set_margin_top(12);
+        line.set_margin_bottom(12);
+        profile.add_prefix(&line);
+        let other = profiles::button("profiles", None);
+        other.set_valign(gtk::Align::Center);
+        self.connect_profiles(&other);
+        profile.add_prefix(&other);
         profile.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         own.add(&profile);
         own.add(&leads("win.stories", "starred-symbolic", tr("Stories")));
@@ -175,6 +185,17 @@ impl App {
             let Some(app) = app.upgrade() else { return };
             app.change_settings(|all| all.lock_with_screen = s.is_active());
         });
+        let switching = adw::SwitchRow::builder()
+            .name("settings-switching")
+            .title(tr("Switch the profile from the locked window"))
+            .subtitle(tr("Its button is in the corner. Switching logs out of this profile"))
+            .active(now.switching)
+            .build();
+        let app = Rc::downgrade(self);
+        switching.connect_active_notify(move |s| {
+            let Some(app) = app.upgrade() else { return };
+            app.change_settings(|all| all.switching = s.is_active());
+        });
         let concealed = adw::SwitchRow::builder()
             .name("settings-concealed")
             .title(tr("Hide the window from screenshots"))
@@ -198,6 +219,7 @@ impl App {
         let group = group.build();
         group.add(&after);
         group.add(&screen);
+        group.add(&switching);
         group.add(&concealed);
         let finger = self.finger_row();
         group.add(&finger);

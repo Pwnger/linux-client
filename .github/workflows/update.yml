@@ -31,6 +31,8 @@ jobs:
           sum=$(grep -oP '^BUNDLE_SUM=\K[0-9a-f]{64}' core/tools/package.sh)
           sed -i "/torbrowser/{s#torbrowser/[0-9.]*/#torbrowser/$v/#;s/x86_64-[0-9.]*\.tar/x86_64-$v.tar/;n;s/[0-9a-f]\{64\}/$sum/}" crates/*/dist/*.yml crates/*/snap/snapcraft.yaml
       - run: python3 core/tools/deps.py --take
+        env:
+          GH_TOKEN: ${{ github.token }}
       - id: pack
         run: |
           git diff --quiet || echo new=yes >> "$GITHUB_OUTPUT"

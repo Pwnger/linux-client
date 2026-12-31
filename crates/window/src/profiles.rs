@@ -48,29 +48,25 @@ pub(crate) fn title(number: u32) -> String {
     format!("Profile{number}")
 }
 
-/// The button in the corner. With words where it must be seen whose password is asked for.
+/// With words where it must be seen whose password is asked for.
 pub(crate) fn button(name: &str, words: Option<&gtk::Label>) -> gtk::MenuButton {
     let row = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).build();
     row.append(&gtk::Image::from_icon_name("system-switch-user-symbolic"));
     words.iter().for_each(|words| row.append(*words));
     let button = gtk::MenuButton::builder().name(name).child(&row).popover(&choices());
-    button.direction(gtk::ArrowType::Up).tooltip_text(tr("Switch the profile")).build()
+    button.css_classes(["flat"]).build()
 }
 
 impl App {
-    pub(crate) fn connect_profiles(self: &Rc<Self>) {
-        let title = title(self.profile);
-        self.start.whose.set_label(&title);
-        for button in [&self.contacts.profiles, &self.start.profiles] {
-            let label = format!("{}: {title}", tr("Switch the profile"));
-            button.set_tooltip_text(Some(&label));
-            button.update_property(&[Property::Label(&label)]);
-            let app = Rc::downgrade(self);
-            // Anew every time: a profile may have come or gone.
-            button.set_create_popup_func(move |button| {
-                app.upgrade().iter().for_each(|app| app.offer_profiles(button));
-            });
-        }
+    pub(crate) fn connect_profiles(self: &Rc<Self>, button: &gtk::MenuButton) {
+        let label = format!("{}: {}", tr("Switch the profile"), title(self.profile));
+        button.set_tooltip_text(Some(&label));
+        button.update_property(&[Property::Label(&label)]);
+        let app = Rc::downgrade(self);
+        // Anew every time: a profile may have come or gone.
+        button.set_create_popup_func(move |button| {
+            app.upgrade().iter().for_each(|app| app.offer_profiles(button));
+        });
     }
 
     fn offer_profiles(self: &Rc<Self>, button: &gtk::MenuButton) {

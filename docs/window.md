@@ -21,5 +21,5 @@
 - The database is always under a password. A locked window goes on receiving messages; it opens with a PIN, a fingerprint (`fprintd`) or the password. "Log out" on it erases the keys and ends the program.
 - A duress password, and a duress PIN for the locked window, erase everything in this profile and open an empty one.
 - "Keep running when the window is closed" in the settings: the program stays and receives. Starting it again brings the window back, Ctrl+Q ends it.
-- The round button in the lower left corner switches between profiles: accounts with a password and an identity of their own. One is open at a time, the others receive nothing meanwhile.
+- The button to the left of your photo in the settings switches between profiles: accounts with a password and an identity of their own. The locked window has it in the corner, unless you turn that off. One is open at a time, the others receive nothing meanwhile.
 - "Delete the account…" in the settings erases the database, its keys and the databases set aside. "Forgot the password?" offers the same or keeps the old database next to the new one.

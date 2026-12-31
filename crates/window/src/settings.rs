@@ -28,6 +28,8 @@ pub struct Settings {
     pub narrow: bool,
     /// Closing the window leaves the program running, and letters go on arriving.
     pub background: bool,
+    /// The locked window offers the other profiles.
+    pub switching: bool,
     /// The profile that was opened last.
     pub profile: u32,
 }
@@ -54,6 +56,7 @@ impl Settings {
             narrow: file.boolean(GROUP, "narrow").unwrap_or(false),
             // The Dock of macOS shows such a program and brings its window back. Elsewhere there is no sign of it yet.
             background: file.boolean(GROUP, "background").unwrap_or(cfg!(target_os = "macos")),
+            switching: on("switch-when-locked"),
             profile: file
                 .integer(GROUP, "profile")
                 .ok()
@@ -72,6 +75,7 @@ impl Settings {
         file.set_boolean(GROUP, "concealed", self.concealed);
         file.set_boolean(GROUP, "narrow", self.narrow);
         file.set_boolean(GROUP, "background", self.background);
+        file.set_boolean(GROUP, "switch-when-locked", self.switching);
         file.set_integer(GROUP, "profile", self.profile.try_into().unwrap_or(1));
         // Beside a database named by hand another one may lie under this name.
         let mut head = Vec::new();
@@ -107,6 +111,7 @@ mod tests {
             concealed: false,
             narrow: true,
             background: true,
+            switching: false,
             profile: 3,
         };
         own.save(&path).unwrap();

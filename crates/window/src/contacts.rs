@@ -16,7 +16,6 @@ use msgr_net::net::State;
 use crate::chat::{event, gist};
 use crate::link::{online, seeking, short};
 use crate::menu::{choices, choices_button, offer};
-use crate::profiles;
 use crate::signs::Beacon;
 use crate::tr::{fill, tr};
 use crate::{App, channels, focus_in_place, groups, icon_button, put_away};
@@ -72,7 +71,6 @@ pub struct Contacts {
     pub narrow: Cell<bool>,
     way: RefCell<Option<adw::TimedAnimation>>,
     pub(crate) new: gtk::MenuButton,
-    pub(crate) profiles: gtk::MenuButton,
     pub link: Link,
 }
 
@@ -187,11 +185,6 @@ impl Contacts {
         let over = gtk::Overlay::builder().child(&scroll).build();
         over.add_overlay(&link.all);
         over.add_overlay(&new);
-        let profiles = profiles::button("profiles", None);
-        profiles.set_css_classes(&["afloat", "whose"]);
-        profiles.set_valign(gtk::Align::End);
-        profiles.set_halign(gtk::Align::Start);
-        over.add_overlay(&profiles);
         let view = adw::ToolbarView::builder().content(&over).build();
         view.add_top_bar(&top);
         view.add_top_bar(&banner);
@@ -209,7 +202,6 @@ impl Contacts {
             narrow: Cell::default(),
             way: RefCell::default(),
             new,
-            profiles,
             link,
         }
     }
@@ -414,11 +406,9 @@ impl App {
         side.new.set_halign(place);
         side.link.all.set_halign(place);
         // One above another, or side by side.
-        side.profiles.set_halign(if tight { gtk::Align::Center } else { gtk::Align::Start });
-        side.new.set_margin_bottom(if tight { 52 } else { 0 });
-        side.link.all.set_margin_bottom(if tight { 124 } else { 18 });
+        side.link.all.set_margin_bottom(if tight { 72 } else { 18 });
         side.link.all.set_margin_end(if tight { 0 } else { 78 });
-        side.list.set_margin_bottom(if tight { 184 } else { 84 });
+        side.list.set_margin_bottom(if tight { 132 } else { 84 });
         self.show_banner();
     }
 

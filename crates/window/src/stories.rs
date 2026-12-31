@@ -41,7 +41,7 @@ enum Look {
 /// What an open dialog does when the stories change.
 pub type Renew = RefCell<HashMap<&'static str, Rc<dyn Fn()>>>;
 
-fn round(name: &str, size: i32, face: Option<&gdk::Texture>) -> adw::Avatar {
+pub(crate) fn round(name: &str, size: i32, face: Option<&gdk::Texture>) -> adw::Avatar {
     let avatar = adw::Avatar::new(size, Some(name), true);
     avatar.set_custom_image(face);
     avatar

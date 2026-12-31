@@ -665,6 +665,7 @@ fn accounts() {
     app.action("win.lock");
     (0..5).for_each(|_| typed(&app, "0000"));
     app.see(tr("Too many mistakes. Only the password opens it now"));
+    assert!(app.start.profiles.is_visible());
     typed(&app, "4821");
     assert!(app.client().is_none(), "the PIN works for ever");
     typed(&app, PASSWORD);
@@ -672,9 +673,10 @@ fn accounts() {
 
     // The finger: only if the person lets it, and the reader is not kept.
     let count = |what: &str| asked.borrow().iter().filter(|name| *name == what).count();
+    app.change_settings(|s| s.switching = false);
     app.action("win.lock");
     app.pause(300);
-    assert!(!app.start.finger.is_visible());
+    assert!(!app.start.finger.is_visible() && !app.start.profiles.is_visible());
     typed(&app, "4821");
     app.action("win.settings");
     let window = app.window.visible_dialog().and_downcast::<adw::PreferencesDialog>().unwrap();
@@ -746,11 +748,18 @@ fn accounts() {
     app.see("за закрытым окном");
 
     // Another account. The keys of this one go.
-    app.contacts.profiles.popup();
-    app.get::<gtk::Button>("profile.1");
+    app.action("win.settings");
+    let other = app.get::<gtk::MenuButton>("profiles");
+    other.popup();
+    // The edge of the menu lies over the row, and a press there is not one on the row.
+    let edge = app.get::<gtk::Button>("profile.1");
+    app.mouse(&edge, (20.0, -5.0), "click 1");
+    app.pause(300);
+    assert!(app.find::<adw::EntryRow>("profile-about").is_none(), "one's own profile has opened");
+    other.popup();
+    drop((other, edge));
     app.see(tr("New profile"));
     app.shot("55-choice");
-    app.contacts.profiles.popdown();
     let old = Arc::downgrade(&client);
     drop(client);
     let second = app.switch_profile(2).unwrap();
@@ -784,6 +793,8 @@ fn accounts() {
     second.action("win.lock");
     typed(&second, "1111");
     until("a new identity", || second.client());
+    // Whoever demanded the PIN must not see a page that differs from that of an ordinary one.
+    assert!(!second.start.profiles.is_visible());
     assert_ne!(*second.client().unwrap().words("1111").unwrap(), *words);
     second.action("win.lock");
     typed(&second, "1111");
@@ -1200,6 +1211,19 @@ fn tales() {
     client.rename(1, "Боб <i>").unwrap();
     app.gone("person-calls");
     client.rename(1, "Борис").unwrap();
+    app.close();
+    app.action("win.find");
+    app.fill("find-words", "борис");
+    until("their photo among the results", || {
+        let seen = &mut |w: &gtk::Widget| {
+            w.downcast_ref::<adw::Avatar>().is_some_and(|a| a.custom_image().is_some())
+        };
+        walk(app.get::<gtk::ListBox>("found").upcast_ref(), seen)
+    });
+    app.shot("45-found");
+    app.close();
+    app.gone("find-words");
+    app.action("win.about");
     app.enter("person-stories");
     app.get::<gtk::Picture>("story-photo");
 
@@ -2056,6 +2080,9 @@ fn desk() {
     app.fill("find-words", "письмо 17");
     app.found(1);
     app.see("письмо 17");
+    let row = app.get::<gtk::ListBox>("found").row_at_index(0).unwrap();
+    let face = walk(row.upcast_ref(), &mut |w| w.is::<adw::Avatar>()).and_downcast::<adw::Avatar>();
+    assert_eq!(face.unwrap().text().as_deref(), Some("Борис"));
     app.shot("24-search");
     let row = app.get::<gtk::ListBox>("found").row_at_index(0).unwrap();
     row.emit_activate();

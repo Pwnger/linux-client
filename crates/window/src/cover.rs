@@ -134,8 +134,8 @@ impl App {
                 Ok(()) if left => {}
                 Ok(()) => app.uncover(),
                 Err(ClientError::Db(DbError::Erased)) => {
-                    let (asks, finger) = (app.start.password.title(), &app.start.finger);
-                    let fingers = finger.is_visible();
+                    let (asks, start) = (app.start.password.title(), &app.start);
+                    let (finger, others) = (start.finger.is_visible(), start.profiles.is_visible());
                     app.sign_out();
                     // The new identity opens as if this had been the password.
                     if !left {
@@ -144,7 +144,8 @@ impl App {
                         // Another page would show whoever demanded the PIN that it is not an ordinary one.
                         app.start.look(Mode::Locked);
                         app.start.password.set_title(&asks);
-                        app.start.finger.set_visible(fingers);
+                        start.finger.set_visible(finger);
+                        start.profiles.set_visible(others);
                     }
                 }
                 Err(e) => {
@@ -216,7 +217,7 @@ impl App {
         }
         let about = tr(
             "If someone forces you to open the locked window, give this PIN instead of the real one. It does what \
-             the duress password does: the messages, contacts and identity on this computer are erased for good, and a \
+             the duress password does: the messages, contacts and identity of this profile are erased for good, and a \
              new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by \
              mistake.",
         );
@@ -289,8 +290,8 @@ impl App {
 
     pub(crate) fn ask_farewell(self: &Rc<Self>) {
         let about = tr(
-            "The messages, contacts, keys and earlier databases on this computer are erased for good, and the program \
-             starts as on the first day. Contacts are not told: for them you are just offline. Only the 24 words bring \
+            "The messages, contacts, keys and earlier databases of this profile are erased from the computer \
+             for good. Contacts are not told: for them you are just offline. Only the 24 words bring \
              the identity back, and only a backup file brings back the chats.",
         );
         let (title, yes) = (tr("Delete the account"), tr("Delete for good"));

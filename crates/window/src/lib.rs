@@ -193,8 +193,8 @@ const STYLE: &str = "
 /* Not \"floating\": libadwaita calls its dialogs so. */
 .afloat { margin: 14px; }
 .afloat.link { margin: 0; padding: 4px; background: @popover_bg_color; }
-.whose > button { min-width: 40px; min-height: 40px; padding: 0; border-radius: 99px;
-        background: @popover_bg_color; box-shadow: 0 2px 8px alpha(black, 0.25); }
+/* As tall as the button beside it. */
+.finger { min-width: 42px; min-height: 42px; }
 .add > button { min-width: 52px; min-height: 52px; padding: 0; background: @accent_bg_color;
                 color: @accent_fg_color; transition: transform 200ms; }
 .add > button:hover { transform: scale(1.06); }
@@ -372,7 +372,8 @@ impl App {
         app.connect_contacts();
         app.connect_chat();
         app.connect_letters();
-        app.connect_profiles();
+        app.start.whose.set_label(&profiles::title(app.profile));
+        app.connect_profiles(&app.start.profiles);
         app.guard();
         app.window.connect_is_active_notify({
             let app = Rc::downgrade(&app);

@@ -13,6 +13,7 @@ use zeroize::Zeroizing;
 use crate::chat::clock;
 use crate::dialogs::{dialog, main_button, note, rows};
 use crate::guard::uptime;
+use crate::stories::round;
 use crate::tr::{fill, tr};
 use crate::{App, channels};
 
@@ -245,32 +246,37 @@ impl App {
                 list.remove_all();
                 let mut at = places.borrow_mut();
                 at.clear();
-                let add = |title: &str, about: &str| {
+                let people = app.client().and_then(|c| c.contacts().ok()).unwrap_or_default();
+                let photos: HashMap<_, _> =
+                    people.into_iter().filter_map(|c| Some((c.id, c.photo?.blob))).collect();
+                let add = |id: u32, name: &str, title: &str, about: &str| {
                     let row = adw::ActionRow::builder().use_markup(false).activatable(true).build();
                     // Only after it is built: otherwise the title gets interpreted as markup.
                     row.set_title(title);
                     row.set_subtitle(about);
                     row.set_subtitle_lines(2);
+                    let face = photos.get(&id).and_then(|blob| app.face(*blob));
+                    row.add_prefix(&round(name, 36, face.as_ref()));
                     list.append(&row);
                 };
                 if chat.is_none() && !asked.is_empty() {
                     let like = asked.to_lowercase();
                     for (id, name) in app.names() {
                         if name.to_lowercase().contains(&like) {
-                            add(&name, tr("Chat"));
+                            add(id, &name, &name, tr("Chat"));
                             at.push((id, None));
                         }
                     }
                 }
                 let names = app.names();
                 for f in &found {
-                    let name = names.iter().find(|(id, _)| *id == f.chat).map(|(_, name)| name);
+                    let name = names.iter().find(|(id, _)| *id == f.chat);
+                    let name = name.map_or("", |(_, name)| name);
                     let author = f.message.from.as_ref().map(|(_, name)| name.as_str());
                     let author = if f.message.outgoing { Some(tr("You")) } else { author };
                     let author = author.map_or_else(String::new, |a| format!("{a}: "));
-                    let title =
-                        format!("{} · {}", name.map_or("", |n| n), clock(f.message.time_ms));
-                    add(&title, &format!("{author}{}", f.excerpt));
+                    let title = format!("{name} · {}", clock(f.message.time_ms));
+                    add(f.chat, name, &title, &format!("{author}{}", f.excerpt));
                     at.push((f.chat, Some(f.message.seq)));
                 }
                 let none = at.is_empty() && !asked.is_empty();
