@@ -797,7 +797,14 @@ fn accounts() {
     until("the switch tells the truth", || (!on()).then_some(()));
     second.close();
     second.action("win.lock");
-    typed(&second, "1111");
+    second.start.password.set_text("1111");
+    second.start.password.set_position(-1);
+    // As after a press with the mouse. Neither the caret nor the focus may move while the new identity opens.
+    gtk::prelude::GtkWindowExt::set_focus(&second.window, None::<&gtk::Widget>);
+    second.click("submit");
+    until("the old identity is gone", || second.resident().is_none().then_some(()));
+    assert_eq!(second.start.password.position(), 4);
+    assert!(gtk::prelude::GtkWindowExt::focus(&second.window).is_none());
     until("a new identity", || second.client());
     // Whoever demanded the PIN must not see a page that differs from that of an ordinary one.
     assert!(!second.start.profiles.is_visible());
