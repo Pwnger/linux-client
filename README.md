@@ -30,7 +30,7 @@ Two programs for the same messenger: `pwnger` has a window for Wayland and X11, 
 
 ## Install
 
-The [releases](https://github.com/Pwnger/linux-client/releases) hold packages for x86_64. They need glibc 2.39 or newer.
+The [releases](https://github.com/Pwnger/linux-client/releases) hold packages for x86_64 and aarch64. They need glibc 2.39 or newer.
 
 | Format | Systems | Command |
 |---|---|---|

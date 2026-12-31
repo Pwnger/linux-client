@@ -1,6 +1,6 @@
 # .deb and .rpm, made by core/tools/package.sh.
 name: pwnger-cli
-arch: amd64
+arch: ${ARCH}
 version: ${VERSION}
 section: net
 maintainer: Pwnger <pwnger@users.noreply.github.com>

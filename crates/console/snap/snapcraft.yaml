@@ -17,6 +17,7 @@ grade: stable
 confinement: strict
 platforms:
   amd64:
+  arm64:
 
 apps:
   pwnger-cli:
@@ -36,8 +37,12 @@ parts:
   # The helper that `arti` starts for bridges that hide Tor. The `tor` of the same archive is not used.
   lyrebird:
     plugin: nil
-    source: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
-    source-checksum: sha256/a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7
+    source:
+      - on amd64: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
+      - on arm64: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-aarch64-16.0.4.tar.gz
+    source-checksum:
+      - on amd64: sha256/a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7
+      - on arm64: sha256/e0d3c391e5e94a9052e2a88c3d37548923b6f4a1b6011645d399a0ee7932ce98
     override-build: |
       install -Dm755 pluggable_transports/lyrebird -t "$CRAFT_PART_INSTALL/bin/" ||
         install -Dm755 tor/pluggable_transports/lyrebird -t "$CRAFT_PART_INSTALL/bin/"

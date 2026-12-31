@@ -259,6 +259,20 @@ impl App {
     fn mouse(&self, on: &impl IsA<gtk::Widget>, (x, y): (f32, f32), then: &str) {
         // In GTK 4.14 the coordinates of a menu do not lead to those of the window under it.
         let native = on.native().unwrap();
+        // A pointer that has jumped there and stands is sometimes not noticed by GTK, and its press is lost; a letter that
+        // has just come still slides away from under it.
+        let rest = || {
+            let (frames, last) = (Rc::new(Cell::new(0)), Cell::new(None));
+            let (still, on, native) = (frames.clone(), on.clone(), native.clone());
+            self.window.add_tick_callback(move |_, _| {
+                let at = on.compute_point(&native, &gtk::graphene::Point::new(x, y));
+                let now = Some(at.map(|p| (p.x(), p.y())));
+                still.set(if last.replace(now) == now { still.get() + 1 } else { 0 });
+                if still.get() < 3 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
+            });
+            until("rest", || (frames.get() == 3).then_some(()));
+        };
+        rest();
         let at = on.compute_point(&native, &gtk::graphene::Point::new(x, y)).unwrap();
         let (mut left, mut top) = native.surface_transform();
         if let Some(menu) = native.surface().and_downcast::<gdk::Popup>() {
@@ -274,14 +288,7 @@ impl App {
             "xdotool search --onlyvisible --name '^Pwnger$' mousemove --window %1 {} {y:.0}",
             x.round() - 1.0
         ));
-        // A pointer that has jumped there and stands is sometimes not noticed by GTK, and its press is lost.
-        let frames = Rc::new(Cell::new(0));
-        let drawn = frames.clone();
-        self.window.add_tick_callback(move |_, _| {
-            drawn.set(drawn.get() + 1);
-            if drawn.get() < 3 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
-        });
-        until("frames", || (frames.get() == 3).then_some(()));
+        rest();
         hand(&format!("xdotool mousemove_relative 1 0 sleep 0.05 {then}"));
         self.pause(100);
     }

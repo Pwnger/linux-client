@@ -30,7 +30,7 @@
 
 ## Установка
 
-В [выпусках](https://github.com/Pwnger/linux-client/releases) лежат пакеты для x86_64. Им нужна glibc 2.39 или новее.
+В [выпусках](https://github.com/Pwnger/linux-client/releases) лежат пакеты для x86_64 и aarch64. Им нужна glibc 2.39 или новее.
 
 | Формат | Системы | Команда |
 |---|---|---|
