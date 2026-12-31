@@ -5,7 +5,6 @@ use std::rc::Rc;
 use adw::prelude::*;
 use msgr_core::fading::USUAL;
 use msgr_core::model::{Message, Reacted, Standing};
-use msgr_core::reactions;
 
 use crate::dialogs::{dialog, note};
 use crate::tr::{fill, span, tr};
@@ -102,27 +101,16 @@ impl App {
 
     pub(crate) fn ask_reaction(self: &Rc<Self>, m: &Message) {
         let (dialog, body) = dialog("reaction", tr("Reaction"));
-        let grid = gtk::FlowBox::builder()
-            .min_children_per_line(6)
-            .max_children_per_line(6)
-            .selection_mode(gtk::SelectionMode::None)
-            .homogeneous(true)
-            .build();
-        for emoji in reactions::USUAL {
-            let mine = m.reactions.iter().any(|r| r.mine && r.emoji == emoji);
-            let button = gtk::Button::builder().name(format!("emoji-{emoji}")).label(emoji);
-            let button = button.css_classes(["flat", "emoji"]).build();
-            if mine {
-                button.add_css_class("suggested-action");
+        let mine: Vec<_> = m.reactions.iter().filter(|r| r.mine).map(|r| r.emoji.clone()).collect();
+        let (app, window, seq, ours) = (self.clone(), dialog.downgrade(), m.seq, mine.clone());
+        let grid = self.board(mine, move |emoji| {
+            let again = ours.iter().any(|own| own == emoji);
+            if app.react(seq, emoji, again)
+                && let Some(window) = window.upgrade()
+            {
+                window.close();
             }
-            let (app, window, seq) = (self.clone(), dialog.clone(), m.seq);
-            button.connect_clicked(move |_| {
-                if app.react(seq, emoji, mine) {
-                    window.close();
-                }
-            });
-            grid.append(&button);
-        }
+        });
         body.append(&grid);
         dialog.present(Some(&self.window));
     }

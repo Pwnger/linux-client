@@ -156,6 +156,7 @@ impl App {
         let body = gtk::Box::new(gtk::Orientation::Vertical, page.spacing());
         let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
         page.append(&body);
+        page.append(&self.media_row(g.id));
         page.append(&deeds);
         self.members.replace(Some(Members { group: g.id, body, deeds, shown: None }));
         self.show_members();

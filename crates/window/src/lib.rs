@@ -14,6 +14,7 @@ use msgr_core::db::DbError;
 use tokio::task::JoinHandle;
 
 mod audio;
+mod carry;
 mod channels;
 mod chat;
 mod contacts;
@@ -24,12 +25,17 @@ mod emphasis;
 mod fading;
 mod files;
 pub mod finger;
+mod gallery;
 mod glide;
 mod groups;
 mod guard;
+mod keys;
 mod letter;
 mod link;
+mod lists;
 mod menu;
+mod packs;
+mod pins;
 mod prefs;
 mod profiles;
 mod qr;
@@ -38,11 +44,14 @@ mod settings;
 mod shelf;
 mod signs;
 mod sketch;
+mod smiles;
 mod start;
+mod stickers;
 mod stories;
 #[cfg(test)]
 mod tests;
 mod tr;
+mod veil;
 mod view;
 mod voice;
 mod wave;
@@ -132,6 +141,8 @@ struct App {
     wanted: RefCell<Option<Arc<AtomicBool>>>,
     /// The voices now in the chat, and our own recording.
     voices: RefCell<HashMap<u64, voice::Voice>>,
+    /// The voices that stand on the open page of everything sent.
+    listed: RefCell<HashSet<u64>>,
     /// Their pictures. `None` while they are made.
     waves: RefCell<HashMap<u64, Option<Vec<f32>>>>,
     /// The voice that is being read before it sounds.
@@ -163,7 +174,22 @@ const STYLE: &str = "
 /* The time on a coloured background: the usual paleness cannot be read there. */
 .bubble .dim-label { opacity: 0.8; }
 .tight { padding: 0 6px; min-height: 24px; }
-.emoji { font-size: 1.5em; padding: 4px; }
+.emoji { font-size: 1.5em; padding: 4px; font-weight: normal; min-width: 0; min-height: 0; }
+.emoji label { transition: transform 140ms cubic-bezier(0.2, 1.7, 0.4, 1); }
+.emoji:hover label { transform: scale(1.22); }
+.emoji.small { font-size: 1.1em; }
+.smiles { background: none; }
+.others { background: @popover_bg_color; border-radius: 12px; margin: 6px 2px 2px;
+          box-shadow: 0 1px 6px alpha(black, 0.3); }
+.others > flowboxchild { padding: 0; }
+.smiles > child, .smiles > child:hover { padding: 0; background: none; }
+/* The field and the buttons in it are one. */
+.field { border-radius: 18px; background: alpha(@window_fg_color, 0.08); transition: box-shadow 150ms; }
+.field:focus-within { box-shadow: inset 0 0 0 2px alpha(@accent_color, 0.6); }
+.field > entry, .field > entry:focus-within { background: none; outline: none; box-shadow: none; padding: 0 2px; }
+.field > menubutton > button { background: none; border-radius: 99px; min-width: 32px; padding: 0; margin: 1px; }
+.field > menubutton > button:hover, .field > menubutton > button:checked {
+    background: alpha(@window_fg_color, 0.1); }
 /* Reactions lie over the edge of the letter. */
 .reactions { transform: translateY(18px); }
 .reacted { padding: 0 8px; min-height: 26px; border-radius: 13px; background: @popover_bg_color;
@@ -174,6 +200,12 @@ const STYLE: &str = "
 @keyframes fresh { from { opacity: 0; transform: translateY(18px); } }
 .fresh { animation: fresh 300ms cubic-bezier(0.2, 1, 0.4, 1); }
 .picture { padding: 0; border-radius: 8px; }
+.bubble.bare { background: none; padding: 2px 4px; }
+.instead { font-size: 64px; }
+.one-sticker { padding: 2px; border-radius: 12px; }
+.sets { border-top: 1px solid alpha(currentColor, 0.15); padding-top: 6px; }
+.pages { margin: 0 6px; }
+.pages > button { min-height: 26px; padding: 0 10px; }
 .seal { padding: 4px 8px 4px 4px; margin: -2px; }
 .over { padding: 4px 12px 4px 4px; border-radius: 99px; background: alpha(black, 0.6); color: white; }
 .wave, .beacon { color: @accent_color; }
@@ -233,6 +265,42 @@ const STYLE: &str = "
 @keyframes arrives { from { opacity: 0; transform: translateY(28px); } }
 .here .arrives { animation: arrives 520ms cubic-bezier(0.2, 1.25, 0.35, 1) both; }
 .words { font-family: monospace; font-size: 1.1em; }
+/* What has been sent. */
+.shelf { padding: 8px 4px; border-radius: 12px; }
+.tile { border-radius: 10px; background: alpha(@window_fg_color, 0.08); }
+.tile picture { transition: transform 260ms cubic-bezier(0.2, 1, 0.4, 1); }
+button:hover > .tile picture { transform: scale(1.06); }
+/* Something is held over the chat. */
+.ground { transition: transform 220ms cubic-bezier(0.2, 1, 0.4, 1), opacity 180ms; }
+.ground-of:drop(active) { box-shadow: none; }
+.ground.aside { transform: scale(0.97); opacity: 0.35; }
+.landing { margin: 14px; border-radius: 22px; border: 2px dashed @accent_color;
+           background: alpha(@accent_bg_color, 0.12); color: @accent_color; }
+@keyframes bobs { to { transform: translateY(10px); } }
+.landing image { animation: bobs 620ms ease-in-out infinite alternate; }
+.more { padding: 2px 8px; margin-left: -8px; min-height: 0; color: @accent_color; font-weight: normal; }
+/* The pinned letters over the chat. */
+.pinned { padding: 2px 6px; border-bottom: 1px solid alpha(@window_fg_color, 0.12); }
+.pinned label { font-weight: normal; }
+.pinned .caption-heading { color: @accent_color; font-weight: bold; }
+.mark { min-width: 3px; min-height: 5px; border-radius: 99px; background: alpha(@accent_color, 0.3);
+        transition: background 200ms; }
+.mark.now { background: @accent_color; }
+.event { padding: 2px 10px; min-height: 0; font-weight: normal; }
+/* A list that is ticked. */
+.point { padding: 4px 0; }
+.point > check { border-radius: 99px; transition: background 200ms, border-color 200ms, transform 200ms; }
+.point:checked > check { animation: pop 380ms cubic-bezier(0.2, 1.7, 0.4, 1); }
+.point.theirs > check { background: alpha(@window_fg_color, 0.35); color: @window_bg_color; }
+.point label { transition: opacity 200ms; }
+.point:checked label { opacity: 0.6; text-decoration: line-through; }
+.who { padding: 0 2px; min-width: 0; min-height: 26px; }
+.face { border-radius: 99px; box-shadow: 0 0 0 2px @popover_bg_color; }
+.pops { animation: pop 380ms cubic-bezier(0.2, 1.7, 0.4, 1); }
+.more-faces { min-width: 22px; min-height: 22px; border-radius: 99px; font-weight: bold;
+              background: @popover_bg_color; box-shadow: 0 1px 3px alpha(black, 0.35); }
+.box { min-width: 14px; min-height: 14px; border-radius: 99px;
+       border: 2px solid alpha(@window_fg_color, 0.3); }
 ";
 
 /// The database given instead of the usual one. `--help` is not the name of a file.
@@ -240,7 +308,27 @@ pub fn given() -> Option<std::ffi::OsString> {
     std::env::args_os().nth(1).filter(|given| !given.as_encoded_bytes().starts_with(b"-"))
 }
 
+/// Our emoji lie beside the program. Without them there are those of the system, as on Windows and macOS.
+#[cfg(target_os = "linux")]
+fn take_emoji() {
+    let beside = |exe: std::path::PathBuf| {
+        let file = exe.parent()?.parent()?.join("share/pwnger/PwngerEmoji.ttf");
+        file.is_file().then_some(file)
+    };
+    let own = std::env::current_exe().ok().and_then(beside);
+    #[cfg(debug_assertions)]
+    let own = own.or_else(|| {
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../core/crates/emoji/font/PwngerEmoji.ttf");
+        Some(file.into())
+    });
+    own.iter().for_each(|file| {
+        msgr_emoji::font::take(file);
+    });
+}
+
 pub fn application(config: Config) -> adw::Application {
+    #[cfg(target_os = "linux")]
+    take_emoji();
     let alone = gio::ApplicationFlags::NON_UNIQUE;
     let app = adw::Application::builder()
         .application_id("com.pwnall.pwnger")
@@ -364,6 +452,7 @@ impl App {
             opening: Cell::default(),
             said: RefCell::default(),
             pictures: RefCell::default(),
+            listed: RefCell::default(),
             faces: RefCell::default(),
             renew: RefCell::default(),
             facing: Cell::default(),
@@ -377,6 +466,7 @@ impl App {
         app.connect_contacts();
         app.connect_chat();
         app.connect_letters();
+        app.connect_pins();
         app.start.whose.set_label(&profiles::title(app.profile));
         app.connect_profiles(&app.start.profiles);
         app.guard();
@@ -412,6 +502,7 @@ impl App {
             window.visible_dialog().iter().for_each(dialogs::close_by_miss);
         });
         glide::connect(&app.window);
+        keys::connect(&app.window);
         app.alive.replace(Some(app.clone()));
         app.window.connect_close_request({
             let app = Rc::downgrade(&app);
@@ -695,10 +786,12 @@ impl App {
         self.unwanted();
         self.sending.set(false);
         self.stop_recording();
+        self.let_go();
         self.stop_sound();
         self.voices.take();
         self.waves.take();
         self.pictures.take();
+        self.listed.take();
         self.faces.take();
         self.opened.take();
         // The keys go now whatever happens.

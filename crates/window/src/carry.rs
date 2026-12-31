@@ -1,0 +1,395 @@
+//! Files that are dropped on the chat, pasted into its field or chosen. A photo opens to be looked over, everything else
+//! waits by the field like a recording. Nothing goes by itself.
+
+use std::cell::Cell;
+use std::fs::File;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
+
+use adw::prelude::*;
+use gtk::{gdk, gio, glib};
+use msgr_core::client::ClientError;
+use msgr_core::files::file_name;
+use msgr_core::media::VOICE_RATE;
+use symphonia::core::codecs::audio::AudioDecoderOptions;
+use symphonia::core::errors::Error;
+use symphonia::core::formats::probe::Hint;
+use symphonia::core::formats::{FormatOptions, TrackType};
+use symphonia::core::io::{MediaSourceStream, MediaSourceStreamOptions};
+use symphonia::core::meta::MetadataOptions;
+use zeroize::Zeroizing;
+
+use crate::App;
+use crate::chat::Taking;
+use crate::files::{photo, weight};
+use crate::tr::{fill, tr};
+
+/// Longer sounds are not read to be shown: a file goes as it is anyway.
+const LONGEST_SECS: usize = 15 * 60;
+
+/// A file that waits to be sent.
+pub(crate) struct Held {
+    path: PathBuf,
+    size: u64,
+}
+
+/// The chat, and the letter that is answered.
+type Aim = (Option<u32>, Option<u64>);
+
+/// The words over a chat that something is dragged to.
+pub(crate) fn landing() -> gtk::Revealer {
+    let icon = gtk::Image::builder().icon_name("document-save-symbolic").pixel_size(48).build();
+    let title = gtk::Label::builder().label(tr("Drop it here")).css_classes(["title-2"]).build();
+    let about = tr("You will see it before it is sent");
+    let about = gtk::Label::builder().label(about).css_classes(["dim-label"]).build();
+    let place = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12);
+    let place = place.css_classes(["landing"]).build();
+    let inner = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12);
+    let inner = inner.vexpand(true).valign(gtk::Align::Center).build();
+    [icon.upcast_ref::<gtk::Widget>(), title.upcast_ref(), about.upcast_ref()]
+        .iter()
+        .for_each(|part| inner.append(*part));
+    place.append(&inner);
+    let landing = gtk::Revealer::builder().name("landing").child(&place).can_target(false);
+    let landing = landing.transition_type(gtk::RevealerTransitionType::Crossfade);
+    landing.transition_duration(180).build()
+}
+
+impl App {
+    pub(crate) fn connect_carrying(self: &Rc<Self>) {
+        let drop = gtk::DropTarget::new(glib::Type::INVALID, gdk::DragAction::COPY);
+        drop.set_types(&[gdk::FileList::static_type(), gdk::Texture::static_type()]);
+        // A slow program gives the file some time after it has been let go, and another chat may be open by then.
+        let aimed = Rc::new(Cell::new(None));
+        let (app, aim) = (Rc::downgrade(self), aimed.clone());
+        let over = move |_: &gtk::DropTarget, _: f64, _: f64| {
+            let app = app.upgrade().filter(|app| app.current.get().is_some());
+            let Some(app) = app.filter(|app| app.chat.may_write()) else {
+                return gdk::DragAction::empty();
+            };
+            aim.set(Some((app.turns.get(), (app.current.get(), app.quoted.get()))));
+            app.chat.hover(true);
+            gdk::DragAction::COPY
+        };
+        drop.connect_enter(over.clone());
+        drop.connect_motion(over);
+        let leave = self.act(|app| app.chat.hover(false));
+        drop.connect_leave(move |_| leave());
+        let app = Rc::downgrade(self);
+        drop.connect_drop(move |_, value, _, _| {
+            let Some(app) = app.upgrade() else { return false };
+            app.chat.hover(false);
+            // Locked meanwhile: the same number may be another person's by now.
+            let Some((_, aim)) = aimed.take().filter(|(turn, _)| *turn == app.turns.get()) else {
+                return false;
+            };
+            if let Ok(files) = value.get::<gdk::FileList>() {
+                app.take_files(&files.files(), aim);
+            } else if let Ok(picture) = value.get::<gdk::Texture>() {
+                app.take_picture(picture, aim);
+            }
+            true
+        });
+        self.chat.ground.add_controller(drop);
+
+        // The keys, the menu of the field and the action all end here.
+        if let Some(text) = self.chat.entry.delegate().and_downcast::<gtk::Text>() {
+            let app = Rc::downgrade(self);
+            text.connect_paste_clipboard(move |text| {
+                if app.upgrade().is_some_and(|app| app.paste()) {
+                    text.stop_signal_emission_by_name("paste-clipboard");
+                }
+            });
+        }
+    }
+
+    /// Takes a copied file or picture. `false`: there are only words, and the field takes them itself.
+    fn paste(self: &Rc<Self>) -> bool {
+        let clipboard = self.window.clipboard();
+        let there = clipboard.formats().union_deserialize_types();
+        let has = |kind: glib::Type| there.contains_type(kind);
+        let (app, turn) = (self.clone(), self.turns.get());
+        let aim = (self.current.get(), self.quoted.get());
+        if has(gdk::FileList::static_type()) {
+            let kind = gdk::FileList::static_type();
+            let done = move |got: Result<glib::Value, glib::Error>| {
+                if app.turns.get() != turn {
+                    return;
+                }
+                let files = got.ok().and_then(|value| value.get::<gdk::FileList>().ok());
+                let files = files.map(|files| files.files()).unwrap_or_default();
+                if files.iter().any(|file| file.path().is_some()) {
+                    app.take_files(&files, aim);
+                } else {
+                    app.paste_words(aim);
+                }
+            };
+            clipboard.read_value_async(kind, glib::Priority::DEFAULT, gio::Cancellable::NONE, done);
+            return true;
+        }
+        // A table or a page gives a picture of itself too, but it is copied for its words.
+        if has(gdk::Texture::static_type()) && !has(glib::Type::STRING) {
+            clipboard.read_texture_async(gio::Cancellable::NONE, move |got| match got {
+                _ if app.turns.get() != turn => {}
+                Ok(Some(picture)) => app.take_picture(picture, aim),
+                _ => app.toast(tr("There is nothing suitable in the clipboard")),
+            });
+            return true;
+        }
+        false
+    }
+
+    /// An address that is not of a file on this computer is an ordinary text.
+    fn paste_words(self: &Rc<Self>, aim: Aim) {
+        let (app, turn) = (self.clone(), self.turns.get());
+        self.window.clipboard().read_text_async(gio::Cancellable::NONE, move |got| {
+            if app.turns.get() != turn || app.current.get() != aim.0 {
+                return;
+            }
+            let Some(words) = got.ok().flatten() else { return };
+            let entry = &app.chat.entry;
+            entry.delete_selection();
+            let mut at = entry.position();
+            entry.insert_text(&words, &mut at);
+            entry.set_position(at);
+        });
+    }
+
+    fn take_picture(self: &Rc<Self>, picture: gdk::Texture, aim: Aim) {
+        if let (Some(id), to) = aim {
+            self.look_over(move || Ok(picture.save_to_png_bytes().to_vec()), id, to);
+        }
+    }
+
+    /// Photos are opened one after another, the rest waits by the field.
+    pub(crate) fn take_files(self: &Rc<Self>, files: &[gio::File], aim: Aim) {
+        let paths: Vec<_> = files.iter().filter_map(FileExt::path).collect();
+        if paths.len() < files.len() {
+            self.toast(tr("Only a place on this computer will do: copy the file here first"));
+        }
+        // The disk may be slow or far away.
+        let work = move || {
+            let sorted = paths.into_iter().map(|path| (photo(&path), path));
+            sorted.partition::<Vec<_>, _>(|(photo, _)| *photo)
+        };
+        self.background(work, move |app, (photos, others)| {
+            let (Some(id), to) = aim else { return };
+            // The chat it was dropped on is not open any more.
+            if app.current.get() != Some(id) {
+                return;
+            }
+            if !others.is_empty() {
+                app.hold(others.into_iter().map(|(_, path)| path).collect());
+            }
+            let photos = photos.into_iter().map(|(_, path)| (path, to));
+            app.chat.photos.borrow_mut().extend(photos);
+            app.next_photo();
+        });
+    }
+
+    /// Opens the next photo that waits to be looked over.
+    pub(crate) fn next_photo(self: &Rc<Self>) {
+        let Some(id) = self.current.get() else { return };
+        if self.window.visible_dialog().is_some_and(|d| d.widget_name() == "photo") {
+            return;
+        }
+        let next = self.chat.photos.borrow_mut().pop_front();
+        if let Some((path, to)) = next {
+            self.send_photo(&gio::File::for_path(path), id, to);
+        }
+    }
+
+    /// Puts files by the field, where they can be thrown away or sent.
+    pub(crate) fn hold(self: &Rc<Self>, paths: Vec<PathBuf>) {
+        if self.recorder.borrow().is_some() || self.sending.get() {
+            return self.toast(tr("Send or discard your recording first"));
+        }
+        let known = |path: &PathBuf| self.chat.held.borrow().iter().any(|held| held.path == *path);
+        let fresh = paths.into_iter().filter(|path| !known(path));
+        let sized = fresh.filter_map(|path| {
+            let what = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file)?;
+            Some(Held { path, size: what.len() })
+        });
+        let sized: Vec<_> = sized.collect();
+        if sized.is_empty() {
+            return self.toast(tr("This cannot be sent as a file"));
+        }
+        self.quiet_held();
+        self.chat.held.borrow_mut().extend(sized);
+        let (words, about, alone) = {
+            let held = self.chat.held.borrow();
+            let size = weight(held.iter().map(|held| held.size).sum());
+            match held.as_slice() {
+                [one] => {
+                    let name = one.path.file_name().unwrap_or_default().to_string_lossy();
+                    // As the other side will see it.
+                    (file_name(&name), size, Some(one.path.clone()))
+                }
+                many => {
+                    let count = many.len().to_string();
+                    (fill(tr("Files: {count}"), &[("count", &count)]), size, None)
+                }
+            }
+        };
+        self.chat.show_held(&words, &about);
+        self.chat.show_taking(Taking::File { sounds: false });
+        let Some(path) = alone else { return };
+        // A sound is shown like any other one here: it can be heard before it goes.
+        let same = path.clone();
+        self.background(
+            move || sound(&path),
+            move |app, sound| {
+                let held = app.chat.held.borrow();
+                let still = matches!(held.as_slice(), [one] if one.path == same);
+                drop(held);
+                if let Some(sound) = sound.filter(|_| still) {
+                    app.show_sound(sound);
+                }
+            },
+        );
+    }
+
+    /// Throws away what waits by the field.
+    pub(crate) fn let_go(&self) {
+        self.quiet_held();
+        if !self.chat.held.take().is_empty() {
+            self.chat.show_taking(Taking::No);
+        }
+    }
+
+    /// A heavy file goes only if the person says so.
+    pub(crate) fn send_held(self: &Rc<Self>) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        let Some(advised) = self.check(client.advised(id)) else { return };
+        let most = self.chat.held.borrow().iter().map(|held| held.size).max().unwrap_or(0);
+        if most <= u64::from(advised) {
+            return self.send_files(id);
+        }
+        let text = tr(
+            "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are \
+             online and goes on from the same place after a break.",
+        );
+        let (size, advised) = (weight(most), weight(advised.into()));
+        let text = fill(text, &[("size", &size), ("advised", &advised)]);
+        self.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| app.send_files(id));
+    }
+
+    fn send_files(self: &Rc<Self>, id: u32) {
+        // Another chat may have been opened under the question.
+        let Some(client) = self.client().filter(|_| self.current.get() == Some(id)) else { return };
+        let (held, to) = (self.chat.held.take(), self.quoted.get());
+        self.quiet_held();
+        self.chat.show_taking(Taking::No);
+        let work = move || {
+            let mut left = held.into_iter();
+            while let Some(file) = left.next() {
+                if let Err(why) = client.send_path(id, to, &file.path) {
+                    // Those that have gone must not go again.
+                    let left = std::iter::once(file).chain(left);
+                    return Err((why, left.map(|held| held.path).collect::<Vec<_>>()));
+                }
+            }
+            Ok(())
+        };
+        self.background(work, move |app, done| {
+            let (done, left) = match done {
+                Ok(()) => (Ok(()), Vec::new()),
+                Err((why, left)) => (Err(why), left),
+            };
+            let gone = done == Err(ClientError::NotFound);
+            app.answered(done, id, to);
+            if !left.is_empty() && !gone && app.current.get() == Some(id) {
+                app.hold(left);
+            }
+        });
+    }
+
+    /// The sound of a file that waits is heard no more.
+    fn quiet_held(&self) {
+        if self.chat.sound.take().is_some() {
+            self.forget_own();
+        }
+    }
+}
+
+/// Reads a sound of any usual kind as a voice, to show it and to let it be heard. `None`: it is not one we can read.
+fn sound(path: &Path) -> Option<Arc<Zeroizing<Vec<i16>>>> {
+    let mut hint = Hint::new();
+    path.extension().and_then(|e| e.to_str()).iter().for_each(|e| {
+        hint.with_extension(e);
+    });
+    let file = Box::new(File::open(path).ok()?);
+    let source = MediaSourceStream::new(file, MediaSourceStreamOptions::default());
+    let (reading, about) = (FormatOptions::default(), MetadataOptions::default());
+    let mut format = symphonia::default::get_probe().probe(&hint, source, reading, about).ok()?;
+    let track = format.default_track(TrackType::Audio)?;
+    let (id, known) = (track.id, track.codec_params.as_ref()?.audio()?);
+    let options = AudioDecoderOptions::default();
+    let mut decoder = symphonia::default::get_codecs().make_audio_decoder(known, &options).ok()?;
+    let most = LONGEST_SECS * VOICE_RATE as usize;
+    let mut out = Zeroizing::new(Vec::new());
+    let (mut piece, mut place) = (Vec::<f32>::new(), 0.0);
+    while let Ok(Some(packet)) = format.next_packet() {
+        if packet.track_id != id {
+            continue;
+        }
+        let heard = match decoder.decode(&packet) {
+            Ok(heard) => heard,
+            // One bad piece does not spoil the rest.
+            Err(Error::DecodeError(_)) => continue,
+            Err(_) => break,
+        };
+        let (rate, count) = (heard.spec().rate(), heard.spec().channels().count());
+        if rate == 0 || count == 0 {
+            return None;
+        }
+        piece.resize(heard.samples_interleaved(), 0.0);
+        heard.copy_to_slice_interleaved(&mut piece);
+        // The nearest moment is enough to hear what it is.
+        let step = f64::from(rate) / f64::from(VOICE_RATE);
+        let frames = piece.len() / count;
+        while place < frames as f64 {
+            let from = place as usize * count;
+            let all = piece.get(from..from + count)?;
+            let middle = all.iter().sum::<f32>() / count as f32;
+            out.push((middle.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16);
+            place += step;
+        }
+        place -= frames as f64;
+        if out.len() > most {
+            return None;
+        }
+    }
+    (!out.is_empty()).then(|| Arc::new(out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sound_is_read_from_a_file() {
+        // Two channels, 32 kHz: a second of a tone in one of them.
+        let mut wav = b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0\x01\0\x02\0".to_vec();
+        wav.extend(32_000u32.to_le_bytes());
+        wav.extend(128_000u32.to_le_bytes());
+        wav.extend(b"\x04\0\x10\0data");
+        wav.extend(128_000u32.to_le_bytes());
+        for i in 0..32_000 {
+            let tone = (f64::from(i) * 0.05).sin() * 20_000.0;
+            wav.extend((tone as i16).to_le_bytes());
+            wav.extend([0, 0]);
+        }
+        let size = u32::try_from(wav.len() - 8).unwrap();
+        wav[4..8].copy_from_slice(&size.to_le_bytes());
+        let path = std::env::temp_dir().join(format!("msgr-sound-{}.wav", std::process::id()));
+        std::fs::write(&path, &wav).unwrap();
+        let heard = sound(&path).unwrap();
+        assert_eq!(heard.len(), VOICE_RATE as usize);
+        assert!((9_500..=10_000).contains(heard.iter().max().unwrap()));
+        std::fs::write(&path, b"not a sound at all").unwrap();
+        assert!(sound(&path).is_none());
+        std::fs::remove_file(path).unwrap();
+    }
+}

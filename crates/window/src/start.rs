@@ -561,7 +561,7 @@ fn create(
         None => Seed::generate()?,
     };
     if let Some(dir) = path.parent() {
-        private_dir(dir).map_err(|_| ClientError::Db(DbError::Io))?;
+        private_dir(dir).map_err(DbError::from)?;
     }
     if over {
         return once_closed(closing, || {

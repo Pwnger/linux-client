@@ -8,9 +8,15 @@
 - The ring beside "+" shows the way into Tor and goes away once it has been found. A press opens the settings of the network.
 - The chat menu: search, pin, hide under a password of its own, disappearing messages.
 - A message: the smile for a reaction appears under the mouse. A right click, a long press on a touch screen or the Menu key opens a menu: reply, copy, save the attachment, delete it here. A double click answers at once, and so does pulling the message aside; with a mouse pull it by anything but its words, those are being selected.
-- The "+" button and the microphone give way to "Send" as soon as there is something to send.
-- The "+" button: a photo, a photo to be seen once, any file up to 256 MiB. The recipient downloads files over 16 MiB on request; after a break the transfer goes on from the same place. Deleting a message that has not been delivered stops sending it from this device; a copy that has already left may still arrive.
+- The microphone gives way to "Send" as soon as there is something to send.
+- The paperclip: a photo, a photo to be seen once, any file up to 256 MiB. The recipient downloads files over 16 MiB on request; after a break the transfer goes on from the same place. Deleting a message that has not been delivered stops sending it from this device; a copy that has already left may still arrive.
 - Select words in the message field to make them bold, italic, underlined or struck through: the right mouse button, or Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X. There is no other emphasis.
+- Words between two pairs of asterisks, `**like these**`, stay hidden until somebody clicks them.
+- Files can be dropped onto a chat or pasted with Ctrl+V. A photo opens in the editor, a file or a sound waits beside the message field: nothing leaves without "Send".
+- The smile in the message field opens the emoji and the stickers. For a single emoji typed there the window offers stickers that go with it. "+" under the stickers adds a set from a file `.pwngerStick`, the pencil opens [the page where sets are made](https://pwnger.github.io/stickers/). A set can be sent to a chat like a message.
+- A checklist: up to 32 points of 100 characters. Everybody in the chat can tick them, and the faces beside a point show who has.
+- A message can be pinned for everybody in the chat: it stays on top, and a line in the chat tells who pinned or unpinned it.
+- A press on the name on top of a chat leads to its photos, videos, voice messages and files, the earliest first.
 - A link in a message opens in the browser, past Tor. Before that the window shows the whole address and asks. An invitation or a link to a channel opens in the window itself.
 - The window only saves files and videos, you open them yourself. A one-time photo is gone once you close or minimise the window, a one-time voice message plays once. The window cannot show a one-time video yet.
 - A location is coordinates and accuracy, with no map. Pressing it opens your map program or the site you choose, and the site learns that place. The window cannot send a location.

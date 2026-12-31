@@ -234,13 +234,15 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 30] = [
+        let actions: [(&str, Action); 32] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
             ("leave", App::ask_leave),
             ("invite", App::ask_invite),
             ("photo", App::choose_photo),
             ("file", App::choose_file),
+            ("list", App::ask_new_list),
+            ("sticker", App::choose_sticker),
             ("find", App::find_everywhere),
             ("find-here", App::find_here),
             ("fold", App::fold),
@@ -364,6 +366,7 @@ impl App {
             && let Some(id) = self.current.get()
         {
             let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            body.append(&self.media_row(id));
             body.append(&deeds);
             let (app, place) = (Rc::downgrade(self), deeds.downgrade());
             let draw = move || {

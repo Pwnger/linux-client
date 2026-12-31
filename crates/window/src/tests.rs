@@ -2,7 +2,7 @@
 //! Screenshots: `MSGR_SHOTS=<folder> cargo test pictures_for`, the folder must exist.
 
 use std::io::{BufRead, BufReader};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -10,8 +10,11 @@ use std::time::{Duration, Instant};
 use msgr_core::client::Status;
 use msgr_core::identity::Seed;
 use msgr_core::media::{MAX_PICTURE, decode_voice, encode_voice, read_most};
-use msgr_core::model::{Attached, Body, Kind, Message, MessageStatus, Reacted, Spot, Standing};
-use msgr_core::styled::{BOLD, Run, STRIKE};
+use msgr_core::model::{
+    Attached, Body, Kind, Message, MessageStatus, Reacted, Spot, Standing, Sticker, Ticked,
+};
+use msgr_core::sets::Pack;
+use msgr_core::styled::{BOLD, HIDDEN, ITALIC, Run, STRIKE};
 use msgr_net::local::Local;
 use msgr_net::net::{Net, State};
 use msgr_net::text::encode_link;
@@ -252,6 +255,7 @@ impl App {
     }
 
     /// The real mouse of the virtual screen: it comes to this point of the widget and does the rest.
+    #[track_caller]
     fn mouse(&self, on: &impl IsA<gtk::Widget>, (x, y): (f32, f32), then: &str) {
         // In GTK 4.14 the coordinates of a menu do not lead to those of the window under it.
         let native = on.native().unwrap();
@@ -262,12 +266,30 @@ impl App {
             top += f64::from(menu.position_y());
         }
         let (x, y) = (f64::from(at.x()) + left, f64::from(at.y()) + top);
-        let go = format!(
-            "xdotool search --onlyvisible --name '^Pwnger$' mousemove --window %1 {x:.0} {y:.0} sleep 0.1 {then}"
-        );
-        let mut hand = Command::new("sh").args(["-c", &go]).spawn().unwrap();
-        assert!(until("xdotool", || hand.try_wait().unwrap()).success());
+        let hand = |what: &str| {
+            let mut hand = Command::new("sh").args(["-c", what]).spawn().unwrap();
+            assert!(until("xdotool", || hand.try_wait().unwrap()).success());
+        };
+        hand(&format!(
+            "xdotool search --onlyvisible --name '^Pwnger$' mousemove --window %1 {} {y:.0}",
+            x.round() - 1.0
+        ));
+        // A pointer that has jumped there and stands is sometimes not noticed by GTK, and its press is lost.
+        let frames = Rc::new(Cell::new(0));
+        let drawn = frames.clone();
+        self.window.add_tick_callback(move |_, _| {
+            drawn.set(drawn.get() + 1);
+            if drawn.get() < 3 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
+        });
+        until("frames", || (frames.get() == 3).then_some(()));
+        hand(&format!("xdotool mousemove_relative 1 0 sleep 0.05 {then}"));
         self.pause(100);
+    }
+
+    /// The chat goes to its last letter.
+    fn see_end(&self) {
+        let end = self.chat.scroll.vadjustment();
+        end.set_value(end.upper());
     }
 
     /// Agrees to the "are you sure" question.
@@ -556,6 +578,7 @@ impl App {
 #[ignore = "run by closed_windows_leave_memory"]
 fn leaks() {
     let lab = Lab::new();
+    crate::take_emoji();
     gtk::init().unwrap();
     adw::init().unwrap();
     let program = application(Config { single: true, ..lab.config("none.db") });
@@ -595,6 +618,7 @@ fn accounts() {
     let lab = Lab::new();
     let (_bus, shown) = desktop();
     let (says, asked, slow) = fingerprint_reader();
+    crate::take_emoji();
     gtk::init().unwrap();
     adw::init().unwrap();
     let program = application(Config { single: true, ..lab.config("none.db") });
@@ -889,6 +913,7 @@ fn accounts() {
 #[ignore = "run by pictures_for_the_readme"]
 fn poster() {
     let lab = Lab::new();
+    crate::take_emoji();
     gtk::init().unwrap();
     adw::init().unwrap();
     let program = application(Config { single: true, ..lab.config("none.db") });
@@ -1016,6 +1041,7 @@ fn evening() -> Vec<u8> {
 #[ignore = "run by stories_on_x11_in_russian"]
 fn tales() {
     let lab = Lab::new();
+    crate::take_emoji();
     gtk::init().unwrap();
     adw::init().unwrap();
     let program = application(Config { single: true, ..lab.config("none.db") });
@@ -1461,6 +1487,11 @@ fn emphasis_and_links(app: &Rc<App>, friend: &Client, at_b: u32) {
     assert_eq!(got.runs(), kept.runs());
     assert!(entry.text().is_empty() && client.draft(1).unwrap().text.is_empty());
 
+    smiles(app);
+    stickers(app, friend, at_b);
+    hidden_words(app, friend, at_b);
+    long_letters(app, friend, at_b);
+
     // A link only asks, and what it asks about is the address, not what is written.
     let channel = client.create_channel("Свой").unwrap();
     let own = client.channels().unwrap().remove(0).link.to_string();
@@ -1486,6 +1517,632 @@ fn emphasis_and_links(app: &Rc<App>, friend: &Client, at_b: u32) {
     app.see("Название сайта: пример.рф");
     client.remove_message(1, seq).unwrap();
     app.no_dialog();
+}
+
+/// Words under sand: a press uncovers them until the chat is left. Shortcuts of a Mac with a Russian layout.
+fn hidden_words(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    let hidden = |start, end| Run { start, end, style: HIDDEN };
+    let text = |m: Message| if let Body::Text(t) = m.body { Some(t) } else { None };
+    app.fill("entry", "Не хотел бы, чтобы **https://a.com видно** было");
+    app.click("send");
+    let got = until("the hidden words", || {
+        text(friend.messages(at_b, 1).unwrap().pop()?).filter(|t| t.plain().ends_with("видно было"))
+    });
+    assert_eq!(got.runs(), [hidden(33, 57)]);
+    app.see("Не хотел бы, чтобы ▒▒▒");
+    let seq = client.messages(1, 1).unwrap()[0].seq;
+    let (veil, label) = (format!("veil-{seq}"), format!("text-{seq}"));
+    let words = || app.get::<gtk::Label>(&label);
+    app.jump(seq);
+    app.pause(2500);
+    app.shot("26-hidden");
+    assert!(!words().is_selectable() && !words().uses_markup());
+    // Beside the sand a press does nothing.
+    app.mouse(&words(), (10.0, 8.0), "click 1");
+    app.pause(500);
+    assert!(app.find::<gtk::Widget>(&veil).is_some());
+    let index = words().text().find("видно").unwrap();
+    let place = words().layout().index_to_pos(i32::try_from(index).unwrap());
+    let place = (place.x() / gtk::pango::SCALE + 8, place.y() / gtk::pango::SCALE + 8);
+    app.mouse(&words(), (place.0 as f32, place.1 as f32), "click 1");
+    app.gone(&veil);
+    assert!(words().is_selectable() && words().uses_markup());
+    // Until the chat is left, and then only from the menu for whoever has no mouse.
+    app.select(None);
+    app.select(Some(1));
+    app.get::<gtk::Widget>(&veil);
+    app.letter(seq, "uncover");
+    app.gone(&veil);
+
+    // The keys of a Mac come with letters GTK does not look for.
+    let entry: gtk::Entry = app.get("entry");
+    entry.set_text("слово");
+    entry.grab_focus_without_selecting();
+    let press = |code, shift| assert!(crate::keys::press(&app.window, code, shift), "{code}");
+    press(0, false);
+    press(11, false);
+    press(34, false);
+    press(7, true);
+    press(35, true);
+    let all = BOLD | ITALIC | STRIKE | HIDDEN;
+    assert_eq!(app.chat.emphasis.read(&entry).runs(), [Run { start: 0, end: 10, style: all }]);
+    app.shot("26-hidden-field");
+    press(7, false);
+    assert!(entry.text().is_empty());
+    press(9, false);
+    until("pasted", || (entry.text() == "слово").then_some(()));
+    assert!(!crate::keys::press(&app.window, 99, false));
+    entry.set_text("");
+}
+
+/// Only the beginning of a long letter is shown until somebody asks for the rest.
+fn long_letters(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    let text = format!("Начало\n{}самый конец https://a.com", "слово за словом ".repeat(120));
+    friend.send_text(at_b, text.as_str()).unwrap();
+    app.see("Нажмите, чтобы увидеть полностью");
+    let seq = client.messages(1, 1).unwrap()[0].seq;
+    let shown = || app.get::<gtk::Label>(&format!("text-{seq}")).text();
+    assert!(shown().starts_with("Начало") && shown().chars().count() < 900);
+    app.shot("26-long");
+    app.click(&format!("whole-{seq}"));
+    until("all of it", || shown().ends_with("https://a.com").then_some(()));
+    app.gone(&format!("whole-{seq}"));
+    app.shot("26-long-whole");
+    app.select(None);
+    app.select(Some(1));
+    app.get::<gtk::Button>(&format!("whole-{seq}"));
+    // Whoever has found it by its end wants to see that.
+    app.jump(seq);
+    app.gone(&format!("whole-{seq}"));
+}
+
+/// The panel of emoji: opened by a press, searched in two languages, and closed by the second press.
+fn smiles(app: &Rc<App>) {
+    let entry: gtk::Entry = app.get("entry");
+    entry.set_text("Да!");
+    entry.set_position(2);
+    let button: gtk::Widget = app.get("smiles");
+    let open = || button.downcast_ref::<gtk::MenuButton>().unwrap().is_active();
+    app.mouse(&button, (14.0, 14.0), "click 1");
+    app.see("Часто используемые");
+    app.pause(400);
+    app.shot("27-smiles");
+    app.click("emoji-🔥");
+    assert_eq!(entry.text(), "Да🔥!");
+    // A group is opened at its beginning.
+    let last = walk(app.window.upcast_ref(), &mut |w| {
+        w.is_mapped() && w.tooltip_text().is_some_and(|t| t == "Еда и напитки")
+    });
+    last.unwrap().downcast::<gtk::Button>().unwrap().emit_clicked();
+    app.get::<gtk::Button>("emoji-🍎");
+    app.pause(300);
+    app.shot("27-smiles-food");
+    app.get::<gtk::SearchEntry>("seek-emoji").set_text("машет");
+    app.gone("emoji-🍎");
+    app.pause(300);
+    // The same with other colours of the skin.
+    let wave = app.get::<gtk::Button>("emoji-👋");
+    app.mouse(&wave, (10.0, 10.0), "click 3");
+    app.get::<gtk::Button>("emoji-👋🏿");
+    app.pause(300);
+    app.shot("27-smiles-others");
+    app.click("emoji-👋🏿");
+    assert_eq!(entry.text(), "Да🔥👋🏿!");
+    app.get::<gtk::SearchEntry>("seek-emoji").set_text("нетттакого");
+    app.see("Ничего не нашлось");
+    assert!(open());
+    app.mouse(&button, (14.0, 14.0), "click 1");
+    until("the panel is closed", || (!open()).then_some(()));
+    until("the keyboard is at the words", || entry.focus_child().is_some().then_some(()));
+    entry.set_text("");
+}
+
+/// Ours out of the panel, one that a newer program has, and one made from a picture.
+fn stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    let last = |c: &Client, chat| c.messages(chat, 1).unwrap().pop().unwrap();
+    let button: gtk::Widget = app.get("smiles");
+    let drawn = |name: &str| {
+        let picture = app.get::<gtk::Picture>(name);
+        until("a sticker is drawn", || picture.paintable())
+    };
+    // Holding opens them, and the emoji are one press away.
+    app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
+    let page: gtk::ToggleButton = app.get("page-stickers");
+    assert!(page.is_active());
+    let one = app.get::<gtk::Button>("sticker-0-0");
+    let picture = app.get::<gtk::Picture>("look-sticker-0-0");
+    let still = drawn("look-sticker-0-19");
+    assert!(still.intrinsic_width() >= 64);
+    app.pause(400);
+    app.shot("31-stickers");
+    // It moves under the pointer and stands without it.
+    let still = picture.paintable();
+    app.mouse(&one, (30.0, 30.0), "sleep 0.1");
+    until("it moves", || (picture.paintable() != still).then_some(()));
+    app.mouse(&one, (30.0, 30.0), "click 1");
+    until("the panel is closed", || {
+        (!button.downcast_ref::<gtk::MenuButton>().unwrap().is_active()).then_some(())
+    });
+    let ours = last(&client, 1);
+    assert!(matches!(&ours.body, Body::Sticker(s) if (s.set, s.number) == (0, 0)));
+    let name = format!("sticker-{}", ours.seq);
+    let first = drawn(&name);
+    until("it moves in the chat", || {
+        (app.get::<gtk::Picture>(&name).paintable().as_ref() != Some(&first)).then_some(())
+    });
+    app.see("Вы: 👍 Стикер");
+    until("the friend has it", || {
+        matches!(last(friend, at_b).body, Body::Sticker(_)).then_some(())
+    });
+    app.shot("32-sticker");
+
+    // An emoji alone in the field brings up what goes with it; with words beside it, nothing.
+    app.fill("entry", "❤");
+    app.get::<gtk::Button>("hint-0-17");
+    drawn("look-hint-0-6");
+    app.pause(400);
+    app.shot("35-sticker-hints");
+    app.fill("entry", "❤ да");
+    app.gone("hint-0-17");
+    app.fill("entry", "🥺");
+    app.click("hint-0-19");
+    app.gone("hint-0-19");
+    assert!(app.get::<gtk::Entry>("entry").text().is_empty());
+    assert!(matches!(&last(&client, 1).body, Body::Sticker(s) if (s.set, s.number) == (0, 19)));
+    let newer = Sticker { set: 200, number: 7, emoji: "🔥".into() };
+    friend.send_sticker(at_b, None, newer).unwrap();
+    app.see("🔥");
+    app.see("🔥 Стикер");
+
+    // Theirs waits under the fog where photos do, and then a press uncovers it.
+    let mut png = std::io::Cursor::new(Vec::new());
+    let red = image::RgbaImage::from_fn(300, 200, |x, _| image::Rgba([200, x as u8, 9, 255]));
+    red.write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let (file, shape) = msgr_pack::prepare(png.get_ref()).unwrap();
+    app.change_settings(|all| all.blur = true);
+    friend.answer_media(at_b, None, file, shape.into(), false).unwrap();
+    let seq = until("their sticker", || {
+        let m = last(&client, 1);
+        matches!(m.body, Body::Media { kind: Kind::Sticker { .. }, ready: true, .. })
+            .then_some(m.seq)
+    });
+    let name = format!("sticker-{seq}");
+    assert!(!drawn(&name).is::<gdk::Texture>());
+    app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click 1");
+    until("uncovered", || {
+        app.get::<gtk::Picture>(&name).paintable().filter(|p| p.is::<gdk::Texture>())
+    });
+    app.change_settings(|all| all.blur = false);
+
+    // One of a picture is shown before it goes.
+    let raw = png.into_inner();
+    app.make_sticker(move || Ok(msgr_pack::prepare(&raw)?), 1, None);
+    drawn("sticker-made");
+    app.pause(500);
+    app.shot("33-own-sticker");
+    app.click("sticker-send");
+    app.no_dialog();
+    until("the friend has it", || {
+        matches!(
+            last(friend, at_b).body,
+            Body::Media { kind: Kind::Sticker { .. }, ready: true, .. }
+        )
+        .then_some(())
+    });
+    // What is not a picture is refused before anything is sent.
+    app.make_sticker(|| Ok(msgr_pack::prepare(b"GIF89a")?), 1, None);
+    app.no_dialog();
+    app.pause(300);
+    app.shot("34-stickers-in-chat");
+    sets_of_stickers(app, friend, at_b);
+}
+
+/// A set from a file and from a letter: looked through, kept, sent, saved and removed.
+fn sets_of_stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    let last = |c: &Client, chat| c.messages(chat, 1).unwrap().pop().unwrap();
+    let drawn = |name: &str| {
+        let picture = app.get::<gtk::Picture>(name);
+        until("a sticker is drawn", || picture.paintable())
+    };
+    let round = |word: &str, emoji: &[&str], red: u8| {
+        let mut png = std::io::Cursor::new(Vec::new());
+        let ball = |x: u32, y: u32| x.abs_diff(80).pow(2) + y.abs_diff(80).pow(2) < 5000;
+        let ball = |x, y| image::Rgba([red, 120, x as u8, 255 * u8::from(ball(x, y))]);
+        let picture = image::RgbaImage::from_fn(160, 160, ball);
+        picture.write_to(&mut png, image::ImageFormat::Png).unwrap();
+        let sticker = msgr_pack::Sticker {
+            word: word.into(),
+            emoji: emoji.iter().map(|e| (*e).to_owned()).collect(),
+        };
+        (sticker, msgr_pack::prepare(png.get_ref()).unwrap().0)
+    };
+    let raw = msgr_pack::Set::write(
+        "Balls",
+        &[round("Red ball", &["🔴", "🥳"], 250), round("Sad", &["😢"], 10)],
+    );
+    let raw = raw.unwrap();
+    let dir = temp("sets");
+    let from = dir.join("balls.pwngerStick");
+    std::fs::write(&from, &raw).unwrap();
+    let path = from.clone();
+    app.show_pack(None, move |_| Pack::at(&path));
+    drawn("look-pack-1");
+    app.see("Стикеров: 2");
+    app.see("Red ball");
+    let full = app.get::<gtk::Label>("pack-full").text();
+    assert!(full.starts_with("Balls__") && full.len() == 37);
+    app.pause(500);
+    app.shot("36-set");
+    app.click("pack-add");
+    app.get::<gtk::Button>("pack-remove");
+    app.close();
+    let id = client.sets().unwrap()[0].id;
+
+    // It is in the panel at once, and its stickers go from there and from the hints.
+    let button: gtk::Widget = app.get("smiles");
+    app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
+    app.click(&format!("tab-k{id}"));
+    drawn(&format!("look-sticker-k{id}-1"));
+    app.pause(400);
+    app.shot("37-set-in-the-panel");
+    // Only a question: nothing is opened from here without an answer.
+    app.click("pack-make");
+    app.see("pwnger.github.io/stickers");
+    app.close();
+    app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
+    app.click(&format!("sticker-k{id}-1"));
+    let is_own = |m: &Message| matches!(m.body, Body::Media { kind: Kind::Sticker { .. }, .. });
+    until("our own sticker", || is_own(&last(&client, 1)).then_some(()));
+    app.fill("entry", "🥳");
+    app.click(&format!("hint-k{id}-0"));
+    app.gone(&format!("hint-k{id}-0"));
+
+    // Another program has damaged it, or somebody has given it the name of this one.
+    let digits = full.rsplit('_').next().unwrap();
+    let other = msgr_pack::Set::write("Balls", &[round("Red ball", &["🔴"], 9)]).unwrap();
+    let mut damaged = raw.clone();
+    damaged[raw.len() - 1] ^= 1;
+    for (name, raw) in [(format!("Balls__{digits}"), other), ("x".into(), damaged)] {
+        let path = dir.join(format!("{name}.pwngerStick"));
+        std::fs::write(&path, raw).unwrap();
+        app.show_pack(None, move |_| Pack::at(&path));
+        app.see(tr::error(ClientError::BadSet));
+        app.no_dialog();
+        app.hush();
+    }
+
+    // To the friend and back again.
+    let path = from.clone();
+    app.show_pack(None, move |_| Pack::at(&path));
+    app.click("pack-send");
+    app.no_dialog();
+    let theirs = until("the friend has the set", || {
+        let m = last(friend, at_b);
+        matches!(m.body, Body::Media { kind: Kind::Set { count: 2 }, ready: true, .. })
+            .then_some(m.seq)
+    });
+    let set = friend.set_in(at_b, theirs).unwrap();
+    friend.send_set(at_b, None, &set).unwrap();
+    let seq = until("their set", || {
+        let m = last(&client, 1);
+        let whole = matches!(m.body, Body::Media { kind: Kind::Set { .. }, ready: true, .. });
+        (whole && !m.outgoing).then_some(m.seq)
+    });
+    app.see("Набор стикеров: Balls");
+    drawn(&format!("sticker-{seq}"));
+    app.pause(500);
+    app.shot("38-set-in-a-letter");
+    app.click(&format!("set-{seq}"));
+    app.get::<gtk::Button>("pack-remove");
+    let to = dir.join("saved.pwngerStick");
+    app.save_pack(Arc::new(client.set(id).unwrap()), to.clone());
+    until("saved", || std::fs::read(&to).ok().filter(|saved| *saved == raw));
+    app.click("pack-remove");
+    app.agree();
+    app.no_dialog();
+    assert!(client.sets().unwrap().is_empty());
+    app.fill("entry", "🥳");
+    app.pause(300);
+    app.gone(&format!("hint-k{id}-0"));
+    app.fill("entry", "");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A letter at the top of the chat: from the menu and from the other side, one after another, with a line about it.
+fn pinned(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    let texts = ["первое важное", "второе важное"].map(|text| {
+        friend.send_text(at_b, text).unwrap();
+        app.see(text);
+        client.messages(1, 1).unwrap()[0].seq
+    });
+    let there = |n: usize| {
+        let pins = friend.pinned(at_b).unwrap();
+        (pins.len() == n).then(|| pins.iter().map(|m| m.seq).collect::<Vec<_>>())
+    };
+    let bar = &app.chat.pins.bar;
+    assert!(!bar.reveals_child());
+    app.letter(texts[0], "pin");
+    app.see("Вы закрепили сообщение");
+    app.see("Закреплённое сообщение");
+    assert!(bar.reveals_child());
+    until("the friend has the pin", || there(1));
+    // The other side pins one too, and that one is shown.
+    let second = friend.messages(at_b, 3).unwrap().into_iter();
+    let mut second =
+        second.filter(|m| matches!(&m.body, Body::Text(t) if t.plain() == "второе важное"));
+    friend.pin_letter(at_b, second.next_back().unwrap().seq, true).unwrap();
+    app.see("Борис: сообщение закреплено");
+    app.see("Закреплённое сообщение 2 из 2");
+    app.pause(500);
+    app.shot("30-pinned");
+    for (now, next) in [(1, "1 из 2"), (0, "2 из 2")] {
+        app.click("pinned");
+        let letter = app.get::<gtk::Widget>(&format!("letter-{}", texts[now]));
+        until("the letter is shown", || letter.has_css_class("aimed").then_some(()));
+        app.see(&format!("Закреплённое сообщение {next}"));
+    }
+    // The line about it leads there too.
+    let line = client.messages(1, 1).unwrap()[0].seq;
+    app.click(&format!("pin-line-{line}"));
+    app.click("unpin");
+    app.agree();
+    app.see("Вы открепили сообщение");
+    app.see("Закреплённое сообщение");
+    until("one is left there", || there(1));
+    let left = friend.pinned(at_b).unwrap()[0].seq;
+    friend.pin_letter(at_b, left, false).unwrap();
+    app.see("Борис: сообщение откреплено");
+    until("the bar goes", || (!bar.reveals_child()).then_some(()));
+    app.open_chat(Some(1), true);
+}
+
+fn lists(app: &Rc<App>, friend: &Client, at_b: u32) {
+    let client = app.client().unwrap();
+    app.action("win.list");
+    let send = app.get::<gtk::Button>("list-send");
+    assert!(!send.is_sensitive());
+    app.fill("list-title", "Поход");
+    let points = || {
+        let mut all = Vec::new();
+        walk(app.window.upcast_ref(), &mut |w| {
+            if w.widget_name() == "list-point" && w.is_mapped() {
+                all.push(w.clone().downcast::<gtk::Entry>().unwrap());
+            }
+            false
+        });
+        all
+    };
+    for (i, text) in ["Палатка", "Спички", "лишнее", "Котелок с крышкой"].iter().enumerate()
+    {
+        // An empty line is always there for the next one.
+        let line = until("the next line", || points().get(i).cloned());
+        line.set_text(text);
+        line.emit_activate();
+    }
+    until("five lines", || (points().len() == 5).then_some(()));
+    app.see("4 из 32");
+    app.shot("28-list-new");
+    let removed = points()[2].next_sibling().unwrap().downcast::<gtk::Button>().unwrap();
+    removed.emit_clicked();
+    until("one less", || (points().len() == 4).then_some(()));
+    // Closed, it waits for the next time.
+    app.close();
+    assert_eq!(client.draft(1).unwrap().list.unwrap().points.len(), 3);
+    app.action("win.list");
+    until("the draft", || (points().len() == 4).then_some(()));
+    assert_eq!(app.get::<gtk::Entry>("list-title").text(), "Поход");
+    app.click("list-send");
+    app.no_dialog();
+    assert_eq!(client.draft(1).unwrap().list, None);
+    let last = |c: &Client, id: u32| c.messages(id, 1).unwrap().pop().unwrap();
+    let theirs = until("the friend has the list", || {
+        Some(last(friend, at_b)).filter(|m| matches!(&m.body, Body::List(l) if l.points.len() == 3))
+    });
+    let seq = last(&client, 1).seq;
+    app.see("0 из 3");
+    friend.tick(at_b, theirs.seq, 1, true).unwrap();
+    app.see("1 из 3");
+    let tick = |i: usize| app.get::<gtk::CheckButton>(&format!("tick-{seq}-{i}"));
+    assert!(tick(1).is_active() && tick(1).has_css_class("theirs") && !tick(0).is_active());
+    // A real press, and it is seen on the other side.
+    app.jump(seq);
+    app.pause(2500);
+    app.mouse(&tick(0), (8.0, 10.0), "click 1");
+    app.see("2 из 3");
+    assert!(tick(0).is_active() && !tick(0).has_css_class("theirs"));
+    let mine = || last(friend, at_b).ticks.iter().any(|t| !t.mine && t.marks == 1);
+    until("the friend sees our tick", || mine().then_some(()));
+    // One that others have ticked stays so without ours.
+    for own in [true, false] {
+        tick(1).activate();
+        until("our tick beside theirs", || {
+            let ours = last(&client, 1).ticks.iter().any(|t| t.mine && t.marks & 2 != 0);
+            (ours == own && tick(1).is_active() && tick(1).has_css_class("theirs") != own)
+                .then_some(())
+        });
+    }
+    app.letter(seq, "copy");
+    // More than two people: two faces and a plus, and everybody by a press.
+    let some =
+        Ticked { mine: false, name: "Борис".into(), ..last(&client, 1).ticks[0].clone() };
+    let crowd = ["Борис", "Вера", "Глеб", ""].map(|name| Ticked {
+        name: name.into(),
+        marks: 4,
+        ..some.clone()
+    });
+    app.chat.letters.borrow_mut().iter_mut().find(|m| m.seq == seq).unwrap().ticks = crowd.into();
+    app.show_ticks();
+    app.see("+");
+    app.shot("28-list");
+    app.click(&format!("who-{seq}-2"));
+    app.see("Глеб");
+    app.see("Бывший участник");
+    app.see("Котелок с крышкой");
+    app.shot("28-list-who");
+    // Nobody has ticked it any more.
+    app.renew_messages();
+    app.no_dialog();
+}
+
+/// Files that are dropped, pasted or chosen wait to be sent, photos open first.
+fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
+    let client = app.client().unwrap();
+    let last = || friend.messages(at_b, 1).unwrap().pop().unwrap();
+    let named = |m: Message| {
+        if let Body::Media { name, ready: true, .. } = m.body { name } else { String::new() }
+    };
+    let (song, notes, photo) =
+        (dir.join("гудок.wav"), dir.join("заметки.txt"), dir.join("кот.png"));
+    let mut wav = b"RIFF\x24\x7d\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x80\x3e\0\0\0\x7d\0\0\x02\0\x10\0data\0\x7d\0\0".to_vec();
+    wav.extend(
+        (0..16_000).flat_map(|i| (((f64::from(i) * 0.1).sin() * 9000.0) as i16).to_le_bytes()),
+    );
+    std::fs::write(&song, wav).unwrap();
+    std::fs::write(&notes, "раз").unwrap();
+    image::RgbImage::from_pixel(300, 200, image::Rgb([200, 90, 30])).save(&photo).unwrap();
+    let files = |paths: &[&PathBuf]| {
+        let all: Vec<_> = paths.iter().map(gio::File::for_path).collect();
+        gdk::FileList::from_array(&all)
+    };
+
+    // Dragged by a real mouse over the chat: the chat steps back, and nothing goes by itself.
+    let handle =
+        gtk::Label::builder().label("⠿ файл").name("handle").halign(gtk::Align::Start).build();
+    let source = gtk::DragSource::new();
+    source.set_content(Some(&gdk::ContentProvider::for_value(&files(&[&song]).to_value())));
+    handle.add_controller(source);
+    // The chat may be drawn anew after the last letters, and it is not one of them.
+    until("the handle stays", || {
+        if handle.root().is_none() {
+            app.chat.list.append(&handle);
+        }
+        app.pause(500);
+        app.see_end();
+        let place = handle.compute_bounds(&app.chat.scroll)?;
+        (f64::from(place.y() + place.height()) <= f64::from(app.chat.scroll.height())).then_some(())
+    });
+    let step = "mousemove_relative --sync -- 12 -9 sleep 0.05 ".repeat(8);
+    app.mouse(&handle, (10.0, 6.0), &format!("mousedown 1 sleep 0.1 {step}"));
+    let landing = || app.get::<gtk::Revealer>("landing").reveals_child();
+    until("the place to drop", || landing().then_some(()));
+    app.shot("29-drop");
+    app.mouse(&app.chat.scroll, (120.0, 60.0), "sleep 0.1 mouseup 1");
+    app.see("гудок.wav");
+    until("no place to drop", || (!landing()).then_some(()));
+    app.chat.list.remove(&handle);
+    // It can be heard before it goes, and it is not sent as a voice.
+    app.get::<gtk::Button>("listen");
+    app.see("0:01");
+    app.shot("29-waits");
+    assert!(app.find::<gtk::Widget>("once").is_none());
+    app.click("send");
+    until("the sound has come", || (named(last()) == "гудок.wav").then_some(()));
+    app.gone("held");
+
+    // Several of them, copied somewhere else: Ctrl+V takes them, and the bin throws them away.
+    let clipboard = app.window.clipboard();
+    let entry: gtk::Entry = app.get("entry");
+    let paste = || {
+        entry.grab_focus_without_selecting();
+        entry.delegate().and_downcast::<gtk::Text>().unwrap().emit_paste_clipboard();
+    };
+    clipboard.set(&files(&[&song, &notes]));
+    paste();
+    app.see("Файлов: 2");
+    app.click("cancel");
+    app.gone("held");
+    entry.set_text("");
+    // The same by the real keys. A photo among them opens to be looked over.
+    clipboard.set(&files(&[&notes, &photo]));
+    app.mouse(&entry, (20.0, 8.0), "click 1 sleep 0.2 key ctrl+v");
+    app.get::<gtk::Button>("photo-send");
+    app.shot("29-photo");
+    app.close();
+    app.see("заметки.txt");
+    app.click("send");
+    until("the notes have come", || (named(last()) == "заметки.txt").then_some(()));
+    // A copied picture, and words as ever.
+    let texture = gdk::Texture::from_filename(&photo).unwrap();
+    clipboard.set_texture(&texture);
+    paste();
+    app.click("photo-send");
+    let is_photo =
+        |m: Message| matches!(m.body, Body::Media { kind: Kind::Photo { .. }, ready: true, .. });
+    until("the picture has come", || is_photo(last()).then_some(()));
+    clipboard.set_text("просто слова");
+    paste();
+    until("words", || (entry.text() == "просто слова").then_some(()));
+    entry.set_text("");
+    // What is not a file at all is told, and leaving the chat lets go of what waits.
+    app.hold(vec![dir.to_owned()]);
+    app.see("Это нельзя отправить как файл");
+    app.hold(vec![notes]);
+    app.see("заметки.txt");
+    app.select(None);
+    app.select(Some(1));
+    assert!(app.chat.held.borrow().is_empty() && app.find::<gtk::Widget>("held").is_none());
+    drop(client);
+}
+
+/// Everything sent in the chat, from the page of the contact.
+fn gallery(app: &Rc<App>) {
+    let client = app.client().unwrap();
+    app.action("win.about");
+    let count = |name: &str| {
+        let button = app.get::<gtk::Button>(&format!("media-{name}"));
+        until(name, || button.is_sensitive().then_some(()));
+        app.shot("31-profile");
+        button.emit_clicked();
+        until("the page", || app.holds("gallery").then_some(()));
+    };
+    let all = client.gallery(1).unwrap();
+    let first = |want: fn(&Kind) -> bool| {
+        all.iter().find_map(|m| match m.body {
+            Body::Media { kind, blob, .. } if want(&kind) => Some((m.seq, blob)),
+            _ => None,
+        })
+    };
+    count("files");
+    app.see("заметки.txt");
+    app.shot("31-files");
+    app.close();
+    count("sounds");
+    let (_, voice) = first(|kind| matches!(kind, Kind::Voice { .. })).unwrap();
+    app.get::<gtk::Button>(&format!("play-{voice}"));
+    app.shot("31-sounds");
+    app.close();
+    app.change_settings(|s| s.blur = true);
+    app.opened.take();
+    count("photos");
+    let (seq, blob) = first(|kind| matches!(kind, Kind::Photo { .. })).unwrap();
+    let tile = format!("tile-{blob}");
+    let paint = || {
+        let tile = app.get::<gtk::Button>(&tile);
+        let picture = walk(tile.upcast_ref(), &mut |w| w.is::<gtk::Picture>());
+        picture.unwrap().downcast::<gtk::Picture>().unwrap().paintable()
+    };
+    until("a blurred photo", || paint().filter(|p| !p.is::<gdk::Texture>()));
+    app.shot("31-photos");
+    app.click(&tile);
+    until("uncovered", || paint().filter(|p| p.is::<gdk::Texture>()));
+    app.click(&tile);
+    app.get::<gtk::Picture>("whole");
+    app.click("view-close");
+    app.gone("whole");
+    // A letter that goes takes its picture along.
+    app.action("win.about");
+    count("photos");
+    app.get::<gtk::Button>(&tile);
+    client.remove_message(1, seq).unwrap();
+    app.gone(&tile);
+    app.close();
+    app.close();
+    app.change_settings(|s| s.blur = false);
 }
 
 /// The letter shows only the smile, and only under the mouse. The rest is in its menu; two clicks or a pull answer it.
@@ -1674,18 +2331,25 @@ fn client_photo(app: &App) -> String {
 fn missed_dialogs(app: &Rc<App>) {
     let miss = || app.mouse(&app.window, (6.0, 6.0), "click 1");
     let open = |name: &str| {
-        until(name, || {
+        let dialog = until(name, || {
             app.window.visible_dialog().filter(|d| d.is_mapped() && d.widget_name() == name)
         });
-        app.pause(400);
+        // It has stopped moving.
+        until("the dialog stands", || {
+            let place = || dialog.child()?.compute_bounds(&dialog);
+            let before = place()?;
+            app.pause(200);
+            (place() == Some(before)).then_some(())
+        });
     };
     app.action("win.settings");
     open("settings");
     app.shot("28-dimmed");
     // Inside it nothing is missed, and the lock knows that somebody is there.
-    app.touched.set(0);
+    let before = app.touched.get() - 1;
+    app.touched.set(before);
     app.mouse(&app.window, (450.0, 300.0), "click 1");
-    assert_ne!(app.touched.get(), 0);
+    assert_ne!(app.touched.get(), before);
     assert!(app.window.visible_dialog().is_some());
     miss();
     app.no_dialog();
@@ -1979,6 +2643,7 @@ fn own_voice(app: &Rc<App>, friend: &Client, at_b: u32) {
 #[ignore = "started by desk_on_x11_in_russian"]
 fn desk() {
     let lab = Lab::new();
+    crate::take_emoji();
     gtk::init().unwrap();
     adw::init().unwrap();
     let (_bus, shown) = desktop();
@@ -2248,7 +2913,7 @@ fn desk() {
     app.see("Сохранено. Этот файл уже не зашифрован");
     assert_eq!(std::fs::read(&saved).unwrap(), photo);
     app.save_file(&gio::File::for_path(lab.dir.join("нет/такой")), blob, kind);
-    app.see(tr::error(ClientError::Db(DbError::Io)));
+    app.see(tr::error(ClientError::NotFound));
     let (voice, kind) = encode_voice(&vec![5000; 16_000]).unwrap();
     friend.send_media(at_b, voice, kind).unwrap();
     let blob = until("voice", || match client.messages(1, 1).unwrap().pop()?.body {
@@ -2281,23 +2946,25 @@ fn desk() {
     let last = |c: &Client, id: u32| c.messages(id, 1).unwrap().pop().unwrap();
     let report = lab.dir.join("отчёт.pdf");
     std::fs::write(&report, [7; 300_000]).unwrap();
-    app.send_dropped(&gio::File::for_path(&report), (app.current.get(), app.quoted.get()));
-    // It goes where it was dropped.
-    app.select(None);
+    app.hold(vec![report.clone()]);
+    app.see("отчёт.pdf");
+    app.click("send");
     until("the friend has the file", || match last(&friend, at_b).body {
         Body::Media { kind: Kind::File, blob, name, ready: true, .. } if name == "отчёт.pdf" => {
             (friend.media(blob).unwrap()? == [7; 300_000]).then_some(())
         }
         _ => None,
     });
-    app.select(Some(1));
     app.see("отчёт.pdf, 0.3 МБ");
     let big = lab.dir.join("big.bin");
     std::fs::File::create(&big).unwrap().set_len(70 << 20).unwrap();
-    app.send_any(&gio::File::for_path(&big), 1, None);
+    app.hold(vec![big.clone()]);
+    app.click("send");
     app.see("а в этом чате советуем до 66.0 МБ");
     app.shot("30-heavy");
     app.close();
+    app.click("cancel");
+    app.gone("held");
     friend.send_path(at_b, None, &report).unwrap();
     let seq = until("file", || Some(last(&client, 1)).filter(|m| !m.outgoing)).seq;
     until("the whole letter", || match last(&client, 1).body {
@@ -2328,6 +2995,10 @@ fn desk() {
     app.select(Some(1));
     photo_editor(&app, &friend, at_b, &path);
     own_voice(&app, &friend, at_b);
+    lists(&app, &friend, at_b);
+    pinned(&app, &friend, at_b);
+    carried(&app, &friend, at_b, &lab.dir);
+    gallery(&app);
 
     app.send_photo(&path, 1, None);
     app.get::<gtk::ToggleButton>("photo-once").set_active(true);
@@ -2543,6 +3214,7 @@ fn scenario() {
     let (dir, cut) = (lab.dir.clone(), lab.cut.clone());
     let ms = Duration::from_millis;
     let config = |db: &str| lab.config(db);
+    crate::take_emoji();
     gtk::init().unwrap();
     adw::init().unwrap();
 
@@ -2699,8 +3371,11 @@ fn scenario() {
     app.sign(tr("delivered"));
     // Only what is on the screen has been read: the rest of a long page has not.
     friend.send_text(at_b, "высоко\n".repeat(60)).unwrap();
+    app.see(tr("Click to see it in full"));
+    let newest = app.client().unwrap().newest(1).unwrap().unwrap().seq;
+    app.click(&format!("whole-{newest}"));
     until("the end of a long letter", || {
-        let newest = app.client().unwrap().newest(1).unwrap().unwrap().seq;
+        app.see_end();
         (app.on_screen() == [newest]).then_some(())
     });
     app.jump(app.client().unwrap().messages(1, 50).unwrap()[0].seq);
@@ -3124,7 +3799,15 @@ fn scenario() {
     app.pause(100);
     let fits = || {
         let least = app.chat.page.measure(gtk::Orientation::Horizontal, -1).0;
-        assert!(least <= 350, "it does not fit into the narrowest window: {least}");
+        // The chain of widgets that ask for it.
+        let mut wide = Vec::new();
+        walk(app.chat.page.upcast_ref(), &mut |w| {
+            if w.measure(gtk::Orientation::Horizontal, -1).0 > 326 {
+                wide.push(format!("{} {}", w.type_().name(), w.widget_name()));
+            }
+            false
+        });
+        assert!(least <= 350, "it does not fit into the narrowest window: {least}, {wide:?}");
     };
     fits();
     app.shot("8-narrow");

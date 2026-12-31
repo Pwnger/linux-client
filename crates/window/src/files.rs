@@ -27,6 +27,8 @@ pub(crate) fn sort(kind: Kind) -> &'static str {
         Kind::Circle { .. } => tr("Video circle"),
         Kind::File => tr("File"),
         Kind::Spot => tr("Location"),
+        Kind::Sticker { .. } => tr("Sticker"),
+        Kind::Set { .. } => tr("Sticker set"),
     }
 }
 
@@ -36,12 +38,16 @@ pub(crate) fn saved_name(kind: Kind, blob: u64, name: &str) -> String {
         Kind::Photo { .. } => format!("{blob}.jpg"),
         Kind::Voice { .. } => format!("{blob}.wav"),
         Kind::Video { .. } | Kind::Circle { .. } => format!("{blob}.mp4"),
-        // The core has already made it harmless.
-        Kind::File | Kind::Spot => name.to_owned(),
+        Kind::Sticker { .. } => format!("{blob}.webp"),
+        // The core has already made it harmless. A set is saved from its own page, under its whole name.
+        Kind::File | Kind::Spot | Kind::Set { .. } => name.to_owned(),
     }
 }
 
-pub(crate) fn megabytes(size: u64) -> String {
+pub(crate) fn weight(size: u64) -> String {
+    if size < 100_000 {
+        return fill(tr("{size} KB"), &[("size", &size.div_ceil(1000).to_string())]);
+    }
     fill(tr("{size} MB"), &[("size", &format!("{:.1}", size as f64 / 1e6))])
 }
 
@@ -67,7 +73,7 @@ const PHOTOS: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
 
 /// By its first bytes too: Windows and macOS know few kinds of files, and a photo taken for something else would go with
 /// its metadata.
-fn photo(path: &Path) -> bool {
+pub(crate) fn photo(path: &Path) -> bool {
     let (kind, _) = gio::content_type_guess(Some(path), None::<&[u8]>);
     let ending = path.extension().and_then(|e| e.to_str()).unwrap_or_default();
     if gio::content_type_get_mime_type(&kind).is_some_and(|mime| mime.starts_with("image/"))
@@ -102,6 +108,15 @@ pub(crate) fn photos_only() -> gtk::FileFilter {
     filter
 }
 
+/// What a sticker is made of: these, and moving ones too.
+pub(crate) fn pictures() -> gtk::FileFilter {
+    let filter = photos_only();
+    filter.set_name(Some(tr("Pictures: JPEG, PNG, WebP, GIF")));
+    filter.add_mime_type("image/gif");
+    filter.add_suffix("gif");
+    filter
+}
+
 /// Takes the whole of a one-time file into memory and destroys it in the database.
 fn once(
     client: &Client,
@@ -116,28 +131,6 @@ fn once(
 }
 
 impl App {
-    /// A photo is prepared, anything else goes as it is. `aim` is the chat it was dropped on and the letter it answers.
-    pub(crate) fn send_dropped(self: &Rc<Self>, file: &gio::File, aim: (Option<u32>, Option<u64>)) {
-        let (Some(id), to) = aim else { return };
-        let Some(path) = file.path() else {
-            return self
-                .toast(tr("Only a place on this computer will do: copy the file here first"));
-        };
-        let file = file.clone();
-        // The disk may be slow or far away.
-        self.background(
-            move || photo(&path),
-            move |app, photo| {
-                // To where it was dropped, even if another chat is open by now.
-                if photo {
-                    app.send_photo(&file, id, to);
-                } else {
-                    app.send_any(&file, id, to);
-                }
-            },
-        );
-    }
-
     pub(crate) fn choose_file(self: &Rc<Self>) {
         let title = tr("Send a file as it is");
         let dialog = gtk::FileDialog::builder().title(title).build();
@@ -145,34 +138,7 @@ impl App {
         self.pick(&dialog, false, move |app, file| {
             // A hidden chat closes when the window loses focus: the file was not for the next one.
             if app.current.get() == Some(id) {
-                app.send_any(file, id, app.quoted.get());
-            }
-        });
-    }
-
-    /// A file that is not too heavy goes at once; about a heavy one the person decides.
-    pub(crate) fn send_any(self: &Rc<Self>, file: &gio::File, id: u32, to: Option<u64>) {
-        let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
-        let size = std::fs::metadata(&path).map_or(0, |m| m.len());
-        let Some(advised) = self.check(client.advised(id)) else { return };
-        let send = move |app: &Rc<Self>, client: Arc<Client>| {
-            let path = path.clone();
-            let work = move || client.send_path(id, to, &path);
-            app.background(work, move |app, result| app.answered(result, id, to));
-        };
-        if size <= u64::from(advised) {
-            return send(self, client);
-        }
-        let text = tr(
-            "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are \
-             online and goes on from the same place after a break.",
-        );
-        let (size, advised) = (megabytes(size), megabytes(advised.into()));
-        let text = fill(text, &[("size", &size), ("advised", &advised)]);
-        let yes = tr("Send anyway");
-        self.sure(tr("A big file"), &text, yes, move |app, _| {
-            if let Some(client) = app.client() {
-                send(app, client);
+                app.hold(file.path().into_iter().collect());
             }
         });
     }

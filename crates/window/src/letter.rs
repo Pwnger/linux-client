@@ -184,6 +184,23 @@ impl App {
                 let react: Run = Box::new(|app, m| app.ask_reaction(m));
                 add("react", "face-smile-symbolic", tr("Reaction"), react);
             }
+            if self.chat.may_write() {
+                let on = !self.chat.pins.has(m.seq);
+                let pin: Run = Box::new(move |app, m| app.pin_letter(m.seq, on));
+                let label = if on { tr("Pin the message") } else { tr("Unpin the message") };
+                add("pin", "view-pin-symbolic", label, pin);
+            }
+        }
+        if self.part_of(&format!("veil-{}", m.seq)).is_some() {
+            let show: Run = Box::new(|app, m| app.reveal(m.seq));
+            add("uncover", "view-reveal-symbolic", tr("Show the hidden text"), show);
+        }
+        if let Body::List(_) = m.body {
+            let copy = |app: &Rc<App>, m: &Message| {
+                let Body::List(list) = &m.body else { return };
+                app.window.clipboard().set_text(&Zeroizing::new(list.lines()));
+            };
+            add("copy", "edit-copy-symbolic", tr("Copy"), Box::new(copy));
         }
         if let Body::Text(_) = m.body {
             // Only the place is taken now: the selection does not survive a chat that is drawn anew under the menu, and the
@@ -238,7 +255,7 @@ pub(crate) fn letter_of(under: &gtk::Widget) -> Option<gtk::Widget> {
 /// Whether it has its own use for a press: a button, or the picture of a voice.
 fn on_button(under: &gtk::Widget) -> bool {
     let mut inside = around(under).take_while(|w| !w.has_css_class("bubble"));
-    inside.any(|w| w.is::<gtk::Button>() || w.has_css_class("wave"))
+    inside.any(|w| w.is::<gtk::Button>() || w.is::<gtk::CheckButton>() || w.has_css_class("wave"))
 }
 
 /// It gives way a little as soon as letting go would mean a reply.

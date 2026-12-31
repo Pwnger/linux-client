@@ -11,6 +11,8 @@ workspace = true
 [dependencies]
 msgr-core = { path = "../../core/crates/core" }
 msgr-net = { path = "../../core/crates/net" }
+msgr-pack = { path = "../../core/crates/pack" }
+msgr-stickers = { path = "../../core/crates/stickers" }
 msgr-words = { path = "../../core/crates/words" }
 rpassword = "8.0.0"
 rustix = { version = "1.1.7", features = ["fs", "process"] }

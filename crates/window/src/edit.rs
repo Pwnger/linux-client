@@ -9,6 +9,7 @@ use adw::prelude::*;
 use gtk::accessible::Property;
 use gtk::cairo::{self, Context};
 use gtk::{gdk, gio, glib};
+use msgr_core::client::ClientError;
 use msgr_core::media::{MAX_PICTURE, draft_photo, prepare_photo, prepare_picture, read_most};
 
 use crate::dialogs::shell;
@@ -333,16 +334,29 @@ impl App {
     /// Opens the photo to be looked over before it goes to this chat.
     pub(crate) fn send_photo(self: &Rc<Self>, file: &gio::File, id: u32, to: Option<u64>) {
         let Some(path) = file.path() else { return };
+        self.look_over(move || read_most(&path, MAX_PICTURE), id, to);
+    }
+
+    pub(crate) fn look_over(
+        self: &Rc<Self>,
+        read: impl FnOnce() -> Result<Vec<u8>, ClientError> + Send + 'static,
+        id: u32,
+        to: Option<u64>,
+    ) {
         let work = move || {
-            let raw = read_most(&path, MAX_PICTURE)?;
+            let raw = read()?;
             draft_photo(&raw).map(|photo| (raw, photo))
         };
         self.background(work, move |app, read| {
-            let Some((raw, photo)) = app.check(read) else { return };
-            match Sketch::new(photo) {
-                Some(sketch) => app.edit_photo(Arc::new(raw), sketch, id, to),
-                None => app.toast(tr("Damaged photo")),
+            let read = app.check(read);
+            let bad = read.is_none();
+            match read.and_then(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
+                Some((raw, sketch)) => app.edit_photo(Arc::new(raw), sketch, id, to),
+                None if !bad => app.toast(tr("Damaged photo")),
+                None => {}
             }
+            // Nothing has opened, and the others still wait.
+            app.next_photo();
         });
     }
 
@@ -448,11 +462,12 @@ impl App {
         undo.connect_clicked(move |_| press());
         // Whatever the layout of the keyboard is.
         let keys = gtk::ShortcutController::new();
-        let act = gtk::CallbackAction::new(move |_, _| {
-            back();
-            glib::Propagation::Stop
-        });
+        let (deeds, act) = (gio::SimpleActionGroup::new(), gio::SimpleAction::new("undo", None));
+        act.connect_activate(move |_, _| back());
+        deeds.add_action(&act);
+        window.insert_action_group("sketch", Some(&deeds));
         let trigger = gtk::ShortcutTrigger::parse_string("<Control>z|<Meta>z");
+        let act = gtk::NamedAction::new("sketch.undo");
         keys.add_shortcut(gtk::Shortcut::new(trigger, Some(act)));
         window.add_controller(keys);
 
@@ -490,6 +505,8 @@ impl App {
                 app.answered(done, id, to);
             });
         });
+        let next = self.act(App::next_photo);
+        window.connect_closed(move |_| next());
         window.set_default_widget(Some(&send));
         window.set_focus(Some(&send));
         window.present(Some(&self.window));

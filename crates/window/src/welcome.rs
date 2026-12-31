@@ -469,11 +469,13 @@ impl App {
             let label = gtk::Label::builder().wrap(true).xalign(0.0).build();
             // An address has no spaces.
             label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-            label.set_markup(&markup(line, &links(line)));
+            let links = links(line);
+            label.set_markup(&markup(line, &links));
             let app = Rc::downgrade(self);
             label.connect_activate_link(move |_, address| {
-                if let Some(app) = app.upgrade() {
-                    app.launch(address);
+                let link = links.iter().find(|link| link.address == address);
+                if let Some((app, link)) = app.upgrade().zip(link) {
+                    app.ask_site(link);
                 }
                 glib::Propagation::Stop
             });

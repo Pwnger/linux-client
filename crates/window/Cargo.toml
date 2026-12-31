@@ -15,11 +15,15 @@ workspace = true
 msgr-core = { path = "../../core/crates/core" }
 msgr-net = { path = "../../core/crates/net" }
 msgr-words = { path = "../../core/crates/words" }
+msgr-emoji = { path = "../../core/crates/emoji", features = ["font"] }
+msgr-pack = { path = "../../core/crates/pack" }
+msgr-stickers = { path = "../../core/crates/stickers" }
 adw = { package = "libadwaita", version = "0.9.2", features = ["v1_5"] }
 cpal = "0.18.2"
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
 qrcode = { version = "0.15.0", default-features = false }
 rqrr = "0.11.0"
+symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 tokio = { version = "1.55.1", features = ["rt-multi-thread", "sync"] }
 zeroize = "1.9.2"
 

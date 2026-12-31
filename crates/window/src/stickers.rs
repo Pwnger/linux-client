@@ -1,0 +1,518 @@
+//! Stickers: in the chat, in the panel by the field, and one made from a picture.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::{Arc, Weak};
+use std::time::{Duration, Instant};
+
+use adw::prelude::*;
+use gtk::accessible::Property;
+use gtk::{gdk, gio, glib};
+use msgr_core::client::{Client, ClientError};
+use msgr_core::media::{MAX_PICTURE, read_most};
+use msgr_core::model::{Body, Kind, Message};
+use msgr_core::styled::Link;
+use msgr_pack::{Frame, Player, Shape, prepare};
+use msgr_stickers::{MAKER, Moving, Shelf, Source, matching, named, shelves};
+
+use crate::chat::{fogged, within};
+use crate::dialogs::{dialog, main_button};
+use crate::tr::{fill, tr};
+use crate::{App, files, icon_button, put_away};
+
+/// The longer side in the chat and in the panel, in points.
+const SIDE: i32 = 176;
+pub(crate) const SMALL: i32 = 64;
+/// So many begin to move by themselves at once, and each plays so many times.
+const MOST: usize = 4;
+const ROUNDS: u32 = 3;
+/// The side of a tab with a set.
+const TAB: i32 = 30;
+/// So many of those that are off the screen keep their picture.
+const KEPT: usize = 40;
+
+type Open = Arc<dyn Fn() -> Option<Moving> + Send + Sync>;
+
+/// A sticker on the screen. It outlives its letter, which is built anew at every change.
+pub(crate) struct Stage {
+    open: Open,
+    side: i32,
+    picture: glib::WeakRef<gtk::Picture>,
+    now: RefCell<Option<gdk::Texture>>,
+    /// How many times it has still to play.
+    rounds: Cell<u32>,
+    running: Cell<bool>,
+    /// It has already moved by itself.
+    played: Cell<bool>,
+    foggy: Cell<bool>,
+    /// Somebody has pressed it, and it is not in the fog any more.
+    bared: Cell<bool>,
+}
+
+impl Stage {
+    pub(crate) fn new(
+        side: i32,
+        open: impl Fn() -> Option<Moving> + Send + Sync + 'static,
+    ) -> Rc<Self> {
+        Rc::new(Self {
+            open: Arc::new(open),
+            side,
+            picture: glib::WeakRef::new(),
+            now: RefCell::default(),
+            rounds: Cell::default(),
+            running: Cell::default(),
+            played: Cell::default(),
+            foggy: Cell::default(),
+            bared: Cell::default(),
+        })
+    }
+
+    /// A new place for it, `width` × `height`.
+    pub(crate) fn place(
+        &self,
+        (width, height): (i32, i32),
+        label: &str,
+        name: &str,
+    ) -> gtk::Overlay {
+        let picture = gtk::Picture::builder().alternative_text(label).name(name).build();
+        self.picture.set(Some(&picture));
+        self.paint();
+        // A picture asks for as much height as the whole width of the chat would need, and what lies over is not asked.
+        let room = gtk::Box::builder().width_request(width).height_request(height).build();
+        let place = gtk::Overlay::builder().child(&room).halign(gtk::Align::Center);
+        let place = place.valign(gtk::Align::Center).build();
+        place.add_overlay(&picture);
+        place
+    }
+
+    fn paint(&self) {
+        let (Some(picture), now) = (self.picture.upgrade(), self.now.borrow()) else { return };
+        match &*now {
+            Some(texture) if self.foggy.get() => picture.set_paintable(Some(&fogged(texture))),
+            texture => picture.set_paintable(texture.as_ref()),
+        }
+    }
+
+    /// In the fog if it `is` strange and nobody has pressed it yet.
+    pub(crate) fn veil(&self, is: bool) {
+        self.foggy.set(is && !self.bared.get());
+    }
+
+    /// Drawn once, not moving.
+    pub(crate) async fn draw(&self, side: i32) {
+        let (open, side) = (self.open.clone(), u32::try_from(side).unwrap_or(64));
+        let still = gio::spawn_blocking(move || open()?.still(side)).await;
+        if let Ok(Some(frame)) = still {
+            self.now.replace(texture(frame));
+            self.paint();
+        }
+    }
+
+    /// Moves while the pointer is on `what`.
+    pub(crate) fn move_under(self: &Rc<Self>, what: &impl IsA<gtk::Widget>) {
+        let pointer = gtk::EventControllerMotion::new();
+        let (on, off) = (self.clone(), self.clone());
+        pointer.connect_enter(move |pointer, _, _| {
+            if pointer.widget().is_some_and(|what| adw::is_animations_enabled(&what)) {
+                on.run(u32::MAX);
+            }
+        });
+        pointer.connect_leave(move |_| off.rounds.set(0));
+        what.add_controller(pointer);
+    }
+
+    /// Plays it so many times, and then it stands as it does without moving.
+    pub(crate) fn run(self: &Rc<Self>, rounds: u32) {
+        self.rounds.set(rounds);
+        if !self.running.replace(true) {
+            let stage = self.clone();
+            glib::spawn_future_local(async move {
+                stage.play().await;
+                stage.running.set(false);
+            });
+        }
+    }
+
+    async fn play(&self) -> Option<()> {
+        let open = self.open.clone();
+        let mut moving = gio::spawn_blocking(move || open()).await.ok()??;
+        loop {
+            let picture = self.picture.upgrade()?;
+            let side = u32::try_from(self.side * picture.scale_factor()).ok()?;
+            let go = self.rounds.get() > 0 && seen(&picture);
+            drop(picture);
+            let begun = Instant::now();
+            // The frames are drawn on demand: all of them would take tens of megabytes.
+            let work = move || {
+                let frame = if go { moving.next(side) } else { moving.still(side) };
+                (frame, moving)
+            };
+            let (frame, back) = gio::spawn_blocking(work).await.ok()?;
+            moving = back;
+            let Some(frame) = frame else {
+                if !go {
+                    return None;
+                }
+                self.rounds.set(self.rounds.get().saturating_sub(1));
+                continue;
+            };
+            let stays = Duration::from_millis(frame.ms.into());
+            self.now.replace(Some(texture(frame)?));
+            self.paint();
+            if !go {
+                return Some(());
+            }
+            glib::timeout_future(stays.saturating_sub(begun.elapsed())).await;
+        }
+    }
+}
+
+fn texture(frame: Frame) -> Option<gdk::Texture> {
+    let (width, height) = (frame.width.try_into().ok()?, frame.height.try_into().ok()?);
+    let (bytes, format) =
+        (glib::Bytes::from_owned(frame.rgba), gdk::MemoryFormat::R8g8b8a8Premultiplied);
+    Some(gdk::MemoryTexture::new(width, height, format, &bytes, frame.width as usize * 4).upcast())
+}
+
+/// Whether there is anybody to play for. A letter that has just been built anew has no place yet.
+fn seen(picture: &gtk::Picture) -> bool {
+    let frame = picture.ancestor(gtk::ScrolledWindow::static_type());
+    picture.is_mapped()
+        && (picture.height() == 0 || frame.is_none_or(|frame| within(picture, &frame)))
+}
+
+/// The word of a sticker in its set, and the emoji that bring it up.
+pub(crate) fn spoken(sticker: &msgr_pack::Sticker) -> String {
+    format!("{} {}", sticker.word, sticker.emoji.join(""))
+}
+
+/// A set in the name of a widget.
+fn mark(source: Source) -> String {
+    match source {
+        Source::Ours(set) => set.to_string(),
+        Source::Kept(id) => format!("k{id}"),
+    }
+}
+
+/// Room for a sticker of such a size: no larger than others and no larger than it is.
+fn room(width: u16, height: u16) -> (i32, i32) {
+    let (w, h) = (i32::from(width.max(1)), i32::from(height.max(1)));
+    let most = w.max(h).max(SIDE);
+    ((w * SIDE / most).max(1), (h * SIDE / most).max(1))
+}
+
+impl App {
+    /// What stands in the letter instead of words.
+    pub(crate) fn sticker(self: &Rc<Self>, m: &Message) -> gtk::Widget {
+        let (size, label) = match &m.body {
+            Body::Sticker(s) if named(s.set, s.number).is_some() => {
+                let language = self.settings.borrow().language;
+                let name = msgr_emoji::find(&s.emoji).map_or("", |emoji| emoji.name(language));
+                ((SIDE, SIDE), fill(tr("Sticker: {name}"), &[("name", name)]))
+            }
+            // A newer version of the program has more of them.
+            Body::Sticker(s) => {
+                let big = gtk::Label::builder().label(&s.emoji).css_classes(["instead"]).build();
+                return big.upcast();
+            }
+            Body::Media { kind: Kind::Sticker { width, height, .. }, .. } => {
+                (room(*width, *height), tr("Sticker").into())
+            }
+            _ => return gtk::Label::default().upcast(),
+        };
+        let stage = self.chat.stickers.borrow().get(&m.seq).cloned();
+        let stage = stage.unwrap_or_else(|| {
+            let (client, chat, seq) = (self.weak(), self.current.get(), m.seq);
+            let stage = match &m.body {
+                Body::Sticker(s) => {
+                    let (set, number) = (s.set, s.number);
+                    Stage::new(SIDE, move || Moving::ours(set, number))
+                }
+                _ => Stage::new(SIDE, move || {
+                    client.upgrade()?.sticker(chat?, seq).ok().map(Moving::Theirs)
+                }),
+            };
+            self.chat.stickers.borrow_mut().insert(seq, stage.clone());
+            stage
+        });
+        // A picture from somebody may show anything. Ours are known.
+        let strange = matches!(m.body, Body::Media { .. });
+        stage.veil(strange && self.settings.borrow().blur);
+        let place = stage.place(size, &label, &format!("sticker-{}", m.seq));
+        let press = gtk::GestureClick::new();
+        // Not claimed: a double click still answers the letter.
+        press.connect_released(move |_, _, _, _| {
+            stage.bared.set(true);
+            stage.foggy.set(false);
+            stage.paint();
+            stage.run(1);
+        });
+        place.add_controller(press);
+        place.upcast()
+    }
+
+    /// Those that have come to the screen are drawn and move for a while.
+    pub(crate) fn play_stickers(&self) {
+        let all = self.chat.stickers.borrow();
+        let mut letters: Vec<_> = all.iter().collect();
+        letters.sort_by_key(|(seq, _)| std::cmp::Reverse(**seq));
+        let mut moving = all.values().filter(|stage| stage.rounds.get() > 0).count();
+        let mut kept = 0;
+        for (_, stage) in letters {
+            let Some(picture) = stage.picture.upgrade() else { continue };
+            if !seen(&picture) {
+                kept += usize::from(stage.now.borrow().is_some());
+                if kept > KEPT && !stage.running.get() {
+                    stage.now.take();
+                    stage.paint();
+                }
+                continue;
+            }
+            let may = !stage.foggy.get() && adw::is_animations_enabled(&picture);
+            if may && moving < MOST && !stage.played.replace(true) {
+                moving += 1;
+                stage.run(ROUNDS);
+            } else if stage.now.borrow().is_none() && !stage.running.get() {
+                stage.run(0);
+            }
+        }
+    }
+
+    /// The page of the panel with stickers, set by set: ours and those the person has added. `sent` comes after a choice.
+    pub(crate) fn sticker_board(self: &Rc<Self>, sent: impl Fn() + 'static) -> gtk::Box {
+        let sent = Rc::new(sent);
+        let all = self.client().and_then(|client| self.check(shelves(&client))).unwrap_or_default();
+        let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
+        let scroll = gtk::ScrolledWindow::builder().child(&column).vexpand(true);
+        let scroll = scroll.hscrollbar_policy(gtk::PolicyType::Never).build();
+        let tabs = gtk::Box::builder().spacing(2).build();
+        let mut stages = Vec::new();
+        for shelf in &all {
+            let head = self.head(shelf, sent.clone());
+            column.append(&head);
+            let grid = gtk::Grid::builder().column_homogeneous(true).build();
+            for (number, sticker) in shelf.stickers.iter().enumerate() {
+                let place = (shelf.source, number);
+                let (button, stage) = self.sticker_button("sticker", place, sticker, sent.clone());
+                let at = i32::try_from(number).unwrap_or(0);
+                grid.attach(&button, at % 4, at / 4, 1, 1);
+                stages.push(stage);
+            }
+            // Two of them are no wider than four.
+            for at in (0..4).skip(shelf.stickers.len()) {
+                grid.attach(&gtk::Box::default(), at, 0, 1, 1);
+            }
+            column.append(&grid);
+            let (tab, stage) = self.tab(shelf, &scroll, &head);
+            tabs.append(&tab);
+            stages.push(stage);
+        }
+        // Drawn when they are looked at for the first time, one after another, the tabs before the rest.
+        stages.sort_by_key(|stage| stage.side);
+        scroll.connect_map(move |page| {
+            let stages: Vec<_> =
+                stages.iter().filter(|s| s.now.borrow().is_none()).cloned().collect();
+            let scale = page.scale_factor();
+            glib::spawn_future_local(async move {
+                for stage in stages {
+                    stage.draw(stage.side * scale).await;
+                }
+            });
+        });
+        let tabs = gtk::ScrolledWindow::builder().child(&tabs).hexpand(true);
+        let tabs = tabs.vscrollbar_policy(gtk::PolicyType::Never).build();
+        let foot = gtk::Box::builder().spacing(4).css_classes(["sets"]).build();
+        foot.append(&tabs);
+        let deed = |name, icon, spoken, deed: fn(&Rc<Self>)| {
+            let button = icon_button(name, icon, spoken);
+            button.add_css_class("flat");
+            button.set_valign(gtk::Align::Center);
+            let (app, sent) = (Rc::downgrade(self), sent.clone());
+            button.connect_clicked(move |_| {
+                sent();
+                app.upgrade().iter().for_each(deed);
+            });
+            foot.append(&button);
+        };
+        deed("pack-file", "list-add-symbolic", tr("Add a set from a file"), Self::choose_pack);
+        let make = tr("Create a set in the browser");
+        deed("pack-make", "document-edit-symbolic", make, |app| {
+            let address = MAKER.to_owned();
+            app.ask_site(&Link { start: 0, end: 0, address, name: None, own: false });
+        });
+        let page = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
+        page.append(&scroll);
+        page.append(&foot);
+        page
+    }
+
+    /// The name of a set. One that the person has added opens.
+    fn head(self: &Rc<Self>, shelf: &Shelf, sent: Rc<impl Fn() + 'static>) -> gtk::Widget {
+        let name = gtk::Label::builder().label(&shelf.name).xalign(0.0).hexpand(true);
+        let name = name.css_classes(["caption-heading", "dim-label"]).build();
+        let Source::Kept(id) = shelf.source else {
+            name.set_margin_start(8);
+            name.set_margin_top(6);
+            return name.upcast();
+        };
+        let row = gtk::Box::builder().spacing(8).build();
+        row.append(&name);
+        row.append(&gtk::Image::from_icon_name("view-more-symbolic"));
+        let open = gtk::Button::builder().child(&row).name(format!("pack-{id}"));
+        let open = open.tooltip_text(tr("Open the set")).css_classes(["flat"]).build();
+        let app = Rc::downgrade(self);
+        open.connect_clicked(move |_| {
+            sent();
+            app.upgrade().iter().for_each(|app| app.show_pack(None, move |client| client.set(id)));
+        });
+        open.upcast()
+    }
+
+    /// The first sticker of a set leads to all of it.
+    fn tab(
+        self: &Rc<Self>,
+        shelf: &Shelf,
+        scroll: &gtk::ScrolledWindow,
+        head: &gtk::Widget,
+    ) -> (gtk::Button, Rc<Stage>) {
+        let stage = self.stage(TAB, (shelf.source, 0));
+        let mark = mark(shelf.source);
+        let place = stage.place((TAB, TAB), &shelf.name, &format!("look-tab-{mark}"));
+        let tab = gtk::Button::builder().child(&place).name(format!("tab-{mark}"));
+        let tab = tab.tooltip_text(&shelf.name).css_classes(["flat", "one-sticker"]).build();
+        tab.update_property(&[Property::Label(&shelf.name)]);
+        let (scroll, head) = (scroll.downgrade(), head.downgrade());
+        tab.connect_clicked(move |_| {
+            let (Some(scroll), Some(head)) = (scroll.upgrade(), head.upgrade()) else { return };
+            let Some(column) = head.parent() else { return };
+            if let Some(place) = head.compute_bounds(&column) {
+                scroll.vadjustment().set_value(place.y().into());
+            }
+        });
+        (tab, stage)
+    }
+
+    fn stage(&self, side: i32, (source, number): (Source, usize)) -> Rc<Stage> {
+        let client = self.weak();
+        Stage::new(side, move || Moving::at(client.upgrade()?.as_ref(), source, number).ok())
+    }
+
+    /// For a picture: it must not hold the database open after the window.
+    pub(crate) fn weak(&self) -> Weak<Client> {
+        self.client().as_ref().map_or_else(Weak::new, Arc::downgrade)
+    }
+
+    /// It moves while the pointer is on it, and a press sends it.
+    fn sticker_button(
+        self: &Rc<Self>,
+        kind: &str,
+        (source, number): (Source, usize),
+        sticker: &msgr_pack::Sticker,
+        sent: Rc<impl Fn() + 'static>,
+    ) -> (gtk::Button, Rc<Stage>) {
+        let stage = self.stage(SMALL, (source, number));
+        let label = spoken(sticker);
+        let mark = mark(source);
+        let place = stage.place((SMALL, SMALL), &label, &format!("look-{kind}-{mark}-{number}"));
+        let button = gtk::Button::builder().child(&place).tooltip_text(&label);
+        let button = button.name(format!("{kind}-{mark}-{number}"));
+        let button = button.css_classes(["flat", "one-sticker"]).build();
+        button.update_property(&[Property::Label(&label)]);
+        stage.move_under(&button);
+        let app = Rc::downgrade(self);
+        button.connect_clicked(move |_| {
+            let Some(app) = app.upgrade() else { return };
+            let (Some(client), Some(id)) = (app.client(), app.current.get()) else { return };
+            let to = app.quoted.get();
+            sent();
+            app.answered(msgr_stickers::send(&client, id, to, source, number), id, to);
+        });
+        (button, stage)
+    }
+
+    /// One emoji alone in the field brings up the stickers that go with it, and the chosen one goes instead of it.
+    pub(crate) fn offer_stickers(self: &Rc<Self>) {
+        let (hints, entry) = (&self.chat.hints, &self.chat.entry);
+        let text = entry.text();
+        // Not even the list of sets is read for anything else.
+        let one = self.chat.may_write() && msgr_emoji::find(text.trim()).is_some();
+        let all = self.client().filter(|_| one).and_then(|client| shelves(&client).ok());
+        let all = all.unwrap_or_default();
+        let found = matching(&all, &text);
+        hints.set_reveal_child(!found.is_empty());
+        if found.is_empty() {
+            return;
+        }
+        let row = gtk::Box::builder().margin_start(12).margin_end(12).build();
+        let entry = entry.downgrade();
+        let sent = Rc::new(move || entry.upgrade().iter().for_each(|entry| entry.set_text("")));
+        for (source, number) in found {
+            let shelf = all.iter().find(|shelf| shelf.source == source);
+            let Some(sticker) = shelf.and_then(|shelf| shelf.stickers.get(number)) else {
+                continue;
+            };
+            let place = (source, number);
+            let (button, stage) = self.sticker_button("hint", place, sticker, sent.clone());
+            button.connect_map(move |_| stage.run(0));
+            row.append(&button);
+        }
+        let scroll = gtk::ScrolledWindow::builder().child(&row).css_classes(["comes"]);
+        let scroll = scroll.vscrollbar_policy(gtk::PolicyType::Never).build();
+        hints.set_child(Some(&scroll));
+    }
+
+    pub(crate) fn choose_sticker(self: &Rc<Self>) {
+        let (Some(id), to) = (self.current.get(), self.quoted.get()) else { return };
+        let files = gtk::FileDialog::builder().title(tr("Sticker from a picture"));
+        let files = files.default_filter(&files::pictures()).build();
+        self.pick(&files, false, move |app, file| {
+            if let Some(path) = file.path().filter(|_| app.current.get() == Some(id)) {
+                app.make_sticker(move || Ok(prepare(&read_most(&path, MAX_PICTURE)?)?), id, to);
+            }
+        });
+    }
+
+    /// Shows what the others will see before it is sent.
+    pub(crate) fn make_sticker(
+        self: &Rc<Self>,
+        make: impl FnOnce() -> Result<(Vec<u8>, Shape), ClientError> + Send + 'static,
+        id: u32,
+        to: Option<u64>,
+    ) {
+        let (window, body) = dialog("own-sticker", tr("Sticker from a picture"));
+        let stand = gtk::Box::builder().height_request(SIDE).halign(gtk::Align::Center).build();
+        let wait = gtk::Spinner::builder().spinning(true).width_request(32).build();
+        stand.append(&wait);
+        body.append(&stand);
+        let send = main_button(&window, "sticker-send", tr("Send"));
+        send.set_sensitive(false);
+        body.append(&send);
+        window.present(Some(&self.window));
+        let window = window.downgrade();
+        self.background(make, move |app, made| {
+            // Closed while it was being made: nobody wants it.
+            let Some(window) = window.upgrade().filter(WidgetExt::is_mapped) else { return };
+            let Some((file, shape)) = app.check(made) else { return put_away(&window) };
+            let file = Arc::new(file);
+            let raw = file.clone();
+            let stage = Stage::new(SIDE, move || {
+                Player::open(raw.to_vec(), shape, true).map(Moving::Theirs)
+            });
+            let place = stage.place(room(shape.width, shape.height), tr("Sticker"), "sticker-made");
+            stand.remove(&wait);
+            stand.append(&place);
+            let moves = shape.ms > 0 && adw::is_animations_enabled(&place);
+            stage.run(if moves { u32::MAX } else { 0 });
+            let (app, window) = (Rc::downgrade(app), window.downgrade());
+            send.connect_clicked(move |_| {
+                let Some(app) = app.upgrade() else { return };
+                window.upgrade().iter().for_each(put_away);
+                let Some(client) = app.client() else { return };
+                let file = file.clone();
+                let work = move || client.answer_media(id, to, file.to_vec(), shape.into(), false);
+                app.background(work, move |app, done| app.answered(done, id, to));
+            });
+            send.set_sensitive(true);
+        });
+    }
+}

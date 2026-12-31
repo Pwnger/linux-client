@@ -62,6 +62,8 @@ parts:
       install -Dm644 crates/window/dist/com.pwnall.pwnger.svg -t "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/"
       install -Dm644 crates/window/dist/com.pwnall.pwnger.metainfo.xml -t "$CRAFT_PART_INSTALL/share/metainfo/"
       install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/pwnger/copyright"
+      install -Dm644 core/crates/emoji/font/PwngerEmoji.ttf -t "$CRAFT_PART_INSTALL/share/pwnger/"
+      install -Dm644 core/crates/emoji/LICENSES/* -t "$CRAFT_PART_INSTALL/share/doc/pwnger/emoji/"
   # The helper that `arti` starts for bridges that hide Tor. The `tor` of the same archive is not used.
   lyrebird:
     plugin: nil
