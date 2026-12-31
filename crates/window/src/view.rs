@@ -123,12 +123,15 @@ impl Zoom {
                 return glib::Propagation::Proceed;
             };
             let middle = (f64::from(zoom.view.width()) / 2.0, f64::from(zoom.view.height()) / 2.0);
-            if wheel.unit() == gdk::ScrollUnit::Surface {
-                // Fingers count points and not steps, and they come with every frame: the photo follows them itself.
+            // Fingers count points and not steps.
+            let step = if wheel.unit() == gdk::ScrollUnit::Surface { step / 50.0 } else { step };
+            let to = zoom.now.get() * 1.25f64.powf(-step);
+            if step.abs() < 1.0 {
+                // Fingers and fine wheels tell something with every frame: the photo follows them itself.
                 zoom.way.take().iter().for_each(AnimationExt::pause);
-                zoom.set(zoom.now.get() * 1.25f64.powf(-step / 50.0), middle);
+                zoom.set(to, middle);
             } else {
-                zoom.glide(zoom.now.get() * 1.25f64.powf(-step), middle);
+                zoom.glide(to, middle);
             }
             glib::Propagation::Stop
         });
