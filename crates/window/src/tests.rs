@@ -805,6 +805,26 @@ fn accounts() {
     second.action("win.lock");
     typed(&second, "1111");
     assert!(second.client().is_some());
+    // The same, but the screen is locked while it is being looked at: the page stays locked, as after an ordinary PIN.
+    pin(&second, "pin", "1111", "4821");
+    second.gone("pin-save");
+    pin(&second, "duress-pin", "1111", "2222");
+    second.gone("pin-save");
+    let old = second.client().map(|c| c.words("1111").unwrap()).unwrap();
+    second.action("win.lock");
+    second.start.password.set_text("2222");
+    second.click("submit");
+    second.leave_start();
+    let new = until("a new identity behind the lock", || {
+        second.resident().filter(|c| c.words("2222").is_ok())
+    });
+    assert_ne!(*new.words("2222").unwrap(), *old);
+    drop(new);
+    assert!(second.client().is_none() && !second.start.profiles.is_visible());
+    assert_eq!(second.start.password.title(), tr("PIN or password"));
+    second.see(tr("Locked"));
+    typed(&second, "2222");
+    assert!(second.client().is_some());
 
     // The account is deleted with its password, and nothing is left of it.
     second.action("win.erase");
@@ -812,7 +832,7 @@ fn accounts() {
     second.click("erase-ok");
     second.see(tr("Wrong password"));
     second.shot("56-erase");
-    second.fill("erase-password", "1111");
+    second.fill("erase-password", "2222");
     second.click("erase-ok");
     until("the database is gone", || (!second.db.exists()).then_some(()));
     second.see(slogan());

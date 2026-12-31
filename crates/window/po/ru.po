@@ -749,8 +749,8 @@ msgid "Duress password"
 msgstr "Пароль под принуждением"
 
 #: dialogs.rs
-msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the settings show them. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
-msgstr "Если вас заставляют открыть программу, назовите этот пароль вместо настоящего. Переписка, контакты и личность этого профиля сотрутся без возврата, а откроется новая пустая личность, как при обычном входе. Он срабатывает везде, где программа спрашивает пароль. Остальные профили останутся, и в настройках их видно. Личность вернут только 24 слова, контакты и сообщения не вернёт ничто. Выберите пароль, который не наберёте по ошибке."
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Если вас заставляют открыть программу, назовите этот пароль вместо настоящего. Переписка, контакты и личность этого профиля сотрутся без возврата, а откроется новая пустая личность, как при обычном входе. Он срабатывает везде, где программа спрашивает пароль. Остальные профили останутся, и программа показывает, что они есть. Личность вернут только 24 слова, контакты и сообщения не вернёт ничто. Выберите пароль, который не наберёте по ошибке."
 
 #: dialogs.rs
 msgid "Real password"
