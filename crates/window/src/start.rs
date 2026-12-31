@@ -81,8 +81,11 @@ impl Start {
             .css_classes(["pill", "suggested-action"])
             .build();
         let finger = icon_button("finger", "auth-fingerprint-symbolic", finger_words().0);
-        finger.set_halign(gtk::Align::Center);
-        finger.set_css_classes(&["circular", "flat"]);
+        finger.set_valign(gtk::Align::Center);
+        finger.set_css_classes(&["circular", "finger"]);
+        let open = gtk::Box::builder().spacing(12).halign(gtk::Align::Center).build();
+        open.append(&submit);
+        open.append(&finger);
         let switch = gtk::Button::builder()
             .name("switch")
             .halign(gtk::Align::Center)
@@ -95,8 +98,7 @@ impl Start {
         body.append(&form);
         body.append(&notice);
         body.append(&agreement);
-        body.append(&submit);
-        body.append(&finger);
+        body.append(&open);
         body.append(&switch);
         let status = adw::StatusPage::builder()
             .icon_name("system-lock-screen-symbolic")
@@ -120,7 +122,7 @@ impl Start {
         let whose = gtk::Label::new(None);
         let profiles = profiles::button("profiles-start", Some(&whose));
         profiles.set_halign(gtk::Align::Start);
-        profiles.add_css_class("flat");
+        profiles.set_direction(gtk::ArrowType::Up);
         let corner = gtk::Box::builder().margin_start(12).margin_bottom(10).build();
         corner.append(&profiles);
         page.add_bottom_bar(&corner);
@@ -304,7 +306,7 @@ impl App {
     /// The same page over a database that is open.
     pub(crate) fn show_cover(&self, pin: bool) {
         self.start.clear();
-        self.start.profiles.set_visible(true);
+        self.start.profiles.set_visible(self.settings.borrow().switching);
         self.pages.set_visible_child_name("start");
         self.start.set_mode(Mode::Locked);
         self.start.name_field(pin);
@@ -400,8 +402,8 @@ impl App {
         let app = self.clone();
         dialog.connect_response(Some("erase"), move |_, _| {
             let title = tr("Delete everything for good?");
-            let text = tr("The database, its keys and the earlier databases on this computer are erased. After that even the \
-                 right password brings nothing back.");
+            let text = tr("The database of this profile, its keys and the earlier databases are erased from the \
+                 computer. After that even the right password brings nothing back.");
             app.sure_of(title, text, tr("Delete for good"), App::erase_all);
         });
         dialog.present(Some(&self.window));

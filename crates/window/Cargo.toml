@@ -12,6 +12,7 @@ name = "msgr_gtk"
 workspace = true
 
 [dependencies]
+msgr-bluetooth = { path = "../../core/crates/bluetooth" }
 msgr-core = { path = "../../core/crates/core" }
 msgr-net = { path = "../../core/crates/net" }
 msgr-words = { path = "../../core/crates/words" }
@@ -25,9 +26,6 @@ zeroize = "1.9.2"
 
 [target.'cfg(unix)'.dependencies]
 rustix = { version = "1.1.7", features = ["process", "time"] }
-
-[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-msgr-bluetooth = { path = "../../core/crates/bluetooth" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 v4l = "0.14.0"

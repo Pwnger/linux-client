@@ -55,3 +55,5 @@ jobs:
           submodules: true
           persist-credentials: false
       - run: python3 core/tools/deps.py
+        env:
+          GH_TOKEN: ${{ github.token }}

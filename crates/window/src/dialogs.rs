@@ -690,13 +690,11 @@ impl App {
         let switch = adw::SwitchRow::builder()
             .name("offline-switch")
             .title(tr("Exchange with devices nearby"))
-            .subtitle(if cfg!(target_os = "linux") {
-                tr("Local network and Bluetooth. Everyone around can see that the program is running")
-            } else if cfg!(target_os = "macos") {
+            .subtitle(if cfg!(target_os = "macos") {
                 tr("Local network and Bluetooth, if System Settings → Privacy & Security allow it. \
                     Everyone around can see that the program is running")
             } else {
-                tr("Local network. Everyone around can see that the program is running")
+                tr("Local network and Bluetooth. Everyone around can see that the program is running")
             })
             .active(client.offline().unwrap_or(false))
             .build();
@@ -878,9 +876,9 @@ impl App {
         let (dialog, body) = dialog("duress", tr("Duress password"));
         body.append(&note(tr(
             "If someone forces you to open the program, give this password instead of the real \
-             one. The messages, contacts and identity on this computer are erased for good, and a \
+             one. The messages, contacts and identity of this profile are erased for good, and a \
              new empty identity opens as if you had simply logged in. It works wherever the \
-             program asks for the password. Only the 24 words bring the identity back; contacts \
+             program asks for the password. Other profiles stay, and the settings show them. Only the 24 words bring the identity back; contacts \
              and messages cannot be recovered. Choose a password you will not type by mistake.",
         )));
         let row = |name: &str, title: &str| {

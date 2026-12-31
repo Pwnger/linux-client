@@ -429,8 +429,8 @@ msgid "Set a PIN first: the duress PIN is given instead of it"
 msgstr "Сначала задайте обычный PIN: PIN под принуждением называют вместо него"
 
 #: cover.rs
-msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity on this computer are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
-msgstr "Если вас заставляют открыть заблокированное окно, назовите этот PIN вместо настоящего. Он делает то же, что пароль под принуждением: переписка, контакты и личность на этом компьютере стираются навсегда, и открывается новая пустая личность. С этого момента этот PIN — и её пароль. Выберите цифры, которые не наберёте по ошибке."
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "Если вас заставляют открыть заблокированное окно, назовите этот PIN вместо настоящего. Он делает то же, что пароль под принуждением: переписка, контакты и личность этого профиля стираются навсегда, и открывается новая пустая личность. С этого момента этот PIN — и её пароль. Выберите цифры, которые не наберёте по ошибке."
 
 #: cover.rs
 msgid "Duress PIN"
@@ -469,8 +469,8 @@ msgid "Remove"
 msgstr "Убрать"
 
 #: cover.rs
-msgid "The messages, contacts, keys and earlier databases on this computer are erased for good, and the program starts as on the first day. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
-msgstr "Переписка, контакты, ключи и прежние базы на этом компьютере стираются навсегда, и программа начинает с чистого листа. Контакты об этом не узнают: для них вы просто не в сети. Личность вернут только 24 слова, а переписку — только файл резервной копии."
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "Переписка, контакты, ключи и прежние базы этого профиля стираются с компьютера навсегда. Контакты об этом не узнают: для них вы просто не в сети. Личность вернут только 24 слова, а переписку — только файл резервной копии."
 
 #: cover.rs
 msgid "Delete the account"
@@ -665,16 +665,12 @@ msgid "Exchange with devices nearby"
 msgstr "Обмен с устройствами рядом"
 
 #: dialogs.rs
-msgid "Local network and Bluetooth. Everyone around can see that the program is running"
-msgstr "Локальная сеть и Bluetooth. Все вокруг увидят, что программа запущена"
-
-#: dialogs.rs
 msgid "Local network and Bluetooth, if System Settings → Privacy & Security allow it. Everyone around can see that the program is running"
 msgstr "Локальная сеть и Bluetooth, если он разрешён в «Системных настройках → Конфиденциальность и безопасность». Все рядом видят, что программа запущена"
 
 #: dialogs.rs
-msgid "Local network. Everyone around can see that the program is running"
-msgstr "Локальная сеть. Все вокруг увидят, что программа запущена"
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "Локальная сеть и Bluetooth. Все вокруг увидят, что программа запущена"
 
 #: dialogs.rs
 msgid "Share internet with people nearby"
@@ -753,8 +749,8 @@ msgid "Duress password"
 msgstr "Пароль под принуждением"
 
 #: dialogs.rs
-msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity on this computer are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
-msgstr "Если вас заставляют открыть программу, назовите этот пароль вместо настоящего. Переписка, контакты и личность на этом компьютере сотрутся без возврата, а откроется новая пустая личность, как при обычном входе. Он срабатывает везде, где программа спрашивает пароль. Личность вернут только 24 слова, контакты и сообщения не вернёт ничто. Выберите пароль, который не наберёте по ошибке."
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the settings show them. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Если вас заставляют открыть программу, назовите этот пароль вместо настоящего. Переписка, контакты и личность этого профиля сотрутся без возврата, а откроется новая пустая личность, как при обычном входе. Он срабатывает везде, где программа спрашивает пароль. Остальные профили останутся, и в настройках их видно. Личность вернут только 24 слова, контакты и сообщения не вернёт ничто. Выберите пароль, который не наберёте по ошибке."
 
 #: dialogs.rs
 msgid "Real password"
@@ -1389,6 +1385,14 @@ msgid "And when the computer goes to sleep"
 msgstr "И когда компьютер засыпает"
 
 #: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "Менять профиль из заблокированного окна"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "Кнопка для этого — в углу. При смене этот профиль закрывается"
+
+#: prefs.rs
 msgid "Hide the window from screenshots"
 msgstr "Скрывать окно на снимках экрана"
 
@@ -1609,8 +1613,8 @@ msgid "Delete everything for good?"
 msgstr "Удалить всё безвозвратно?"
 
 #: start.rs
-msgid "The database, its keys and the earlier databases on this computer are erased. After that even the right password brings nothing back."
-msgstr "База, её ключи и прежние базы на этом компьютере стираются. После этого даже верный пароль ничего не вернёт."
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "База этого профиля, её ключи и прежние базы стираются с компьютера. После этого даже верный пароль ничего не вернёт."
 
 #: start.rs
 msgid "Your chats are back. Erase the database on the old device"

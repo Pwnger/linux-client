@@ -121,7 +121,8 @@ async fn main() -> std::process::ExitCode {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("! {}", explain(&e));
-            std::process::ExitCode::FAILURE
+            // Not `return`: the read of the terminal would keep the program until the next Enter.
+            std::process::exit(1)
         }
     }
 }
@@ -156,15 +157,19 @@ async fn run() -> Result<(), BoxError> {
     shown.stories.news(&client, true)?;
     let mut net = State::Off;
     // Killed at once, the program would leave a database half erased: see `finish_erasing`.
-    let mut ends = [SignalKind::interrupt(), SignalKind::terminate(), SignalKind::hangup()]
-        .map(signal)
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut ends = vec![signal(SignalKind::interrupt())?, signal(SignalKind::terminate())?];
+    // Without a terminal `nohup` has asked to stay after it is closed.
+    if std::io::stdin().is_terminal() {
+        ends.push(signal(SignalKind::hangup())?);
+    }
     loop {
         tokio::select! {
             () = told_to_end(&mut ends) => {
+                // A database that was not closed is read through whole at the next start.
+                running.abort();
+                let _ = running.await;
+                drop((client, events));
                 msgr_core::db::finish_erasing();
-                // Not `return`: the read of the terminal would keep the program until the next Enter.
                 std::process::exit(130);
             }
             line = lines.next_line() => {
