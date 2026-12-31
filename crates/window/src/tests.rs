@@ -715,10 +715,21 @@ fn tales() {
     friend.answer_story(at_b, &id, "🔥", true).unwrap();
     app.see("Реакция на вашу историю");
     let seq = client.messages(1, 1).unwrap()[0].seq;
-    until("preview", || {
+    let preview = || {
         let line: gtk::Box = app.find(&format!("about-story-{seq}"))?;
-        line.first_child()?.is::<adw::Clamp>().then_some(())
-    });
+        let clamp = line.first_child().and_downcast::<adw::Clamp>()?;
+        clamp.child().and_downcast::<gtk::Picture>()?.paintable()
+    };
+    assert!(until("preview", preview).is::<gdk::Texture>());
+    // Whoever has photos blurred does not see this one clearly either.
+    let blur = |on| {
+        app.change_settings(|s| s.blur = on);
+        app.show_messages();
+    };
+    blur(true);
+    assert!(!preview().unwrap().is::<gdk::Texture>(), "the picture over a reaction is not blurred");
+    app.shot("41-blurred");
+    blur(false);
     friend.answer_story(at_b, &id, "Где это?", false).unwrap();
     app.see("Ответ на вашу историю");
     app.shot("41-answers");

@@ -434,7 +434,7 @@ fn about_file(body: &Body) -> gtk::Label {
 }
 
 /// The same photo in a mist: one sees that it is there, not what is on it.
-fn fogged(photo: &gdk::Texture) -> gdk::Paintable {
+pub(crate) fn fogged(photo: &gdk::Texture) -> gdk::Paintable {
     let (w, h) = (photo.width() as f32, photo.height() as f32);
     let whole = gtk::graphene::Rect::new(0.0, 0.0, w, h);
     let snapshot = gtk::Snapshot::new();

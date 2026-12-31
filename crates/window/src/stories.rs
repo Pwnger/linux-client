@@ -14,7 +14,7 @@ use msgr_core::reactions;
 use msgr_core::stories::{Loaded, Mine, Theirs};
 use msgr_core::styled::Styled;
 
-use crate::chat::{clock, within};
+use crate::chat::{clock, fogged, within};
 use crate::dialogs::{dialog, main_button, note, rows};
 use crate::emphasis::Emphasis;
 use crate::prefs::leads;
@@ -215,10 +215,26 @@ impl App {
         row.set_widget_name(&format!("about-story-{}", m.seq));
         if let Some(Scene { kind, blob }) = m.scene {
             let face = if matches!(kind, Kind::Photo { .. }) { self.face(blob) } else { None };
-            row.append(&thumb(face.as_ref(), kind));
+            row.append(&self.thumb(face.as_ref(), kind));
         }
         row.append(&gtk::Label::builder().label(words).xalign(0.0).build());
         Some(row.upcast())
+    }
+
+    /// A small picture of a story, blurred if photos are. A video has none here.
+    fn thumb(&self, face: Option<&gdk::Texture>, kind: Kind) -> gtk::Widget {
+        let Some(face) = face else {
+            let video = !matches!(kind, Kind::Photo { .. });
+            let icon = if video { "video-x-generic-symbolic" } else { "image-x-generic-symbolic" };
+            return gtk::Image::builder().icon_name(icon).pixel_size(32).build().upcast();
+        };
+        let face = if self.settings.borrow().blur { fogged(face) } else { face.clone().upcast() };
+        let picture = gtk::Picture::builder().paintable(&face).content_fit(gtk::ContentFit::Cover);
+        let picture = picture.can_shrink(true).alternative_text(files::sort(kind)).build();
+        picture.set_size_request(48, 64);
+        let clamp = adw::Clamp::builder().maximum_size(48).child(&picture).build();
+        clamp.set_valign(gtk::Align::Center);
+        clamp.upcast()
     }
 
     /// Shows the stories of one contact, the first new one before the others. Only now they are loaded.
@@ -681,7 +697,7 @@ impl App {
         let row = row.subtitle_lines(0).build();
         row.set_title(&format!("{} · {}", files::sort(s.kind), clock(s.time_ms)));
         row.set_subtitle(line);
-        row.add_prefix(&thumb(face, s.kind));
+        row.add_prefix(&self.thumb(face, s.kind));
         row.set_activatable(!s.seen.is_empty());
         let (app, seq) = (Rc::downgrade(self), s.seq);
         row.connect_activated(move |_| {
@@ -1103,21 +1119,6 @@ impl App {
         };
         self.keep("person", &dialog, Rc::new(draw));
     }
-}
-
-/// A small picture of a story. A video has none here.
-fn thumb(face: Option<&gdk::Texture>, kind: Kind) -> gtk::Widget {
-    let Some(face) = face else {
-        let video = !matches!(kind, Kind::Photo { .. });
-        let icon = if video { "video-x-generic-symbolic" } else { "image-x-generic-symbolic" };
-        return gtk::Image::builder().icon_name(icon).pixel_size(32).build().upcast();
-    };
-    let picture = gtk::Picture::builder().paintable(face).content_fit(gtk::ContentFit::Cover);
-    let picture = picture.can_shrink(true).alternative_text(files::sort(kind)).build();
-    picture.set_size_request(48, 64);
-    let clamp = adw::Clamp::builder().maximum_size(48).child(&picture).build();
-    clamp.set_valign(gtk::Align::Center);
-    clamp.upcast()
 }
 
 pub(crate) fn photos(title: &str) -> gtk::FileDialog {
