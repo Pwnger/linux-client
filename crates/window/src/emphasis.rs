@@ -6,11 +6,14 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib, pango};
-use msgr_core::styled::{BOLD, ITALIC, Link, Run, STRIKE, Style, Styled, UNDERLINE, links, runs};
+use msgr_core::styled::{
+    BOLD, HIDDEN, ITALIC, Link, Run, STRIKE, Style, Styled, UNDERLINE, links, runs,
+};
 
 use crate::App;
 use crate::dialogs::outlive_layout;
 use crate::tr::{fill, tr};
+use crate::veil::Veil;
 
 /// The style of every sign in a field. GTK tells exactly what is put in and what is taken out.
 #[derive(Clone, Default)]
@@ -52,6 +55,7 @@ impl Emphasis {
             ("italic", tr("Italic"), "<Control>i|<Meta>i", ITALIC),
             ("underline", tr("Underline"), "<Control>u|<Meta>u", UNDERLINE),
             ("strike", tr("Strikethrough"), "<Control><Shift>x|<Meta><Shift>x", STRIKE),
+            ("hidden", tr("Hidden"), "<Control><Shift>p|<Meta><Shift>p", HIDDEN),
         ] {
             let action = gio::SimpleAction::new(name, None);
             action.set_enabled(false);
@@ -102,7 +106,13 @@ impl Emphasis {
     fn paint(&self, entry: &gtk::Entry) {
         let styles = self.0.borrow();
         let runs = runs(entry.text().chars().zip(styles.iter().copied()));
-        entry.set_attributes(&attributes(&runs));
+        let all = attributes(&runs);
+        // Whoever writes the hidden words has to read them.
+        for run in runs.iter().filter(|run| run.style & HIDDEN != 0) {
+            add(&all, run, pango::AttrColor::new_background(0x9000, 0x9000, 0x9000));
+            add(&all, run, pango::AttrInt::new_background_alpha(0x6000));
+        }
+        entry.set_attributes(&all);
     }
 }
 
@@ -120,14 +130,18 @@ fn attributes(runs: &[Run]) -> pango::AttrList {
             (STRIKE, pango::AttrInt::new_strikethrough(true)),
         ] {
             if run.style & style != 0 {
-                let mut attribute = attribute;
-                attribute.set_start_index(u32::try_from(run.start).unwrap_or(u32::MAX));
-                attribute.set_end_index(u32::try_from(run.end).unwrap_or(u32::MAX));
-                all.insert(attribute);
+                add(&all, run, attribute);
             }
         }
     }
     all
+}
+
+fn add(all: &pango::AttrList, run: &Run, attribute: impl Into<pango::Attribute>) {
+    let mut attribute = attribute.into();
+    attribute.set_start_index(u32::try_from(run.start).unwrap_or(u32::MAX));
+    attribute.set_end_index(u32::try_from(run.end).unwrap_or(u32::MAX));
+    all.insert(attribute);
 }
 
 /// The only tags in it are ours: everything from the letter is escaped.
@@ -144,34 +158,98 @@ pub(crate) fn markup(plain: &str, links: &[Link]) -> String {
 }
 
 impl App {
-    /// The words of a letter. Somebody else's text must not draw anything but itself.
-    pub(crate) fn words(self: &Rc<Self>, text: &Styled, seq: u64) -> gtk::Label {
-        let plain = text.plain();
-        let links = links(&plain);
-        let label = gtk::Label::builder().wrap(true).selectable(true).xalign(0.0);
-        let label = label.wrap_mode(pango::WrapMode::WordChar).max_width_chars(60);
-        let label = label.attributes(&attributes(&text.runs())).build();
+    /// The words of a letter: the beginning of a long one, and what is hidden under sand until it is pressed. Somebody
+    /// else's text must not draw anything but itself.
+    pub(crate) fn words(self: &Rc<Self>, whole: &Styled, seq: u64) -> gtk::Widget {
+        let head = if self.chat.unfolded.borrow().contains(&seq) { None } else { whole.head() };
+        let (text, plain) = (head.as_ref().unwrap_or(whole), whole.plain());
+        let runs = text.runs();
+        let covered = !self.chat.uncovered.borrow().contains(&seq);
+        let hides = |link: &Link| {
+            let over = |run: &&Run| run.start < link.end && link.start < run.end;
+            covered && runs.iter().filter(over).any(|run| run.style & HIDDEN != 0)
+        };
+        // Found in the whole text: cut in two, an address would lead elsewhere.
+        let (mut links, seen) = (links(&plain), text.plain());
+        links.retain(|link| link.end <= seen.len() && !hides(link));
+        let label = gtk::Label::builder().name(format!("text-{seq}")).wrap(true).selectable(true);
+        let label = label.wrap_mode(pango::WrapMode::WordChar).max_width_chars(60).xalign(0.0);
+        let label = label.attributes(&attributes(&runs)).build();
         if links.is_empty() {
-            label.set_label(&plain);
-            return label;
+            label.set_label(&seen);
+        } else {
+            label.set_markup(&markup(&seen, &links));
+            let app = Rc::downgrade(self);
+            label.connect_activate_link(move |_, address| {
+                let link = links.iter().find(|l| l.address == address);
+                if let Some((app, link)) = app.upgrade().zip(link) {
+                    app.ask_open(link, seq);
+                }
+                glib::Propagation::Stop
+            });
         }
-        label.set_markup(&markup(&plain, &links));
+        let hidden = covered && runs.iter().any(|run| run.style & HIDDEN != 0);
+        let shown = if hidden { self.veiled(&label, text, seq).upcast() } else { label.upcast() };
+        if head.is_none() {
+            return shown;
+        }
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        let more = gtk::Button::builder().name(format!("whole-{seq}")).halign(gtk::Align::Start);
+        let words = gtk::Label::builder().label(tr("Click to see it in full")).wrap(true);
+        let words = words.xalign(0.0).build();
+        let more = more.child(&words).css_classes(["flat", "more"]).build();
         let app = Rc::downgrade(self);
-        label.connect_activate_link(move |_, address| {
-            let link = links.iter().find(|l| l.address == address);
-            if let Some((app, link)) = app.upgrade().zip(link) {
-                app.ask_open(link, seq);
-            }
-            glib::Propagation::Stop
-        });
-        label
+        more.connect_clicked(move |_| app.upgrade().iter().for_each(|app| app.unfold(seq)));
+        column.append(&shown);
+        column.append(&more);
+        column.upcast()
     }
 
-    /// The text of a link may say anything, so the person sees where it really leads.
+    fn veiled(self: &Rc<Self>, label: &gtk::Label, text: &Styled, seq: u64) -> Veil {
+        let veil = Veil::over(label, text);
+        veil.set_widget_name(&format!("veil-{seq}"));
+        let click = gtk::GestureClick::new();
+        let app = Rc::downgrade(self);
+        click.connect_released(move |click, _, x, y| {
+            let veil = click.widget().and_downcast::<Veil>();
+            if let Some(app) = app.upgrade().filter(|_| veil.is_some_and(|v| v.covers(x, y))) {
+                app.reveal(seq);
+            }
+        });
+        veil.add_controller(click);
+        veil
+    }
+
+    /// Shows the hidden words of a letter until the chat is left.
+    pub(crate) fn reveal(self: &Rc<Self>, seq: u64) {
+        if !self.chat.uncovered.borrow_mut().insert(seq) {
+            return;
+        }
+        let act = self.act(move |app| app.renew_letters(|m| m.seq == seq));
+        match self.part_of(&format!("veil-{seq}")).and_downcast::<Veil>() {
+            Some(veil) => veil.lift(act),
+            None => act(),
+        }
+    }
+
+    /// The whole of a long letter. What is above it stays where it is.
+    pub(crate) fn unfold(self: &Rc<Self>, seq: u64) {
+        if self.chat.unfolded.borrow_mut().insert(seq) {
+            self.chat.follow.set(false);
+            self.renew_letters(|m| m.seq == seq);
+        }
+    }
+
     fn ask_open(self: &Rc<Self>, link: &Link, seq: u64) {
         if link.own {
             return self.ask_join(&link.address, Some(seq));
         }
+        self.shut();
+        self.bind(seq, &self.ask_site(link));
+    }
+
+    /// The text of a link may say anything, so the person sees where it really leads.
+    pub(crate) fn ask_site(self: &Rc<Self>, link: &Link) -> adw::AlertDialog {
         // The address may be long, so it comes last.
         let about = tr(
             "The browser opens it directly, not through Tor: the site will see your IP address.",
@@ -188,7 +266,6 @@ impl App {
             ("open", tr("Open")),
         ]);
         dialog.set_close_response("cancel");
-        self.bind(seq, &dialog);
         outlive_layout(&dialog);
         let (app, address) = (self.clone(), link.address.clone());
         dialog.connect_response(None, move |_, answer| match answer {
@@ -200,6 +277,7 @@ impl App {
             _ => {}
         });
         dialog.present(Some(&self.window));
+        dialog
     }
 }
 

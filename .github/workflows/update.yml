@@ -22,14 +22,19 @@ jobs:
       - run: git submodule update --remote core
       - run: |
           v=$(grep -oP '^channel = "\K[\d.]+' core/rust-toolchain.toml)
-          sum=$(curl -sfL "https://static.rust-lang.org/dist/rust-$v-x86_64-unknown-linux-gnu.tar.xz.sha256" | grep -oE '^[0-9a-f]{64}')
           sed -i "s/^channel = \"[0-9.]*/channel = \"$v/" rust-toolchain.toml
           sed -i "s/rust-channel: .*/rust-channel: $v/" crates/*/snap/snapcraft.yaml
-          sed -i "/static.rust-lang.org/{s/rust-[0-9.]*-x86/rust-$v-x86/;n;s/sha256: .*/sha256: $sum/}" crates/*/dist/*.yml
+          for arch in x86_64 aarch64; do
+            sum=$(curl -sfL "https://static.rust-lang.org/dist/rust-$v-$arch-unknown-linux-gnu.tar.xz.sha256" | grep -oE '^[0-9a-f]{64}')
+            sed -i "/static.rust-lang.org.*-$arch-/{s/rust-[0-9.]*-$arch/rust-$v-$arch/;n;s/sha256: .*/sha256: $sum/}" crates/*/dist/*.yml
+          done
       - run: |
           v=$(grep -oP '^BUNDLE=\K[\d.]+' core/tools/package.sh)
-          sum=$(grep -oP '^BUNDLE_SUM=\K[0-9a-f]{64}' core/tools/package.sh)
-          sed -i "/torbrowser/{s#torbrowser/[0-9.]*/#torbrowser/$v/#;s/x86_64-[0-9.]*\.tar/x86_64-$v.tar/;n;s/[0-9a-f]\{64\}/$sum/}" crates/*/dist/*.yml crates/*/snap/snapcraft.yaml
+          for arch in x86_64:amd64 aarch64:arm64; do
+            sum=$(grep -oP "^BUNDLE_${arch%:*}=\K[0-9a-f]{64}" core/tools/package.sh)
+            sed -i "/torbrowser.*-${arch%:*}-/{s#torbrowser/[0-9.]*/#torbrowser/$v/#;s/-[0-9.]*\.tar/-$v.tar/;n;s/sha256: .*/sha256: $sum/}
+              s#on ${arch#*:}: sha256/.*#on ${arch#*:}: sha256/$sum#" crates/*/dist/*.yml crates/*/snap/snapcraft.yaml
+          done
       - run: python3 core/tools/deps.py --take
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,12 +1,13 @@
 //! Voice: listening to it in a letter, recording our own, hearing it and cutting it before it goes.
 
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::glib;
 use msgr_core::client::ClientError;
-use msgr_core::media::{decode_voice, encode_voice};
+use msgr_core::media::{VOICE_RATE, decode_voice, encode_voice};
 use tokio::sync::mpsc;
 use zeroize::Zeroizing;
 
@@ -363,6 +364,11 @@ impl App {
         chat.wave.reset();
         chat.wave.set_bars(bars, true);
         chat.wave.let_cut(f64::from(LEAST_MS) / f64::from(ms.max(1)), part);
+        self.show_own(ms);
+    }
+
+    fn show_own(&self, ms: u32) {
+        let chat = &self.chat;
         show_playing(&chat.listen, false);
         let voice = Voice {
             button: chat.listen.clone(),
@@ -372,6 +378,25 @@ impl App {
         };
         voice.show_at(voice.wave.part().0, false);
         self.voices.borrow_mut().insert(OWN, voice);
+    }
+
+    /// The sound of the file that waits by the field. It is only heard: the file goes as it is.
+    pub(crate) fn show_sound(&self, sound: Arc<Zeroizing<Vec<i16>>>) {
+        let ms = sound.len() as u64 * 1000 / u64::from(VOICE_RATE);
+        self.chat.show_taking(Taking::File { sounds: true });
+        self.chat.wave.reset();
+        self.chat.wave.set_bars(bars(&sound), true);
+        self.chat.sound.replace(Some(sound));
+        self.show_own(u32::try_from(ms).unwrap_or(u32::MAX));
+    }
+
+    /// What stood by the field is not to be heard any longer.
+    pub(crate) fn forget_own(&self) {
+        if self.player.borrow().as_ref().is_some_and(|(b, _)| *b == OWN) {
+            self.stop_sound();
+        }
+        self.voices.borrow_mut().remove(&OWN);
+        self.chat.wave.reset();
     }
 
     pub(crate) fn connect_voice(self: &Rc<Self>) {
@@ -410,6 +435,7 @@ impl App {
         }
         let part = self.chat.wave.part();
         let sound = self.recorder.borrow().as_ref().map(|r| r.look(|all| cut(all, part)));
+        let sound = sound.or_else(|| self.chat.sound.borrow().as_ref().map(|all| (**all).clone()));
         if let Some(sound) = sound {
             self.begin_sound(None, OWN, sound);
         }
@@ -463,11 +489,7 @@ impl App {
     pub(crate) fn stop_recording(&self) -> Option<Recorder> {
         let recorder = self.recorder.take()?;
         self.no_ticking();
-        if self.player.borrow().as_ref().is_some_and(|(b, _)| *b == OWN) {
-            self.stop_sound();
-        }
-        self.voices.borrow_mut().remove(&OWN);
-        self.chat.wave.reset();
+        self.forget_own();
         self.chat.show_taking(Taking::No);
         Some(recorder)
     }

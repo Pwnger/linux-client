@@ -24,11 +24,16 @@ modules:
     buildsystem: simple
     cleanup: ['*']
     build-commands:
-      - ./install.sh --prefix=/app/rust --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
+      - ./install.sh --prefix=/app/rust --components=rustc,cargo,rust-std-$FLATPAK_ARCH-unknown-linux-gnu --disable-ldconfig
     sources:
       - type: archive
+        only-arches: [x86_64]
         url: https://static.rust-lang.org/dist/rust-1.101.0-x86_64-unknown-linux-gnu.tar.xz
         sha256: 1ca5a637c974ee38f38baf6d2bc697d87dc9c221579982d00b44a179f67a8858
+      - type: archive
+        only-arches: [aarch64]
+        url: https://static.rust-lang.org/dist/rust-1.101.0-aarch64-unknown-linux-gnu.tar.xz
+        sha256: e220bb96590b2916669dc431dda267366907fdedfc5a9e6877cf47cb70e93d17
   # The helper that `arti` starts for bridges that hide Tor. The `tor` of the same archive is not used.
   - name: lyrebird
     buildsystem: simple
@@ -37,8 +42,14 @@ modules:
       - install -Dm644 docs/lyrebird.txt /app/share/licenses/lyrebird/LICENSE
     sources:
       - type: archive
+        only-arches: [x86_64]
         url: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
         sha256: a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7
+        strip-components: 0
+      - type: archive
+        only-arches: [aarch64]
+        url: https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-aarch64-16.0.4.tar.gz
+        sha256: e0d3c391e5e94a9052e2a88c3d37548923b6f4a1b6011645d399a0ee7932ce98
         strip-components: 0
   - name: pwnger-cli
     buildsystem: simple

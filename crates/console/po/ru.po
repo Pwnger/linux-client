@@ -4,6 +4,34 @@ msgstr ""
 "Language: ru\n"
 "X-Name: Русский\n"
 
+#: cards.rs main.rs
+msgid "list"
+msgstr "список"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "вы"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "ничего не нашлось"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "стикер среди ваших: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "ваши"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "Создать набор в браузере:"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "набор добавлен: {name}"
+
 #: first.rs
 msgid "{count} characters, the most is {most}"
 msgstr "Символов: {count}, а помещается {most}"
@@ -212,10 +240,6 @@ msgstr "вы читаете канал"
 msgid "first look at the numbers: /members"
 msgstr "сначала посмотрите номера: /members"
 
-#: main.rs stories.rs
-msgid "you"
-msgstr "вы"
-
 #: main.rs
 msgid "not connected yet"
 msgstr "ещё знакомимся"
@@ -289,10 +313,6 @@ msgid "hidden chats are shown until /conceal"
 msgstr "скрытые беседы видны до /conceal"
 
 #: main.rs
-msgid "nothing found"
-msgstr "ничего не нашлось"
-
-#: main.rs
 msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
 msgstr "копия сохранена, в ней нет исчезающих сообщений, вложений на один просмотр и неотправленных записей. Если вы ведёте канал, делайте её заново после последней записи: иначе после восстановления читатели не получат новых"
 
@@ -361,6 +381,14 @@ msgid "location"
 msgstr "геопозиция"
 
 #: main.rs
+msgid "sticker"
+msgstr "стикер"
+
+#: main.rs
+msgid "sticker set"
+msgstr "набор стикеров"
+
+#: main.rs
 msgid "{kind} to be seen once"
 msgstr "{kind} на один раз"
 
@@ -371,6 +399,10 @@ msgstr "{kind} на один раз; откроет только телефон"
 #: main.rs
 msgid "{kind} to be seen once; the program with a window opens it"
 msgstr "{kind} на один раз; откроет программа с окном"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "стикеров: {count}"
 
 #: main.rs
 msgid "{count} s"
@@ -413,6 +445,18 @@ msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the na
 msgstr "{who} теперь называет себя «{name}»; имя, которое видите вы, меняет /rename после /open {chat}"
 
 #: main.rs
+msgid "the original is gone"
+msgstr "исходного сообщения нет"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "сообщение закреплено: {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "сообщение откреплено: {text}"
+
+#: main.rs
 msgid "no reactions"
 msgstr "реакций нет"
 
@@ -423,10 +467,6 @@ msgstr "(реакция на историю) {text}"
 #: main.rs
 msgid "(about the story) {text}"
 msgstr "(об истории) {text}"
-
-#: main.rs
-msgid "the original is gone"
-msgstr "исходного сообщения нет"
 
 #: main.rs
 msgid "did not get it: {count}"
@@ -513,6 +553,34 @@ msgid "  /find <words>            search in all chats"
 msgstr "  /find <слова>            поиск по всем беседам"
 
 #: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                скрытые слова N-го сообщения с конца или кто что отметил в списке;\n"
+"                           `**слова**` в вашем сообщении скрываются так же"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   фото, голосовые, видео и файлы открытого чата, сначала самые ранние"
+
+#: main.rs
+msgid "  /todo <title>: <point>; <point>   a list that everybody in the chat can tick"
+msgstr "  /todo <название>: <пункт>; <пункт>   список, в котором отмечать может каждый в чате"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <пункт> [N], /untick <пункт> [N]   отметить и снять отметку: в последнем списке или в N-м сообщении с конца"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <номер>   закрепить сообщение для всех в чате, увидеть\n"
+"                           закреплённые, открепить"
+
+#: main.rs
 msgid "  /pin on|off              keep the open chat first in the list"
 msgstr "  /pin on|off              держать открытую беседу первой в списке"
 
@@ -563,6 +631,34 @@ msgstr "  /leave                   выйти или отказаться, а в
 #: main.rs
 msgid "  /write <number in the list>      write to a member privately"
 msgstr "  /write <номер в списке>  написать участнику лично"
+
+#: main.rs
+msgid "Stickers"
+msgstr "Стикеры"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [смайлик]      ваши наборы или то, что подходит к смайлику"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <набор> <номер>, /sticker <файл картинки>   отправить стикер из набора или сделать из картинки"
+
+#: main.rs
+msgid "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours"
+msgstr "  /sticker keep <N>        оставить себе стикер из N-го сообщения с конца"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <номер>, /sticker drop <номер>   отправить один из своих или убрать его"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <файл>|<N>      добавить набор из файла или из N-го сообщения с конца"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <набор>, /set save <набор> <файл>   переслать, убрать или сохранить добавленный набор"
 
 #: main.rs
 msgid "Channels"

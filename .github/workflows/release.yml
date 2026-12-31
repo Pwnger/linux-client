@@ -1,4 +1,4 @@
-# A tag `v*` puts .deb, .rpm and .AppImage of both programs into the release and proves that Flatpak and Snap still build.
+# A tag `v*` puts .deb, .rpm and .AppImage of both programs, for x86_64 and aarch64, into the release and proves that Flatpak and Snap still build.
 # By hand (Actions → Release → Run workflow) it does the same without a release.
 name: Release
 on:
@@ -10,11 +10,14 @@ permissions:
 jobs:
   packages:
     # The oldest system the packages promise to work on.
-    runs-on: ubuntu-24.04
+    name: packages ${{ matrix.name }} ${{ matrix.arch }}
+    runs-on: ubuntu-24.04${{ matrix.arch == 'aarch64' && '-arm' || '' }}
     timeout-minutes: 120
-    strategy: &both
+    strategy: &all
       fail-fast: false
       matrix:
+        name: [pwnger, pwnger-cli]
+        arch: [x86_64, aarch64]
         include:
           - {name: pwnger, folder: crates/window, id: com.pwnall.pwnger}
           - {name: pwnger-cli, folder: crates/console, id: com.pwnall.pwnger_cli}
@@ -50,7 +53,7 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: packages-${{ matrix.name }}
+          name: packages-${{ matrix.name }}-${{ matrix.arch }}
           # The sums are made anew for both programs together.
           path: |
             target/dist
@@ -58,9 +61,10 @@ jobs:
           if-no-files-found: error
 
   flatpak:
-    runs-on: ubuntu-26.04
+    name: flatpak ${{ matrix.name }} ${{ matrix.arch }}
+    runs-on: ubuntu-26.04${{ matrix.arch == 'aarch64' && '-arm' || '' }}
     timeout-minutes: 120
-    strategy: *both
+    strategy: *all
     steps:
       - *code
       - run: sudo apt-get update -q && sudo apt-get install -y -q dbus-daemon flatpak flatpak-builder xvfb
@@ -76,17 +80,18 @@ jobs:
       - name: It starts
         if: matrix.name == 'pwnger-cli'
         run: out=$(flatpak run com.pwnall.pwnger_cli) && grep -F 'pwnger-cli <' <<< "$out"
-      - run: flatpak build-bundle target/repo ${{ matrix.name }}.flatpak ${{ matrix.id }}
+      - run: flatpak build-bundle target/repo ${{ matrix.name }}-${{ matrix.arch }}.flatpak ${{ matrix.id }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: flatpak-${{ matrix.name }}
-          path: ${{ matrix.name }}.flatpak
+          name: flatpak-${{ matrix.name }}-${{ matrix.arch }}
+          path: ${{ matrix.name }}-${{ matrix.arch }}.flatpak
           if-no-files-found: error
 
   snap:
-    runs-on: ubuntu-24.04
+    name: snap ${{ matrix.name }} ${{ matrix.arch }}
+    runs-on: ubuntu-24.04${{ matrix.arch == 'aarch64' && '-arm' || '' }}
     timeout-minutes: 120
-    strategy: *both
+    strategy: *all
     steps:
       - *code
       - run: cp -r ${{ matrix.folder }}/snap .
@@ -103,7 +108,7 @@ jobs:
         run: out=$(snap run pwnger-cli) && grep -F 'pwnger-cli <' <<< "$out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: snap-${{ matrix.name }}
+          name: snap-${{ matrix.name }}-${{ matrix.arch }}
           path: '*.snap'
           if-no-files-found: error
 

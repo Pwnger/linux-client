@@ -11,6 +11,8 @@ use gtk::{gdk, glib};
 
 use crate::signs::ink;
 
+use crate::tr::tr;
+
 /// So many bars show a whole voice.
 pub const BARS: usize = 48;
 /// So near to the edge of the chosen part a press takes the edge.
@@ -118,6 +120,7 @@ impl Wave {
         self.state.live.set(false);
         self.state.bars.replace(vec![0.0; BARS]);
         self.state.cut.set(None);
+        self.area.reset_property(gtk::AccessibleProperty::Description);
         self.set_at(0.0);
     }
 
@@ -145,6 +148,10 @@ impl Wave {
     /// From now on both ends can be pulled. `least` is the shortest part that may be left.
     pub fn let_cut(&self, least: f64, part: Option<(f64, f64)>) {
         self.state.cut.set(Some((part.unwrap_or((0.0, 1.0)), least.min(1.0))));
+        let keys = tr(
+            "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end",
+        );
+        self.area.update_property(&[Property::Description(keys)]);
         self.area.queue_draw();
     }
 

@@ -24,7 +24,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: >-
           sudo apt-get update -q && sudo apt-get install -y -q
-          adwaita-icon-theme clang cmake dbus-daemon fonts-noto-color-emoji imagemagick libadwaita-1-dev libasound2-dev
+          adwaita-icon-theme clang cmake dbus-daemon imagemagick libadwaita-1-dev libasound2-dev
           libclang-dev libdbus-1-dev libgtk-4-dev liblzma-dev librsvg2-common weston xdotool xvfb
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings

@@ -169,6 +169,25 @@ fn the_first_start_in_a_terminal() {
 }
 
 #[test]
+fn a_flag_is_not_a_database() {
+    let dir = std::env::temp_dir().join(format!("msgr-flags-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (flag, answer) in [
+        ("--version", concat!("pwnger-cli ", env!("CARGO_PKG_VERSION"))),
+        ("-V", "pwnger-cli "),
+        ("--help", "/invite [name]"),
+        ("-h", "/invite [name]"),
+    ] {
+        let mut run = Command::new(env!("CARGO_BIN_EXE_pwnger-cli"));
+        run.arg(flag).current_dir(&dir).env("MSGR_PASSWORD", "стенд").env("LC_ALL", "C.UTF-8");
+        let out = run.stdin(Stdio::null()).output().unwrap();
+        assert!(out.status.success() && String::from_utf8_lossy(&out.stdout).contains(answer));
+    }
+    assert!(std::fs::read_dir(&dir).unwrap().next().is_none(), "a database named like a flag");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn an_old_identity_in_a_terminal() {
     let dir = place("old", true);
     let mut old = Console::start(&dir, &["old.db"]);
@@ -564,6 +583,113 @@ fn two_processes_talk_through_the_network() {
     a.say("/remove 1");
     a.say("nobody listens");
     a.hear("Not found");
+    a.quit();
+    b.quit();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Hidden words, lists with ticks, pinned letters and stickers.
+#[test]
+fn two_processes_share_lists_and_stickers() {
+    let dir = place("cards", false);
+    let mut a = Console::start(&dir, &["a.db"]);
+    a.say("");
+    a.hear("Готово");
+    let mut b = Console::start(&dir, &["b.db"]);
+    b.say("");
+    b.hear("Готово");
+    a.say("/invite Борис");
+    let link = a.hear("msgr:2:");
+    b.say(&format!("/join {link} Анна"));
+    a.hear("знакомы: Борис");
+    b.hear("знакомы: Анна");
+
+    a.say("встреча в **два часа** там");
+    b.hear("Анна: встреча в ▒▒▒ ▒▒▒▒ там");
+    b.say("/show 1");
+    b.hear("встреча в два часа там");
+    a.say("/pin-message 1");
+    b.hear("* Анна: сообщение закреплено: встреча в ▒▒▒ ▒▒▒▒ там");
+    b.say("/pinned");
+    b.hear("1. встреча в ▒▒▒ ▒▒▒▒ там");
+    // The numbers are those that were printed, whatever has been pinned since.
+    a.say("потом");
+    b.hear("Анна: потом");
+    a.say("/pin-message 1");
+    b.hear("* Анна: сообщение закреплено: потом");
+    b.say("/unpin-message 1");
+    a.hear("* Борис: сообщение откреплено: встреча");
+    a.say("/todo рис; к ужину: сыр");
+    b.hear("Анна: [список]");
+    b.hear("    2. [ ] к ужину: сыр");
+
+    a.say("/todo Покупки: молоко; хлеб;");
+    b.hear("Анна: [список «Покупки»]");
+    b.hear("    1. [ ] молоко");
+    b.hear("    2. [ ] хлеб");
+    b.say("/tick 2");
+    a.hear("☑ 2×1 ← [список «Покупки»]");
+    a.say("/tick 2 1");
+    b.hear("☑ 2×2 ← [список «Покупки»]");
+    a.say("/show 1");
+    let who = a.hear("    2. [2] хлеб: ");
+    assert!(who.contains("вы") && who.contains("Борис"), "{who}");
+    b.say("/untick 2");
+    a.say("/untick 2");
+    b.hear("☐ ← [список «Покупки»]");
+    for wrong in ["/tick 3", "/tick 0", "/todo", "/show", "/unpin-message 3", "/set add нет"] {
+        a.say(wrong);
+        a.hear("!");
+    }
+
+    a.say("/stickers ❤️");
+    a.hear("1 Little devil: ");
+    a.say("/stickers");
+    a.hear("Создать набор в браузере: https://pwnger.github.io/stickers/");
+    a.say("/sticker 1 1");
+    b.hear("Анна: [стикер 👍]");
+    let picture = image::RgbImage::from_fn(120, 90, |x, y| image::Rgb([x as u8, y as u8, 7]));
+    picture.save_with_format(dir.join("p"), image::ImageFormat::Png).unwrap();
+    a.say("/sticker p");
+    b.hear("Анна: [стикер ");
+    b.say("/sticker keep 1");
+    b.hear("* стикер среди ваших");
+    b.say("/stickers");
+    let own = b.hear("my ваши: ");
+    // Its number is its own and not its place: when one is dropped, the others keep theirs.
+    let own = own.trim().rsplit(' ').next().unwrap();
+    b.hear("1 Little devil: ");
+    b.say(&format!("/sticker my {own}"));
+    a.hear("Борис: [стикер ");
+    b.say(&format!("/sticker drop {own}"));
+    b.say(&format!("/sticker my {own}"));
+    b.hear("! Не найдено");
+    let (raw, _) = msgr_pack::prepare(&std::fs::read(dir.join("p")).unwrap()).unwrap();
+    let one = msgr_pack::Sticker { word: "Shade".into(), emoji: vec!["🌗".into()] };
+    let set = msgr_pack::Set::write("Shades", &[(one, raw)]).unwrap();
+    std::fs::write(dir.join("s.pwngerStick"), &set).unwrap();
+    a.say("/set add s.pwngerStick");
+    a.hear("набор добавлен: Shades__");
+    a.say("/set send 7");
+    let line = b.hear("«Shades», стикеров: 1]");
+    assert!(line.starts_with("Анна: [набор стикеров "), "{line}");
+    b.say("/set add 1");
+    b.hear("набор добавлен: Shades__");
+    b.say("/set save 7 again.pwngerStick");
+    b.say("/stickers 🌗");
+    b.hear("7 Shades__");
+    assert_eq!(std::fs::read(dir.join("again.pwngerStick")).unwrap(), set);
+    b.say("/sticker 7 1");
+    a.hear("Борис: [стикер ");
+    b.say("/set remove 7");
+    b.say("/set remove 1");
+    b.hear("!");
+    b.say("/stickers 🌗");
+    b.hear("! Не найдено");
+    a.say("/file p");
+    b.hear("«p», 0.0 МБ]");
+    b.say("/media");
+    b.hear("«p», 0.0 МБ]");
     a.quit();
     b.quit();
     std::fs::remove_dir_all(dir).unwrap();

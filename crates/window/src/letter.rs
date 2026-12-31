@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use msgr_core::model::{Body, Message};
+use msgr_core::model::{Body, Kind, Message};
 use zeroize::Zeroizing;
 
 use crate::App;
@@ -45,6 +45,7 @@ impl App {
                 && app.channel().is_none()
             {
                 click.set_state(gtk::EventSequenceState::Claimed);
+                app.doubles.set(app.doubles.get().wrapping_add(1));
                 app.answer(&letter);
             }
         });
@@ -99,9 +100,14 @@ impl App {
             let at = app.letter_at(x, y).filter(|(_, under)| finger || !words(under));
             letter.set(at.map(|(letter, _)| letter).as_ref());
         });
-        let letter = held.clone();
+        let (app, letter) = (Rc::downgrade(self), held.clone());
         pull.connect_drag_update(move |pull, dx, dy| {
             let Some(letter) = letter.upgrade() else { return };
+            // On a phone a finger that goes to the right leads back to the list.
+            let finger = pull.device().is_some_and(|d| d.source() == gdk::InputSource::Touchscreen);
+            if dx > 0.0 && finger && app.upgrade().is_some_and(|app| app.split.is_collapsed()) {
+                return;
+            }
             if dx.abs() < START || dx.abs() < 2.0 * dy.abs() {
                 return aside(&letter, 0.0);
             }
@@ -184,6 +190,23 @@ impl App {
                 let react: Run = Box::new(|app, m| app.ask_reaction(m));
                 add("react", "face-smile-symbolic", tr("Reaction"), react);
             }
+            if self.chat.may_write() {
+                let on = !self.chat.pins.has(m.seq);
+                let pin: Run = Box::new(move |app, m| app.pin_letter(m.seq, on));
+                let label = if on { tr("Pin the message") } else { tr("Unpin the message") };
+                add("pin", "view-pin-symbolic", label, pin);
+            }
+        }
+        if self.part_of(&format!("veil-{}", m.seq)).is_some() {
+            let show: Run = Box::new(|app, m| app.reveal(m.seq));
+            add("uncover", "view-reveal-symbolic", tr("Show the hidden text"), show);
+        }
+        if let Body::List(_) = m.body {
+            let copy = |app: &Rc<App>, m: &Message| {
+                let Body::List(list) = &m.body else { return };
+                app.window.clipboard().set_text(&Zeroizing::new(list.lines()));
+            };
+            add("copy", "edit-copy-symbolic", tr("Copy"), Box::new(copy));
         }
         if let Body::Text(_) = m.body {
             // Only the place is taken now: the selection does not survive a chat that is drawn anew under the menu, and the
@@ -200,11 +223,25 @@ impl App {
             };
             add("copy", "edit-copy-symbolic", tr("Copy"), Box::new(copy));
         }
-        if let Body::Media { ready: true, once: false, .. } = m.body {
+        // A set is saved from its own page, under its full name.
+        let whole = matches!(m.body, Body::Media { ready: true, once: false, .. });
+        if whole && !matches!(m.body, Body::Media { kind: Kind::Set { .. }, .. }) {
             let save: Run = Box::new(|app, m| app.ask_save(m));
             add("save", "document-save-symbolic", tr("Save to the device"), save);
         }
         let erase: Run = Box::new(|app, m| app.ask_erase(m));
+        let stage = self.chat.stickers.borrow().get(&m.seq).cloned();
+        if stage.is_some_and(|stage| stage.is_foggy()) {
+            // What has not been seen is not kept, and there is no other way to it from the keyboard.
+            let show: Run = Box::new(|app, m| {
+                let stage = app.chat.stickers.borrow().get(&m.seq).cloned();
+                stage.iter().for_each(|stage| _ = stage.bare());
+            });
+            add("show", "view-reveal-symbolic", tr("Show the sticker"), show);
+        } else if matches!(m.body, Body::Media { kind: Kind::Sticker { .. }, ready: true, .. }) {
+            let keep: Run = Box::new(|app, m| app.keep_sticker(m.seq));
+            add("keep", "list-add-symbolic", tr("Add to my stickers"), keep);
+        }
         add("erase", "user-trash-symbolic", tr("Delete here"), erase);
         let menu = &self.chat.menu;
         let lines: Vec<_> =
@@ -238,7 +275,7 @@ pub(crate) fn letter_of(under: &gtk::Widget) -> Option<gtk::Widget> {
 /// Whether it has its own use for a press: a button, or the picture of a voice.
 fn on_button(under: &gtk::Widget) -> bool {
     let mut inside = around(under).take_while(|w| !w.has_css_class("bubble"));
-    inside.any(|w| w.is::<gtk::Button>() || w.has_css_class("wave"))
+    inside.any(|w| w.is::<gtk::Button>() || w.is::<gtk::CheckButton>() || w.has_css_class("wave"))
 }
 
 /// It gives way a little as soon as letting go would mean a reply.

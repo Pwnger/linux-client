@@ -1,5 +1,6 @@
 //! The console client for Linux: everything the core can do, without graphics.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::io::IsTerminal;
 use std::os::unix::fs::DirBuilderExt;
@@ -31,6 +32,7 @@ use zeroize::Zeroizing;
 /// Languages other than English: core/docs/translation.md.
 const PO: Files = include!(concat!(env!("OUT_DIR"), "/po.rs"));
 
+mod cards;
 mod first;
 mod stories;
 
@@ -54,6 +56,11 @@ fn text() -> &'static [&'static str] {
         "  /timer 5m|1h|1d|1w|off   how long after reading new messages disappear;\n                           what is already printed in the terminal stays there",
         "  /code, /verified on|off  security code and the mark that it matched",
         "  /find <words>            search in all chats",
+        "  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n                           a list; `**words**` in your own message are hidden the same way",
+        "  /media                   photos, voices, videos and files of the open chat, the earliest first",
+        "  /todo <title>: <point>; <point>   a list that everybody in the chat can tick",
+        "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end",
+        "  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n                           pinned, take one off",
         "  /pin on|off              keep the open chat first in the list",
         "  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n                           the chat until /conceal",
         "  /drop-hidden yes         delete everything hidden if the password is forgotten",
@@ -66,6 +73,13 @@ fn text() -> &'static [&'static str] {
         "  /accept <group number> <your name>   agree; the members will see this name",
         "  /leave                   leave or decline; for the leader, dissolve the group",
         "  /write <number in the list>      write to a member privately",
+        "Stickers",
+        "  /stickers [emoji]        your sets, or what goes with an emoji",
+        "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture",
+        "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours",
+        "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it",
+        "  /set add <file>|<N>      add a set from a file or from the Nth message from the end",
+        "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added",
         "Channels",
         "  /channel <title>         a new channel: only you write, everyone with the link reads",
         "  /follow <link>, /link    read a channel; the link to the open channel",
@@ -130,7 +144,13 @@ async fn main() -> std::process::ExitCode {
 async fn run() -> Result<(), BoxError> {
     // A crash must not leave a memory dump with keys on the disk.
     setrlimit(Resource::Core, Rlimit { current: Some(0), maximum: Some(0) })?;
-    let Some(path) = std::env::args_os().nth(1).map(PathBuf::from) else {
+    let path = std::env::args_os().nth(1).map(PathBuf::from);
+    if path.as_deref().is_some_and(|p| p == "--version" || p == "-V") {
+        println!("pwnger-cli {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    // `--help` too, or it would become the name of a new database. One that is really called so opens as `./--help`.
+    let Some(path) = path.filter(|p| !p.as_os_str().as_encoded_bytes().starts_with(b"-")) else {
         println!("{}", help());
         return Ok(());
     };
@@ -509,6 +529,7 @@ fn command(
             let shown = client.contacts()?.iter().any(|c| c.id == id);
             awaited.extend((shown && !met.contains(&id)).then_some(id));
         }
+        _ if cards::COMMANDS.contains(&word) => cards::command(client, shown, word, rest, chosen)?,
         _ if stories::COMMANDS.contains(&word) => {
             shown.stories.command(client, word, rest, *current)?;
         }
@@ -869,11 +890,14 @@ fn in_place(
     if path.file_name().is_none() || path.exists() {
         return Err(ClientError::BadInput);
     }
-    let mut folder = path.as_os_str().to_owned();
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
-    folder.push(format!(".{:x}", now.as_nanos()));
-    let folder = Path::new(&folder);
-    let failed = |_| if path.exists() { ClientError::BadInput } else { DbError::Io.into() };
+    // Its own short name: a long one with something added might not fit where the name itself does.
+    let folder = &path.with_file_name(format!("pwnger-{:x}", now.as_nanos()));
+    let failed = |e: std::io::Error| match e {
+        _ if path.exists() => ClientError::BadInput,
+        e if e.kind() == std::io::ErrorKind::NotFound => ClientError::NotFound,
+        e => DbError::from(e).into(),
+    };
     std::fs::DirBuilder::new().mode(0o700).create(folder).map_err(failed)?;
     let part = folder.join("part");
     let made = write(&part).and_then(|()| {
@@ -890,7 +914,8 @@ fn in_place(
 
 fn send_file(client: &Client, chat: u32, path: &Path) -> Result<(), BoxError> {
     // Asked first: after the file has gone nothing here may look like a failure to send it.
-    let size = std::fs::metadata(path).map_err(|_| ClientError::NotFound)?.len();
+    // Why it cannot be read is said when it is sent.
+    let size = std::fs::metadata(path).map_or(0, |about| about.len());
     let advised = client.advised(chat)?.into();
     let channel = client.channels()?.iter().any(|c| c.id == chat);
     client.send_path(chat, None, path)?;
@@ -937,6 +962,8 @@ fn sort(kind: Kind) -> &'static str {
         Kind::Circle { .. } => tr("video circle"),
         Kind::File => tr("file"),
         Kind::Spot => tr("location"),
+        Kind::Sticker { .. } => tr("sticker"),
+        Kind::Set { .. } => tr("sticker set"),
     }
 }
 
@@ -955,7 +982,11 @@ fn attachment(kind: Kind, blob: u64, size: u32, name: &str, once: bool, mine: bo
         return format!("[{}]", fill(words, &[("kind", sort)]));
     }
     match kind {
-        Kind::Photo { .. } | Kind::Spot => format!("[{sort} {blob}]"),
+        Kind::Photo { .. } | Kind::Sticker { .. } | Kind::Spot => format!("[{sort} {blob}]"),
+        Kind::Set { count } => {
+            let count = fill(tr("stickers: {count}"), &[("count", &count.to_string())]);
+            format!("[{sort} {blob}, «{name}», {count}]")
+        }
         Kind::Voice { ms } | Kind::Video { ms, .. } | Kind::Circle { ms } => {
             format!(
                 "[{sort} {blob}, {}]",
@@ -983,6 +1014,8 @@ struct Shown {
     /// The letters in the order they were printed, `true` for those of others. A file is there twice: when it was named
     /// and when it has come.
     order: Vec<((u32, u64), bool)>,
+    /// The pinned letters of a chat in the order `/pinned` printed them.
+    pins: RefCell<HashMap<u32, Vec<u64>>>,
 }
 
 impl Shown {
@@ -1115,10 +1148,13 @@ fn plain(text: &str) -> String {
     text.replace('\t', " ").chars().map(safe).collect::<String>().replace('\n', "\n    ")
 }
 
-/// A letter with its emphasis. The commands to the terminal are ours, those of the letter do not reach it.
-fn painted(text: &Styled, terminal: bool) -> String {
+/// A letter with its emphasis. The commands to the terminal are ours, those of the letter do not reach it. What is hidden is
+/// seen only in an `open` one.
+fn painted(text: &Styled, terminal: bool, open: bool) -> String {
     let (mut out, mut now) = (String::new(), 0);
-    let all = text.letters().map(|(c, style)| (c, if terminal { style } else { 0 }));
+    let words = Zeroizing::new(if open { text.plain() } else { text.veiled() });
+    let all = words.chars().zip(text.letters());
+    let all = all.map(|(c, (_, style))| (c, if terminal { style } else { 0 }));
     for (c, style) in all.chain([('\0', 0)]) {
         if style != now {
             out += "\u{1b}[0m";
@@ -1140,13 +1176,18 @@ fn painted(text: &Styled, terminal: bool) -> String {
 fn gist(body: &Body) -> String {
     match body {
         Body::Text(t) => {
-            let t = t.plain();
+            let t = t.veiled();
             let line = t.lines().next().unwrap_or_default();
             let short: String = line.chars().take(60).collect();
             plain(&if short.len() < t.len() { format!("{short}…") } else { short })
         }
         Body::Media { kind, .. } => sort(*kind).into(),
         Body::Spot(_) => tr("place").into(),
+        Body::Sticker(sticker) => format!("{} {}", tr("sticker"), sticker.emoji),
+        Body::List(list) => {
+            let name = Some(&list.title).filter(|t| !t.is_empty()).or(list.points.first());
+            format!("{} «{}»", tr("list"), name.map_or(String::new(), |name| plain(name)))
+        }
         _ => String::new(),
     }
 }
@@ -1216,7 +1257,11 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             continue;
         }
         let word = |r: &Reacted| format!("{} {}", r.emoji, r.count);
-        let marks = reactions.iter().map(word).collect::<Vec<_>>().join("  ");
+        let mut marks: Vec<_> = reactions.iter().map(word).collect();
+        marks.extend(cards::ticked(&m.ticks));
+        let marks = marks.join("  ");
+        // The points of a list are not printed again with every tick.
+        let short = matches!(body, Body::List(_)).then(|| format!("[{}]", gist(&body)));
         let old = shown.reactions.insert((chat, seq), marks.clone()).unwrap_or_default();
         let printed = shown.status.insert((chat, seq), status);
         if printed.is_none() && is_letter {
@@ -1227,7 +1272,9 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             continue;
         }
         let text = match body {
-            Body::Text(t) => painted(&t, std::io::stdout().is_terminal()),
+            Body::Text(t) => painted(&t, std::io::stdout().is_terminal(), false),
+            Body::Sticker(_) => format!("[{}]", gist(&body)),
+            Body::List(list) => cards::list(&list, &m.ticks, false),
             Body::Media { kind, once: true, .. } if m.spent && !outgoing => {
                 format!("[{} · {}]", sort(kind), tr("already deleted"))
             }
@@ -1255,6 +1302,17 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
                 );
                 continue;
             }
+            Body::Pinned { seq, on } => {
+                let who = from.map(|(_, name)| name).or_else(|| name.clone());
+                let who = who.filter(|_| !outgoing).unwrap_or_else(|| tr("you").into());
+                let letter = client.letters(chat, [seq])?.pop();
+                let text = letter
+                    .map_or_else(|| tr("the original is gone").into(), |letter| gist(&letter.body));
+                let what =
+                    if on { tr("message pinned: {text}") } else { tr("message unpinned: {text}") };
+                println!("* {group}{who}: {}", fill(what, &[("text", &text)]));
+                continue;
+            }
             Body::Timer(seconds) => {
                 let who = from.map(|(_, name)| name).or_else(|| name.clone());
                 let who = who.filter(|_| !outgoing).unwrap_or_else(|| tr("you").into());
@@ -1263,8 +1321,9 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             }
         };
         if old != marks {
-            let marks = if marks.is_empty() { tr("no reactions") } else { &marks };
-            println!("  {marks} ← {text}");
+            let none = if short.is_some() { "☐" } else { tr("no reactions") };
+            let marks = if marks.is_empty() { none } else { &marks };
+            println!("  {marks} ← {}", short.as_ref().unwrap_or(&text));
         }
         if same {
             continue;
@@ -1334,8 +1393,13 @@ mod tests {
         assert_eq!(gist(&Body::Text("\u{1b}c\u{202e}".into())), "c\u{fffd}");
         let bold = Run { start: 2, end: 5, style: BOLD | STRIKE };
         let text = Styled::new("a \u{1b}b\nc", &[bold]);
-        assert_eq!(painted(&text, true), "a \u{1b}[0m\u{1b}[1m\u{1b}[9mb\n    \u{1b}[0mc");
-        assert_eq!(painted(&text, false), "a b\n    c");
+        assert_eq!(painted(&text, true, false), "a \u{1b}[0m\u{1b}[1m\u{1b}[9mb\n    \u{1b}[0mc");
+        assert_eq!(painted(&text, false, false), "a b\n    c");
+        // What is hidden is not on the screen until it is asked for.
+        let hidden = Styled::read("в **два часа** там").hide_marked();
+        assert_eq!(painted(&hidden, false, false), "в ▒▒▒ ▒▒▒▒ там");
+        assert_eq!(painted(&hidden, false, true), "в два часа там");
+        assert_eq!(gist(&Body::Text(hidden)), "в ▒▒▒ ▒▒▒▒ там");
     }
 
     #[test]

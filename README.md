@@ -26,11 +26,11 @@
 
 ## What it is
 
-Two programs for the same messenger: `pwnger` has a window for Wayland and X11, `pwnger-cli` works in a terminal. No phone number, no email, no servers of the project. The protocol and the encryption are in the [core](https://github.com/Pwnger/core), this repository holds the interface.
+Two programs for the same messenger: `pwnger` has a window for Wayland and X11 that also fits a phone, `pwnger-cli` works in a terminal. No phone number, no email, no servers of the project. The protocol and the encryption are in the [core](https://github.com/Pwnger/core), this repository holds the interface.
 
 ## Install
 
-The [releases](https://github.com/Pwnger/linux-client/releases) hold packages for x86_64. They need glibc 2.39 or newer.
+The [releases](https://github.com/Pwnger/linux-client/releases) hold packages for x86_64 and aarch64. They need glibc 2.39 or newer.
 
 | Format | Systems | Command |
 |---|---|---|

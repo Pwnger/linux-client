@@ -55,6 +55,13 @@ pub(crate) fn shell(name: &str, title: &str, view: &adw::ToolbarView) -> adw::Di
     let dialog = adw::Dialog::builder().name(name).title(title).content_width(440);
     let dialog = dialog.child(&column).build();
     outlive_layout(&dialog);
+    // libadwaita computes the height for this width even if the window is narrower, and lines that wrap need more there.
+    dialog.connect_map(|d| {
+        let room = d.root().map_or(0, |window| window.width());
+        if (1..d.content_width()).contains(&room) {
+            d.set_content_width(room);
+        }
+    });
     // Buttons own the dialog and it owns them: a closed one would never leave memory.
     dialog.connect_unmap(|d| {
         let d = d.clone();
@@ -234,13 +241,15 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 30] = [
+        let actions: [(&str, Action); 32] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
             ("leave", App::ask_leave),
             ("invite", App::ask_invite),
             ("photo", App::choose_photo),
             ("file", App::choose_file),
+            ("list", App::ask_new_list),
+            ("sticker", App::choose_sticker),
             ("find", App::find_everywhere),
             ("find-here", App::find_here),
             ("fold", App::fold),
@@ -364,6 +373,7 @@ impl App {
             && let Some(id) = self.current.get()
         {
             let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            body.append(&self.media_row(id));
             body.append(&deeds);
             let (app, place) = (Rc::downgrade(self), deeds.downgrade());
             let draw = move || {

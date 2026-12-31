@@ -136,6 +136,8 @@ impl App {
                 Err(ClientError::Db(DbError::Erased)) => {
                     let (asks, start) = (app.start.password.title(), &app.start);
                     let (finger, others) = (start.finger.is_visible(), start.profiles.is_visible());
+                    let focus = gtk::prelude::GtkWindowExt::focus(&app.window);
+                    let caret = start.password.position();
                     app.sign_out();
                     start.covers.set(Some((asks.clone(), finger)));
                     // The new identity opens as if this had been the password.
@@ -150,6 +152,8 @@ impl App {
                     start.password.set_title(&asks);
                     start.finger.set_visible(finger);
                     start.profiles.set_visible(others);
+                    gtk::prelude::GtkWindowExt::set_focus(&app.window, focus.as_ref());
+                    start.password.set_position(caret);
                 }
                 Err(e) => {
                     let pin = client.takes_pin().unwrap_or(false);

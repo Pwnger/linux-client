@@ -470,8 +470,12 @@ impl App {
             app.start.untold.set(left && words.is_some());
             if left {
                 if let Some((asks, finger)) = covers {
+                    // Without the crossfade: the chats must not be seen even for a moment.
+                    let smooth = app.pages.transition_duration();
+                    app.pages.set_transition_duration(0);
                     app.open_session(client);
                     app.lock();
+                    app.pages.set_transition_duration(smooth);
                     app.start.password.set_title(&asks);
                     app.start.finger.set_visible(finger);
                     return;
@@ -557,7 +561,7 @@ fn create(
         None => Seed::generate()?,
     };
     if let Some(dir) = path.parent() {
-        private_dir(dir).map_err(|_| ClientError::Db(DbError::Io))?;
+        private_dir(dir).map_err(DbError::from)?;
     }
     if over {
         return once_closed(closing, || {

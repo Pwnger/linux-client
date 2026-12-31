@@ -1,9 +1,11 @@
 //! The right column: the chat and its letters.
 
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -13,16 +15,23 @@ use msgr_core::groups::GroupView;
 use msgr_core::media::{decode_voice, preview_photo};
 use msgr_core::model::{Body, Kind, Message, MessageStatus, Standing};
 use msgr_core::styled::Styled;
+use zeroize::Zeroizing;
 
+use crate::carry::{Held, landing};
 use crate::emphasis::Emphasis;
 use crate::letter::letter_of;
-use crate::menu::{choices, choices_button};
+use crate::lists::Points;
+use crate::menu::{Choice, choices, choices_button, offer};
+use crate::pins::Pins;
+use crate::stickers::Stage;
 use crate::tr::{fill, tr};
 use crate::wave::Wave;
 use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, signs};
 
 /// So many messages are shown at once, and "Show earlier" adds as many.
 const STEP: usize = 200;
+/// A press this soon after files have gone is the second one of a double click.
+const AGAIN: Duration = Duration::from_millis(500);
 /// So many pictures at once, each up to 4 MB: the way to an old letter may lead past hundreds of them.
 const PHOTOS: usize = 100;
 /// Twice the side they are shown with, for sharp screens.
@@ -47,6 +56,8 @@ pub enum Taking {
     Live,
     /// A recording waits for a decision.
     Held,
+    /// Files wait for it. One of a sound can be heard.
+    File { sounds: bool },
 }
 
 /// A file on its way: the ring and how much of it has gone. The letter itself is not drawn anew for that.
@@ -65,6 +76,9 @@ pub struct Chat {
     /// The buttons that a system puts on the left stand here while the list of chats is too narrow for them.
     pub controls: gtk::WindowControls,
     body: gtk::Stack,
+    /// Where things are dropped, and what is seen while they are held over it.
+    pub(crate) ground: gtk::Overlay,
+    landing: gtk::Revealer,
     pub list: gtk::Box,
     pub scroll: gtk::ScrolledWindow,
     /// The letters in the list, for the menu of a letter.
@@ -72,8 +86,15 @@ pub struct Chat {
     /// The same letters as they are drawn. Their buttons know the window, so it must not hold them itself.
     rows: RefCell<Vec<glib::WeakRef<gtk::Widget>>>,
     moving: RefCell<HashMap<u64, Moving>>,
+    /// The lists that can be ticked, by their letters.
+    pub(crate) points: RefCell<HashMap<u64, Points>>,
+    /// The stickers of the letters, by their numbers.
+    pub(crate) stickers: RefCell<HashMap<u64, Rc<Stage>>>,
+    /// Letters whose hidden words have been uncovered, and long ones that are shown in full. Until the chat is left.
+    pub(crate) uncovered: RefCell<HashSet<u64>>,
+    pub(crate) unfolded: RefCell<HashSet<u64>>,
     pub(crate) menu: gtk::Popover,
-    follow: Cell<bool>,
+    pub(crate) follow: Cell<bool>,
     pub shown: Cell<usize>,
     /// The last letter that is drawn: what comes after it comes before the eyes.
     newest: Cell<u64>,
@@ -81,15 +102,32 @@ pub struct Chat {
     seen: Cell<u64>,
     /// In so many frames we look what is on the screen.
     looking: Cell<u8>,
+    pub(crate) pins: Pins,
     composer: gtk::Box,
+    /// Stickers that go with the emoji in the field.
+    pub(crate) hints: gtk::Revealer,
+    /// When files that waited by the field were sent.
+    pub(crate) sent: Cell<Option<Instant>>,
     /// The message being answered, above the input field.
     quote: gtk::Box,
     quoted: gtk::Label,
     unquote: gtk::Button,
     /// Instead of the input line in someone else's channel.
     reader: gtk::Label,
-    /// A photo or any file.
+    /// The field with what stands in it: emoji on the left, and on the right a photo, any file or a list.
+    field: gtk::Box,
+    pub(crate) smiles: gtk::MenuButton,
     attach: gtk::MenuButton,
+    /// The files that wait by the field, the sound of the only one, and the photos still to be looked over.
+    pub(crate) held: RefCell<Vec<Held>>,
+    pub(crate) sound: RefCell<Option<Arc<Zeroizing<Vec<i16>>>>>,
+    pub(crate) photos: RefCell<VecDeque<(PathBuf, Option<u64>)>>,
+    /// Whether a list can be sent here.
+    lists: Cell<bool>,
+    /// Their name and size.
+    file: gtk::Box,
+    file_name: gtk::Label,
+    file_size: gtk::Label,
     /// The recording is for one hearing.
     pub(crate) once: gtk::ToggleButton,
     pub(crate) entry: gtk::Entry,
@@ -141,13 +179,13 @@ impl Chat {
         letter.set_parent(&scroll);
         let last = letter.clone();
         scroll.connect_destroy(move |_| last.unparent());
-        let files = [
-            ("win.photo", "image-x-generic-symbolic", tr("Photo…")),
-            ("win.file", "text-x-generic-symbolic", tr("File as it is…")),
-        ];
-        let attach = choices_button("list-add-symbolic", tr("Attach"), &files);
+        let attach = choices_button("mail-attachment-symbolic", tr("Attach"), &attachments(true));
         attach.set_direction(gtk::ArrowType::Up);
         attach.set_widget_name("attach");
+        let label = tr("Emoji");
+        let smiles = gtk::MenuButton::builder().name("smiles").icon_name("face-smile-symbolic");
+        let smiles = smiles.tooltip_text(label).direction(gtk::ArrowType::Up).build();
+        smiles.update_property(&[gtk::accessible::Property::Label(label)]);
         let once = gtk::ToggleButton::builder().name("once").label("1").css_classes(["circular"]);
         let label = tr("Can be heard once");
         let once = once.tooltip_text(label).build();
@@ -156,6 +194,10 @@ impl Chat {
         let entry = gtk::Entry::builder().name("entry").hexpand(true).placeholder_text(label);
         let entry = entry.build();
         entry.update_property(&[gtk::accessible::Property::Label(label)]);
+        let field = gtk::Box::builder().css_classes(["field"]).hexpand(true).build();
+        field.append(&smiles);
+        field.append(&entry);
+        field.append(&attach);
         let voice = gtk::Box::builder().name("recorded").spacing(10).hexpand(true).build();
         let dot = gtk::Box::builder().css_classes(["on-air"]).valign(gtk::Align::Center).build();
         let listen = icon_button("listen", "media-playback-start-symbolic", tr("Play"));
@@ -164,25 +206,35 @@ impl Chat {
         wave.area.set_hexpand(true);
         // In a narrow window the buttons beside it need the room.
         wave.area.set_content_width(60);
-        let keys = tr(
-            "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end",
-        );
-        wave.area.update_property(&[gtk::accessible::Property::Description(keys)]);
         let recording = gtk::Label::builder().name("recording").css_classes(["numeric"]);
         let recording = recording.width_chars(5).build();
-        let parts: [&gtk::Widget; 4] =
-            [dot.upcast_ref(), listen.upcast_ref(), wave.area.upcast_ref(), recording.upcast_ref()];
+        let file_name = gtk::Label::builder().name("held").xalign(0.0).build();
+        file_name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+        let file_size = gtk::Label::builder().css_classes(["caption", "dim-label"]).build();
+        file_size.set_xalign(0.0);
+        let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+        words.append(&file_name);
+        words.append(&file_size);
+        words.set_valign(gtk::Align::Center);
+        let file = gtk::Box::builder().spacing(10).css_classes(["comes"]).build();
+        file.append(&gtk::Image::from_icon_name("text-x-generic-symbolic"));
+        file.append(&words);
+        let parts: [&gtk::Widget; 5] = [
+            dot.upcast_ref(),
+            file.upcast_ref(),
+            listen.upcast_ref(),
+            wave.area.upcast_ref(),
+            recording.upcast_ref(),
+        ];
         parts.iter().for_each(|part| voice.append(*part));
         let record = icon_button("record", "audio-input-microphone-symbolic", "");
-        let label = tr("Discard the recording");
-        let cancel = icon_button("cancel", "user-trash-symbolic", label);
+        let cancel = icon_button("cancel", "user-trash-symbolic", "");
         let send = icon_button("send", "mail-send-symbolic", tr("Send"));
         send.add_css_class("suggested-action");
         let composer = gtk::Box::builder().spacing(6).margin_top(6).margin_bottom(6);
         let composer = composer.margin_start(12).margin_end(12).build();
-        composer.append(&attach);
         composer.append(&cancel);
-        composer.append(&entry);
+        composer.append(&field);
         composer.append(&voice);
         composer.append(&once);
         composer.append(&record);
@@ -196,8 +248,13 @@ impl Chat {
         quote.append(&quoted);
         quote.append(&unquote);
         let talk = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let pins = Pins::new();
+        talk.append(&pins.bar);
         talk.append(&scroll);
         talk.append(&quote);
+        let hints = gtk::Revealer::builder().name("hints");
+        let hints = hints.transition_type(gtk::RevealerTransitionType::SlideUp).build();
+        talk.append(&hints);
         talk.append(&composer);
         let reader = gtk::Label::builder().name("reader").wrap(true).css_classes(["dim-label"]);
         let reader = reader.margin_top(12).margin_bottom(12).margin_start(12).margin_end(12);
@@ -211,7 +268,11 @@ impl Chat {
         let body = gtk::Stack::new();
         body.add_named(&empty, Some("empty"));
         body.add_named(&talk, Some("talk"));
-        let view = adw::ToolbarView::builder().content(&body).build();
+        body.add_css_class("ground");
+        let (ground, landing) = (gtk::Overlay::builder().child(&body).build(), landing());
+        ground.add_overlay(&landing);
+        ground.add_css_class("ground-of");
+        let view = adw::ToolbarView::builder().content(&ground).build();
         view.add_top_bar(&header);
         let page = adw::NavigationPage::new(&view, tr("Messages"));
         let chat = Self {
@@ -222,23 +283,41 @@ impl Chat {
             timer,
             controls,
             body,
+            ground,
+            landing,
             list,
             scroll,
             letters: RefCell::default(),
             rows: RefCell::default(),
             moving: RefCell::default(),
+            points: RefCell::default(),
+            stickers: RefCell::default(),
+            uncovered: RefCell::default(),
+            unfolded: RefCell::default(),
             menu: letter,
             follow: Cell::new(true),
             shown: Cell::new(STEP),
             newest: Cell::new(u64::MAX),
             seen: Cell::default(),
             looking: Cell::default(),
+            pins,
             composer,
+            hints,
+            sent: Cell::default(),
             quote,
             quoted,
             unquote,
             reader,
+            field,
+            smiles,
             attach,
+            held: RefCell::default(),
+            sound: RefCell::default(),
+            photos: RefCell::default(),
+            lists: Cell::new(true),
+            file,
+            file_name,
+            file_size,
             once,
             emphasis: Emphasis::of(&entry),
             entry,
@@ -256,9 +335,42 @@ impl Chat {
         chat
     }
 
+    /// Nothing that was uncovered here is remembered when somebody comes back.
+    fn leave(&self) {
+        self.moving.take();
+        self.stickers.take();
+        self.points.take();
+        self.uncovered.take();
+        self.unfolded.take();
+        self.photos.take();
+        self.pins.leave();
+        self.renew_panel();
+    }
+
+    /// The panel is filled anew when it is opened next: the sets in it have changed or belong to somebody else.
+    pub(crate) fn renew_panel(&self) {
+        self.smiles.popover().iter().for_each(|panel| panel.set_child(gtk::Widget::NONE));
+    }
+
+    /// Something is held over the chat.
+    pub(crate) fn hover(&self, on: bool) {
+        self.landing.set_reveal_child(on);
+        if on {
+            self.body.add_css_class("aside");
+        } else {
+            self.body.remove_css_class("aside");
+        }
+    }
+
+    pub(crate) fn show_held(&self, name: &str, size: &str) {
+        self.file_name.set_label(name);
+        self.file_name.set_tooltip_text(Some(name));
+        self.file_size.set_label(size);
+    }
+
     pub fn clear(&self) {
         self.letters.take();
-        self.moving.take();
+        self.leave();
         self.menu.popdown();
         while let Some(child) = self.list.first_child() {
             self.list.remove(&child);
@@ -286,15 +398,24 @@ impl Chat {
         self.record.set_icon_name(icon);
         self.record.set_tooltip_text(Some(label));
         self.record.update_property(&[gtk::accessible::Property::Label(label)]);
+        let files = matches!(now, Taking::File { .. });
+        let label = if files { tr("Remove the files") } else { tr("Discard the recording") };
+        self.cancel.set_tooltip_text(Some(label));
+        self.cancel.update_property(&[gtk::accessible::Property::Label(label)]);
         let on = now != Taking::No;
         // The pressed button goes away, and the keyboard would be left at the other end of the window.
         let here = before != now && self.composer.focus_child().is_some();
         self.cancel.set_visible(on);
-        self.entry.set_visible(!on);
+        self.field.set_visible(!on);
         self.voice.set_visible(on);
         self.dot.set_visible(now == Taking::Live);
-        self.listen.set_visible(now == Taking::Held);
-        self.once.set_visible(on);
+        self.file.set_visible(files);
+        let sounds = now != Taking::File { sounds: false };
+        self.listen.set_visible(sounds && now != Taking::Live);
+        self.wave.area.set_visible(sounds);
+        self.recording.set_visible(sounds);
+        // A file goes as it is, and cannot vanish.
+        self.once.set_visible(on && !files);
         if before == Taking::No {
             self.once.set_active(false);
         }
@@ -306,6 +427,10 @@ impl Chat {
             Taking::Held if here => {
                 self.listen.grab_focus();
             }
+            // Enter sends what has just been pasted.
+            Taking::File { .. } if before == Taking::No => {
+                self.send.grab_focus();
+            }
             _ => {}
         }
     }
@@ -313,14 +438,32 @@ impl Chat {
     /// An empty field offers a recording and an attachment, a begun letter only to send it.
     fn show_buttons(&self) {
         let (now, empty) = (self.taking.get(), self.entry.text().trim().is_empty());
-        self.attach.set_visible(now == Taking::No && empty);
+        self.attach.set_visible(empty);
         self.record.set_visible(now == Taking::Live || now == Taking::No && empty);
         self.send.set_visible(now != Taking::No || !empty);
+    }
+
+    /// There are no lists in a channel: nobody could answer them.
+    fn offer(&self, lists: bool) {
+        let menu = self.attach.popover().filter(|_| self.lists.replace(lists) != lists);
+        menu.iter().for_each(|menu| offer(menu, &attachments(lists)));
     }
 
     pub(crate) fn may_write(&self) -> bool {
         self.composer.get_sensitive()
     }
+}
+
+fn attachments(lists: bool) -> Vec<Choice<'static>> {
+    let mut all = vec![
+        ("win.photo", "image-x-generic-symbolic", tr("Photo…")),
+        ("win.sticker", "face-smile-big-symbolic", tr("Sticker from a picture…")),
+        ("win.file", "text-x-generic-symbolic", tr("File as it is…")),
+    ];
+    if lists {
+        all.push(("win.list", "view-continuous-symbolic", tr("List…")));
+    }
+    all
 }
 
 /// What a line in the middle of the chat says. `None`: it is a letter.
@@ -330,6 +473,18 @@ pub(crate) fn event(m: &Message, other: &str) -> Option<String> {
         Body::Joined => format!("{}: {who}", tr("Joined the group")),
         Body::Left => format!("{}: {who}", tr("No longer in the group")),
         Body::Timer(seconds) => fading::event(m, *seconds, other),
+        Body::Pinned { on, .. } => match (m.outgoing, on) {
+            (true, true) => tr("You pinned a message").into(),
+            (true, false) => tr("You unpinned a message").into(),
+            (false, on) => {
+                let words = if *on {
+                    tr("{name} pinned a message")
+                } else {
+                    tr("{name} unpinned a message")
+                };
+                fill(words, &[("name", if m.from.is_some() { who } else { other })])
+            }
+        },
         Body::Called(name) => {
             fill(tr("{who} now goes by “{name}”"), &[("who", other), ("name", name)])
         }
@@ -358,9 +513,13 @@ fn state(m: &Message) -> (Option<gtk::DrawingArea>, &'static str) {
     }
 }
 
-/// Whether a letter looks the same as before. How much of its file has gone is shown without drawing it anew.
+/// Whether a letter looks the same as before. How much of its file has gone and what is ticked in it is shown without
+/// drawing it anew.
 fn alike(old: &Message, new: &Message) -> bool {
-    let still = |m: &Message| Message { progress: None, unplaced: 0, unacked: 0, ..m.clone() };
+    let still = |m: &Message| {
+        let m = m.clone();
+        Message { progress: None, unplaced: 0, unacked: 0, ticks: Vec::new(), ..m }
+    };
     old == new || old.progress.is_some() == new.progress.is_some() && still(old) == still(new)
 }
 
@@ -414,13 +573,21 @@ fn empty_photo(width: u16, height: u16) -> gdk::Paintable {
 pub(crate) fn gist(body: &Body) -> String {
     match body {
         Body::Text(text) => {
-            let text = text.plain();
+            let text = text.veiled();
             let line = text.lines().find(|l| !l.trim().is_empty()).unwrap_or_default();
             line.chars().take(200).collect()
         }
         Body::Media { kind: Kind::File, name, .. } => name.clone(),
+        Body::Media { kind: Kind::Set { .. }, name, .. } => {
+            fill(tr("Sticker set: {name}"), &[("name", name)])
+        }
         Body::Media { kind, .. } => files::sort(*kind).into(),
         Body::Spot(_) => tr("Location").into(),
+        Body::Sticker(sticker) => format!("{} {}", sticker.emoji, tr("Sticker")),
+        Body::List(list) => {
+            let name = Some(&list.title).filter(|title| !title.is_empty()).or(list.points.first());
+            fill(tr("List: {name}"), &[("name", name.map_or("", |name| name))])
+        }
         _ => String::new(),
     }
 }
@@ -428,7 +595,7 @@ pub(crate) fn gist(body: &Body) -> String {
 /// The name or the kind of an attachment, and its size.
 fn about_file(body: &Body) -> gtk::Label {
     let size = if let Body::Media { size, .. } = body { u64::from(*size) } else { 0 };
-    let text = format!("{}, {}", gist(body), files::megabytes(size));
+    let text = format!("{}, {}", gist(body), files::weight(size));
     let label = gtk::Label::builder().label(text).wrap(true).xalign(0.0);
     label.wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(48).build()
 }
@@ -467,8 +634,12 @@ fn wav(samples: &[i16]) -> Vec<u8> {
 }
 
 pub(crate) fn clock(ms: u64) -> String {
+    moment(ms, "%d.%m %H:%M")
+}
+
+pub(crate) fn moment(ms: u64, form: &str) -> String {
     let at = i64::try_from(ms / 1000).ok().and_then(|s| glib::DateTime::from_unix_local(s).ok());
-    at.and_then(|t| t.format("%d.%m %H:%M").ok()).map(Into::into).unwrap_or_default()
+    at.and_then(|t| t.format(form).ok()).map(Into::into).unwrap_or_default()
 }
 
 impl App {
@@ -495,6 +666,7 @@ impl App {
         // Opened again, the same chat keeps what was recorded for it, and what it answers.
         if self.current.get() != id {
             self.discard_recording();
+            self.let_go();
             self.unquote();
         }
         // What was being opened to be seen once belongs to the previous chat.
@@ -509,7 +681,7 @@ impl App {
         self.opened.take();
         self.pictures.take();
         self.trim_voices(|_| false);
-        self.chat.moving.take();
+        self.chat.leave();
         self.chat.emphasis.put(&self.chat.entry, &draft);
         self.chat.follow.set(end);
         self.chat.seen.set(0);
@@ -560,6 +732,7 @@ impl App {
         self.chat.about.set_visible(any);
         self.chat.find.set_visible(any);
         self.show_timer(channel.is_none());
+        self.chat.offer(channel.is_none());
         let foreign = channel.filter(|c| !c.mine);
         self.chat.composer.set_visible(foreign.is_none());
         self.chat.reader.set_visible(foreign.is_some());
@@ -568,6 +741,7 @@ impl App {
             if !may {
                 // Its buttons do not work any more, and the microphone would go on.
                 self.discard_recording();
+                self.let_go();
             }
         };
         if let Some(c) = channel {
@@ -654,10 +828,13 @@ impl App {
             let its = |m: &Message| matches!(m.body, Body::Media { blob: b, .. } if b == *blob);
             all.iter().any(its)
         };
+        let heard = |blob: &u64| here(blob) || self.listed.borrow().contains(blob);
         // Whole pictures lie here, megabytes each.
         self.pictures.borrow_mut().retain(|blob, _| here(blob));
-        self.trim_voices(here);
+        self.trim_voices(heard);
         self.show_moving(&all);
+        self.chat.stickers.borrow_mut().retain(|seq, _| all.iter().any(|m| m.seq == *seq));
+        self.chat.points.borrow_mut().retain(|seq, _| all.iter().any(|m| m.seq == *seq));
         let showing = self.showing.borrow().as_ref().map(|(seq, _)| *seq);
         if showing.is_some_and(|seq| self.check(client.is_here(id, seq)) == Some(false)) {
             self.shut();
@@ -690,7 +867,10 @@ impl App {
         self.tales.set(all.iter().any(|m| m.story.is_some()));
         let title = self.chat.title.title();
         let build = |m: &Message| {
-            let row = event(m, &title).map(|text| line(&text));
+            let row = event(m, &title).map(|text| match m.body {
+                Body::Pinned { seq, .. } => self.pin_line(m, seq, &text),
+                _ => line(&text),
+            });
             let row = row.unwrap_or_else(|| self.bubble(m, other).upcast());
             if m.seq > newest {
                 row.add_css_class("fresh");
@@ -716,6 +896,12 @@ impl App {
         }
         self.chat.letters.replace(all);
         self.chat.rows.replace(rows);
+        self.show_ticks();
+        self.show_pins();
+        for page in ["ticked", "gallery"] {
+            let open = self.renew.borrow().get(page).cloned();
+            open.iter().for_each(|draw| draw());
+        }
         if let Some((name, from, to)) = selected
             && let Some(label) = self.letter_text(&name)
         {
@@ -736,10 +922,14 @@ impl App {
     }
 
     /// The picture is ready or uncovered: its letter does not know.
-    fn renew_photo(self: &Rc<Self>, blob: u64) {
-        let rest = |m: &Message| !matches!(m.body, Body::Media { blob: b, .. } if b == blob);
+    pub(crate) fn renew_photo(self: &Rc<Self>, blob: u64) {
+        self.renew_letters(|m| matches!(m.body, Body::Media { blob: b, .. } if b == blob));
+    }
+
+    /// Draws these letters anew.
+    pub(crate) fn renew_letters(self: &Rc<Self>, these: impl Fn(&Message) -> bool) {
         let drawn = self.chat.letters.take().into_iter().zip(self.chat.rows.take());
-        let (letters, rows) = drawn.filter(|(m, _)| rest(m)).unzip();
+        let (letters, rows) = drawn.filter(|(m, _)| !these(m)).unzip();
         self.chat.letters.replace(letters);
         self.chat.rows.replace(rows);
         self.renew_messages();
@@ -759,13 +949,20 @@ impl App {
     }
 
     pub(crate) fn letter_text(&self, name: &str) -> Option<gtk::Label> {
-        let letters = std::iter::successors(self.chat.list.first_child(), WidgetExt::next_sibling);
-        // What a letter says stands in a column, the reactions lie over it.
-        let columns = letters.filter_map(|letter| letter.first_child());
-        let mut parts = columns.flat_map(|column| {
-            std::iter::successors(column.first_child(), WidgetExt::next_sibling)
-        });
-        parts.find(|part| part.widget_name() == name).and_downcast()
+        self.part_of(name).and_downcast()
+    }
+
+    /// Something in the letters by its name.
+    pub(crate) fn part_of(&self, name: &str) -> Option<gtk::Widget> {
+        fn look(root: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
+            let mut parts = std::iter::successors(root.first_child(), WidgetExt::next_sibling);
+            parts.find_map(
+                |part| {
+                    if part.widget_name() == name { Some(part) } else { look(&part, name) }
+                },
+            )
+        }
+        look(self.chat.list.upcast_ref(), name)
     }
 
     /// Something has moved: soon what is on the screen will have been read.
@@ -783,6 +980,7 @@ impl App {
                 return glib::ControlFlow::Continue;
             }
             app.look();
+            app.play_stickers();
             glib::ControlFlow::Break
         });
     }
@@ -901,11 +1099,8 @@ impl App {
 
     pub(crate) fn bubble(self: &Rc<Self>, m: &Message, other: &str) -> gtk::Overlay {
         let content: gtk::Widget = match &m.body {
-            Body::Text(text) => {
-                let label = self.words(text, m.seq);
-                label.set_widget_name(&format!("text-{}", m.seq));
-                label.upcast()
-            }
+            Body::Text(text) => self.words(text, m.seq),
+            Body::List(list) => self.points(m, list),
             Body::Media { ready: false, .. } => self.coming(m),
             Body::Media { once: true, kind, blob, .. } => self.sealed(m, *kind, *blob),
             Body::Media { kind: Kind::Photo { width, height }, blob, .. } => {
@@ -954,18 +1149,28 @@ impl App {
             Body::Media { kind: Kind::Voice { ms }, blob, .. } => {
                 self.voice(m.seq, *blob, *ms, m.outgoing && m.progress.is_some())
             }
+            Body::Sticker(_) | Body::Media { kind: Kind::Sticker { .. }, .. } => self.sticker(m),
+            Body::Media { kind: Kind::Set { count }, name, ready: true, .. } => {
+                self.pack_letter(m, name, *count)
+            }
             Body::Media { .. } => about_file(&m.body).upcast(),
             Body::Spot(spot) => self.pin(m.seq, *spot),
             // Not a message: `event` tells about the members of the group.
-            Body::Joined | Body::Left | Body::Timer(_) | Body::Called(_) => {
+            Body::Joined | Body::Left | Body::Timer(_) | Body::Called(_) | Body::Pinned { .. } => {
                 return gtk::Overlay::default();
             }
         };
+        let sticker = matches!(
+            m.body,
+            Body::Sticker(_) | Body::Media { kind: Kind::Sticker { .. }, ready: true, .. }
+        );
         // Ours on its way: the ring lies on the photo itself, and stands before anything else.
         let ready = matches!(m.body, Body::Media { ready: true, .. });
         let content = if m.outgoing && ready && m.progress.is_some() {
             let ring = self.ring_of(m);
-            if matches!(m.body, Body::Media { kind: Kind::Photo { .. }, once: false, .. }) {
+            if sticker
+                || matches!(m.body, Body::Media { kind: Kind::Photo { .. }, once: false, .. })
+            {
                 over(&content, ring.upcast_ref())
             } else {
                 let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
@@ -1022,6 +1227,10 @@ impl App {
             .css_classes(["bubble", if m.outgoing { "mine" } else { "theirs" }])
             .accessible_role(gtk::AccessibleRole::Group)
             .build();
+        // It has an outline of its own.
+        if sticker {
+            bubble.add_css_class("bare");
+        }
         // Side and color show the author to the eye; a screen reader needs the word.
         let name = m.from.as_ref().map(|(_, name)| name.as_str());
         let author = if m.outgoing { tr("You") } else { name.unwrap_or(other) };
@@ -1082,7 +1291,9 @@ impl App {
         // shortcut: everything from there to the end is built, thousands of letters take seconds; a list that builds only
         // what is on the screen, once somebody has such chats.
         self.chat.shown.set(self.chat.shown.get().max(depth + 20));
-        self.show_messages();
+        // What was looked for may stand at the end of a long one.
+        self.chat.unfolded.borrow_mut().insert(seq);
+        self.renew_letters(|m| m.seq == seq);
         let (app, frames) = (Rc::downgrade(self), Cell::new(0));
         // The place of a message is known only after the layout, that is from the second frame on.
         self.chat.list.add_tick_callback(move |list, _| {
@@ -1192,45 +1403,27 @@ impl App {
         self.connect_voice();
         let act = self.act(App::send);
         self.chat.entry.connect_activate(move |_| act());
-        let act = self.act(|app| app.chat.show_buttons());
+        let act = self.act(|app| {
+            app.chat.show_buttons();
+            app.offer_stickers();
+        });
         self.chat.entry.connect_changed(move |_| act());
         type Action = fn(&Rc<App>);
         let buttons: [(&gtk::Button, Action); 4] = [
             (&self.chat.send, App::send),
             (&self.chat.record, App::toggle_recording),
-            (&self.chat.cancel, |app| app.discard_recording()),
+            (&self.chat.cancel, |app| {
+                app.discard_recording();
+                app.let_go();
+            }),
             (&self.chat.unquote, |app| app.unquote()),
         ];
         for (button, run) in buttons {
             let act = self.act(run);
             button.connect_clicked(move |_| act());
         }
-        // A photo can also be dragged into the chat window.
-        let drop = gtk::DropTarget::new(gio::File::static_type(), gdk::DragAction::COPY);
-        // A slow program gives the file some time after it has been let go, and another chat may be open by then.
-        let aimed = Rc::new(Cell::new(None));
-        let (app, aim) = (Rc::downgrade(self), aimed.clone());
-        let over = move |_: &gtk::DropTarget, _: f64, _: f64| {
-            aim.set(
-                app.upgrade().map(|app| (app.turns.get(), (app.current.get(), app.quoted.get()))),
-            );
-            gdk::DragAction::COPY
-        };
-        drop.connect_enter(over.clone());
-        drop.connect_motion(over);
-        let app = Rc::downgrade(self);
-        drop.connect_drop(move |_, value, _, _| {
-            let (Some(app), Ok(file)) = (app.upgrade(), value.get::<gio::File>()) else {
-                return false;
-            };
-            // Locked meanwhile: the same number may be another person's by now.
-            let Some((_, aim)) = aimed.take().filter(|(turn, _)| *turn == app.turns.get()) else {
-                return false;
-            };
-            app.send_dropped(&file, aim);
-            true
-        });
-        self.chat.body.add_controller(drop);
+        self.connect_carrying();
+        self.connect_smiles();
         let scroll = self.chat.scroll.vadjustment();
         let app = Rc::downgrade(self);
         scroll.connect_value_changed(move |a| {
@@ -1256,9 +1449,13 @@ impl App {
         if self.recorder.borrow().is_some() {
             return self.send_recording();
         }
+        if !self.chat.held.borrow().is_empty() {
+            return self.send_held();
+        }
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
         let text = self.chat.emphasis.read(&self.chat.entry);
-        if text.trim().is_empty() {
+        let twice = self.chat.sent.get().is_some_and(|at| at.elapsed() < AGAIN);
+        if text.trim().is_empty() || twice {
             return;
         }
         self.hush();

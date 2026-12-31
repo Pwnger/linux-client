@@ -156,6 +156,7 @@ impl App {
         let body = gtk::Box::new(gtk::Orientation::Vertical, page.spacing());
         let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
         page.append(&body);
+        page.append(&self.media_row(g.id));
         page.append(&deeds);
         self.members.replace(Some(Members { group: g.id, body, deeds, shown: None }));
         self.show_members();
@@ -362,9 +363,19 @@ impl App {
         yes: &str,
         then: impl Fn(&Rc<Self>) + 'static,
     ) {
+        self.ask(title, text, (yes, adw::ResponseAppearance::Destructive), then);
+    }
+
+    pub(crate) fn ask(
+        self: &Rc<Self>,
+        title: &str,
+        text: &str,
+        (yes, look): (&str, adw::ResponseAppearance),
+        then: impl Fn(&Rc<Self>) + 'static,
+    ) {
         let dialog = adw::AlertDialog::new(Some(title), Some(text));
         dialog.add_responses(&[("cancel", tr("Cancel")), ("yes", yes)]);
-        dialog.set_response_appearance("yes", adw::ResponseAppearance::Destructive);
+        dialog.set_response_appearance("yes", look);
         dialog.set_close_response("cancel");
         outlive_layout(&dialog);
         let app = self.clone();

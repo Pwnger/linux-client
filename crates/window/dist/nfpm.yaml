@@ -1,6 +1,6 @@
 # .deb and .rpm, made by core/tools/package.sh.
 name: pwnger
-arch: amd64
+arch: ${ARCH}
 version: ${VERSION}
 section: net
 maintainer: Pwnger <pwnger@users.noreply.github.com>
@@ -17,6 +17,8 @@ contents:
   - {src: crates/window/dist/com.pwnall.pwnger.svg, dst: /usr/share/icons/hicolor/scalable/apps/com.pwnall.pwnger.svg}
   - {src: crates/window/dist/com.pwnall.pwnger.metainfo.xml, dst: /usr/share/metainfo/com.pwnall.pwnger.metainfo.xml}
   - {src: LICENSE, dst: /usr/share/doc/pwnger/copyright}
+  - {src: core/crates/emoji/font/PwngerEmoji.ttf, dst: /usr/share/pwnger/PwngerEmoji.ttf}
+  - {src: core/crates/emoji/LICENSES/*, dst: /usr/share/doc/pwnger/emoji/}
 overrides:
   deb:
     depends:
@@ -24,11 +26,12 @@ overrides:
       - libasound2t64 | libasound2
       - libc6 (>= 2.39)
       - libdbus-1-3
+      - libfontconfig1
       - libgcc-s1
       - libgtk-4-1 (>= 4.14)
       - liblzma5
     # Bridges that hide Tor where it is blocked.
-    recommends: [obfs4proxy, snowflake-client, fonts-noto-color-emoji]
+    recommends: [obfs4proxy, snowflake-client]
   rpm:
     # Names of libraries are the same in Fedora and openSUSE, names of packages are not.
     depends:
@@ -36,6 +39,7 @@ overrides:
       - libasound.so.2(ALSA_0.9)(64bit)
       - libc.so.6(GLIBC_2.39)(64bit)
       - libdbus-1.so.3()(64bit)
+      - libfontconfig.so.1()(64bit)
       - libgcc_s.so.1()(64bit)
       - libgtk-4.so.1()(64bit)
       - liblzma.so.5()(64bit)

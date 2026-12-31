@@ -14,7 +14,7 @@ use msgr_core::reactions;
 use msgr_core::stories::{Loaded, Mine, Theirs};
 use msgr_core::styled::Styled;
 
-use crate::chat::{clock, fogged, within};
+use crate::chat::{clock, fogged, moment, within};
 use crate::dialogs::{dialog, main_button, note, rows};
 use crate::emphasis::Emphasis;
 use crate::prefs::leads;
@@ -47,7 +47,7 @@ pub(crate) fn round(name: &str, size: i32, face: Option<&gdk::Texture>) -> adw::
     avatar
 }
 
-fn texture(client: &Client, blob: u64, side: u32) -> Option<gdk::Texture> {
+pub(crate) fn texture(client: &Client, blob: u64, side: u32) -> Option<gdk::Texture> {
     picture(&client.media(blob).ok()??, side)
 }
 
@@ -75,8 +75,7 @@ pub(crate) fn limited(name: &str, words: &'static str, most: usize) -> adw::Entr
 }
 
 fn date(secs: u32) -> String {
-    let at = glib::DateTime::from_unix_local(secs.into()).ok();
-    at.and_then(|t| t.format("%d.%m.%Y").ok()).map(Into::into).unwrap_or_default()
+    moment(u64::from(secs) * 1000, "%d.%m.%Y")
 }
 
 fn since(face: Option<Face>) -> String {
@@ -1067,14 +1066,16 @@ impl App {
         let rename = leads("win.rename", "document-edit-symbolic", tr("Rename…"));
         let stories = leads("win.stories-of", "starred-symbolic", tr("Stories"));
         stories.set_widget_name("person-stories");
+        let media = self.media_row(id);
         let group = adw::PreferencesGroup::new();
         [&code, &rename, &stories].iter().for_each(|row| group.add(*row));
         let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let parts: [&gtk::Widget; 6] = [
+        let parts: [&gtk::Widget; 7] = [
             calls.upcast_ref(),
             look.upcast_ref(),
             about.upcast_ref(),
             known.upcast_ref(),
+            &media,
             group.upcast_ref(),
             deeds.upcast_ref(),
         ];

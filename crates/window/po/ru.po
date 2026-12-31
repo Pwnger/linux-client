@@ -4,6 +4,46 @@ msgstr ""
 "Language: ru\n"
 "X-Name: Русский\n"
 
+#: carry.rs
+msgid "Drop it here"
+msgstr "Отпустите здесь"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "Перед отправкой вы ещё всё увидите"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "В буфере нет ничего подходящего"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "Подойдёт только место на этом компьютере: сначала скопируйте файл сюда"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "Сначала отправьте или удалите свою запись"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "Это нельзя отправить как файл"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "Файлов: {count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "В нём {size}, а в этом чате советуем до {advised}. Передача идёт, пока вы и собеседник на связи, и после перерыва продолжается с того же места."
+
+#: carry.rs
+msgid "A big file"
+msgstr "Большой файл"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "Всё равно отправить"
+
 #: channels.rs chat.rs contacts.rs
 msgid "Channel"
 msgstr "Канал"
@@ -73,16 +113,12 @@ msgid "Search this chat"
 msgstr "Поиск в этом чате"
 
 #: chat.rs
-msgid "Photo…"
-msgstr "Фото…"
-
-#: chat.rs
-msgid "File as it is…"
-msgstr "Файл как есть…"
-
-#: chat.rs
 msgid "Attach"
 msgstr "Прикрепить"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "Смайлики"
 
 #: chat.rs
 msgid "Can be heard once"
@@ -100,15 +136,7 @@ msgstr "Прослушать"
 msgid "Recording"
 msgstr "Запись"
 
-#: chat.rs
-msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
-msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl или Alt конец"
-
-#: chat.rs
-msgid "Discard the recording"
-msgstr "Отменить запись"
-
-#: chat.rs edit.rs stories.rs
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
 msgid "Send"
 msgstr "Отправить"
 
@@ -133,12 +161,52 @@ msgid "Record voice"
 msgstr "Записать голос"
 
 #: chat.rs
+msgid "Remove the files"
+msgstr "Убрать файлы"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "Отменить запись"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "Фото…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "Стикер из картинки…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "Файл как есть…"
+
+#: chat.rs
+msgid "List…"
+msgstr "Список…"
+
+#: chat.rs
 msgid "Joined the group"
 msgstr "Теперь в группе"
 
 #: chat.rs
 msgid "No longer in the group"
 msgstr "Больше не в группе"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "Вы закрепили сообщение"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "Вы открепили сообщение"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "{name}: сообщение закреплено"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "{name}: сообщение откреплено"
 
 #: chat.rs
 msgid "{who} now goes by “{name}”"
@@ -172,9 +240,21 @@ msgstr "отправитель передумал"
 msgid "Photo"
 msgstr "Фото"
 
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "Набор стикеров: {name}"
+
 #: chat.rs files.rs
 msgid "Location"
 msgstr "Геопозиция"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "Стикер"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "Список: {name}"
 
 #: chat.rs
 msgid "waiting for the reply"
@@ -220,7 +300,7 @@ msgstr "Ждёт вашего решения"
 msgid "The attachment is loading"
 msgstr "Вложение загружается"
 
-#: chat.rs edit.rs
+#: chat.rs edit.rs gallery.rs
 msgid "Damaged photo"
 msgstr "Фото повреждено"
 
@@ -248,11 +328,11 @@ msgstr "исчезнет: {time}"
 msgid "Reaction"
 msgstr "Реакция"
 
-#: chat.rs contacts.rs fading.rs groups.rs shelf.rs stories.rs
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
 msgid "You"
 msgstr "Вы"
 
-#: chat.rs
+#: chat.rs pins.rs
 msgid "The original message is gone"
 msgstr "Исходного сообщения нет"
 
@@ -360,7 +440,7 @@ msgstr "на один просмотр"
 msgid "No messages yet"
 msgstr "Сообщений ещё нет"
 
-#: contacts.rs
+#: contacts.rs pins.rs
 msgid "Unpin"
 msgstr "Открепить"
 
@@ -464,7 +544,7 @@ msgstr "PIN убран"
 msgid "The PIN and the duress PIN must differ"
 msgstr "Обычный PIN и PIN под принуждением должны отличаться"
 
-#: cover.rs dialogs.rs groups.rs
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
 msgid "Remove"
 msgstr "Убрать"
 
@@ -587,10 +667,6 @@ msgstr "Кадр с камеры"
 #: dialogs.rs
 msgid "The camera is unavailable"
 msgstr "Камера недоступна"
-
-#: dialogs.rs
-msgid "There is nothing suitable in the clipboard"
-msgstr "В буфере нет ничего подходящего"
 
 #: dialogs.rs
 msgid "There is no suitable code in the picture"
@@ -869,6 +945,10 @@ msgid "Send a photo"
 msgstr "Отправить фото"
 
 #: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "Эту картинку не открыть. Её можно отправить как файл"
+
+#: edit.rs
 msgid "Undo the last line"
 msgstr "Убрать последнюю линию"
 
@@ -915,6 +995,14 @@ msgstr "Подчёркнутый"
 #: emphasis.rs
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "Скрытый"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "Нажмите, чтобы увидеть полностью"
 
 #: emphasis.rs
 msgid "The browser opens it directly, not through Tor: the site will see your IP address."
@@ -969,6 +1057,14 @@ msgid "File"
 msgstr "Файл"
 
 #: files.rs
+msgid "Sticker set"
+msgstr "Набор стикеров"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "{size} КБ"
+
+#: files.rs
 msgid "{size} MB"
 msgstr "{size} МБ"
 
@@ -976,25 +1072,13 @@ msgstr "{size} МБ"
 msgid "Photos: JPEG, PNG, WebP"
 msgstr "Фото: JPEG, PNG, WebP"
 
-#: files.rs shelf.rs
-msgid "Only a place on this computer will do: copy the file here first"
-msgstr "Подойдёт только место на этом компьютере: сначала скопируйте файл сюда"
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "Картинки: JPEG, PNG, WebP, GIF"
 
 #: files.rs
 msgid "Send a file as it is"
 msgstr "Отправить файл как есть"
-
-#: files.rs
-msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
-msgstr "В нём {size}, а в этом чате советуем до {advised}. Передача идёт, пока вы и собеседник на связи, и после перерыва продолжается с того же места."
-
-#: files.rs
-msgid "Send anyway"
-msgstr "Всё равно отправить"
-
-#: files.rs
-msgid "A big file"
-msgstr "Большой файл"
 
 #: files.rs
 msgid "Listened to"
@@ -1011,10 +1095,6 @@ msgstr "на один просмотр, эта программа пока не 
 #: files.rs
 msgid "opens once"
 msgstr "откроется один раз"
-
-#: files.rs view.rs
-msgid "Send or discard your recording first"
-msgstr "Сначала отправьте или удалите свою запись"
 
 #: files.rs voice.rs
 msgid "Sound is unavailable"
@@ -1059,6 +1139,42 @@ msgstr "Сотрётся только на этом устройстве, вме
 #: files.rs
 msgid "Delete the message?"
 msgstr "Удалить сообщение?"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "Фото"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "Видео"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "Аудио"
+
+#: gallery.rs
+msgid "Files"
+msgstr "Файлы"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "Что здесь отправляли"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "Здесь пока ничего нет"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "Эта программа пока не показывает видео: нажатие сохраняет его."
+
+#: gallery.rs
+msgid "Show more"
+msgstr "Показать ещё"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "Сохранить на устройство"
 
 #: groups.rs
 msgid "{name} invites you to the group"
@@ -1212,9 +1328,25 @@ msgstr "Выйти"
 msgid "Reply"
 msgstr "Ответить"
 
-#: letter.rs stories.rs view.rs
-msgid "Save to the device"
-msgstr "Сохранить на устройство"
+#: letter.rs
+msgid "Pin the message"
+msgstr "Закрепить сообщение"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "Открепить сообщение"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "Показать скрытый текст"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "Показать стикер"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "Добавить к моим стикерам"
 
 #: letter.rs
 msgid "Delete here"
@@ -1287,6 +1419,102 @@ msgstr "Журнал Tor"
 #: link.rs
 msgid "The log lives in memory only and is gone once you lock the app. It holds no addresses or names. When the network changes, the app reconnects by itself."
 msgstr "Журнал живёт только в памяти и пропадает при блокировке. Адресов и имён в нём нет. Когда сеть меняется, программа переподключается сама."
+
+#: lists.rs
+msgid "A former member"
+msgstr "Бывший участник"
+
+#: lists.rs
+msgid "List"
+msgstr "Список"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "{count} из {all}"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "Кто отметил"
+
+#: lists.rs
+msgid "New list"
+msgstr "Новый список"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "Название, если нужно"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "Отметили: {names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "Пункт"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "Убрать пункт"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "Стикеров: {count}"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "Открыть набор"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "Наборы стикеров"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "Добавить набор из файла"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "Убрать набор"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "Набор добавлен к вашим стикерам"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "Убрать набор?"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "Уже отправленные стикеры останутся в чатах."
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "Отправить в этот чат"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "Цифры посчитаны по самому файлу: два набора с одинаковыми цифрами — это один и тот же набор."
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "Набор сохранён"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "Закреплённое сообщение"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "Закреплённое сообщение {number} из {all}"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "Оно исчезнет сверху у всех в этом чате."
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "Открепить сообщение?"
 
 #: prefs.rs
 msgid "General"
@@ -1496,7 +1724,7 @@ msgstr "Скрытые чаты удалены"
 msgid "Chat"
 msgstr "Чат"
 
-#: shelf.rs stories.rs
+#: shelf.rs smiles.rs stories.rs
 msgid "Nothing found"
 msgstr "Ничего не нашлось"
 
@@ -1523,6 +1751,18 @@ msgstr "Сохранить копию…"
 #: shelf.rs
 msgid "Backup saved"
 msgstr "Копия сохранена"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "Стикеры"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "Часто используемые"
+
+#: smiles.rs
+msgid "Search"
+msgstr "Поиск"
 
 #: start.rs
 msgid "24 words separated by spaces"
@@ -1627,6 +1867,42 @@ msgstr "Нужно не меньше 8 символов"
 #: start.rs
 msgid "Passwords do not match"
 msgstr "Пароли не совпадают"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "Мои стикеры"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "Стикер: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "Добавить стикер к своим?"
+
+#: stickers.rs
+msgid "Add"
+msgstr "Добавить"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "Он будет в панели у поля ввода, в разделе «Мои стикеры»."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "Стикер среди ваших"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "Убрать стикер?"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "Создать набор в браузере"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "Стикер из картинки"
 
 #: stories.rs
 msgid "No photo"
@@ -1871,6 +2147,10 @@ msgstr "Идёт запись {time}"
 #: voice.rs
 msgid "Recorded, not sent: {time}"
 msgstr "Записано, не отправлено: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl или Alt конец"
 
 #: welcome.rs
 msgid "What awaits you"
