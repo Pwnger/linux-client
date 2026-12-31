@@ -118,8 +118,7 @@ impl Wave {
         self.state.live.set(false);
         self.state.bars.replace(vec![0.0; BARS]);
         self.state.cut.set(None);
-        self.state.at.set(0.0);
-        self.area.queue_draw();
+        self.set_at(0.0);
     }
 
     pub fn at(&self) -> f64 {
@@ -195,6 +194,10 @@ impl Wave {
         let keys = gtk::EventControllerKey::new();
         let state = self.state.clone();
         keys.connect_key_pressed(move |keys, key, _, held| {
+            // It would sound into the microphone.
+            if state.live.get() {
+                return glib::Propagation::Proceed;
+            }
             let way = match key {
                 gdk::Key::Left | gdk::Key::KP_Left => -STEP,
                 gdk::Key::Right | gdk::Key::KP_Right => STEP,
@@ -203,7 +206,8 @@ impl Wave {
             let ((from, till), _) = state.cut.get().unwrap_or_default();
             if held.contains(gdk::ModifierType::SHIFT_MASK) {
                 state.pull(true, from + way);
-            } else if held.contains(gdk::ModifierType::CONTROL_MASK) {
+            } else if held.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK)
+            {
                 state.pull(false, till + way);
             } else {
                 state.seek(state.at.get() + way);
@@ -228,8 +232,6 @@ impl State {
         let Some((part, least)) = self.cut.get() else { return };
         let part = pulled(part, first, to, least);
         self.cut.set(Some((part, least)));
-        // It is heard from the new beginning.
-        self.at.set(part.0);
         let cutting = self.cutting.borrow().clone();
         if let Some(cutting) = cutting {
             cutting();

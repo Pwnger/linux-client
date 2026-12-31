@@ -6,7 +6,7 @@ use std::time::Duration;
 use adw::prelude::*;
 #[cfg(target_os = "linux")]
 use gtk::gio;
-use gtk::glib;
+use gtk::{gdk, glib};
 
 use crate::App;
 use crate::audio::Recorder;
@@ -31,10 +31,20 @@ impl App {
     pub(crate) fn guard(self: &Rc<Self>) {
         let input = gtk::EventControllerLegacy::new();
         input.set_propagation_phase(gtk::PropagationPhase::Capture);
+        // Dialogs keep their events to themselves since GTK 4.18, and whoever types there is not away.
+        input.set_propagation_limit(gtk::PropagationLimit::None);
         let app = Rc::downgrade(self);
-        input.connect_event(move |_, _| {
+        input.connect_event(move |_, event| {
             if let Some(app) = app.upgrade() {
                 app.touched.set(uptime());
+                // Whoever takes the mouse does not need the frame of the keyboard. GTK hides it after three seconds, but on
+                // macOS never: a pressed letter would stay framed.
+                if matches!(
+                    event.event_type(),
+                    gdk::EventType::ButtonPress | gdk::EventType::TouchBegin
+                ) {
+                    app.window.set_focus_visible(false);
+                }
             }
             glib::Propagation::Proceed
         });
@@ -100,7 +110,7 @@ impl App {
     }
 
     /// Such a dialog is open. Another one may lie over it.
-    fn holds(&self, name: &str) -> bool {
+    pub(crate) fn holds(&self, name: &str) -> bool {
         self.window.dialogs().iter::<adw::Dialog>().flatten().any(|d| d.widget_name() == name)
     }
 

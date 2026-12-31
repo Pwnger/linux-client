@@ -16,7 +16,7 @@ use zeroize::Zeroizing;
 use crate::audio::Player;
 use crate::dialogs::{dialog, note};
 use crate::tr::{fill, tr};
-use crate::{App, put_away};
+use crate::{App, put_away, signs};
 
 /// What kind of attachment this is.
 pub(crate) fn sort(kind: Kind) -> &'static str {
@@ -177,25 +177,34 @@ impl App {
         });
     }
 
-    /// What an attachment for one viewing looks like in the chat: nothing of it but its kind.
+    /// What an attachment for one viewing looks like in the chat: nothing of it but its kind and a one in a circle.
     pub(crate) fn sealed(self: &Rc<Self>, m: &Message, kind: Kind, blob: u64) -> gtk::Widget {
-        let what = sort(kind);
-        let label = |state: &str| {
-            let label = gtk::Label::builder().label(format!("{what} · {state}")).xalign(0.0);
-            label.wrap(true).natural_wrap_mode(gtk::NaturalWrapMode::None).build().upcast()
+        let seal = |state: &str, spent: bool| {
+            let what = gtk::Label::builder().label(sort(kind)).xalign(0.0);
+            let state = gtk::Label::builder().label(state).xalign(0.0).wrap(true);
+            let state = state.natural_wrap_mode(gtk::NaturalWrapMode::None);
+            let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical);
+            let words = words.valign(gtk::Align::Center).build();
+            words.append(&what.css_classes(["heading"]).build());
+            words.append(&state.css_classes(["caption", "dim-label"]).build());
+            let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+            row.append(&signs::once(spent));
+            row.append(&words);
+            row
         };
         if m.outgoing || matches!(m.status, MessageStatus::Failed | MessageStatus::Cancelled) {
-            return label(tr("to be seen once"));
+            return seal(tr("to be seen once"), false).upcast();
         }
         if m.spent {
-            return label(tr("already deleted"));
+            let heard = matches!(kind, Kind::Voice { .. });
+            return seal(if heard { tr("Listened to") } else { tr("Viewed") }, true).upcast();
         }
         if matches!(kind, Kind::Video { .. } | Kind::Circle { .. }) {
             // shortcut: there is no player here, and saving would break the sender's wish; needs GStreamer.
-            return label(tr("to be seen once, this program cannot show it yet"));
+            return seal(tr("to be seen once, this program cannot show it yet"), false).upcast();
         }
-        let text = format!("{what} · {}", tr("opens once"));
-        let open = gtk::Button::builder().name(format!("once-{}", m.seq)).label(text).build();
+        let open = gtk::Button::builder().name(format!("once-{}", m.seq));
+        let open = open.child(&seal(tr("opens once"), false)).css_classes(["flat", "seal"]).build();
         let (app, seq) = (self.clone(), m.seq);
         open.connect_clicked(move |_| app.open_once(seq, kind, blob));
         open.upcast()
@@ -209,7 +218,7 @@ impl App {
             return;
         }
         let voice = matches!(kind, Kind::Voice { .. });
-        if voice && (self.recorder.borrow().is_some() || self.sending.get()) {
+        if voice && (self.records() || self.sending.get()) {
             return self.toast(tr("Send or discard your recording first"));
         }
         // With nothing to sound with it would be spent and not heard.
@@ -237,7 +246,7 @@ impl App {
                 }
                 let Some(samples) = app.check(voice) else { return };
                 // Another chat is open by now: nobody expects this voice.
-                if app.recorder.borrow().is_none() && app.hushed.get() == hushed && app.here(turn) {
+                if !app.records() && app.hushed.get() == hushed && app.here(turn) {
                     app.toast(tr("Playing once"));
                     app.sound(Some(turn), blob, player, samples);
                 }
@@ -291,10 +300,10 @@ impl App {
         window
     }
 
-    /// The window is no longer on the screen. An invitation opened from a letter waits: a name may be typed there already.
+    /// The window is no longer on the screen. An invitation opened from a letter waits, a name may be typed there already, and so does an
+    /// ordinary photo.
     pub(crate) fn aside(&self) {
-        let open = self.showing.borrow().as_ref().and_then(|(_, dialog)| dialog.upgrade());
-        if open.is_some_and(|d| d.widget_name() == "join") {
+        if self.shown().is_some_and(|d| ["join", "view"].contains(&d.widget_name().as_str())) {
             self.unwanted();
         } else {
             self.close_once();
@@ -323,16 +332,28 @@ impl App {
         same && self.here(turn)
     }
 
-    /// This dialog shows something of a letter and closes together with it.
-    pub(crate) fn bind(&self, seq: u64, dialog: &impl IsA<adw::Dialog>) {
+    /// This dialog or page shows something of a letter and closes together with it.
+    pub(crate) fn bind(&self, seq: u64, what: &impl IsA<gtk::Widget>) {
         self.shut();
-        self.showing.replace(Some((seq, dialog.upcast_ref().downgrade())));
+        self.showing.replace(Some((seq, what.upcast_ref().downgrade())));
+    }
+
+    /// What `bind` has been told about, while it is there.
+    pub(crate) fn shown(&self) -> Option<gtk::Widget> {
+        self.showing.borrow().as_ref().and_then(|(_, what)| what.upgrade())
     }
 
     pub(crate) fn shut(&self) {
-        let open = self.showing.take().and_then(|(_, dialog)| dialog.upgrade());
+        let open = self.showing.take().and_then(|(_, what)| what.upgrade());
         // Closed by the person already, it has no place in the window.
-        open.iter().filter(|d| d.root().is_some()).for_each(put_away);
+        let Some(open) = open.filter(|w| w.root().is_some()) else { return };
+        match open.downcast::<adw::Dialog>() {
+            Ok(dialog) => put_away(&dialog),
+            Err(page) => {
+                self.pages.set_visible_child_name("main");
+                self.pages.remove(&page);
+            }
+        }
     }
 
     /// A place: coordinates and accuracy. We never load a map ourselves: that would tell its owner.
@@ -350,12 +371,13 @@ impl App {
 
     fn show_place(self: &Rc<Self>, seq: u64, spot: &Spot) {
         // For one viewing it closes with the choice, and the place is gone.
+        let name = if self.holds("once") { "once" } else { "map" };
         self.shut();
         if gio::AppInfo::default_for_uri_scheme("geo").is_some() {
             let (lat, lon) = degrees(spot);
             return self.launch(&format!("geo:{lat},{lon}"));
         }
-        let (window, body) = dialog("map", tr("Open on a map"));
+        let (window, body) = dialog(name, tr("Open on a map"));
         body.append(&note(tr(
             "There is no map program on this computer. The site you choose will learn this place.",
         )));

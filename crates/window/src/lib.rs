@@ -22,6 +22,7 @@ mod edit;
 mod emphasis;
 mod fading;
 mod files;
+mod glide;
 mod groups;
 mod guard;
 mod letter;
@@ -39,6 +40,7 @@ mod stories;
 #[cfg(test)]
 mod tests;
 mod tr;
+mod view;
 mod voice;
 mod wave;
 mod welcome;
@@ -92,7 +94,7 @@ struct App {
     /// Closes that dialog.
     picker: RefCell<gio::Cancellable>,
     /// The letter that a dialog shows something of.
-    showing: RefCell<Option<(u64, glib::WeakRef<adw::Dialog>)>>,
+    showing: RefCell<Option<(u64, glib::WeakRef<gtk::Widget>)>>,
     /// The message being answered.
     quoted: Cell<Option<u64>>,
     /// Blurred attachments that have been opened already.
@@ -147,8 +149,8 @@ const STYLE: &str = "
 .bubble .dim-label { opacity: 0.8; }
 .tight { padding: 0 6px; min-height: 24px; }
 .emoji { font-size: 1.5em; padding: 4px; }
-/* Reactions lie half over the letter and half under it. */
-.reactions { transform: translateY(21px); }
+/* Reactions lie over the edge of the letter. */
+.reactions { transform: translateY(18px); }
 .reacted { padding: 0 8px; min-height: 26px; border-radius: 13px; background: @popover_bg_color;
            box-shadow: 0 1px 4px alpha(black, 0.3); }
 .reacted:checked { background: mix(@popover_bg_color, @accent_bg_color, 0.45); }
@@ -156,6 +158,8 @@ const STYLE: &str = "
 .touched .reacted { animation: pop 420ms cubic-bezier(0.2, 1.7, 0.4, 1); }
 @keyframes fresh { from { opacity: 0; transform: translateY(18px); } }
 .fresh { animation: fresh 300ms cubic-bezier(0.2, 1, 0.4, 1); }
+.picture { padding: 0; border-radius: 8px; }
+.seal { padding: 4px 8px 4px 4px; margin: -2px; }
 .over { padding: 4px 12px 4px 4px; border-radius: 99px; background: alpha(black, 0.6); color: white; }
 .wave, .beacon { color: @accent_color; }
 @keyframes on-air { to { opacity: 0.25; } }
@@ -169,19 +173,23 @@ const STYLE: &str = "
          box-shadow: 0 0 0 1px alpha(@window_fg_color, 0.25); }
 .unread { min-width: 8px; min-height: 18px; padding: 0 5px; border-radius: 99px; font-size: 0.75em;
           font-weight: bold; background: @accent_bg_color; color: @accent_fg_color; }
-.floating.link, .add > button { border-radius: 99px;
+.afloat.link, .add > button { border-radius: 99px;
        box-shadow: 0 4px 14px alpha(black, 0.32), 0 1px 4px alpha(black, 0.28); }
-.floating { margin: 14px; }
-.floating.link { margin: 0 14px; padding: 4px; background: @popover_bg_color; }
+/* Not \"floating\": libadwaita calls its dialogs so. */
+.afloat { margin: 14px; }
+.afloat.link { margin: 0; padding: 4px; background: @popover_bg_color; }
 .add > button { min-width: 52px; min-height: 52px; padding: 0; background: @accent_bg_color;
                 color: @accent_fg_color; transition: transform 200ms; }
 .add > button:hover { transform: scale(1.06); }
+.add.small > button { min-width: 46px; min-height: 46px; }
+/* Its own measure: with that of the theme the photo may not fit into the narrow column. */
+.slim > row { margin: 2px 12px; padding: 5px 0; min-width: 0; border-radius: 14px; }
 .add image { transition: transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1); }
 .add > button:checked image { transform: rotate(45deg); }
 .choices button { padding: 6px 12px; font-weight: normal; }
 .comes { animation: fresh 300ms cubic-bezier(0.2, 1, 0.4, 1); }
 /* A photo is looked at in the dark. */
-.studio sheet, .studio headerbar { background: black; color: white; }
+.studio sheet, .studio headerbar, toolbarview.studio { background: black; color: white; }
 .studio .once { border: 2px solid white; min-width: 30px; min-height: 30px; padding: 0; }
 .studio .once:checked { background: white; color: black; }
 .hue > trough, .shade > trough { min-height: 14px; border-radius: 99px; }
@@ -352,7 +360,11 @@ impl App {
             app.conceal();
             app.saw();
         });
-        app.window.connect_visible_dialog_notify(move |_| turned());
+        app.window.connect_visible_dialog_notify(move |window| {
+            turned();
+            window.visible_dialog().iter().for_each(dialogs::close_by_miss);
+        });
+        glide::connect(&app.window);
         // The window keeps `App` alive until it is closed. Once closed, the keys are wiped.
         let keep = Cell::new(Some(app.clone()));
         app.window.connect_close_request(move |_| {
@@ -447,9 +459,10 @@ impl App {
         then: impl FnOnce(&Rc<Self>, T) + 'static,
     ) {
         button.set_sensitive(false);
-        let button = button.clone();
+        // It must not outlive its dialog: libadwaita 1.5 would write into the freed one then.
+        let button = button.upcast_ref::<gtk::Widget>().downgrade();
         self.background(work, move |app, done| {
-            button.set_sensitive(true);
+            button.upgrade().iter().for_each(|button| button.set_sensitive(true));
             then(app, done);
         });
     }
@@ -475,6 +488,11 @@ impl App {
             loop {
                 let event = events.recv().await;
                 let Some(app) = app.upgrade() else { return };
+                match &event {
+                    Ok(Event::Status) => {}
+                    Ok(Event::Messages(id)) => app.contacts.forget(Some(*id)),
+                    _ => app.contacts.forget(None),
+                }
                 if !matches!(event, Ok(Event::Status) | Err(RecvError::Closed)) {
                     // How many letters wait to be sent. They go with a chat that is removed or hidden, too.
                     app.show_status();
@@ -595,6 +613,7 @@ impl App {
     fn close_session(&self) {
         self.hush();
         self.close_dialogs();
+        self.shut();
         self.renew.take();
         self.facing.set(false);
         self.turns.set(self.turns.get().wrapping_add(1));
@@ -651,6 +670,18 @@ pub(crate) fn put_away(dialog: &adw::Dialog) {
         }
         _ => dialog.force_close(),
     }
+}
+
+/// Focus for something just built. It has no layout yet: a view that goes to it would jump to its top.
+fn focus_in_place(widget: &impl IsA<gtk::Widget>) {
+    let view = widget.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>();
+    let height = view.as_ref().and_then(ScrollableExt::vadjustment);
+    let at = height.as_ref().map(AdjustmentExt::value);
+    view.iter().for_each(|view| view.set_scroll_to_focus(false));
+    widget.grab_focus();
+    view.iter().for_each(|view| view.set_scroll_to_focus(true));
+    // A list box goes to its row by itself.
+    height.iter().zip(at).for_each(|(height, at)| height.set_value(at));
 }
 
 /// An icon button with a label for the mouse and the screen reader.

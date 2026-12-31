@@ -13,6 +13,9 @@ pub const WAITING: &str = "M8,2.5A5.5,5.5 0 1 1 7.99,2.5ZM8,5V8.2L10.2,9.6";
 pub const SENT: &str = "M3,8.5L6.5,12L13,4.5";
 pub const DELIVERED: &str = "M0.8,8.5L4.3,12L10.8,4.5M8.2,11L9.2,12L15.7,4.5";
 pub const FAILED: &str = "M8,2.5A5.5,5.5 0 1 1 7.99,2.5ZM8,5V8.6M8,10.8V10.9";
+/// Letters that disappear: a clock whose last quarter is falling apart.
+pub const FADING: &str =
+    "M8,2.2A5.8,5.8 0 1 1 2.2,8M2.98,5.1V5.11M5.1,2.98V2.99M8,4.8V8.2L10.3,9.7";
 /// The theme has none.
 pub const CROP: &str = "M4.5,1V11.5H15M1,4.5H11.5V15";
 
@@ -77,17 +80,55 @@ pub fn sign(path: &str, spoken: &str) -> gtk::DrawingArea {
     area
 }
 
-/// Draws the area in every frame while `moving` says so. Not at all where animations are switched off.
-fn live(area: &gtk::DrawingArea, moving: impl Fn(f64) -> bool + 'static) {
-    let before = Cell::new(None);
-    area.add_tick_callback(move |area, clock| {
-        let now = clock.frame_time() as f64 / 1e6;
-        let past = now - before.replace(Some(now)).unwrap_or(now);
-        if area.is_mapped() && adw::is_animations_enabled(area) && moving(past) {
-            area.queue_draw();
+/// "Once": a one in a circle. Of the circle of a spent one only dashes are left.
+pub fn once(spent: bool) -> gtk::DrawingArea {
+    let area = gtk::DrawingArea::builder().content_width(32).content_height(32);
+    let area = area.valign(gtk::Align::Center).accessible_role(gtk::AccessibleRole::Presentation);
+    let area = area.css_classes([if spent { "dim-label" } else { "accent" }]).build();
+    area.set_draw_func(move |area, cr, _, _| {
+        ink(area, cr, 1.0);
+        cr.set_line_width(2.0);
+        cr.set_line_cap(LineCap::Round);
+        cr.set_line_join(LineJoin::Round);
+        cr.move_to(13.4, 12.6);
+        cr.line_to(16.6, 10.4);
+        cr.line_to(16.6, 21.6);
+        let _ = cr.stroke();
+        if spent {
+            // Twelve dashes on the way round.
+            let step = TAU * 13.0 / 12.0;
+            cr.set_dash(&[step * 0.35, step * 0.65], 0.0);
         }
-        glib::ControlFlow::Continue
+        cr.arc(16.0, 16.0, 13.0, 0.0, TAU);
+        let _ = cr.stroke();
     });
+    area
+}
+
+/// Draws the area in every frame while `moving` says so. Not at all where animations are switched off. What comes back wakes
+/// it after a rest: a clock that is asked for frames never sleeps.
+fn live(area: &gtk::DrawingArea, moving: impl Fn(f64) -> bool + 'static) -> Rc<dyn Fn()> {
+    let (moving, runs, weak) = (Rc::new(moving), Rc::new(Cell::new(false)), area.downgrade());
+    let wake: Rc<dyn Fn()> = Rc::new(move || {
+        let Some(area) = weak.upgrade().filter(WidgetExt::is_mapped) else { return };
+        if runs.replace(true) {
+            return;
+        }
+        let (moving, runs, before) = (moving.clone(), runs.clone(), Cell::new(None));
+        area.add_tick_callback(move |area, clock| {
+            let now = clock.frame_time() as f64 / 1e6;
+            let past = now - before.replace(Some(now)).unwrap_or(now);
+            if area.is_mapped() && adw::is_animations_enabled(area) && moving(past) {
+                area.queue_draw();
+                return glib::ControlFlow::Continue;
+            }
+            runs.set(false);
+            glib::ControlFlow::Break
+        });
+    });
+    let mapped = wake.clone();
+    area.connect_map(move |_| mapped());
+    wake
 }
 
 /// A value that flows to where it is sent. It says so to the area.
@@ -108,6 +149,9 @@ pub fn flow(way: &adw::TimedAnimation, to: f64) {
     }
 }
 
+/// Seconds without a step after which a ring rests: the other side may be away for days.
+const REST: f64 = 20.0;
+
 /// How much of a file has gone: the ring turns, so it is seen to live between two steps as well. The second value takes it
 /// to the next one, see `flow`.
 pub fn ring(part: f64) -> (gtk::DrawingArea, adw::TimedAnimation) {
@@ -119,10 +163,14 @@ pub fn ring(part: f64) -> (gtk::DrawingArea, adw::TimedAnimation) {
     area.set_draw_func(move |area, cr, width, height| {
         lap(area, cr, f64::from(width.min(height)), part.get(), angle.get());
     });
-    live(&area, move |past| {
+    let (steps, still) = (way.downgrade(), Cell::new(0.0));
+    let wake = live(&area, move |past| {
+        let step = steps.upgrade().is_some_and(|w| w.state() == adw::AnimationState::Playing);
+        still.set(if step { 0.0 } else { still.get() + past });
         turn.set((turn.get() + past * 2.4) % TAU);
-        true
+        still.get() < REST
     });
+    way.connect_state_notify(move |_| wake());
     (area, way)
 }
 
@@ -147,6 +195,7 @@ pub struct Beacon {
     part: adw::TimedAnimation,
     calm: adw::TimedAnimation,
     seeking: Rc<Cell<bool>>,
+    wake: Rc<dyn Fn()>,
 }
 
 impl Beacon {
@@ -177,13 +226,14 @@ impl Beacon {
             let _ = cr.paint_with_alpha(if seeks.get() { 1.0 } else { 0.4 + 0.6 * calm });
             let _ = cr.restore();
         });
-        let (seeks, rests) = (seeking.clone(), calm);
-        live(&area, move |past| {
+        let (seeks, rests, flows) = (seeking.clone(), calm, ways.1.downgrade());
+        let wake = live(&area, move |past| {
             let speed = if seeks.get() { 1.0 } else { rests.get() * (1.0 - rests.get()) };
             turn.set((turn.get() + past * speed) % TAU);
-            speed > 0.0
+            let flows = flows.upgrade().map(|way| way.state());
+            seeks.get() || flows == Some(adw::AnimationState::Playing)
         });
-        Self { area, part: ways.0, calm: ways.1, seeking }
+        Self { area, part: ways.0, calm: ways.1, seeking, wake }
     }
 
     /// `part` — how much of the way to Tor is behind, while it is being looked for.
@@ -192,5 +242,6 @@ impl Beacon {
         flow(&self.part, part.unwrap_or(0.0));
         flow(&self.calm, if found { 1.0 } else { 0.0 });
         self.area.queue_draw();
+        (self.wake)();
     }
 }

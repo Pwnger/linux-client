@@ -43,6 +43,7 @@ struct Board {
     depth: Cell<f64>,
     width: Cell<f64>,
     area: glib::WeakRef<gtk::DrawingArea>,
+    hand: glib::WeakRef<gtk::GestureDrag>,
 }
 
 impl Board {
@@ -109,12 +110,17 @@ impl Board {
     }
 
     /// All of the photo while it is being cut, otherwise what is left of it.
+    fn part(&self) -> Part {
+        if self.tool.get() == Tool::Crop { WHOLE } else { self.sketch.borrow().crop }
+    }
+
     fn show_part(self: &Rc<Self>) {
         let Some(area) = self.area.upgrade() else { return };
         let from = self.shown.get();
-        let to = if self.tool.get() == Tool::Crop { WHOLE } else { self.sketch.borrow().crop };
         let (board, weak) = (self.clone(), area.downgrade());
         let target = adw::CallbackAnimationTarget::new(move |now| {
+            // The photo may be turned on the way.
+            let to = board.part();
             // The end is exact: the edges are drawn only over the whole photo.
             board.shown.set(if now < 1.0 { from.toward(&to, now) } else { to });
             weak.upgrade().iter().for_each(WidgetExt::queue_draw);
@@ -125,11 +131,7 @@ impl Board {
     fn turn(self: &Rc<Self>) {
         let Some(area) = self.area.upgrade() else { return };
         self.sketch.borrow_mut().turn();
-        self.shown.set(if self.tool.get() == Tool::Crop {
-            WHOLE
-        } else {
-            self.sketch.borrow().crop
-        });
+        self.shown.set(self.part());
         let (board, weak) = (self.clone(), area.downgrade());
         let target = adw::CallbackAnimationTarget::new(move |now| {
             board.spin.set(now);
@@ -248,6 +250,7 @@ fn area_of(board: &Rc<Board>, changed: impl Fn() + Clone + 'static) -> gtk::Draw
         let _ = own.draw(cr, width.into(), height.into());
     });
     let hand = gtk::GestureDrag::new();
+    board.hand.set(Some(&hand));
     // The corner that is held, and how far the hand has come.
     let (held, came) = (Rc::new(Cell::new(None)), Rc::new(Cell::new((0.0, 0.0))));
     let (own, corner, last, told) = (board.clone(), held.clone(), came.clone(), changed.clone());
@@ -355,6 +358,7 @@ impl App {
             depth: Cell::new(0.5),
             width: Cell::new(0.25),
             area: glib::WeakRef::new(),
+            hand: glib::WeakRef::new(),
         });
         let header = adw::HeaderBar::new();
         let undo = icon_button("sketch-undo", "edit-undo-symbolic", tr("Undo the last line"));
@@ -395,7 +399,8 @@ impl App {
             gtk::ToggleButton::builder().name("photo-once").label("1").valign(gtk::Align::Center);
         let once = once.css_classes(["circular", "once"]).tooltip_text(tr("View once"));
         // Everything in a channel stays for its readers.
-        let once = once.visible(self.channel().is_none()).build();
+        let feeds = self.client().and_then(|client| client.channels().ok()).unwrap_or_default();
+        let once = once.visible(feeds.iter().all(|feed| feed.id != id)).build();
         once.update_property(&[Property::Label(tr("View once"))]);
         let send = gtk::Button::builder().name("photo-send").label(tr("Send")).hexpand(true);
         let send = send.halign(gtk::Align::End).css_classes(["pill", "suggested-action"]).build();
@@ -431,20 +436,24 @@ impl App {
         });
         let (own, told) = (board.clone(), changed);
         let back = move || {
+            // The line that is being drawn is not over yet.
+            if own.hand.upgrade().is_some_and(|hand| hand.is_active()) {
+                return;
+            }
             own.sketch.borrow_mut().lines.pop();
             own.area.upgrade().iter().for_each(WidgetExt::queue_draw);
             told();
         };
         let press = back.clone();
         undo.connect_clicked(move |_| press());
-        let keys = gtk::EventControllerKey::new();
-        keys.connect_key_pressed(move |_, key, _, held| {
-            if key == gdk::Key::z && held.contains(gdk::ModifierType::CONTROL_MASK) {
-                back();
-                return glib::Propagation::Stop;
-            }
-            glib::Propagation::Proceed
+        // Whatever the layout of the keyboard is.
+        let keys = gtk::ShortcutController::new();
+        let act = gtk::CallbackAction::new(move |_, _| {
+            back();
+            glib::Propagation::Stop
         });
+        let trigger = gtk::ShortcutTrigger::parse_string("<Control>z|<Meta>z");
+        keys.add_shortcut(gtk::Shortcut::new(trigger, Some(act)));
         window.add_controller(keys);
 
         let app = Rc::downgrade(self);

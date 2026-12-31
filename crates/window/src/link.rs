@@ -15,7 +15,7 @@ use crate::tr::{fill, tr};
 
 /// The open connection page.
 pub struct Link {
-    state: gtk::Label,
+    pub state: gtk::Label,
     beacon: Beacon,
     log: gtk::TextBuffer,
 }

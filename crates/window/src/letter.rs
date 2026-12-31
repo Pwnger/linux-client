@@ -218,7 +218,7 @@ impl App {
         point(menu, &self.chat.scroll, from, place);
     }
 
-    fn ask_save(self: &Rc<Self>, m: &Message) {
+    pub(crate) fn ask_save(self: &Rc<Self>, m: &Message) {
         let Body::Media { kind, blob, name, .. } = &m.body else { return };
         let (blob, kind) = (*blob, *kind);
         let files = gtk::FileDialog::builder().initial_name(saved_name(kind, blob, name)).build();
@@ -235,8 +235,10 @@ pub(crate) fn letter_of(under: &gtk::Widget) -> Option<gtk::Widget> {
     around(under).find(|w| w.has_css_class("bubble"))
 }
 
+/// Whether it has its own use for a press: a button, or the picture of a voice.
 fn on_button(under: &gtk::Widget) -> bool {
-    around(under).take_while(|w| !w.has_css_class("bubble")).any(|w| w.is::<gtk::Button>())
+    let mut inside = around(under).take_while(|w| !w.has_css_class("bubble"));
+    inside.any(|w| w.is::<gtk::Button>() || w.has_css_class("wave"))
 }
 
 /// It gives way a little as soon as letting go would mean a reply.

@@ -24,6 +24,9 @@ pub(crate) fn event(m: &Message, seconds: u32, other: &str) -> String {
     fill(words_, &[("name", who), ("time", &words(seconds))])
 }
 
+/// How many reactions stand under a letter.
+const SEEN: usize = 4;
+
 impl App {
     pub(crate) fn ask_timer(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
@@ -124,13 +127,32 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    /// Reactions over the lower edge of a message: a press adds the same one or takes ours away.
-    pub(crate) fn reactions(self: &Rc<Self>, m: &Message) -> gtk::Box {
+    /// Reactions over the lower edge of a message: a press adds the same one or takes ours away. And the room they take.
+    pub(crate) fn reactions(self: &Rc<Self>, m: &Message) -> (gtk::Box, i32) {
         let row = gtk::Box::builder().spacing(4).css_classes(["reactions"]).build();
         row.set_halign(gtk::Align::Start);
         row.set_valign(gtk::Align::End);
-        for Reacted { emoji, count, mine } in m.reactions.clone() {
-            let label = if count > 1 { format!("{emoji} {count}") } else { emoji.clone() };
+        let mut all = m.reactions.clone();
+        let said = |r: &Reacted| match r.count {
+            1 => r.emoji.clone(),
+            count => format!("{} {count}", r.emoji),
+        };
+        // More would not fit into a narrow window: the rest is behind one button. Ours is always seen.
+        if all.len() > SEEN {
+            all.sort_by_key(|r| !r.mine);
+            let rest = all.split_off(SEEN - 1);
+            let words = rest.iter().map(said).collect::<Vec<_>>().join("  ");
+            let more = gtk::Button::builder().name(format!("more-{}", m.seq)).tooltip_text(&words);
+            let more = more.label(format!("+{}", rest.len())).css_classes(["reacted"]).build();
+            more.update_property(&[gtk::accessible::Property::Label(&words)]);
+            let (app, m) = (self.clone(), m.clone());
+            more.connect_clicked(move |_| app.ask_reaction(&m));
+            row.append(&more);
+        }
+        let width = 46 * i32::try_from(m.reactions.len().min(SEEN)).unwrap_or_default();
+        for r in all.into_iter().rev() {
+            let label = said(&r);
+            let Reacted { emoji, mine, .. } = r;
             let button = gtk::ToggleButton::builder().name(format!("reacted-{emoji}"));
             let button = button.label(label).active(mine).css_classes(["reacted"]).build();
             let (app, seq) = (self.clone(), m.seq);
@@ -139,8 +161,8 @@ impl App {
                     button.set_active(mine);
                 }
             });
-            row.append(&button);
+            row.prepend(&button);
         }
-        row
+        (row, width)
     }
 }

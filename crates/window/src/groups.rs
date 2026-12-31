@@ -16,6 +16,8 @@ use crate::{App, icon_button, put_away};
 pub struct Members {
     group: u32,
     body: gtk::Box,
+    /// What can be done with the whole group. Last on the page.
+    deeds: gtk::Box,
     shown: Option<(GroupView, Vec<ContactView>)>,
 }
 
@@ -150,8 +152,12 @@ impl App {
 
     pub(crate) fn ask_members(self: &Rc<Self>) {
         let Some(g) = self.group() else { return };
-        let (dialog, body) = dialog("members", tr("Members"));
-        self.members.replace(Some(Members { group: g.id, body, shown: None }));
+        let (dialog, page) = dialog("members", tr("Members"));
+        let body = gtk::Box::new(gtk::Orientation::Vertical, page.spacing());
+        let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        page.append(&body);
+        page.append(&deeds);
+        self.members.replace(Some(Members { group: g.id, body, deeds, shown: None }));
         self.show_members();
         let app = Rc::downgrade(self);
         dialog.connect_closed(move |_| {
@@ -166,7 +172,7 @@ impl App {
     pub(crate) fn show_members(self: &Rc<Self>) {
         let Some(client) = self.client() else { return };
         let (Ok(groups), Ok(contacts)) = (client.groups(), client.contacts()) else { return };
-        let (body, g) = {
+        let (body, deeds, g) = {
             let mut members = self.members.borrow_mut();
             let Some(open) = members.as_mut() else { return };
             let Some(g) = groups.into_iter().find(|g| g.id == open.group) else {
@@ -181,12 +187,13 @@ impl App {
                 return;
             }
             open.shown = now;
-            (open.body.clone(), g)
+            (open.body.clone(), open.deeds.clone(), g)
         };
+        self.draw_deeds(&deeds, g.id);
         while let Some(child) = body.first_child() {
             body.remove(&child);
         }
-        // Built last and put at the foot: what can be done with the whole group.
+        // Built first and put at the foot.
         let foot = gtk::Box::new(gtk::Orientation::Vertical, 12);
         if g.standing != Standing::Out {
             let words =
@@ -202,9 +209,6 @@ impl App {
             group.add(&row);
             foot.append(&group);
         }
-        let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        self.draw_deeds(&deeds, g.id);
-        foot.append(&deeds);
         if let Some(text) = trouble(&g) {
             let warning = note(text);
             warning.add_css_class("warning");

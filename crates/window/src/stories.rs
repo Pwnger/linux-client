@@ -376,6 +376,14 @@ impl App {
                         begun.borrow_mut().insert(old, emphasis.read(&entry));
                         let words = begun.borrow_mut().remove(&s.id).unwrap_or_default();
                         emphasis.put(&entry, &words);
+                        // Closing by a stray press would lose it.
+                        let begun = begun.borrow().values().any(|words| !words.is_empty());
+                        if let Some(window) = entry.ancestor(adw::Dialog::static_type()) {
+                            window.remove_css_class("begun");
+                            if begun {
+                                window.add_css_class("begun");
+                            }
+                        }
                     }
                 }
                 draw();
@@ -943,7 +951,13 @@ impl App {
             let app = self.clone();
             row.connect_apply(move |row| {
                 let Some(client) = app.client() else { return };
-                if app.check(set(&client, &row.text())).is_some() {
+                let set = app.check(set(&client, &row.text())).is_some();
+                if set {
+                    row.remove_css_class("error")
+                } else {
+                    row.add_css_class("error")
+                }
+                if set {
                     // What did not fit or is not plain text is gone.
                     if let Some(card) = app.check(client.card()) {
                         row.set_text(&get(card));

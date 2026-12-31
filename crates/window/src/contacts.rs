@@ -1,6 +1,7 @@
 //! The left column: the chats, and what floats over them. It is either wide or shows only the photos.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -9,7 +10,7 @@ use gtk::{gdk, gio, glib};
 use msgr_core::channels::ChannelView;
 use msgr_core::client::{Client, ContactView, Status};
 use msgr_core::groups::GroupView;
-use msgr_core::model::{Body, Face, Standing};
+use msgr_core::model::{Body, Face, Message, Standing};
 use msgr_net::net::State;
 
 use crate::chat::{event, gist};
@@ -17,10 +18,10 @@ use crate::link::{online, seeking, short};
 use crate::menu::{choices, choices_button, offer};
 use crate::signs::Beacon;
 use crate::tr::{fill, tr};
-use crate::{App, channels, groups, icon_button, put_away};
+use crate::{App, channels, focus_in_place, groups, icon_button, put_away};
 
 const WIDE: f64 = 300.0;
-const NARROW: f64 = 76.0;
+const NARROW: f64 = 92.0;
 
 /// What kind of chat it is.
 #[derive(Clone, Copy, PartialEq)]
@@ -56,79 +57,61 @@ pub struct Contacts {
     pub list: gtk::ListBox,
     /// The rows in the order they stand.
     rows: RefCell<Vec<(Look, gtk::ListBoxRow)>>,
+    /// The last letter of every chat in one line. Read anew only when something happens there: with hundreds of chats all of
+    /// them at every step of a file on its way would make the window stumble.
+    gists: RefCell<HashMap<u32, Option<String>>>,
     scroll: gtk::ScrolledWindow,
     /// What the right button opens over a chat, and the chat.
     pub menu: gtk::Popover,
-    header: adw::HeaderBar,
     fold: gtk::Button,
-    /// Search and settings, where they stand while there is room and where they stand without it.
-    tools: gtk::Box,
-    strip: gtk::Revealer,
+    /// The buttons in a line while there is room, and one under another without it.
+    top: gtk::Stack,
     banner: adw::Banner,
     /// Only the photos are shown.
     pub narrow: Cell<bool>,
     way: RefCell<Option<adw::TimedAnimation>>,
-    new: gtk::MenuButton,
-    link: Link,
+    pub(crate) new: gtk::MenuButton,
+    pub link: Link,
 }
 
-/// The way to Tor beside the round button: nothing once it has been found.
-struct Link {
+/// The way to Tor beside the round button: nothing once it has been found. In words it stands in the settings.
+pub struct Link {
     all: gtk::Revealer,
     button: gtk::Button,
-    words: gtk::Revealer,
-    text: gtk::Label,
-    done: gtk::ProgressBar,
     beacon: Beacon,
 }
 
-/// `side` — which way the buttons go one after another.
-fn tools(side: gtk::Orientation, end: &str) -> gtk::Box {
-    let all = gtk::Box::new(side, 6);
-    for (name, icon, label, action) in [
+fn tool(name: &str, icon: &str, label: &str, action: &str) -> gtk::Button {
+    let button = icon_button(name, icon, label);
+    button.set_action_name(Some(action));
+    button.add_css_class("flat");
+    button.set_halign(gtk::Align::Center);
+    button
+}
+
+/// Search and settings.
+fn tools(end: &str) -> [gtk::Button; 2] {
+    [
         ("find", "edit-find-symbolic", tr("Search all chats"), "win.find"),
         ("settings", "preferences-system-symbolic", tr("Settings"), "win.settings"),
-    ] {
-        let button = icon_button(&format!("{name}{end}"), icon, label);
-        button.set_action_name(Some(action));
-        button.add_css_class("flat");
-        button.set_halign(gtk::Align::Center);
-        all.append(&button);
-    }
-    all
+    ]
+    .map(|(name, icon, label, action)| tool(&format!("{name}{end}"), icon, label, action))
 }
 
 impl Link {
     fn new() -> Self {
         let beacon = Beacon::new(36);
-        let text = gtk::Label::builder().name("state").xalign(0.0);
-        let text = text.ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption-heading"]);
-        let text = text.accessible_role(gtk::AccessibleRole::Status).build();
-        let done = gtk::ProgressBar::builder().name("done").valign(gtk::Align::Center).build();
-        let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4);
-        let column = column.valign(gtk::Align::Center).margin_start(8).margin_end(6).build();
-        column.set_width_request(120);
-        column.append(&text);
-        column.append(&done);
-        let words = gtk::Revealer::builder().child(&column).build();
-        words.set_transition_type(gtk::RevealerTransitionType::SlideRight);
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        line.append(&beacon.area);
-        line.append(&words);
-        let button = gtk::Button::builder().name("connection").child(&line);
-        let button = button.css_classes(["floating", "link"]).action_name("win.connection").build();
+        let button = gtk::Button::builder().name("connection").child(&beacon.area);
+        let button = button.css_classes(["afloat", "link"]).action_name("win.connection").build();
         let all = gtk::Revealer::builder().child(&button).valign(gtk::Align::End);
         let all = all.transition_type(gtk::RevealerTransitionType::Crossfade);
         let all = all.transition_duration(450).overflow(gtk::Overflow::Visible).build();
-        Self { all, button, words, text, done, beacon }
+        Self { all, button, beacon }
     }
 
-    fn show(&self, s: &Status) {
-        let (seeking, text) = (seeking(s), short(s));
-        self.beacon.show(seeking, online(s));
-        self.text.set_label(text);
-        self.done.set_visible(seeking.is_some());
-        self.done.set_fraction(seeking.unwrap_or_default());
+    pub fn show(&self, s: &Status) {
+        let text = short(s);
+        self.beacon.show(seeking(s), online(s));
         self.button.set_tooltip_text(Some(text));
         self.button.update_property(&[Property::Label(text)]);
         self.all.set_reveal_child(!online(s));
@@ -149,19 +132,31 @@ impl Contacts {
         let new = choices_button("list-add-symbolic", tr("New contact, group or channel"), &add);
         new.set_widget_name("add");
         new.set_direction(gtk::ArrowType::Up);
-        new.set_css_classes(&["floating", "add"]);
+        new.set_css_classes(&["afloat", "add"]);
         new.set_valign(gtk::Align::End);
         new.set_halign(gtk::Align::End);
 
         let header = adw::HeaderBar::builder().show_title(false).build();
-        let fold = icon_button("fold", "sidebar-show-symbolic", "");
-        fold.set_action_name(Some("win.fold"));
+        let icon = "sidebar-show-symbolic";
+        let fold = tool("fold", icon, tr("Show only photos"), "win.fold");
         header.pack_start(&fold);
-        let wide = tools(gtk::Orientation::Horizontal, "");
-        header.pack_end(&wide);
-        let small = tools(gtk::Orientation::Vertical, "-small");
-        small.set_margin_bottom(6);
-        let strip = gtk::Revealer::builder().child(&small).build();
+        tools("").iter().rev().for_each(|button| header.pack_end(button));
+        let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4);
+        let column = column.margin_top(7).margin_bottom(7).build();
+        column.append(&tool("fold-small", icon, tr("Show names and messages"), "win.fold"));
+        tools("-small").iter().for_each(|button| column.append(button));
+        let strip = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        // The window is moved by it like by any header.
+        strip.append(&gtk::WindowHandle::builder().child(&column).build());
+        let line = gtk::Separator::new(gtk::Orientation::Horizontal);
+        line.set_margin_start(20);
+        line.set_margin_end(20);
+        strip.append(&line);
+        let top = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false);
+        let top = top.transition_type(gtk::StackTransitionType::Crossfade).transition_duration(260);
+        let top = top.interpolate_size(true).build();
+        top.add_named(&header, Some("wide"));
+        top.add_named(&strip, Some("narrow"));
 
         let banner = adw::Banner::builder()
             .title(tr("The Tor network cannot be reached. Bridges may help"))
@@ -187,25 +182,22 @@ impl Contacts {
         scroll.connect_destroy(move |_| last.unparent());
 
         let link = Link::new();
-        link.all.set_halign(gtk::Align::Start);
         let over = gtk::Overlay::builder().child(&scroll).build();
         over.add_overlay(&link.all);
         over.add_overlay(&new);
         let view = adw::ToolbarView::builder().content(&over).build();
-        view.add_top_bar(&header);
-        view.add_top_bar(&strip);
+        view.add_top_bar(&top);
         view.add_top_bar(&banner);
         let page = adw::NavigationPage::new(&view, tr("Contacts"));
         Self {
             page,
             list,
             rows: RefCell::default(),
+            gists: RefCell::default(),
             scroll,
             menu,
-            header,
             fold,
-            tools: wide,
-            strip,
+            top,
             banner,
             narrow: Cell::default(),
             way: RefCell::default(),
@@ -214,9 +206,29 @@ impl Contacts {
         }
     }
 
+    /// Something has happened: in this chat, or it is not known where.
+    pub fn forget(&self, chat: Option<u32>) {
+        match chat {
+            Some(id) => drop(self.gists.borrow_mut().remove(&id)),
+            None => drop(self.gists.take()),
+        }
+    }
+
+    fn gist(&self, client: &Client, chat: u32, name: &str, author: bool) -> Option<String> {
+        if let Some(known) = self.gists.borrow().get(&chat) {
+            return known.clone();
+        }
+        // What could not be read is asked for again the next time.
+        let m = client.messages(chat, 1).ok()?.pop();
+        let text = m.map(|m| last(&m, name, author));
+        self.gists.borrow_mut().insert(chat, text.clone());
+        text
+    }
+
     pub fn clear(&self) {
         self.menu.popdown();
         self.rows.take();
+        self.gists.take();
         self.list.remove_all();
     }
 }
@@ -282,11 +294,10 @@ fn trouble(c: &ContactView) -> Option<&'static str> {
     }
 }
 
-/// The last letter in one line. `None`: there is none yet.
-fn last(client: &Client, chat: u32, name: &str, author: bool) -> Option<String> {
-    let m = client.messages(chat, 1).ok()?.pop()?;
-    if let Some(text) = event(&m, name) {
-        return Some(text);
+/// The last letter in one line.
+fn last(m: &Message, name: &str, author: bool) -> String {
+    if let Some(text) = event(m, name) {
+        return text;
     }
     // Its time runs from the moment it is read in the chat, and it must not stay here after that.
     let text = if m.fading.is_some() {
@@ -298,7 +309,7 @@ fn last(client: &Client, chat: u32, name: &str, author: bool) -> Option<String> 
     };
     let who = m.from.as_ref().map(|(_, name)| name.as_str());
     let who = if m.outgoing { Some(tr("You")) } else { who }.filter(|_| author);
-    Some(who.map_or(text.clone(), |who| format!("{who}: {text}")))
+    who.map_or(text.clone(), |who| format!("{who}: {text}"))
 }
 
 impl App {
@@ -336,20 +347,14 @@ impl App {
 
     fn show_width(self: &Rc<Self>, slowly: bool) {
         let (tight, side) = (self.tight(), &self.contacts);
-        let label = if tight { tr("Show names and messages") } else { tr("Show only photos") };
         side.fold.set_visible(!self.split.is_collapsed());
-        side.fold.set_tooltip_text(Some(label));
-        side.fold.update_property(&[Property::Label(label)]);
-        side.tools.set_visible(!tight);
-        side.strip.set_reveal_child(tight);
+        side.top.set_visible_child_name(if tight { "narrow" } else { "wide" });
         if tight {
             // Even folded away it asks for the width of its words.
             side.banner.set_visible(false);
         }
         // Where a system has the buttons of the window on the left, the narrow column has no room for them.
-        side.header.set_show_start_title_buttons(!tight);
         self.chat.controls.set_visible(tight && !self.chat.controls.is_empty());
-        side.link.words.set_reveal_child(!tight);
         let to = if tight { NARROW } else { WIDE };
         let from = self.split.max_sidebar_width();
         if !tight {
@@ -388,13 +393,22 @@ impl App {
         for (look, row) in side.rows.borrow().iter() {
             show_tight(look, row, tight);
         }
-        let middle = if tight { gtk::Align::Center } else { gtk::Align::End };
-        side.new.set_halign(middle);
-        let middle = if tight { gtk::Align::Center } else { gtk::Align::Start };
-        side.link.all.set_halign(middle);
+        for (widget, class) in
+            [(side.list.upcast_ref::<gtk::Widget>(), "slim"), (side.new.upcast_ref(), "small")]
+        {
+            if tight {
+                widget.add_css_class(class);
+            } else {
+                widget.remove_css_class(class);
+            }
+        }
+        let place = if tight { gtk::Align::Center } else { gtk::Align::End };
+        side.new.set_halign(place);
+        side.link.all.set_halign(place);
         // Above the round button, or beside it.
-        side.link.all.set_margin_bottom(if tight { 80 } else { 18 });
-        side.list.set_margin_bottom(if tight { 146 } else { 84 });
+        side.link.all.set_margin_bottom(if tight { 72 } else { 18 });
+        side.link.all.set_margin_end(if tight { 0 } else { 78 });
+        side.list.set_margin_bottom(if tight { 132 } else { 84 });
         self.show_banner();
     }
 
@@ -418,10 +432,11 @@ impl App {
         }
         let stories = client.stories().unwrap_or_default();
         self.trim_faces(&client, &all, &stories);
-        let none = || tr("No messages yet").to_owned();
+        let (none, side) = (|| tr("No messages yet").to_owned(), &self.contacts);
         let people = all.iter().map(|c| {
             let of = || stories.iter().filter(|s| s.contact == c.id);
-            let gist = trouble(c).map(Into::into).or_else(|| last(&client, c.id, &c.name, true));
+            let gist =
+                trouble(c).map(Into::into).or_else(|| side.gist(&client, c.id, &c.name, true));
             Look {
                 id: c.id,
                 sort: Sort::Person(c.online),
@@ -451,14 +466,14 @@ impl App {
             let gist = groups::trouble(g).map(Into::into);
             let gist =
                 gist.or_else(|| (g.standing != Standing::Member).then(|| groups::standing(g)));
-            let gist = gist.or_else(|| last(&client, g.id, &g.name, true));
+            let gist = gist.or_else(|| side.gist(&client, g.id, &g.name, true));
             let marks = (g.pinned, g.hidden);
             plain(g.id, Sort::Group, &g.name, gist.unwrap_or_else(none), g.unread, marks)
         });
         let feeds = channels.iter().map(|c: &ChannelView| {
             let lost = c.broken || c.name.is_empty();
             let gist =
-                Some(()).filter(|()| !lost).and_then(|()| last(&client, c.id, &c.name, false));
+                Some(()).filter(|()| !lost).and_then(|()| side.gist(&client, c.id, &c.name, false));
             let gist = gist.unwrap_or_else(|| channels::standing(c).into());
             let marks = (c.pinned, c.hidden);
             plain(c.id, Sort::Channel, channels::title(c), gist, c.unread, marks)
@@ -466,6 +481,8 @@ impl App {
         let mut looks: Vec<_> = people.chain(crowds).chain(feeds).collect();
         // Pinned ones go first, the order of the rest is the same.
         looks.sort_by_key(|look| !look.pinned);
+        // What is hidden by now must not stay in memory either.
+        side.gists.borrow_mut().retain(|id, _| looks.iter().any(|look| look.id == *id));
         self.show_rows(looks);
         self.show_title(&all, &groups, &channels);
         self.show_members();
@@ -483,6 +500,16 @@ impl App {
         let (side, tight) = (&self.contacts, self.tight());
         let mut before = side.rows.take();
         let same = |now: &Look, (old, _): &(Look, gtk::ListBoxRow)| now == old;
+        // The keyboard stays with its chat when the row is drawn anew.
+        let focus = gtk::prelude::GtkWindowExt::focus(&self.window);
+        let focus = before.iter().find(|(look, row)| {
+            focus.as_ref().is_some_and(|f| f == row || f.is_ancestor(row))
+                && !looks.iter().any(|now| now == look)
+        });
+        let focus = focus.map(|(look, _)| look.id);
+        if focus.is_some() {
+            gtk::prelude::GtkWindowExt::set_focus(&self.window, gtk::Widget::NONE);
+        }
         before.retain(|row| {
             let stays = looks.iter().any(|look| same(look, row));
             if !stays {
@@ -503,6 +530,9 @@ impl App {
             show_tight(&look, &row, tight);
             if self.current.get() == Some(look.id) {
                 side.list.select_row(Some(&row));
+            }
+            if focus == Some(look.id) {
+                focus_in_place(&row);
             }
             rows.push((look, row));
         }
@@ -640,10 +670,13 @@ impl App {
             return;
         }
         place.set_widget_name(&now);
+        // Pressed with the keyboard, it stays under it.
+        let focus = place.root().and_then(|root| root.focus());
+        let focus = focus.filter(|f| f.is_ancestor(place)).map(|f| f.widget_name());
         while let Some(old) = place.first_child() {
             place.remove(&old);
         }
-        let group = adw::PreferencesGroup::new();
+        let (group, mut rows) = (adw::PreferencesGroup::new(), Vec::new());
         for (name, icon, words, run) in deeds {
             let row = adw::ActionRow::builder().name(name).title(words).activatable(true).build();
             row.add_prefix(&gtk::Image::from_icon_name(icon));
@@ -661,8 +694,11 @@ impl App {
                 run(&app, id);
             });
             group.add(&row);
+            rows.push(row);
         }
         place.append(&group);
+        let pressed = rows.iter().filter(|row| focus.as_ref() == Some(&row.widget_name()));
+        pressed.for_each(focus_in_place);
     }
 
     pub(crate) fn chat_menu(self: &Rc<Self>, row: &gtk::ListBoxRow, at: Option<(f64, f64)>) {

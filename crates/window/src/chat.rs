@@ -19,7 +19,7 @@ use crate::letter::letter_of;
 use crate::menu::{choices, choices_button};
 use crate::tr::{fill, tr};
 use crate::wave::Wave;
-use crate::{App, channels, fading, files, groups, icon_button, signs};
+use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, signs};
 
 /// So many messages are shown at once, and "Show earlier" adds as many.
 const STEP: usize = 200;
@@ -114,8 +114,9 @@ impl Chat {
         about.set_action_name(Some("win.about"));
         let find = icon_button("find-here", "edit-find-symbolic", tr("Search this chat"));
         find.set_action_name(Some("win.find-here"));
-        let timer = icon_button("timer", "alarm-symbolic", tr("Disappearing messages"));
-        timer.set_action_name(Some("win.timer"));
+        let timer = gtk::Button::builder().name("timer").child(&signs::sign(signs::FADING, ""));
+        // As the theme knows a button with an icon of its own.
+        let timer = timer.action_name("win.timer").css_classes(["image-button", "flat"]).build();
         let controls = gtk::WindowControls::new(gtk::PackType::Start);
         controls.set_visible(false);
         let header = adw::HeaderBar::builder().title_widget(&about).build();
@@ -161,8 +162,11 @@ impl Chat {
         let wave = Wave::new(tr("Recording"));
         wave.area.set_widget_name("wave-own");
         wave.area.set_hexpand(true);
-        let keys =
-            tr("Arrows move through it, with Shift they cut the beginning, with Ctrl the end");
+        // In a narrow window the buttons beside it need the room.
+        wave.area.set_content_width(60);
+        let keys = tr(
+            "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end",
+        );
         wave.area.update_property(&[gtk::accessible::Property::Description(keys)]);
         let recording = gtk::Label::builder().name("recording").css_classes(["numeric"]);
         let recording = recording.width_chars(5).build();
@@ -283,6 +287,8 @@ impl Chat {
         self.record.set_tooltip_text(Some(label));
         self.record.update_property(&[gtk::accessible::Property::Label(label)]);
         let on = now != Taking::No;
+        // The pressed button goes away, and the keyboard would be left at the other end of the window.
+        let here = before != now && self.composer.focus_child().is_some();
         self.cancel.set_visible(on);
         self.entry.set_visible(!on);
         self.voice.set_visible(on);
@@ -293,6 +299,15 @@ impl Chat {
             self.once.set_active(false);
         }
         self.show_buttons();
+        match now {
+            Taking::No if here => {
+                self.entry.grab_focus_without_selecting();
+            }
+            Taking::Held if here => {
+                self.listen.grab_focus();
+            }
+            _ => {}
+        }
     }
 
     /// An empty field offers a recording and an attachment, a begun letter only to send it.
@@ -376,12 +391,17 @@ fn framed(photo: &gdk::Paintable) -> gtk::Widget {
         .content_fit(gtk::ContentFit::ScaleDown)
         .paintable(photo)
         .build();
-    let width = (f64::from(height) * photo.intrinsic_aspect_ratio()).clamp(40.0, 700.0);
+    let width = f64::from(height) * photo.intrinsic_aspect_ratio();
     let clamp = |child: &gtk::Widget, side, size| {
         let clamp = adw::Clamp::builder().orientation(side).maximum_size(size);
         clamp.tightening_threshold(size).child(child).build().upcast::<gtk::Widget>()
     };
-    let narrow = clamp(picture.upcast_ref(), gtk::Orientation::Horizontal, width as i32);
+    let size = width.clamp(40.0, 700.0) as i32;
+    let narrow = clamp(picture.upcast_ref(), gtk::Orientation::Horizontal, size);
+    if width >= 40.0 {
+        // The height follows from the width. Libadwaita 1.5 would not ask, and leave an empty place in a narrow window.
+        return narrow;
+    }
     clamp(&narrow, gtk::Orientation::Vertical, height)
 }
 
@@ -472,7 +492,11 @@ impl App {
             }
             _ => Styled::default(),
         };
-        self.discard_recording();
+        // Opened again, the same chat keeps what was recorded for it, and what it answers.
+        if self.current.get() != id {
+            self.discard_recording();
+            self.unquote();
+        }
         // What was being opened to be seen once belongs to the previous chat.
         self.close_once();
         self.current.set(id);
@@ -481,10 +505,11 @@ impl App {
             self.chat.title.set_title("");
             self.chat.title.set_subtitle("");
         }
-        self.unquote();
         self.stop_sound();
         self.opened.take();
         self.pictures.take();
+        self.trim_voices(|_| false);
+        self.chat.moving.take();
         self.chat.emphasis.put(&self.chat.entry, &draft);
         self.chat.follow.set(end);
         self.chat.seen.set(0);
@@ -691,22 +716,15 @@ impl App {
         }
         self.chat.letters.replace(all);
         self.chat.rows.replace(rows);
-        let view = self.chat.scroll.child().and_downcast::<gtk::Viewport>();
-        let grab = |part: &gtk::Widget| {
-            // The new list has no layout yet: the view would jump to its top.
-            view.iter().for_each(|view| view.set_scroll_to_focus(false));
-            part.grab_focus();
-            view.iter().for_each(|view| view.set_scroll_to_focus(true));
-        };
         if let Some((name, from, to)) = selected
             && let Some(label) = self.letter_text(&name)
         {
-            grab(label.upcast_ref());
+            focus_in_place(&label);
             label.select_region(from, to);
         } else if let Some(name) = focused {
             let mut letters =
                 std::iter::successors(self.chat.list.first_child(), WidgetExt::next_sibling);
-            letters.find(|letter| letter.widget_name() == name).iter().for_each(grab);
+            letters.find(|letter| letter.widget_name() == name).iter().for_each(focus_in_place);
         }
         if let Some(to) = self.quoted.get()
             && self.check(client.is_here(id, to)) == Some(false)
@@ -771,7 +789,9 @@ impl App {
 
     fn look(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        if !self.window.is_active() || !self.chat_open() || self.window.visible_dialog().is_some() {
+        // Behind a dialog or a photo over the whole window nothing is seen.
+        let covered = self.window.visible_dialog().is_some() || !self.chat.list.is_mapped();
+        if !self.window.is_active() || !self.chat_open() || covered {
             return;
         }
         let now = self.on_screen();
@@ -907,7 +927,8 @@ impl App {
                     {
                         let label = tr("Blurred photo, click to reveal");
                         let open = gtk::Button::builder().name(format!("open-{blob}"));
-                        let open = open.child(&framed(&fogged(&texture))).css_classes(["flat"]);
+                        let open = open.child(&framed(&fogged(&texture)));
+                        let open = open.css_classes(["flat", "picture"]);
                         let open = open.tooltip_text(label).build();
                         open.update_property(&[gtk::accessible::Property::Label(label)]);
                         let (app, blob) = (self.clone(), *blob);
@@ -917,10 +938,22 @@ impl App {
                         });
                         open.upcast()
                     }
-                    Photo::Ready(texture) => framed(texture.upcast_ref()),
+                    Photo::Ready(texture) => {
+                        let label = tr("Open the photo");
+                        let open = gtk::Button::builder().name(format!("photo-{blob}"));
+                        let open = open.child(&framed(texture.upcast_ref()));
+                        let open = open.css_classes(["flat", "picture"]).build();
+                        open.update_property(&[gtk::accessible::Property::Label(label)]);
+                        open.set_cursor_from_name(Some("zoom-in"));
+                        let (app, m, blob) = (self.clone(), m.clone(), *blob);
+                        open.connect_clicked(move |_| app.view_photo(&m, blob, &texture));
+                        open.upcast()
+                    }
                 }
             }
-            Body::Media { kind: Kind::Voice { ms }, blob, .. } => self.voice(m.seq, *blob, *ms),
+            Body::Media { kind: Kind::Voice { ms }, blob, .. } => {
+                self.voice(m.seq, *blob, *ms, m.outgoing && m.progress.is_some())
+            }
             Body::Media { .. } => about_file(&m.body).upcast(),
             Body::Spot(spot) => self.pin(m.seq, *spot),
             // Not a message: `event` tells about the members of the group.
@@ -956,9 +989,6 @@ impl App {
             about = format!("{} · {until}", about.trim_end());
         }
         let foot = gtk::Box::builder().spacing(6).halign(gtk::Align::End).build();
-        // Reactions lie over the lower edge, to the left of the time.
-        let smiles = i32::try_from(m.reactions.len().min(6)).unwrap_or_default();
-        foot.set_margin_start(46 * smiles);
         if self.channel().is_none() {
             let name = format!("react-{}", m.seq);
             let react = icon_button(&name, "face-smile-symbolic", tr("Reaction"));
@@ -1010,7 +1040,10 @@ impl App {
         column.append(&content);
         column.append(&foot);
         if !m.reactions.is_empty() {
-            bubble.add_overlay(&self.reactions(m));
+            let (row, width) = self.reactions(m);
+            bubble.add_overlay(&row);
+            // Even a short letter is as wide as what lies on it.
+            column.set_width_request(width);
             // They hang over the edge, and the next letter must not cover them.
             bubble.set_margin_bottom(16);
         }

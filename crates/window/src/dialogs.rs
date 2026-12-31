@@ -80,6 +80,92 @@ pub(crate) fn notice() -> gtk::Label {
         .build()
 }
 
+/// A press beside a dialog closes it, unless something has been typed or chosen there and not saved. The class `begun` says
+/// that about what is not in a field just now.
+pub(crate) fn close_by_miss(dialog: &adw::Dialog) {
+    // What is shown only once does not go by a stray press.
+    if ["once", "invitation", "words"].contains(&dialog.widget_name().as_str()) {
+        return;
+    }
+    let known = |c: glib::Object| c.downcast::<gtk::EventController>().ok()?.name();
+    if dialog.observe_controllers().iter().flatten().filter_map(known).any(|name| name == "miss") {
+        return;
+    }
+    let mut fields = Vec::new();
+    // A dialog without a main button does at once what is chosen in it.
+    watch_inputs(dialog.upcast_ref(), dialog.default_widget().is_some(), &mut fields);
+    let click = gtk::GestureClick::builder().name("miss").build();
+    click.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let beside = |click: &gtk::GestureClick, x: f64, y: f64| {
+        let dialog = click.widget().and_downcast::<adw::Dialog>()?;
+        let place = dialog.child()?.compute_bounds(&dialog)?;
+        let point = gtk::graphene::Point::new(x as f32, y as f32);
+        (!place.contains_point(&point)).then_some(dialog)
+    };
+    let begun = Rc::new(Cell::new(false));
+    let start = begun.clone();
+    click.connect_pressed(move |click, _, x, y| start.set(beside(click, x, y).is_some()));
+    click.connect_released(move |click, _, x, y| {
+        // Not at the press: the window is still moved by what is around a dialog.
+        let Some(dialog) = beside(click, x, y).filter(|_| begun.take()) else { return };
+        click.set_state(gtk::EventSequenceState::Claimed);
+        if !dialog.has_css_class("begun") && !fields.iter().any(|field| field.get()) {
+            dialog.close();
+        }
+    });
+    dialog.add_controller(click);
+}
+
+/// Every field gets a mark that says whether it holds something unsaved. `all` — otherwise only those that wait for a
+/// button of their own.
+fn watch_inputs(widget: &gtk::Widget, all: bool, fields: &mut Vec<Rc<Cell<bool>>>) {
+    let field = Rc::new(Cell::new(false));
+    let set = |on: bool| {
+        let field = field.clone();
+        move || field.set(on)
+    };
+    let touch = set(true);
+    if let Some(row) = widget.downcast_ref::<adw::EntryRow>() {
+        if all || row.shows_apply_button() {
+            let saved = set(false);
+            row.connect_changed(move |_| touch());
+            // It could not be saved.
+            row.connect_apply(move |row| {
+                if !row.has_css_class("error") {
+                    saved()
+                }
+            });
+            fields.push(field);
+        }
+        return;
+    }
+    if let Some(entry) = widget.downcast_ref::<gtk::Entry>() {
+        // Empty again, it has been sent.
+        let (mark, before) = (field.clone(), entry.text());
+        entry.connect_changed(move |entry| mark.set(entry.text() != before));
+        return fields.push(field);
+    }
+    if all {
+        if let Some(text) = widget.downcast_ref::<gtk::Text>() {
+            text.connect_changed(move |_| touch());
+        } else if let Some(text) = widget.downcast_ref::<gtk::TextView>() {
+            text.buffer().connect_changed(move |_| touch());
+        } else if let Some(switch) = widget.downcast_ref::<gtk::Switch>() {
+            switch.connect_active_notify(move |_| touch());
+        } else if let Some(mark) = widget.downcast_ref::<gtk::CheckButton>() {
+            mark.connect_active_notify(move |_| touch());
+        } else if let Some(choice) = widget.downcast_ref::<adw::ComboRow>() {
+            choice.connect_selected_notify(move |_| touch());
+        }
+        fields.push(field);
+    }
+    let mut child = widget.first_child();
+    while let Some(now) = child {
+        watch_inputs(&now, all, fields);
+        child = now.next_sibling();
+    }
+}
+
 /// If the window is narrowed while a dialog is closing, libadwaita 1.7 frees it in the middle of its own
 /// layout, and the program crashes. A reference held until the loop is next idle prevents this.
 pub(crate) fn outlive_layout(dialog: &impl IsA<gtk::Widget>) {
@@ -269,7 +355,14 @@ impl App {
         {
             let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
             body.append(&deeds);
-            self.draw_deeds(&deeds, id);
+            let (app, place) = (Rc::downgrade(self), deeds.downgrade());
+            let draw = move || {
+                if let (Some(app), Some(place)) = (app.upgrade(), place.upgrade()) {
+                    app.draw_deeds(&place, id);
+                }
+            };
+            dialog.set_focus(Some(&copy));
+            return self.keep("feed", &dialog, Rc::new(draw));
         }
         dialog.set_focus(Some(&copy));
         dialog.present(Some(&self.window));
@@ -927,7 +1020,8 @@ impl App {
     }
 
     pub(crate) fn ask_delete(self: &Rc<Self>, id: u32) {
-        let Some(client) = self.client() else { return };
+        // Gone while its menu was open.
+        let (Some(client), Some(_)) = (self.client(), self.marks(id)) else { return };
         let yes = tr("Delete");
         let groups = client.groups().unwrap_or_default();
         if let Some(g) = groups.iter().find(|g| g.id == id) {

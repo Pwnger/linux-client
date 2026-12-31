@@ -44,6 +44,7 @@ impl App {
         let about = page("about", "help-about-symbolic", tr("About"));
         let profile = self.general_page(&general);
         self.link_page(&link);
+        let own = self.link.borrow().as_ref().map(|link| link.state.downgrade());
         self.safety_page(&safety);
         about_page(&about);
         let pages = [general, link, safety, about];
@@ -61,8 +62,10 @@ impl App {
         window.set_visible_page_name(at);
         let app = Rc::downgrade(self);
         window.connect_closed(move |_| {
+            let own = own.as_ref().and_then(gtk::glib::WeakRef::upgrade);
             if let Some(app) = app.upgrade() {
-                app.link.take();
+                // Another one may have been opened already.
+                app.link.borrow_mut().take_if(|link| own.as_ref() == Some(&link.state));
             }
         });
         let app = Rc::downgrade(self);

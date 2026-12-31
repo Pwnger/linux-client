@@ -59,13 +59,24 @@ fn show_playing(button: &gtk::Button, on: bool) {
 
 impl App {
     /// A voice in a letter: a button, the picture of the sound and the time.
-    pub(crate) fn voice(self: &Rc<Self>, seq: u64, blob: u64, ms: u32) -> gtk::Widget {
+    /// `beside` — a ring stands before it.
+    pub(crate) fn voice(
+        self: &Rc<Self>,
+        seq: u64,
+        blob: u64,
+        ms: u32,
+        beside: bool,
+    ) -> gtk::Widget {
         let button = gtk::Button::builder().name(format!("play-{blob}"));
         let button = button.css_classes(["circular"]).valign(gtk::Align::Center).build();
         let app = self.clone();
         button.connect_clicked(move |_| app.play(seq, blob, None));
         let wave = Wave::new(tr("Voice"));
         wave.area.set_widget_name(&format!("wave-{blob}"));
+        if beside {
+            // Both together are as wide as the voice alone: a narrow window has no more room.
+            wave.area.set_content_width(90);
+        }
         let app = Rc::downgrade(self);
         wave.connect_sought(move |at| {
             if let Some(app) = app.upgrade() {
@@ -123,9 +134,10 @@ impl App {
         }
         if let Some(to) = to {
             self.go_to(blob, to);
-            // It sounds from there already, or is about to.
+            // It sounds from there already, or is about to. At the very end there is nothing to hear.
             if self.player.borrow().as_ref().is_some_and(|(b, _)| *b == blob)
                 || self.opening.get() == Some(blob)
+                || to >= 1.0
             {
                 return;
             }
@@ -144,7 +156,7 @@ impl App {
             }
             app.opening.set(None);
             // A recording may have started while decoding: the speaker would get into it.
-            if app.recorder.borrow().is_none()
+            if !app.records()
                 && app.here((id, seq))
                 && let Some(samples) = app.check(voice)
             {
@@ -188,6 +200,11 @@ impl App {
             show_playing(&voice.button, false);
         }
         Some(blob)
+    }
+
+    /// Whether the microphone is listening.
+    pub(crate) fn records(&self) -> bool {
+        self.recorder.borrow().as_ref().is_some_and(Recorder::live)
     }
 
     /// Whether this letter of this chat may still be shown and heard.
@@ -368,7 +385,8 @@ impl App {
         self.chat.wave.connect_sought(move |to| {
             let Some(app) = app.upgrade() else { return };
             app.go_to(OWN, to);
-            if app.player.borrow().as_ref().is_none_or(|(b, _)| *b != OWN) {
+            let silent = app.player.borrow().as_ref().is_none_or(|(b, _)| *b != OWN);
+            if silent && to < app.chat.wave.part().1 {
                 app.hear_own();
             }
         });
@@ -378,7 +396,9 @@ impl App {
                 app.stop_sound();
             }
             if let Some(voice) = app.voices.borrow().get(&OWN) {
-                voice.show_at(voice.wave.at(), false);
+                let (from, till) = voice.wave.part();
+                voice.wave.set_at(from);
+                app.chat.show_time(((till - from) * f64::from(voice.ms)) as u32, false);
             }
         });
         self.chat.wave.connect_cutting(cut);

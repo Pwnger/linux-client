@@ -72,10 +72,6 @@ msgstr "Профиль"
 msgid "Search this chat"
 msgstr "Поиск в этом чате"
 
-#: chat.rs fading.rs
-msgid "Disappearing messages"
-msgstr "Исчезающие сообщения"
-
 #: chat.rs
 msgid "Photo…"
 msgstr "Фото…"
@@ -105,8 +101,8 @@ msgid "Recording"
 msgstr "Запись"
 
 #: chat.rs
-msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl the end"
-msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl конец"
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl или Alt конец"
 
 #: chat.rs
 msgid "Discard the recording"
@@ -172,7 +168,7 @@ msgstr "не удалось загрузить"
 msgid "the sender took it back"
 msgstr "отправитель передумал"
 
-#: chat.rs edit.rs files.rs stories.rs
+#: chat.rs edit.rs files.rs stories.rs view.rs
 msgid "Photo"
 msgstr "Фото"
 
@@ -187,6 +183,10 @@ msgstr "ждём ответа на приглашение"
 #: chat.rs
 msgid "code not verified"
 msgstr "код не сверен"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "Исчезающие сообщения"
 
 #: chat.rs
 msgid "Contact"
@@ -231,6 +231,10 @@ msgstr "Показать фото"
 #: chat.rs
 msgid "Blurred photo, click to reveal"
 msgstr "Фото размыто, нажмите, чтобы открыть"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "Открыть фото"
 
 #: chat.rs
 msgid "did not get it: {count}"
@@ -289,6 +293,14 @@ msgid "New contact, group or channel"
 msgstr "Новый контакт, группа или канал"
 
 #: contacts.rs
+msgid "Show only photos"
+msgstr "Показать только фото"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "Показать имена и сообщения"
+
+#: contacts.rs
 msgid "The Tor network cannot be reached. Bridges may help"
 msgstr "До сети Tor не достучаться. Могут помочь мосты"
 
@@ -343,14 +355,6 @@ msgstr "Исчезающее сообщение"
 #: contacts.rs files.rs
 msgid "to be seen once"
 msgstr "на один просмотр"
-
-#: contacts.rs
-msgid "Show names and messages"
-msgstr "Показать имена и сообщения"
-
-#: contacts.rs
-msgid "Show only photos"
-msgstr "Показать только фото"
 
 #: contacts.rs
 msgid "No messages yet"
@@ -788,7 +792,7 @@ msgstr "Изменения фото пропадут."
 msgid "Close without sending?"
 msgstr "Закрыть без отправки?"
 
-#: edit.rs
+#: edit.rs view.rs
 msgid "Close"
 msgstr "Закрыть"
 
@@ -889,8 +893,12 @@ msgid "A big file"
 msgstr "Большой файл"
 
 #: files.rs
-msgid "already deleted"
-msgstr "уже удалено"
+msgid "Listened to"
+msgstr "Прослушано"
+
+#: files.rs
+msgid "Viewed"
+msgstr "Просмотрено"
 
 #: files.rs
 msgid "to be seen once, this program cannot show it yet"
@@ -900,7 +908,7 @@ msgstr "на один просмотр, эта программа пока не 
 msgid "opens once"
 msgstr "откроется один раз"
 
-#: files.rs
+#: files.rs view.rs
 msgid "Send or discard your recording first"
 msgstr "Сначала отправьте или удалите свою запись"
 
@@ -1100,7 +1108,7 @@ msgstr "Выйти"
 msgid "Reply"
 msgstr "Ответить"
 
-#: letter.rs stories.rs
+#: letter.rs stories.rs view.rs
 msgid "Save to the device"
 msgstr "Сохранить на устройство"
 
@@ -1206,7 +1214,7 @@ msgstr "Ничего"
 
 #: prefs.rs
 msgid "Just that a message arrived"
-msgstr "Только что пришло сообщение"
+msgstr "Только то, что пришло сообщение"
 
 #: prefs.rs stories.rs
 msgid "Name"
