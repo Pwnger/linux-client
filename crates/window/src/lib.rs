@@ -318,7 +318,8 @@ fn take_emoji() {
     let own = std::env::current_exe().ok().and_then(beside);
     #[cfg(debug_assertions)]
     let own = own.or_else(|| {
-        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../core/crates/emoji/font/PwngerEmoji.ttf");
+        let file =
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../../core/crates/emoji/font/PwngerEmoji.ttf");
         Some(file.into())
     });
     own.iter().for_each(|file| {
