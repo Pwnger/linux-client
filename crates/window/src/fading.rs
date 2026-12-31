@@ -124,9 +124,11 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    /// Reactions under a message: a press adds the same one or takes ours away.
+    /// Reactions over the lower edge of a message: a press adds the same one or takes ours away.
     pub(crate) fn reactions(self: &Rc<Self>, m: &Message) -> gtk::Box {
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        let row = gtk::Box::builder().spacing(4).css_classes(["reactions"]).build();
+        row.set_halign(gtk::Align::Start);
+        row.set_valign(gtk::Align::End);
         for Reacted { emoji, count, mine } in m.reactions.clone() {
             let label = if count > 1 { format!("{emoji} {count}") } else { emoji.clone() };
             let button = gtk::ToggleButton::builder().name(format!("reacted-{emoji}"));

@@ -10,7 +10,9 @@ use zeroize::Zeroizing;
 
 use crate::App;
 use crate::chat::gist;
+use crate::contacts::point;
 use crate::files::saved_name;
+use crate::menu::offer;
 use crate::tr::tr;
 
 /// Once pulled this far, letting go means a reply.
@@ -157,8 +159,8 @@ impl App {
         finger: bool,
     ) {
         let (Some(m), chat) = (self.message_of(letter), self.current.get()) else { return };
-        let (menu, actions) = (gio::Menu::new(), gio::SimpleActionGroup::new());
-        let add = |name: &str, label: &str, run: Run| {
+        let (mut lines, actions) = (Vec::new(), gio::SimpleActionGroup::new());
+        let mut add = |name: &str, icon: &'static str, label: &'static str, run: Run| {
             let action = gio::SimpleAction::new(name, None);
             let (app, seq) = (Rc::downgrade(self), m.seq);
             action.connect_activate(move |_, _| {
@@ -173,12 +175,14 @@ impl App {
                 }
             });
             actions.add_action(&action);
-            menu.append(Some(label), Some(&format!("letter.{name}")));
+            lines.push((format!("letter.{name}"), icon, label));
         };
         if self.channel().is_none() {
-            add("reply", tr("Reply"), Box::new(|app, m| app.quote_letter(m)));
+            let reply: Run = Box::new(|app, m| app.quote_letter(m));
+            add("reply", "mail-reply-sender-symbolic", tr("Reply"), reply);
             if finger {
-                add("react", tr("Reaction"), Box::new(|app, m| app.ask_reaction(m)));
+                let react: Run = Box::new(|app, m| app.ask_reaction(m));
+                add("react", "face-smile-symbolic", tr("Reaction"), react);
             }
         }
         if let Body::Text(_) = m.body {
@@ -194,28 +198,24 @@ impl App {
                 let some = Zeroizing::new(some.collect::<String>());
                 app.window.clipboard().set_text(&some);
             };
-            add("copy", tr("Copy"), Box::new(copy));
+            add("copy", "edit-copy-symbolic", tr("Copy"), Box::new(copy));
         }
         if let Body::Media { ready: true, once: false, .. } = m.body {
-            add("save", tr("Save to the device"), Box::new(|app, m| app.ask_save(m)));
+            let save: Run = Box::new(|app, m| app.ask_save(m));
+            add("save", "document-save-symbolic", tr("Save to the device"), save);
         }
-        add("erase", tr("Delete here"), Box::new(|app, m| app.ask_erase(m)));
-        let popover = &self.chat.menu;
-        popover.set_menu_model(Some(&menu));
-        popover.insert_action_group("letter", Some(&actions));
-        let point = match at {
-            Some((x, y)) => (self.chat.list.upcast_ref::<gtk::Widget>(), x, y),
-            None => (letter, f64::from(letter.width()) / 2.0, f64::from(letter.height()) / 2.0),
+        let erase: Run = Box::new(|app, m| app.ask_erase(m));
+        add("erase", "user-trash-symbolic", tr("Delete here"), erase);
+        let menu = &self.chat.menu;
+        let lines: Vec<_> =
+            lines.iter().map(|(action, icon, label)| (action.as_str(), *icon, *label)).collect();
+        offer(menu, &lines);
+        menu.insert_action_group("letter", Some(&actions));
+        let (from, place): (&gtk::Widget, _) = match at {
+            Some(place) => (self.chat.list.upcast_ref(), place),
+            None => (letter, (f64::from(letter.width()) / 2.0, f64::from(letter.height()) / 2.0)),
         };
-        let from = gtk::graphene::Point::new(point.1 as f32, point.2 as f32);
-        let scroll = &self.chat.scroll;
-        if let Some(to) = point.0.compute_point(scroll, &from) {
-            // The middle of a long letter may be out of sight, and GTK closes a menu at once if there is no room for it.
-            let x = (to.x() as i32).min(scroll.width() - 1).max(0);
-            let y = (to.y() as i32).min(scroll.height() - 1).max(0);
-            popover.set_pointing_to(Some(&gdk::Rectangle::new(x, y, 1, 1)));
-        }
-        popover.popup();
+        point(menu, &self.chat.scroll, from, place);
     }
 
     fn ask_save(self: &Rc<Self>, m: &Message) {

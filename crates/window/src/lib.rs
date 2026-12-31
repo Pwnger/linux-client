@@ -18,6 +18,7 @@ mod channels;
 mod chat;
 mod contacts;
 mod dialogs;
+mod edit;
 mod emphasis;
 mod fading;
 mod files;
@@ -25,14 +26,21 @@ mod groups;
 mod guard;
 mod letter;
 mod link;
+mod menu;
+mod prefs;
 mod qr;
+mod scenes;
 mod settings;
 mod shelf;
+mod signs;
+mod sketch;
 mod start;
 mod stories;
 #[cfg(test)]
 mod tests;
 mod tr;
+mod voice;
+mod wave;
 mod welcome;
 
 use tr::tr;
@@ -105,8 +113,12 @@ struct App {
     sending: Cell<bool>,
     /// A one-time letter is being opened, and while this says so somebody still waits for it.
     wanted: RefCell<Option<Arc<AtomicBool>>>,
-    /// The voice buttons now in the chat.
-    voices: RefCell<HashMap<u64, gtk::Button>>,
+    /// The voices now in the chat, and our own recording.
+    voices: RefCell<HashMap<u64, voice::Voice>>,
+    /// Their pictures. `None` while they are made.
+    waves: RefCell<HashMap<u64, Option<Vec<f32>>>>,
+    /// The voice that is being read before it sounds.
+    opening: Cell<Option<u64>>,
     /// The last notification: it must be taken off a screen that is not its own.
     said: RefCell<Option<adw::Toast>>,
     pictures: RefCell<HashMap<u64, chat::Photo>>,
@@ -135,7 +147,46 @@ const STYLE: &str = "
 .bubble .dim-label { opacity: 0.8; }
 .tight { padding: 0 6px; min-height: 24px; }
 .emoji { font-size: 1.5em; padding: 4px; }
-.reacted { padding: 0 8px; min-height: 26px; border-radius: 13px; }
+/* Reactions lie half over the letter and half under it. */
+.reactions { transform: translateY(21px); }
+.reacted { padding: 0 8px; min-height: 26px; border-radius: 13px; background: @popover_bg_color;
+           box-shadow: 0 1px 4px alpha(black, 0.3); }
+.reacted:checked { background: mix(@popover_bg_color, @accent_bg_color, 0.45); }
+@keyframes pop { from { transform: scale(0.2); } }
+.touched .reacted { animation: pop 420ms cubic-bezier(0.2, 1.7, 0.4, 1); }
+@keyframes fresh { from { opacity: 0; transform: translateY(18px); } }
+.fresh { animation: fresh 300ms cubic-bezier(0.2, 1, 0.4, 1); }
+.over { padding: 4px 12px 4px 4px; border-radius: 99px; background: alpha(black, 0.6); color: white; }
+.wave, .beacon { color: @accent_color; }
+@keyframes on-air { to { opacity: 0.25; } }
+.on-air { min-width: 12px; min-height: 12px; border-radius: 99px; background: @error_color;
+          animation: on-air 700ms ease-in-out infinite alternate; }
+/* The list of chats. */
+.dot { min-width: 9px; min-height: 9px; margin: 1px; border-radius: 99px; background: #9a9996;
+       border: 1px solid white; box-shadow: 0 0 0 1px black; }
+.dot.online { background: #2ec27e; }
+.badge { padding: 3px; border-radius: 99px; background: @popover_bg_color;
+         box-shadow: 0 0 0 1px alpha(@window_fg_color, 0.25); }
+.unread { min-width: 8px; min-height: 18px; padding: 0 5px; border-radius: 99px; font-size: 0.75em;
+          font-weight: bold; background: @accent_bg_color; color: @accent_fg_color; }
+.floating.link, .add > button { border-radius: 99px;
+       box-shadow: 0 4px 14px alpha(black, 0.32), 0 1px 4px alpha(black, 0.28); }
+.floating { margin: 14px; }
+.floating.link { margin: 0 14px; padding: 4px; background: @popover_bg_color; }
+.add > button { min-width: 52px; min-height: 52px; padding: 0; background: @accent_bg_color;
+                color: @accent_fg_color; transition: transform 200ms; }
+.add > button:hover { transform: scale(1.06); }
+.add image { transition: transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+.add > button:checked image { transform: rotate(45deg); }
+.choices button { padding: 6px 12px; font-weight: normal; }
+.comes { animation: fresh 300ms cubic-bezier(0.2, 1, 0.4, 1); }
+/* A photo is looked at in the dark. */
+.studio sheet, .studio headerbar { background: black; color: white; }
+.studio .once { border: 2px solid white; min-width: 30px; min-height: 30px; padding: 0; }
+.studio .once:checked { background: white; color: black; }
+.hue > trough, .shade > trough { min-height: 14px; border-radius: 99px; }
+.hue > trough { background-image: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
+.hue highlight, .shade highlight { background: none; }
 .quote { padding: 4px 8px; border-left: 3px solid @accent_color; border-radius: 6px;
          font-weight: normal; }
 .ring { padding: 2px; border: 2px solid alpha(@window_fg_color, 0.3); }
@@ -148,13 +199,14 @@ const STYLE: &str = "
 .pulled-right { transform: translateX(24px); }
 .beta { margin-top: 8px; padding: 3px 10px; border-radius: 99px;
         background: @accent_bg_color; color: @accent_fg_color; }
-.fact { padding: 12px 14px; }
+.fact { padding: 7px 14px; border-radius: 12px; transition: background 400ms; }
+.fact .about { font-weight: normal; }
 .fact.good image { color: @accent_color; }
 .fact.bad image { color: @warning_color; }
+.fact.good:checked { background: alpha(@accent_bg_color, 0.25); }
+.fact.bad:checked { background: alpha(@warning_bg_color, 0.25); }
 @keyframes arrives { from { opacity: 0; transform: translateY(28px); } }
-@keyframes lands { from { opacity: 0; transform: rotate(-160deg) scale(0.2); } }
 .here .arrives { animation: arrives 520ms cubic-bezier(0.2, 1.25, 0.35, 1) both; }
-.here .lands { animation: lands 900ms cubic-bezier(0.2, 1.2, 0.35, 1) both; }
 .words { font-family: monospace; font-size: 1.1em; }
 ";
 
@@ -207,11 +259,8 @@ impl App {
             .build();
         let (start, contacts, chat) =
             (start::Start::new(), contacts::Contacts::new(), chat::Chat::new());
-        let split = adw::NavigationSplitView::builder()
-            .sidebar(&contacts.page)
-            .content(&chat.page)
-            .min_sidebar_width(300.0)
-            .build();
+        let split =
+            adw::NavigationSplitView::builder().sidebar(&contacts.page).content(&chat.page).build();
         let narrow = adw::BreakpointCondition::new_length(
             adw::BreakpointConditionLengthType::MaxWidth,
             640.0,
@@ -219,6 +268,12 @@ impl App {
         );
         let breakpoint = adw::Breakpoint::new(narrow);
         breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
+        let vertical = gtk::Orientation::Vertical.to_value();
+        breakpoint.add_setter(&start.welcome.truth, "orientation", Some(&vertical));
+        breakpoint.add_setter(&start.welcome.truth, "homogeneous", Some(&false.to_value()));
+        for side in ["content-width", "content-height"] {
+            breakpoint.add_setter(&start.welcome.film, side, Some(&132.to_value()));
+        }
         window.add_breakpoint(breakpoint);
         pages.add_named(&start.page, Some("start"));
         pages.add_named(&split, Some("main"));
@@ -257,6 +312,8 @@ impl App {
             finding: RefCell::default(),
             sought: glib::WeakRef::new(),
             voices: RefCell::default(),
+            waves: RefCell::default(),
+            opening: Cell::default(),
             said: RefCell::default(),
             pictures: RefCell::default(),
             faces: RefCell::default(),
@@ -282,7 +339,7 @@ impl App {
                         client.hasten();
                     }
                     // What came while the window was aside is read now.
-                    app.show_messages();
+                    app.renew_messages();
                 } else {
                     app.veil();
                 }
@@ -330,6 +387,7 @@ impl App {
         let form = self.window.visible_dialog().and_then(|d| d.child()?.last_child());
         let start = self.pages.visible_child_name().is_some_and(|n| n == "start");
         let notice = form.and_downcast::<gtk::Label>();
+        let prefs = self.window.visible_dialog().and_downcast::<adw::PreferencesDialog>();
         let login = || self.start.place().cloned().filter(|_| start);
         if let Some(notice) = notice.or_else(login) {
             return notice.set_label(text);
@@ -337,7 +395,10 @@ impl App {
         // What failed behind a locked screen waits for whoever comes back.
         let timeout = if start { 0 } else { 5 };
         let toast = adw::Toast::builder().use_markup(false).title(text).timeout(timeout).build();
-        self.toasts.add_toast(toast.clone());
+        match prefs {
+            Some(prefs) => prefs.add_toast(toast.clone()),
+            None => self.toasts.add_toast(toast.clone()),
+        }
         self.said.replace(Some(toast));
     }
 
@@ -423,8 +484,10 @@ impl App {
                 }
                 match event {
                     Ok(Event::Messages(id)) if app.current.get() == Some(id) => {
-                        app.show_messages();
+                        app.renew_messages();
                         app.renew_timer();
+                        // The last letter stands in the list too.
+                        app.show_contacts();
                     }
                     Ok(Event::Status) => app.show_status(),
                     Ok(_) => {
@@ -543,6 +606,7 @@ impl App {
         self.stop_recording();
         self.stop_sound();
         self.voices.take();
+        self.waves.take();
         self.pictures.take();
         self.faces.take();
         self.opened.take();
@@ -571,7 +635,6 @@ impl App {
     }
 }
 
-/// An icon button with a label for the mouse and the screen reader.
 /// Closes a dialog without asking. Libadwaita forgets that for one that has not opened yet, two frames after `present`,
 /// and it would come up over whatever stands there by then, the locked screen included.
 pub(crate) fn put_away(dialog: &adw::Dialog) {
@@ -590,15 +653,9 @@ pub(crate) fn put_away(dialog: &adw::Dialog) {
     }
 }
 
+/// An icon button with a label for the mouse and the screen reader.
 fn icon_button(name: &str, icon: &str, label: &str) -> gtk::Button {
     let button = gtk::Button::builder().name(name).icon_name(icon).tooltip_text(label).build();
-    button.update_property(&[gtk::accessible::Property::Label(label)]);
-    button
-}
-
-fn menu_button(icon: &str, label: &str, menu: &gio::Menu) -> gtk::MenuButton {
-    let button = gtk::MenuButton::builder().icon_name(icon).tooltip_text(label).menu_model(menu);
-    let button = button.build();
     button.update_property(&[gtk::accessible::Property::Label(label)]);
     button
 }

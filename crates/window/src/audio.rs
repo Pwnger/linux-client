@@ -1,7 +1,7 @@
 //! Microphone and speaker. On Linux through ALSA: PipeWire and PulseAudio plug themselves in there.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use cpal::Stream;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
@@ -11,9 +11,14 @@ use msgr_core::media::{MAX_SAMPLES, VOICE_FRAME, VOICE_RATE};
 use tokio::sync::mpsc;
 use zeroize::Zeroizing;
 
+use crate::wave::loudness;
+
 #[cfg(target_os = "linux")]
 const CONFIG: StreamConfig =
     StreamConfig { channels: 1, sample_rate: VOICE_RATE, buffer_size: BufferSize::Default };
+
+/// The last twentieth of a second, in samples.
+const MOMENT: usize = VOICE_RATE as usize / 20;
 
 /// No device, no access to it or no needed sample rate.
 #[derive(Debug)]
@@ -189,6 +194,16 @@ impl Recorder {
         self.len() >= MAX_SAMPLES
     }
 
+    /// What has been recorded, to be looked at.
+    pub fn look<T>(&self, look: impl FnOnce(&[i16]) -> T) -> T {
+        look(&self.samples.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    /// How loud it is now.
+    pub fn level(&self) -> f32 {
+        self.look(|all| loudness(all.get(all.len().saturating_sub(MOMENT)..).unwrap_or_default()))
+    }
+
     /// Shorter than three frames: an accidental press.
     pub fn short(&self) -> bool {
         self.len() < 3 * VOICE_FRAME
@@ -199,6 +214,8 @@ impl Recorder {
 pub struct Player {
     _stream: Stream,
     voice: Arc<OnceLock<Zeroizing<Vec<i16>>>>,
+    /// The next sample of it to sound.
+    at: Arc<AtomicUsize>,
     /// The sound will not go on.
     pub broken: Arc<AtomicBool>,
 }
@@ -211,15 +228,17 @@ impl Player {
         let voice = Arc::new(OnceLock::<Zeroizing<Vec<i16>>>::new());
         let (done, finished) = mpsc::channel(1);
         let broken = Arc::new(AtomicBool::new(false));
-        let (failed, ended, source, mut at) = (broken.clone(), done.clone(), voice.clone(), 0);
+        let at = Arc::new(AtomicUsize::new(0));
+        let (failed, ended, source, place) =
+            (broken.clone(), done.clone(), voice.clone(), at.clone());
         let mut next = move || {
             let Some(samples) = source.get() else { return 0 };
-            at += 1;
+            let at = place.fetch_add(1, Ordering::Relaxed);
             // A third of a second of silence: otherwise the device closes before the end has been heard.
-            if at > samples.len() + VOICE_RATE as usize / 3 {
+            if at >= samples.len() + VOICE_RATE as usize / 3 {
                 let _ = done.try_send(());
             }
-            samples.get(at - 1).copied().unwrap_or(0)
+            samples.get(at).copied().unwrap_or(0)
         };
         let trouble = move |e| {
             if fatal(&e) {
@@ -243,12 +262,25 @@ impl Player {
             device.build_output_stream(own, sound, trouble, None)?
         };
         stream.play()?;
-        Ok((Self { _stream: stream, voice, broken }, finished))
+        Ok((Self { _stream: stream, voice, at, broken }, finished))
     }
 
     /// Once for a player.
     pub fn say(&self, samples: Zeroizing<Vec<i16>>) {
         let _ = self.voice.set(samples);
+    }
+
+    fn len(&self) -> usize {
+        self.voice.get().map_or(0, |samples| samples.len())
+    }
+
+    /// How much of it has sounded, from 0 to 1.
+    pub fn heard(&self) -> f64 {
+        (self.at.load(Ordering::Relaxed) as f64 / self.len().max(1) as f64).min(1.0)
+    }
+
+    pub fn go_to(&self, part: f64) {
+        self.at.store((self.len() as f64 * part.clamp(0.0, 1.0)) as usize, Ordering::Relaxed);
     }
 }
 

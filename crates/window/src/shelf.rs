@@ -58,14 +58,14 @@ impl App {
         self.show_messages();
     }
 
-    pub(crate) fn toggle_pin(self: &Rc<Self>) {
-        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        self.check(client.pin(id, !self.chat.pinned.get()));
+    pub(crate) fn toggle_pin(self: &Rc<Self>, id: u32) {
+        let (Some(client), Some((pinned, _))) = (self.client(), self.marks(id)) else { return };
+        self.check(client.pin(id, !pinned));
     }
 
-    pub(crate) fn ask_hide(self: &Rc<Self>) {
-        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        if self.chat.hidden.get() {
+    pub(crate) fn ask_hide(self: &Rc<Self>, id: u32) {
+        let (Some(client), Some((_, hidden))) = (self.client(), self.marks(id)) else { return };
+        if hidden {
             self.check(client.unhide(id));
             return;
         }
@@ -101,7 +101,9 @@ impl App {
                 move |app, result| {
                     if app.check(result).is_some() {
                         window.close();
-                        app.select(None);
+                        if app.current.get() == Some(id) {
+                            app.select(None);
+                        }
                         app.toast(tr("Chat hidden"));
                     }
                 },

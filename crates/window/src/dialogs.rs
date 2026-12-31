@@ -8,7 +8,6 @@ use gtk::{gio, glib};
 use msgr_core::client::{Client, ClientError};
 use msgr_core::media::{MAX_PICTURE, read_most};
 use msgr_net::tor::{Rules, missing, parse_bridges, parse_countries, show_countries};
-use msgr_words::first::Paper;
 use zeroize::Zeroizing;
 
 use crate::tr::{fill, tr};
@@ -44,9 +43,14 @@ pub(crate) fn dialog(name: &str, title: &str) -> (adw::Dialog, gtk::Box) {
         )
         .build();
     view.add_top_bar(&adw::HeaderBar::new());
+    (shell(name, title, &view), body)
+}
+
+/// A dialog around any content, with a line for words under it.
+pub(crate) fn shell(name: &str, title: &str, view: &adw::ToolbarView) -> adw::Dialog {
     view.set_vexpand(true);
     let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    column.append(&view);
+    column.append(view);
     column.append(&notice());
     let dialog = adw::Dialog::builder().name(name).title(title).content_width(440);
     let dialog = dialog.child(&column).build();
@@ -60,7 +64,7 @@ pub(crate) fn dialog(name: &str, title: &str) -> (adw::Dialog, gtk::Box) {
             }
         });
     });
-    (dialog, body)
+    dialog
 }
 
 /// A line for errors and hints. Its room is always there: an open dialog no longer grows.
@@ -144,20 +148,16 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 30] = [
+        let actions: [(&str, Action); 27] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
-            ("link", App::show_link),
-            ("members", App::ask_members),
             ("leave", App::ask_leave),
             ("invite", App::ask_invite),
-            ("photo", |app| app.choose_photo(false)),
-            ("photo-once", |app| app.choose_photo(true)),
+            ("photo", App::choose_photo),
             ("file", App::choose_file),
             ("find", App::find_everywhere),
             ("find-here", App::find_here),
-            ("pin", App::toggle_pin),
-            ("hide", App::ask_hide),
+            ("fold", App::fold),
             ("backup", App::ask_backup),
             ("join", |app| app.ask_join("", None)),
             ("connection", App::ask_connection),
@@ -171,10 +171,11 @@ impl App {
             ("code", App::show_code),
             ("timer", App::ask_timer),
             ("rename", App::ask_rename),
-            ("person", App::show_person),
+            ("about", App::show_about),
+            ("drop-hidden", App::ask_drop_hidden),
             ("stories", App::ask_stories),
+            ("stories-of", |app| app.current.get().iter().for_each(|id| app.watch_stories(*id))),
             ("profile", App::ask_profile),
-            ("delete", App::ask_delete),
         ];
         for (name, run) in actions {
             // The menu is not visible before login, but shortcuts and D-Bus always are.
@@ -262,6 +263,14 @@ impl App {
         let app = self.clone();
         copy.connect_clicked(move |_| app.toast(tr("Link copied")));
         body.append(&row);
+        // The page of a channel is its link.
+        if contact.is_none()
+            && let Some(id) = self.current.get()
+        {
+            let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            body.append(&deeds);
+            self.draw_deeds(&deeds, id);
+        }
         dialog.set_focus(Some(&copy));
         dialog.present(Some(&self.window));
     }
@@ -423,100 +432,6 @@ impl App {
                 }
             },
         );
-    }
-
-    fn ask_settings(self: &Rc<Self>) {
-        const MINUTES: [i32; 5] = [0, 1, 5, 15, 60];
-        let (dialog, body) = dialog("settings", tr("Settings"));
-        let now = self.settings.borrow().clone();
-        let names = [tr("Never"), tr("1 minute"), tr("5 minutes"), tr("15 minutes"), tr("1 hour")];
-        let after = adw::ComboRow::builder()
-            .name("settings-after")
-            .title(tr("Lock when idle"))
-            .model(&gtk::StringList::new(&names))
-            .build();
-        let chosen = MINUTES.iter().position(|m| *m == now.lock_after).unwrap_or(0);
-        after.set_selected(u32::try_from(chosen).unwrap_or(0));
-        let app = self.clone();
-        after.connect_selected_notify(move |row| {
-            if let Some(minutes) = MINUTES.get(row.selected() as usize) {
-                app.change_settings(|s| s.lock_after = *minutes);
-            }
-        });
-        let screen = adw::SwitchRow::builder()
-            .name("settings-screen")
-            .title(tr("Lock when the screen locks"))
-            .subtitle(tr("And when the computer goes to sleep"))
-            .active(now.lock_with_screen)
-            .build();
-        let app = self.clone();
-        screen.connect_active_notify(move |s| {
-            app.change_settings(|all| all.lock_with_screen = s.is_active());
-        });
-        let kinds =
-            [tr("Nothing"), tr("Just that a message arrived"), tr("Name"), tr("Name and text")];
-        let notify = adw::ComboRow::builder()
-            .name("settings-notify")
-            .title(tr("What notifications show"))
-            .subtitle(tr(
-                "The desktop, and anyone looking at the screen, can see the name and the text",
-            ))
-            .model(&gtk::StringList::new(&kinds))
-            .selected(u32::try_from(now.notify).unwrap_or(1))
-            .build();
-        let app = self.clone();
-        notify.connect_selected_notify(move |row| {
-            let kind = i32::try_from(row.selected()).unwrap_or(1);
-            app.change_settings(|all| all.notify = kind);
-        });
-        let blur = adw::SwitchRow::builder()
-            .name("settings-blur")
-            .title(tr("Blur photos"))
-            .subtitle(tr("A photo you receive opens when you click it"))
-            .active(now.blur)
-            .build();
-        let app = self.clone();
-        blur.connect_active_notify(move |s| {
-            app.change_settings(|all| all.blur = s.is_active());
-            app.show_messages();
-        });
-        let concealed = adw::SwitchRow::builder()
-            .name("settings-concealed")
-            .title(tr("Hide the window from screenshots"))
-            .subtitle(tr("And from recordings of the screen and assistants that look at it"))
-            .active(now.concealed)
-            // Where the system cannot do that, the switch would lie.
-            .visible(self.config.conceal.is_some())
-            .build();
-        let app = self.clone();
-        concealed.connect_active_notify(move |s| {
-            app.change_settings(|all| all.concealed = s.is_active());
-            app.conceal();
-        });
-        let group = adw::PreferencesGroup::builder().description(tr("While locked, the program erases the keys and receives no messages. \
-             They wait with the senders or in the mailbox for up to 14 days. The language is changed on the \
-             sign-in screen: menu, Lock."));
-        let group = group.build();
-        group.add(&after);
-        group.add(&screen);
-        group.add(&notify);
-        group.add(&blur);
-        group.add(&concealed);
-        body.append(&group);
-        let drop = gtk::Button::builder().name("drop-hidden").halign(gtk::Align::Center);
-        let drop = drop.css_classes(["destructive-action"]);
-        let drop = drop.label(tr("Delete hidden chats…")).build();
-        let app = self.clone();
-        drop.connect_clicked(move |_| app.ask_drop_hidden());
-        body.append(&drop);
-        body.append(&note(tr("For when you forgot the password of hidden chats.")));
-        let papers = adw::PreferencesGroup::new();
-        for (paper, action) in [(Paper::Privacy, "win.privacy"), (Paper::Terms, "win.terms")] {
-            let row = adw::ActionRow::builder().title(paper.title()).activatable(true);
-            papers.add(&row.action_name(action).build());
-        }
-        body.append(&papers);
-        dialog.present(Some(&self.window));
     }
 
     fn ask_network(self: &Rc<Self>) {
@@ -1011,10 +926,11 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    fn ask_delete(self: &Rc<Self>) {
-        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+    pub(crate) fn ask_delete(self: &Rc<Self>, id: u32) {
+        let Some(client) = self.client() else { return };
         let yes = tr("Delete");
-        if let Some(g) = self.group() {
+        let groups = client.groups().unwrap_or_default();
+        if let Some(g) = groups.iter().find(|g| g.id == id) {
             let text = if g.leads {
                 tr(
                     "The group will be dissolved, and its messages and attachments will be erased on \
@@ -1028,7 +944,8 @@ impl App {
             return self
                 .sure(title, text, yes, move |app, _| app.erase_chat(id, Client::remove_group));
         }
-        if let Some(c) = self.channel() {
+        let channels = client.channels().unwrap_or_default();
+        if let Some(c) = channels.iter().find(|c| c.id == id) {
             let text = if c.mine {
                 tr("The channel will end for everyone: nobody can continue it. The posts will be \
                      erased on this device; readers keep theirs.")

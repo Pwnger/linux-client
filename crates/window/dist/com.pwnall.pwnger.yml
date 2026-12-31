@@ -26,15 +26,16 @@ finish-args:
   - --talk-name=org.cinnamon.ScreenSaver
   - --talk-name=org.mate.ScreenSaver
   - --talk-name=org.xfce.ScreenSaver
+# Stripped, and that happens again after every module, the library of the compiler does not load any more. Ours comes out of
+# `cargo` without debugging data.
+build-options:
+  strip: false
+  no-debuginfo: true
 modules:
   # The Rust extension of the SDK lags behind the release that the code asks for.
   - name: rust
     buildsystem: simple
     cleanup: ['*']
-    # Stripped, the library of the compiler does not load any more.
-    build-options:
-      strip: false
-      no-debuginfo: true
     build-commands:
       - ./install.sh --prefix=/app/rust --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
     sources:

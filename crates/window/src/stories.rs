@@ -17,6 +17,7 @@ use msgr_core::styled::Styled;
 use crate::chat::{clock, within};
 use crate::dialogs::{dialog, main_button, note, rows};
 use crate::emphasis::Emphasis;
+use crate::prefs::leads;
 use crate::tr::{fill, tr};
 use crate::{App, files, icon_button, put_away};
 
@@ -154,7 +155,12 @@ impl App {
     }
 
     /// Draws a dialog now and after every change, until it is closed.
-    fn keep(self: &Rc<Self>, name: &'static str, dialog: &adw::Dialog, draw: Rc<dyn Fn()>) {
+    pub(crate) fn keep(
+        self: &Rc<Self>,
+        name: &'static str,
+        dialog: &adw::Dialog,
+        draw: Rc<dyn Fn()>,
+    ) {
         self.renew.borrow_mut().insert(name, draw.clone());
         let (app, own) = (Rc::downgrade(self), Rc::downgrade(&draw));
         dialog.connect_closed(move |_| {
@@ -991,29 +997,58 @@ impl App {
         look.append(&when.css_classes(["dim-label"]).build());
     }
 
-    /// What the contact says about themselves.
-    pub(crate) fn show_person(self: &Rc<Self>) {
+    /// The name over the chat was pressed.
+    pub(crate) fn show_about(self: &Rc<Self>) {
+        if self.group().is_some() {
+            self.ask_members();
+        } else if self.channel().is_some() {
+            self.show_link();
+        } else {
+            self.show_person();
+        }
+    }
+
+    /// The page of a contact: what they say about themselves, whether the code was compared, and what can be done.
+    fn show_person(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        // A group has no such page, and with a disk that fails there is nothing to show.
+        // With a disk that fails there is nothing to show.
         if !self.check(client.contacts()).is_some_and(|all| all.iter().any(|c| c.id == id)) {
             return;
         }
         let (dialog, body) = dialog("person", &self.name_of(id).unwrap_or_default());
         let look = gtk::Box::new(gtk::Orientation::Vertical, 6);
         let about = gtk::Label::builder().name("person-about").wrap(true).build();
+        about.set_justify(gtk::Justification::Center);
         about.add_css_class("title-4");
+        let small = |name: &str| {
+            let label = gtk::Label::builder().name(name).wrap(true);
+            let label = label.justify(gtk::Justification::Center);
+            label.css_classes(["caption", "dim-label"]).build()
+        };
         // Right under the name we have given them, and only told: a new one is typed by hand.
-        let calls = gtk::Label::builder().name("person-calls").wrap(true);
-        let calls = calls.justify(gtk::Justification::Center);
-        let calls = calls.css_classes(["caption", "dim-label"]).build();
-        body.append(&calls);
-        body.append(&look);
-        body.append(&about);
-        let stories = gtk::Button::builder().name("person-stories").label(tr("Stories"));
-        let stories = stories.halign(gtk::Align::Center).css_classes(["pill"]).build();
-        let app = self.clone();
-        stories.connect_clicked(move |_| app.watch_stories(id));
-        body.append(&stories);
+        let calls = small("person-calls");
+        // Where they come from, and whether we know them by another name already.
+        let known = small("person-known");
+        let code = adw::ActionRow::builder().name("person-code").title(tr("Security code"));
+        let code = code.activatable(true).action_name("win.code").build();
+        let lock = gtk::Image::from_icon_name("channel-secure-symbolic");
+        code.add_prefix(&lock);
+        code.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        let rename = leads("win.rename", "document-edit-symbolic", tr("Rename…"));
+        let stories = leads("win.stories-of", "starred-symbolic", tr("Stories"));
+        stories.set_widget_name("person-stories");
+        let group = adw::PreferencesGroup::new();
+        [&code, &rename, &stories].iter().for_each(|row| group.add(*row));
+        let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let parts: [&gtk::Widget; 6] = [
+            calls.upcast_ref(),
+            look.upcast_ref(),
+            about.upcast_ref(),
+            known.upcast_ref(),
+            group.upcast_ref(),
+            deeds.upcast_ref(),
+        ];
+        parts.iter().for_each(|part| body.append(*part));
         let (app, window) = (Rc::downgrade(self), dialog.downgrade());
         let draw = move || {
             let (Some(app), Some(window)) = (app.upgrade(), window.upgrade()) else { return };
@@ -1031,8 +1066,26 @@ impl App {
             calls.set_visible(!name.is_empty());
             about.set_label(&c.about);
             about.set_visible(!c.about.is_empty());
+            let same =
+                c.same_as.map(|other| fill(tr("same identity as {name}"), &[("name", &other)]));
+            let via = c.via.filter(|_| !c.verified);
+            let via =
+                via.map(|group| fill(tr("through the group “{group}”"), &[("group", &group)]));
+            let all: Vec<String> = via.into_iter().chain(same).collect();
+            known.set_label(&all.join(" · "));
+            known.set_visible(!all.is_empty());
+            // There is nothing to compare until they have replied.
+            code.set_sensitive(c.confirmed);
+            let (words, class) = match (c.confirmed, c.verified) {
+                (_, true) => (tr("Code verified"), "success"),
+                (true, false) => (tr("Code not verified. Press to compare it"), "warning"),
+                (false, false) => (tr("Waiting for a reply"), "dim-label"),
+            };
+            code.set_subtitle(words);
+            lock.set_css_classes(&[class]);
             let any = client.stories().is_ok_and(|all| all.iter().any(|s| s.contact == id));
             stories.set_visible(any);
+            app.draw_deeds(&deeds, id);
         };
         self.keep("person", &dialog, Rc::new(draw));
     }

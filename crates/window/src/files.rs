@@ -130,7 +130,7 @@ impl App {
             move |app, photo| {
                 // To where it was dropped, even if another chat is open by now.
                 if photo {
-                    app.send_photo(&file, false, id, to);
+                    app.send_photo(&file, id, to);
                 } else {
                     app.send_any(&file, id, to);
                 }
@@ -180,7 +180,10 @@ impl App {
     /// What an attachment for one viewing looks like in the chat: nothing of it but its kind.
     pub(crate) fn sealed(self: &Rc<Self>, m: &Message, kind: Kind, blob: u64) -> gtk::Widget {
         let what = sort(kind);
-        let label = |state: &str| gtk::Label::new(Some(&format!("{what} · {state}"))).upcast();
+        let label = |state: &str| {
+            let label = gtk::Label::builder().label(format!("{what} · {state}")).xalign(0.0);
+            label.wrap(true).natural_wrap_mode(gtk::NaturalWrapMode::None).build().upcast()
+        };
         if m.outgoing || matches!(m.status, MessageStatus::Failed | MessageStatus::Cancelled) {
             return label(tr("to be seen once"));
         }
@@ -236,7 +239,7 @@ impl App {
                 // Another chat is open by now: nobody expects this voice.
                 if app.recorder.borrow().is_none() && app.hushed.get() == hushed && app.here(turn) {
                     app.toast(tr("Playing once"));
-                    app.sound(turn, blob, player, samples);
+                    app.sound(Some(turn), blob, player, samples);
                 }
             });
         }

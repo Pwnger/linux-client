@@ -4,18 +4,20 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::{gdk, gio, glib, gsk};
+use gtk::accessible::Property;
+use gtk::{gdk, gio, glib};
 use msgr_core::client::{Client, ClientError};
 use msgr_core::content::{ABOUT, OWN_NAME};
 use msgr_core::media::{MAX_PICTURE, prepare_face, read_most};
 use msgr_core::styled::links;
 use msgr_words::first::{Paper, consent, facts, slogan};
 
-use crate::App;
 use crate::dialogs::{dialog, note, notice, rows};
 use crate::emphasis::markup;
+use crate::scenes::Screen;
 use crate::stories::{limited, photos, picture};
 use crate::tr::{fill, tr};
+use crate::{App, signs};
 
 pub const HELLO: usize = 0;
 pub const TRUTH: usize = 1;
@@ -25,34 +27,6 @@ pub const PASSWORD: usize = 3;
 /// The last one shows the 24 words.
 const STEPS: usize = 5;
 const NAMES: [&str; 4] = ["hello", "truth", "me", "form"];
-
-/// The emblem of the app, 72 points wide: three figures, one in another.
-const EMBLEM: [(&str, [f64; 3]); 3] = [
-    (
-        "M31.26,6.48Q36,3 40.74,6.48Q45.48,9.95 51.35,10.34Q57.21,10.72 58.61,16.43Q60.01,22.14 64.25,26.2Q68.5,30.27 65.9,35.54Q63.3,40.81 63.94,46.66Q64.58,52.5 59.2,54.87Q53.82,57.23 50.55,62.12Q47.29,67.01 41.64,65.36Q36,63.72 30.36,65.36Q24.71,67.01 21.45,62.12Q18.18,57.23 12.8,54.87Q7.42,52.5 8.06,46.66Q8.7,40.81 6.1,35.54Q3.5,30.27 7.75,26.2Q11.99,22.14 13.39,16.43Q14.79,10.72 20.65,10.34Q26.52,9.95 31.26,6.48Z",
-        [0.749, 0.922, 0.867],
-    ),
-    (
-        "M31.51,17.01Q36,13.56 40.49,17.01Q44.98,20.45 50.2,22.62Q55.43,24.78 54.69,30.39Q53.95,36 54.69,41.61Q55.43,47.22 50.2,49.38Q44.98,51.55 40.49,54.99Q36,58.44 31.51,54.99Q27.02,51.55 21.8,49.38Q16.57,47.22 17.31,41.61Q18.05,36 17.31,30.39Q16.57,24.78 21.8,22.62Q27.02,20.45 31.51,17.01Z",
-        [0.055, 0.353, 0.322],
-    ),
-    (
-        "M33.39,28.11Q36,25.44 38.61,28.11Q41.23,30.77 43.89,33.39Q46.56,36 43.89,38.61Q41.23,41.23 38.61,43.89Q36,46.56 33.39,43.89Q30.77,41.23 28.11,38.61Q25.44,36 28.11,33.39Q30.77,30.77 33.39,28.11Z",
-        [1.0, 0.541, 0.357],
-    ),
-];
-/// One for each of the facts.
-pub(crate) const SIGNS: [&str; 9] = [
-    "notifications-disabled-symbolic",
-    "view-conceal-symbolic",
-    "avatar-default-symbolic",
-    "network-workgroup-symbolic",
-    "channel-secure-symbolic",
-    "document-open-recent-symbolic",
-    "battery-low-symbolic",
-    "network-transmit-receive-symbolic",
-    "system-users-symbolic",
-];
 
 pub struct Welcome {
     /// The page of the login is the last of them.
@@ -71,6 +45,9 @@ pub struct Welcome {
     about: adw::EntryRow,
     /// What went wrong with the photo.
     pub notice: gtk::Label,
+    /// The film and the list next to it: one over the other in a narrow window.
+    pub truth: gtk::Box,
+    pub film: gtk::DrawingArea,
 }
 
 /// What a person has said about themselves before there was a database for it.
@@ -98,7 +75,7 @@ fn arrives<W: IsA<gtk::Widget>>(widget: W, order: usize) -> W {
 /// The rules for `arrives`: the style sheet has no loops.
 pub fn delays() -> String {
     let late = |i: usize| format!(".late-{i} {{ animation-delay: {}ms; }}\n", i * 80);
-    (0..SIGNS.len() + 3).map(late).collect()
+    (0..12).map(late).collect()
 }
 
 fn headline(text: &str, class: &str) -> gtk::Label {
@@ -147,38 +124,122 @@ pub fn agreement() -> gtk::Box {
     all
 }
 
-fn emblem() -> gtk::DrawingArea {
-    let area = gtk::DrawingArea::builder().width_request(176).height_request(176);
-    let area = area.halign(gtk::Align::Center).css_classes(["lands"]);
+/// The figures fly in, each turning its own way, and go on turning slowly against one another while the page is looked at.
+pub fn emblem(side: i32) -> gtk::DrawingArea {
+    let area = gtk::DrawingArea::builder().width_request(side).height_request(side);
+    let area = area.halign(gtk::Align::Center);
     let area = area.accessible_role(gtk::AccessibleRole::Presentation).build();
-    area.set_draw_func(|_, cr, width, height| {
+    let (here, turn) = (Rc::new(Cell::new(1.0_f64)), Rc::new(Cell::new(0.0)));
+    let (size, angle) = (here.clone(), turn.clone());
+    let figures = signs::emblem();
+    area.set_draw_func(move |_, cr, width, height| {
         cr.scale(f64::from(width) / 72.0, f64::from(height) / 72.0);
-        for (path, [red, green, blue]) in EMBLEM {
-            if let Ok(path) = gsk::Path::parse(path) {
-                path.to_cairo(cr);
-                cr.set_source_rgb(red, green, blue);
-                let _ = cr.fill();
-            }
-        }
+        figures(cr, angle.get() - (1.0 - size.get()) * 2.8, size.get());
+    });
+    let sets = |value: Rc<Cell<f64>>| {
+        let area = area.downgrade();
+        adw::CallbackAnimationTarget::new(move |now| {
+            value.set(now);
+            area.upgrade().iter().for_each(WidgetExt::queue_draw);
+        })
+    };
+    let spring = adw::SpringParams::new(0.55, 1.0, 45.0);
+    let lands = adw::SpringAnimation::new(&area, 0.0, 1.0, spring, sets(here));
+    let turns = adw::TimedAnimation::new(&area, 0.0, std::f64::consts::TAU, 60_000, sets(turn));
+    turns.set_easing(adw::Easing::Linear);
+    turns.set_repeat_count(0);
+    // Hidden, both end by themselves; where animations are switched off, they do not begin.
+    area.connect_map(move |_| {
+        lands.play();
+        turns.play();
     });
     area
 }
 
-/// One thing to know: in a wide window they stand side by side.
-fn card(sign: &str, (good, title, about): (bool, &str, &str)) -> gtk::Box {
-    let card = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6);
-    let card = card.css_classes(["card", "fact", if good { "good" } else { "bad" }]).build();
-    let head = gtk::Box::builder().spacing(10).build();
-    let icon = gtk::Image::builder().icon_name(sign).pixel_size(20);
-    head.append(&icon.accessible_role(gtk::AccessibleRole::Presentation).build());
-    let label = gtk::Label::builder().label(title).wrap(true).xalign(0.0).max_width_chars(16);
-    head.append(&label.css_classes(["heading"]).build());
-    card.append(&head);
-    let about = note(about);
-    // By this the row knows how many cards it has room for.
-    about.set_max_width_chars(24);
-    card.append(&about);
-    card
+/// One thing to know. The one that is told now is unfolded.
+fn told((good, title, about): (bool, &str, &str)) -> (gtk::ToggleButton, gtk::Revealer) {
+    let row = gtk::Box::builder().spacing(12).build();
+    let sign = if good { "object-select-symbolic" } else { "dialog-warning-symbolic" };
+    row.append(&gtk::Image::builder().icon_name(sign).valign(gtk::Align::Start).build());
+    let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
+    let label = gtk::Label::builder().label(title).wrap(true).xalign(0.0);
+    words.append(&label.css_classes(["heading"]).build());
+    let more = gtk::Label::builder().label(about).wrap(true).xalign(0.0).margin_top(2);
+    let more = gtk::Revealer::builder().child(&more.css_classes(["about"]).build()).build();
+    words.append(&more);
+    row.append(&words);
+    let classes = ["flat", "fact", if good { "good" } else { "bad" }];
+    let fact = gtk::ToggleButton::builder().child(&row).css_classes(classes).build();
+    // Folded, it is still read out.
+    let (title, about) = (Property::Label(title), Property::Description(about));
+    fact.update_property(&[title, about]);
+    fact.bind_property("active", &more, "reveal-child").build();
+    (fact, more)
+}
+
+/// Shows the whole of it. The place of a widget is known only after the layout, that is from the second frame on.
+fn into_sight(widget: &impl IsA<gtk::Widget>) {
+    let frames = Cell::new(0);
+    widget.add_tick_callback(move |widget, _| {
+        if frames.replace(frames.get() + 1) < 2 {
+            return glib::ControlFlow::Continue;
+        }
+        let view = widget.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>();
+        view.iter().for_each(|view| view.scroll_to(widget, None));
+        glib::ControlFlow::Break
+    });
+}
+
+/// The films go by one after another, with the words to each. Whoever has pressed anything looks at them at their own pace.
+fn truth() -> (gtk::Box, gtk::DrawingArea) {
+    let screen = Screen::new();
+    let left = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18);
+    let left = left.valign(gtk::Align::Center).hexpand(true).build();
+    left.append(&arrives(headline(tr("What awaits you"), "title-1"), 0));
+    left.append(&arrives(screen.area.clone(), 1));
+    let list = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3);
+    let list = list.valign(gtk::Align::Center).hexpand(true).build();
+    let facts = facts().map(told);
+    let alone = Rc::new(Cell::new(true));
+    for (i, (fact, more)) in facts.iter().enumerate() {
+        fact.set_widget_name(&format!("fact-{i}"));
+        fact.set_group(facts.first().map(|(first, _)| first).filter(|_| i > 0));
+        let touched = alone.clone();
+        fact.connect_clicked(move |_| touched.set(false));
+        // Only for whoever has pressed something: the run by itself would take the page out of their hands.
+        let (row, by_itself) = (fact.downgrade(), alone.clone());
+        more.connect_child_revealed_notify(move |more| {
+            let open = more.is_child_revealed() && !by_itself.get();
+            row.upgrade().filter(|_| open).iter().for_each(into_sight);
+        });
+        let (screen, alone) = (screen.clone(), alone.clone());
+        let next = facts.get(i + 1).map(|(next, _)| next.downgrade());
+        fact.connect_toggled(move |fact| {
+            if fact.is_active() {
+                let (next, alone) = (next.clone(), alone.clone());
+                screen.show(i, move || {
+                    let next =
+                        next.as_ref().filter(|_| alone.get()).and_then(glib::WeakRef::upgrade);
+                    next.iter().for_each(|next| next.set_active(true));
+                });
+            }
+        });
+        list.append(&arrives(fact.clone(), i + 2));
+    }
+    let both = gtk::Box::builder().spacing(24).homogeneous(true).build();
+    both.append(&left);
+    both.append(&list);
+    let facts = facts.map(|(fact, _)| fact.downgrade());
+    // From the beginning, or from where it was: a window that becomes narrow hides everything for a moment.
+    both.connect_map(move |_| {
+        let mut all = facts.iter().filter_map(glib::WeakRef::upgrade);
+        let now = all.clone().find(ToggleButtonExt::is_active).or_else(|| all.next());
+        if let Some(now) = now.filter(|_| alone.get()) {
+            now.set_active(false);
+            now.set_active(true);
+        }
+    });
+    (both, screen.area.clone())
 }
 
 impl Welcome {
@@ -195,7 +256,7 @@ impl Welcome {
         hello.set_valign(gtk::Align::Center);
         let beta = gtk::Label::builder().label("Beta").css_classes(["beta", "caption-heading"]);
         let beta = beta.halign(gtk::Align::End).valign(gtk::Align::Start).build();
-        let logo = gtk::Overlay::builder().child(&emblem()).halign(gtk::Align::Center).build();
+        let logo = gtk::Overlay::builder().child(&emblem(176)).halign(gtk::Align::Center).build();
         logo.add_overlay(&arrives(beta, 4));
         hello.append(&logo);
         hello.append(&arrives(headline("Pwnger", "title-4"), 2));
@@ -205,18 +266,9 @@ impl Welcome {
         hello.append(&arrives(about, 4));
         let hello = page(&hello, 480, &[next.upcast_ref(), words.upcast_ref()]);
 
-        let truth = gtk::Box::new(gtk::Orientation::Vertical, 18);
-        truth.append(&arrives(headline(tr("What awaits you"), "title-1"), 0));
-        let cards = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None);
-        let cards = cards.homogeneous(true).min_children_per_line(1).max_children_per_line(3);
-        let cards = cards.row_spacing(12).column_spacing(12).build();
-        for (i, (sign, fact)) in SIGNS.into_iter().zip(facts()).enumerate() {
-            let child = gtk::FlowBoxChild::builder().child(&card(sign, fact)).focusable(false);
-            cards.append(&arrives(child.build(), i + 1));
-        }
-        truth.append(&cards);
+        let (facts, film) = truth();
         let agreement = agreement();
-        let truth = page(&truth, 860, &[agreement.upcast_ref(), accept.upcast_ref()]);
+        let truth = page(&facts, 860, &[agreement.upcast_ref(), accept.upcast_ref()]);
 
         let me = gtk::Box::new(gtk::Orientation::Vertical, 12);
         me.set_valign(gtk::Align::Center);
@@ -226,7 +278,7 @@ impl Welcome {
         let label = tr("Choose a photo");
         let photo = gtk::Button::builder().name("me-photo").child(&look).tooltip_text(label);
         let photo = photo.css_classes(["flat", "circular"]).halign(gtk::Align::Center).build();
-        photo.update_property(&[gtk::accessible::Property::Label(label)]);
+        photo.update_property(&[Property::Label(label)]);
         me.append(&arrives(photo.clone(), 1));
         let remove = pill("me-remove", tr("Remove the photo"), false);
         remove.set_visible(false);
@@ -261,6 +313,8 @@ impl Welcome {
             name,
             about,
             notice,
+            truth: facts,
+            film,
         }
     }
 
@@ -337,7 +391,7 @@ fn advance(bar: &gtk::ProgressBar, step: usize) {
     adw::TimedAnimation::new(bar, bar.fraction(), to, 400, target).play();
     let (now, most) = ((step + 1).to_string(), STEPS.to_string());
     let words = fill(tr("Step {count} of {most}"), &[("count", &now), ("most", &most)]);
-    bar.update_property(&[gtk::accessible::Property::Label(&words)]);
+    bar.update_property(&[Property::Label(&words)]);
 }
 
 impl App {

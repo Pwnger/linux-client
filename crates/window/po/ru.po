@@ -64,61 +64,21 @@ msgstr "Кто получит эту ссылку, сможет читать к�
 msgid "Channel link"
 msgstr "Ссылка на канал"
 
-#: chat.rs dialogs.rs
-msgid "Security code"
-msgstr "Код безопасности"
-
 #: chat.rs
-msgid "Disappearing messages…"
-msgstr "Исчезающие сообщения…"
+msgid "Profile"
+msgstr "Профиль"
 
-#: chat.rs
-msgid "Photo and profile…"
-msgstr "Фото и профиль…"
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "Поиск в этом чате"
 
-#: chat.rs
-msgid "Rename…"
-msgstr "Переименовать…"
-
-#: chat.rs
-msgid "Delete contact…"
-msgstr "Удалить контакт…"
-
-#: chat.rs
-msgid "Actions"
-msgstr "Действия"
-
-#: chat.rs
-msgid "Members…"
-msgstr "Участники…"
-
-#: chat.rs
-msgid "Leave the group…"
-msgstr "Выйти из группы…"
-
-#: chat.rs
-msgid "Delete group…"
-msgstr "Удалить группу…"
-
-#: chat.rs groups.rs
-msgid "Members"
-msgstr "Участники"
-
-#: chat.rs
-msgid "Link and QR code"
-msgstr "Ссылка и QR-код"
-
-#: chat.rs
-msgid "Delete channel…"
-msgstr "Удалить канал…"
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "Исчезающие сообщения"
 
 #: chat.rs
 msgid "Photo…"
 msgstr "Фото…"
-
-#: chat.rs
-msgid "Photo to be seen once…"
-msgstr "Фото на один просмотр…"
 
 #: chat.rs
 msgid "File as it is…"
@@ -136,11 +96,23 @@ msgstr "Прослушать можно один раз"
 msgid "Message"
 msgstr "Сообщение"
 
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "Прослушать"
+
+#: chat.rs
+msgid "Recording"
+msgstr "Запись"
+
+#: chat.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl the end"
+msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl конец"
+
 #: chat.rs
 msgid "Discard the recording"
 msgstr "Отменить запись"
 
-#: chat.rs stories.rs
+#: chat.rs edit.rs stories.rs
 msgid "Send"
 msgstr "Отправить"
 
@@ -157,48 +129,24 @@ msgid "Messages"
 msgstr "Переписка"
 
 #: chat.rs
-msgid "Unpin"
-msgstr "Открепить"
-
-#: chat.rs
-msgid "Pin"
-msgstr "Закрепить"
-
-#: chat.rs
-msgid "Stop hiding"
-msgstr "Больше не скрывать"
-
-#: chat.rs
-msgid "Hide…"
-msgstr "Скрыть…"
-
-#: chat.rs
-msgid "Search this chat…"
-msgstr "Найти в чате…"
-
-#: chat.rs
-msgid "Stop and send"
-msgstr "Остановить и отправить"
+msgid "Stop"
+msgstr "Остановить"
 
 #: chat.rs
 msgid "Record voice"
 msgstr "Записать голос"
 
 #: chat.rs
-msgid "Recording {time}"
-msgstr "Идёт запись {time}"
+msgid "Joined the group"
+msgstr "Теперь в группе"
 
 #: chat.rs
-msgid "Recorded, not sent: {time}"
-msgstr "Записано, не отправлено: {time}"
+msgid "No longer in the group"
+msgstr "Больше не в группе"
 
 #: chat.rs
-msgid "Stop"
-msgstr "Остановить"
-
-#: chat.rs
-msgid "Play"
-msgstr "Прослушать"
+msgid "{who} now goes by “{name}”"
+msgstr "{who} теперь называет себя «{name}»"
 
 #: chat.rs
 msgid "waiting"
@@ -224,7 +172,7 @@ msgstr "не удалось загрузить"
 msgid "the sender took it back"
 msgstr "отправитель передумал"
 
-#: chat.rs files.rs stories.rs
+#: chat.rs edit.rs files.rs stories.rs
 msgid "Photo"
 msgstr "Фото"
 
@@ -237,16 +185,8 @@ msgid "waiting for the reply"
 msgstr "ждём ответа на приглашение"
 
 #: chat.rs
-msgid "code verified"
-msgstr "код сверен"
-
-#: chat.rs
 msgid "code not verified"
 msgstr "код не сверен"
-
-#: chat.rs
-msgid "online"
-msgstr "в сети"
 
 #: chat.rs
 msgid "Contact"
@@ -257,28 +197,12 @@ msgid "Show earlier messages"
 msgstr "Показать более ранние"
 
 #: chat.rs
-msgid "Joined the group"
-msgstr "Теперь в группе"
-
-#: chat.rs
-msgid "No longer in the group"
-msgstr "Больше не в группе"
-
-#: chat.rs
-msgid "{who} now goes by “{name}”"
-msgstr "{who} теперь называет себя «{name}»"
-
-#: chat.rs
 msgid "The message you were answering is gone"
 msgstr "Сообщения, на которое вы отвечали, больше нет"
 
 #: chat.rs
-msgid "Waits for your decision"
-msgstr "Ждёт вашего решения"
-
-#: chat.rs
-msgid "The attachment is loading"
-msgstr "Вложение загружается"
+msgid "Cancel sending"
+msgstr "Отменить отправку"
 
 #: chat.rs
 msgid "Download"
@@ -289,6 +213,14 @@ msgid "Later"
 msgstr "Позже"
 
 #: chat.rs
+msgid "Waits for your decision"
+msgstr "Ждёт вашего решения"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "Вложение загружается"
+
+#: chat.rs edit.rs
 msgid "Damaged photo"
 msgstr "Фото повреждено"
 
@@ -312,7 +244,7 @@ msgstr "исчезнет: {time}"
 msgid "Reaction"
 msgstr "Реакция"
 
-#: chat.rs fading.rs groups.rs shelf.rs stories.rs
+#: chat.rs contacts.rs fading.rs groups.rs shelf.rs stories.rs
 msgid "You"
 msgstr "Вы"
 
@@ -324,33 +256,13 @@ msgstr "Исходного сообщения нет"
 msgid "Saved. This file is no longer encrypted"
 msgstr "Сохранено. Этот файл уже не зашифрован"
 
-#: chat.rs
-msgid "Send a photo"
-msgstr "Отправить фото"
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "Поиск по всем чатам"
 
-#: chat.rs
-msgid "The recording was cut to 5 minutes"
-msgstr "Запись обрезана до 5 минут"
-
-#: chat.rs
-msgid "The recording is too short"
-msgstr "Запись слишком короткая"
-
-#: chat.rs
-msgid "The microphone is unavailable"
-msgstr "Микрофон недоступен"
-
-#: chat.rs
-msgid "The microphone has stopped. What was recorded can still be sent"
-msgstr "Микрофон отключился. Записанное ещё можно отправить"
-
-#: chat.rs
-msgid "Recording discarded"
-msgstr "Запись отменена"
-
-#: chat.rs files.rs
-msgid "Sound is unavailable"
-msgstr "Звук недоступен"
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "Настройки"
 
 #: contacts.rs
 msgid "Invite…"
@@ -369,64 +281,12 @@ msgid "New channel…"
 msgstr "Новый канал…"
 
 #: contacts.rs
-msgid "New story…"
-msgstr "Новая история…"
-
-#: contacts.rs
-msgid "Search all chats…"
-msgstr "Поиск по всем чатам…"
-
-#: contacts.rs
 msgid "Stories…"
 msgstr "Истории…"
 
 #: contacts.rs
-msgid "Your profile…"
-msgstr "Ваш профиль…"
-
-#: contacts.rs
-msgid "Without internet…"
-msgstr "Без интернета…"
-
-#: contacts.rs
-msgid "Network…"
-msgstr "Сеть…"
-
-#: contacts.rs
-msgid "Recovery words…"
-msgstr "Слова восстановления…"
-
-#: contacts.rs
-msgid "Backup…"
-msgstr "Резервная копия…"
-
-#: contacts.rs
-msgid "Change password…"
-msgstr "Сменить пароль…"
-
-#: contacts.rs
-msgid "Duress password…"
-msgstr "Пароль под принуждением…"
-
-#: contacts.rs
-msgid "Settings…"
-msgstr "Настройки…"
-
-#: contacts.rs
-msgid "Lock"
-msgstr "Заблокировать"
-
-#: contacts.rs
 msgid "New contact, group or channel"
 msgstr "Новый контакт, группа или канал"
-
-#: contacts.rs
-msgid "Menu"
-msgstr "Меню"
-
-#: contacts.rs shelf.rs
-msgid "Search all chats"
-msgstr "Поиск по всем чатам"
 
 #: contacts.rs
 msgid "The Tor network cannot be reached. Bridges may help"
@@ -445,52 +305,84 @@ msgid "Contacts"
 msgstr "Контакты"
 
 #: contacts.rs
-msgid "Unread"
-msgstr "Непрочитанные"
+msgid "Online"
+msgstr "В сети"
 
 #: contacts.rs
-msgid "Unread: {count}"
-msgstr "Непрочитанные: {count}"
-
-#: contacts.rs
-msgid "Hidden chat"
-msgstr "Скрытый чат"
-
-#: contacts.rs
-msgid "Pinned"
-msgstr "Закреплён"
+msgid "Offline"
+msgstr "Не в сети"
 
 #: contacts.rs
 msgid "Group"
 msgstr "Группа"
 
 #: contacts.rs
+msgid "Unread: {count}"
+msgstr "Непрочитанные: {count}"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "Закреплён"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "Скрытый чат"
+
+#: contacts.rs
 msgid "The invitation has expired"
 msgstr "Приглашение просрочено"
 
-#: contacts.rs
+#: contacts.rs stories.rs
 msgid "Waiting for a reply"
 msgstr "Ждём ответа"
 
-#: contacts.rs groups.rs
-msgid "Code verified"
-msgstr "Код сверен"
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "Исчезающее сообщение"
 
-#: contacts.rs groups.rs
-msgid "Code not verified"
-msgstr "Код не сверен"
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "на один просмотр"
 
 #: contacts.rs
-msgid "Online"
-msgstr "В сети"
+msgid "Show names and messages"
+msgstr "Показать имена и сообщения"
 
 #: contacts.rs
-msgid "same identity as {name}"
-msgstr "та же личность, что и {name}"
+msgid "Show only photos"
+msgstr "Показать только фото"
 
 #: contacts.rs
-msgid "through the group “{group}”"
-msgstr "через группу «{group}»"
+msgid "No messages yet"
+msgstr "Сообщений ещё нет"
+
+#: contacts.rs
+msgid "Unpin"
+msgstr "Открепить"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "Закрепить"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "Больше не скрывать"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "Скрыть…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "Удалить контакт…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "Удалить группу…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "Удалить канал…"
 
 #: dialogs.rs
 msgid "The name may stay empty: then the contact is shown the way they call themselves."
@@ -583,94 +475,6 @@ msgstr "В буфере нет ничего подходящего"
 #: dialogs.rs
 msgid "There is no suitable code in the picture"
 msgstr "На картинке нет подходящего кода"
-
-#: dialogs.rs
-msgid "Settings"
-msgstr "Настройки"
-
-#: dialogs.rs
-msgid "Never"
-msgstr "Никогда"
-
-#: dialogs.rs
-msgid "1 minute"
-msgstr "1 минута"
-
-#: dialogs.rs
-msgid "5 minutes"
-msgstr "5 минут"
-
-#: dialogs.rs
-msgid "15 minutes"
-msgstr "15 минут"
-
-#: dialogs.rs
-msgid "1 hour"
-msgstr "1 час"
-
-#: dialogs.rs
-msgid "Lock when idle"
-msgstr "Блокировать при бездействии"
-
-#: dialogs.rs
-msgid "Lock when the screen locks"
-msgstr "Блокировать вместе с экраном"
-
-#: dialogs.rs
-msgid "And when the computer goes to sleep"
-msgstr "И когда компьютер засыпает"
-
-#: dialogs.rs
-msgid "Nothing"
-msgstr "Ничего"
-
-#: dialogs.rs
-msgid "Just that a message arrived"
-msgstr "Только что пришло сообщение"
-
-#: dialogs.rs stories.rs
-msgid "Name"
-msgstr "Имя"
-
-#: dialogs.rs
-msgid "Name and text"
-msgstr "Имя и текст"
-
-#: dialogs.rs
-msgid "What notifications show"
-msgstr "Что показывать в уведомлениях"
-
-#: dialogs.rs
-msgid "The desktop, and anyone looking at the screen, can see the name and the text"
-msgstr "Имя и текст увидит и рабочий стол, и каждый, кто смотрит на экран"
-
-#: dialogs.rs
-msgid "Blur photos"
-msgstr "Размывать фото"
-
-#: dialogs.rs
-msgid "A photo you receive opens when you click it"
-msgstr "Чужое фото в чате откроется по нажатию"
-
-#: dialogs.rs
-msgid "Hide the window from screenshots"
-msgstr "Скрывать окно на снимках экрана"
-
-#: dialogs.rs
-msgid "And from recordings of the screen and assistants that look at it"
-msgstr "А также от записи экрана и помощников, которые на него смотрят"
-
-#: dialogs.rs
-msgid "While locked, the program erases the keys and receives no messages. They wait with the senders or in the mailbox for up to 14 days. The language is changed on the sign-in screen: menu, Lock."
-msgstr "Заблокированная программа стирает ключи и не получает сообщения. Они дождутся у отправителей или в почтовом ящике, до 14 суток. Язык меняется на экране входа: меню, «Заблокировать»."
-
-#: dialogs.rs
-msgid "Delete hidden chats…"
-msgstr "Удалить скрытые чаты…"
-
-#: dialogs.rs
-msgid "For when you forgot the password of hidden chats."
-msgstr "Нужно, если вы забыли пароль скрытых чатов."
 
 #: dialogs.rs
 msgid "Network"
@@ -860,6 +664,10 @@ msgstr "Убрать"
 msgid "The contact has not replied yet"
 msgstr "Контакт ещё не ответил"
 
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "Код безопасности"
+
 #: dialogs.rs
 msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
 msgstr "Встретились — наведите камеру на код собеседника, а он на ваш. Не вместе — сравните цифры голосом. Совпало — между вами нет посредника. Не совпало — не пишите ничего важного."
@@ -932,6 +740,58 @@ msgstr "Вы останетесь вместе в группах и будете
 msgid "Delete the contact?"
 msgstr "Удалить контакт?"
 
+#: edit.rs
+msgid "Line colour"
+msgstr "Цвет линии"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "Светлее или темнее"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "Толщина линии"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "При обрезке стрелки двигают рамку, а с Shift её правый нижний угол"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "Отправить фото"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "Убрать последнюю линию"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "Повернуть"
+
+#: edit.rs
+msgid "Crop"
+msgstr "Обрезать"
+
+#: edit.rs
+msgid "Draw"
+msgstr "Рисовать"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "Один просмотр"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "Изменения фото пропадут."
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "Закрыть без отправки?"
+
+#: edit.rs
+msgid "Close"
+msgstr "Закрыть"
+
 #: emphasis.rs
 msgid "Bold"
 msgstr "Жирный"
@@ -977,10 +837,6 @@ msgid "{name}: disappearing messages: {time}"
 msgstr "{name}: исчезающие сообщения: {time}"
 
 #: fading.rs
-msgid "Disappearing messages"
-msgstr "Исчезающие сообщения"
-
-#: fading.rs
 msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
 msgstr "Новые сообщения сотрутся у всех: свои — через этот срок после отправки, чужие — после прочтения. Недоставленное остаётся у вас, пока мы пробуем его передать. От снимка экрана и копии это не защищает."
 
@@ -988,7 +844,7 @@ msgstr "Новые сообщения сотрутся у всех: свои —
 msgid "The leader sets the time for everyone"
 msgstr "Срок для всех назначает ведущий"
 
-#: files.rs
+#: files.rs voice.rs
 msgid "Voice"
 msgstr "Голос"
 
@@ -1033,10 +889,6 @@ msgid "A big file"
 msgstr "Большой файл"
 
 #: files.rs
-msgid "to be seen once"
-msgstr "на один просмотр"
-
-#: files.rs
 msgid "already deleted"
 msgstr "уже удалено"
 
@@ -1052,13 +904,13 @@ msgstr "откроется один раз"
 msgid "Send or discard your recording first"
 msgstr "Сначала отправьте или удалите свою запись"
 
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "Звук недоступен"
+
 #: files.rs
 msgid "Playing once"
 msgstr "Звучит один раз"
-
-#: files.rs
-msgid "View once"
-msgstr "Один просмотр"
 
 #: files.rs
 msgid "Close or minimise it, and it is gone for good"
@@ -1128,6 +980,14 @@ msgstr "Ждём от ведущего новый список"
 msgid "Not connected yet"
 msgstr "Ещё знакомимся"
 
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "Код сверен"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "Код не сверен"
+
 #: groups.rs
 msgid "leader"
 msgstr "ведущий"
@@ -1163,6 +1023,18 @@ msgstr "Вступить"
 #: groups.rs
 msgid "Decline"
 msgstr "Отказаться"
+
+#: groups.rs
+msgid "Members"
+msgstr "Участники"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "Распустить группу…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "Выйти из группы…"
 
 #: groups.rs
 msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
@@ -1245,10 +1117,6 @@ msgid "The settings were not saved"
 msgstr "Настройки не сохранились"
 
 #: link.rs
-msgid "Connection"
-msgstr "Связь"
-
-#: link.rs
 msgid "Online through Tor"
 msgstr "На связи через Tor"
 
@@ -1257,16 +1125,24 @@ msgid "Through people nearby, slow"
 msgstr "Через людей рядом, медленно"
 
 #: link.rs
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: link.rs
+msgid "No internet"
+msgstr "Нет интернета"
+
+#: link.rs
+msgid "No connection"
+msgstr "Нет связи"
+
+#: link.rs
 msgid "Connecting to Tor: {percent} %"
 msgstr "Подключение к Tor: {percent} %"
 
 #: link.rs
 msgid "No internet, waiting for it"
 msgstr "Нет интернета, ждём"
-
-#: link.rs
-msgid "No connection"
-msgstr "Нет связи"
 
 #: link.rs
 msgid "the mailbox does not answer"
@@ -1289,12 +1165,144 @@ msgid "Bridges, mailbox and countries…"
 msgstr "Мосты, ящик и страны…"
 
 #: link.rs
+msgid "Without internet…"
+msgstr "Без интернета…"
+
+#: link.rs
 msgid "Tor log"
 msgstr "Журнал Tor"
 
 #: link.rs
 msgid "The log lives in memory only and is gone once you lock the app. It holds no addresses or names. When the network changes, the app reconnects by itself."
 msgstr "Журнал живёт только в памяти и пропадает при блокировке. Адресов и имён в нём нет. Когда сеть меняется, программа переподключается сама."
+
+#: prefs.rs
+msgid "General"
+msgstr "Общие"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "Связь"
+
+#: prefs.rs
+msgid "Security"
+msgstr "Защита"
+
+#: prefs.rs
+msgid "About"
+msgstr "Сведения"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "Ваш профиль"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "Истории"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "Ничего"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "Только что пришло сообщение"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "Имя"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "Имя и текст"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "Что показывать в уведомлениях"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "Имя и текст увидит и рабочий стол, и каждый, кто смотрит на экран"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "Размывать фото"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "Фото в чате откроется по нажатию"
+
+#: prefs.rs
+msgid "Never"
+msgstr "Никогда"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "1 минута"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5 минут"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15 минут"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "1 час"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "Блокировать при бездействии"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "Блокировать вместе с экраном"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "И когда компьютер засыпает"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "Скрывать окно на снимках экрана"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "А также от записи экрана и помощников, которые на него смотрят"
+
+#: prefs.rs
+msgid "While locked, the program erases the keys and receives no messages. They wait with the senders or in the mailbox for up to 14 days. The language is changed on the sign-in screen: lock the program to get there."
+msgstr "Заблокированная программа стирает ключи и не получает сообщения. Они ждут у отправителей или в почтовом ящике до 14 дней. Язык меняется на экране входа: заблокируйте программу, чтобы туда попасть."
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "Заблокировать сейчас"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "Сменить пароль…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "Пароль под принуждением…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "Слова восстановления…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "Резервная копия…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "Нужно, если вы забыли пароль скрытых чатов."
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "Удалить скрытые чаты…"
 
 #: shelf.rs
 msgid "Hide chat"
@@ -1331,10 +1339,6 @@ msgstr "Все чаты, которые сейчас скрыты, сотрут�
 #: shelf.rs
 msgid "Hidden chats deleted"
 msgstr "Скрытые чаты удалены"
-
-#: shelf.rs
-msgid "Search this chat"
-msgstr "Поиск в этом чате"
 
 #: shelf.rs
 msgid "Chat"
@@ -1459,10 +1463,6 @@ msgstr "Фото поставлено {date}"
 #: stories.rs
 msgid "New story"
 msgstr "Новая история"
-
-#: stories.rs
-msgid "Stories"
-msgstr "Истории"
 
 #: stories.rs
 msgid "A reaction to your story"
@@ -1621,10 +1621,6 @@ msgid "Delete the list"
 msgstr "Удалить список"
 
 #: stories.rs
-msgid "Your profile"
-msgstr "Ваш профиль"
-
-#: stories.rs
 msgid "Choose a photo…"
 msgstr "Выбрать фото…"
 
@@ -1649,8 +1645,60 @@ msgid "Choose a photo"
 msgstr "Выбрать фото"
 
 #: stories.rs
+msgid "Rename…"
+msgstr "Переименовать…"
+
+#: stories.rs
 msgid "Goes by “{name}”"
 msgstr "Называет себя «{name}»"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "та же личность, что и {name}"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "через группу «{group}»"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "Код не сверен. Нажмите, чтобы сверить"
+
+#: voice.rs
+msgid "Pause"
+msgstr "Пауза"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "Запись слишком короткая"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "Микрофон недоступен"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "Запись обрезана до 5 минут"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "Микрофон отключился. Записанное ещё можно отправить"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "Запись отменена"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "Идёт запись {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "Записано, не отправлено: {time}"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "Что вас ждёт"
 
 #: welcome.rs
 msgid "Continue"
@@ -1671,10 +1719,6 @@ msgstr "Создать профиль"
 #: welcome.rs
 msgid "No phone, no e-mail. Keys are created here and stay here"
 msgstr "Ни телефона, ни почты. Ключи создаются здесь и остаются здесь"
-
-#: welcome.rs
-msgid "What awaits you"
-msgstr "Что вас ждёт"
 
 #: welcome.rs
 msgid "Tell about yourself"

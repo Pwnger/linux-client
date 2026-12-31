@@ -24,6 +24,8 @@ pub struct Settings {
     pub blur: bool,
     /// Neither screenshots nor recordings of the window, where the system can do that.
     pub concealed: bool,
+    /// The list of chats shows only the photos.
+    pub narrow: bool,
 }
 
 impl Settings {
@@ -45,6 +47,7 @@ impl Settings {
             notify: file.integer(GROUP, "notify").ok().filter(|n| (0..4).contains(n)).unwrap_or(1),
             blur: file.boolean(GROUP, "blur").unwrap_or(false),
             concealed: on("concealed"),
+            narrow: file.boolean(GROUP, "narrow").unwrap_or(false),
         }
     }
 
@@ -56,6 +59,7 @@ impl Settings {
         file.set_integer(GROUP, "notify", self.notify);
         file.set_boolean(GROUP, "blur", self.blur);
         file.set_boolean(GROUP, "concealed", self.concealed);
+        file.set_boolean(GROUP, "narrow", self.narrow);
         // Beside a database named by hand another one may lie under this name.
         let mut head = Vec::new();
         let read = std::fs::File::open(path).and_then(|file| file.take(4).read_to_end(&mut head));
@@ -88,6 +92,7 @@ mod tests {
             notify: 3,
             blur: true,
             concealed: false,
+            narrow: true,
         };
         own.save(&path).unwrap();
         assert_eq!(Settings::load(&path), own);

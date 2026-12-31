@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy: &both
+      fail-fast: false
       matrix:
         include:
           - {name: pwnger, folder: crates/window, id: com.pwnall.pwnger}
@@ -83,15 +84,20 @@ jobs:
           if-no-files-found: error
 
   snap:
-    # The system of `base: core26`: no virtual machine is needed.
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy: *both
     steps:
       - *code
       - run: cp -r ${{ matrix.folder }}/snap .
       - run: sudo snap install snapcraft --classic
-      - run: sudo snapcraft pack --destructive-mode
+      # In a clean container of `base: core26`: the image of GitHub has packages of another architecture, amd64v3.
+      # Docker forbids everybody else to forward packets.
+      - run: |
+          sudo snap install lxd || sudo snap refresh lxd
+          sudo lxd init --auto
+          sudo iptables -P FORWARD ACCEPT
+      - run: sudo snapcraft pack --use-lxd
       - run: sudo snap install --dangerous ./*.snap
       - if: matrix.name == 'pwnger-cli'
         run: out=$(snap run pwnger-cli) && grep -F 'pwnger-cli <' <<< "$out"

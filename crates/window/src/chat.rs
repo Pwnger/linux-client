@@ -1,6 +1,7 @@
-//! The right column: the chat, photos and voice.
+//! The right column: the chat and its letters.
 
 use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -9,19 +10,16 @@ use gtk::{gdk, gio, glib};
 use msgr_core::channels::ChannelView;
 use msgr_core::client::{ClientError, ContactView};
 use msgr_core::groups::GroupView;
-use msgr_core::media::{
-    MAX_PICTURE, VOICE_RATE, decode_voice, encode_voice, prepare_photo, preview_photo, read_most,
-};
+use msgr_core::media::{decode_voice, preview_photo};
 use msgr_core::model::{Body, Kind, Message, MessageStatus, Standing};
 use msgr_core::styled::Styled;
-use tokio::sync::mpsc;
-use zeroize::Zeroizing;
 
-use crate::audio::{Player, Recorder};
 use crate::emphasis::Emphasis;
 use crate::letter::letter_of;
+use crate::menu::{choices, choices_button};
 use crate::tr::{fill, tr};
-use crate::{App, channels, fading, files, groups, icon_button, menu_button};
+use crate::wave::Wave;
+use crate::{App, channels, fading, files, groups, icon_button, signs};
 
 /// So many messages are shown at once, and "Show earlier" adds as many.
 const STEP: usize = 200;
@@ -40,23 +38,45 @@ pub enum Photo {
     Ready(gdk::Texture),
 }
 
+/// What the line below the letters is busy with.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Taking {
+    /// Words.
+    No,
+    /// The microphone is on.
+    Live,
+    /// A recording waits for a decision.
+    Held,
+}
+
+/// A file on its way: the ring and how much of it has gone. The letter itself is not drawn anew for that.
+struct Moving {
+    way: adw::TimedAnimation,
+    percent: gtk::Label,
+}
+
 pub struct Chat {
     pub page: adw::NavigationPage,
     pub(crate) title: adw::WindowTitle,
-    code: gtk::Button,
-    members: gtk::Button,
-    link: gtk::Button,
-    more: gtk::MenuButton,
-    /// Actions for a contact, a group and a channel.
-    menus: [gio::Menu; 3],
+    /// The name at the top opens the page of the contact, the group or the channel.
+    about: gtk::Button,
+    find: gtk::Button,
+    timer: gtk::Button,
+    /// The buttons that a system puts on the left stand here while the list of chats is too narrow for them.
+    pub controls: gtk::WindowControls,
     body: gtk::Stack,
     pub list: gtk::Box,
     pub scroll: gtk::ScrolledWindow,
     /// The letters in the list, for the menu of a letter.
     pub(crate) letters: RefCell<Vec<Message>>,
-    pub(crate) menu: gtk::PopoverMenu,
+    /// The same letters as they are drawn. Their buttons know the window, so it must not hold them itself.
+    rows: RefCell<Vec<glib::WeakRef<gtk::Widget>>>,
+    moving: RefCell<HashMap<u64, Moving>>,
+    pub(crate) menu: gtk::Popover,
     follow: Cell<bool>,
     pub shown: Cell<usize>,
+    /// The last letter that is drawn: what comes after it comes before the eyes.
+    newest: Cell<u64>,
     /// The last to come of the letters that have been on the screen since the chat was opened.
     seen: Cell<u64>,
     /// In so many frames we look what is on the screen.
@@ -66,20 +86,21 @@ pub struct Chat {
     quote: gtk::Box,
     quoted: gtk::Label,
     unquote: gtk::Button,
-    /// Search, pinning and hiding: the common part of all three menus.
-    corner: gio::Menu,
-    pub pinned: Cell<bool>,
-    pub hidden: Cell<bool>,
     /// Instead of the input line in someone else's channel.
     reader: gtk::Label,
-    /// A photo, a photo for one viewing or any file.
+    /// A photo or any file.
     attach: gtk::MenuButton,
     /// The recording is for one hearing.
-    once: gtk::ToggleButton,
+    pub(crate) once: gtk::ToggleButton,
     pub(crate) entry: gtk::Entry,
     pub(crate) emphasis: Emphasis,
-    /// Instead of the input field while recording.
-    recording: gtk::Label,
+    taking: Cell<Taking>,
+    /// Instead of the input field while recording: a red dot or the button to listen, the picture and the time.
+    voice: gtk::Box,
+    dot: gtk::Box,
+    pub(crate) listen: gtk::Button,
+    pub(crate) wave: Wave,
+    pub(crate) recording: gtk::Label,
     record: gtk::Button,
     cancel: gtk::Button,
     send: gtk::Button,
@@ -88,38 +109,19 @@ pub struct Chat {
 impl Chat {
     pub fn new() -> Self {
         let title = adw::WindowTitle::new("", "");
-        let code = icon_button("code", "security-medium-symbolic", tr("Security code"));
-        code.set_action_name(Some("win.code"));
-        let corner = gio::Menu::new();
-        let menu = gio::Menu::new();
-        menu.append_section(None, &corner);
-        let timer = tr("Disappearing messages…");
-        menu.append(Some(timer), Some("win.timer"));
-        menu.append(Some(tr("Photo and profile…")), Some("win.person"));
-        menu.append(Some(tr("Rename…")), Some("win.rename"));
-        menu.append(Some(tr("Delete contact…")), Some("win.delete"));
-        let label = tr("Actions");
-        let more = menu_button("view-more-symbolic", label, &menu);
-        let group = gio::Menu::new();
-        group.append_section(None, &corner);
-        group.append(Some(tr("Members…")), Some("win.members"));
-        group.append(Some(timer), Some("win.timer"));
-        group.append(Some(tr("Leave the group…")), Some("win.leave"));
-        group.append(Some(tr("Delete group…")), Some("win.delete"));
-        let members = icon_button("members", "system-users-symbolic", tr("Members"));
-        members.set_action_name(Some("win.members"));
-        let channel = gio::Menu::new();
-        channel.append_section(None, &corner);
-        let label = tr("Link and QR code");
-        channel.append(Some(&format!("{label}…")), Some("win.link"));
-        channel.append(Some(tr("Delete channel…")), Some("win.delete"));
-        let link = icon_button("link", "insert-link-symbolic", label);
-        link.set_action_name(Some("win.link"));
-        let header = adw::HeaderBar::builder().title_widget(&title).build();
-        header.pack_end(&more);
-        header.pack_end(&code);
-        header.pack_end(&members);
-        header.pack_end(&link);
+        let about = gtk::Button::builder().name("about").child(&title).css_classes(["flat"]);
+        let about = about.tooltip_text(tr("Profile")).visible(false).build();
+        about.set_action_name(Some("win.about"));
+        let find = icon_button("find-here", "edit-find-symbolic", tr("Search this chat"));
+        find.set_action_name(Some("win.find-here"));
+        let timer = icon_button("timer", "alarm-symbolic", tr("Disappearing messages"));
+        timer.set_action_name(Some("win.timer"));
+        let controls = gtk::WindowControls::new(gtk::PackType::Start);
+        controls.set_visible(false);
+        let header = adw::HeaderBar::builder().title_widget(&about).build();
+        header.pack_start(&controls);
+        header.pack_end(&timer);
+        header.pack_end(&find);
 
         let list = gtk::Box::builder().name("messages").spacing(6).margin_top(12);
         let list = list.orientation(gtk::Orientation::Vertical);
@@ -127,25 +129,22 @@ impl Chat {
         let scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
-            .child(&adw::Clamp::builder().maximum_size(760).child(&list).build())
+            .child(&list)
             .build();
         // The content has its natural height: the minimum height of a photo, which can shrink, is zero.
         if let Some(view) = scroll.child().and_downcast::<gtk::Viewport>() {
             view.set_vscroll_policy(gtk::ScrollablePolicy::Natural);
         }
         // Not in the list: that one is built anew under an open menu.
-        let letter = gtk::PopoverMenu::from_model(None::<&gio::MenuModel>);
-        letter.set_has_arrow(false);
-        letter.set_halign(gtk::Align::Start);
+        let letter = choices();
         letter.set_parent(&scroll);
         let last = letter.clone();
         scroll.connect_destroy(move |_| last.unparent());
-        let menu_of_files = gio::Menu::new();
-        menu_of_files.append(Some(tr("Photo…")), Some("win.photo"));
-        let label = tr("Photo to be seen once…");
-        menu_of_files.append(Some(label), Some("win.photo-once"));
-        menu_of_files.append(Some(tr("File as it is…")), Some("win.file"));
-        let attach = menu_button("list-add-symbolic", tr("Attach"), &menu_of_files);
+        let files = [
+            ("win.photo", "image-x-generic-symbolic", tr("Photo…")),
+            ("win.file", "text-x-generic-symbolic", tr("File as it is…")),
+        ];
+        let attach = choices_button("list-add-symbolic", tr("Attach"), &files);
         attach.set_direction(gtk::ArrowType::Up);
         attach.set_widget_name("attach");
         let once = gtk::ToggleButton::builder().name("once").label("1").css_classes(["circular"]);
@@ -156,8 +155,20 @@ impl Chat {
         let entry = gtk::Entry::builder().name("entry").hexpand(true).placeholder_text(label);
         let entry = entry.build();
         entry.update_property(&[gtk::accessible::Property::Label(label)]);
-        let recording = gtk::Label::builder().name("recording").hexpand(true).xalign(0.0);
-        let recording = recording.ellipsize(gtk::pango::EllipsizeMode::End).build();
+        let voice = gtk::Box::builder().name("recorded").spacing(10).hexpand(true).build();
+        let dot = gtk::Box::builder().css_classes(["on-air"]).valign(gtk::Align::Center).build();
+        let listen = icon_button("listen", "media-playback-start-symbolic", tr("Play"));
+        let wave = Wave::new(tr("Recording"));
+        wave.area.set_widget_name("wave-own");
+        wave.area.set_hexpand(true);
+        let keys =
+            tr("Arrows move through it, with Shift they cut the beginning, with Ctrl the end");
+        wave.area.update_property(&[gtk::accessible::Property::Description(keys)]);
+        let recording = gtk::Label::builder().name("recording").css_classes(["numeric"]);
+        let recording = recording.width_chars(5).build();
+        let parts: [&gtk::Widget; 4] =
+            [dot.upcast_ref(), listen.upcast_ref(), wave.area.upcast_ref(), recording.upcast_ref()];
+        parts.iter().for_each(|part| voice.append(*part));
         let record = icon_button("record", "audio-input-microphone-symbolic", "");
         let label = tr("Discard the recording");
         let cancel = icon_button("cancel", "user-trash-symbolic", label);
@@ -166,12 +177,12 @@ impl Chat {
         let composer = gtk::Box::builder().spacing(6).margin_top(6).margin_bottom(6);
         let composer = composer.margin_start(12).margin_end(12).build();
         composer.append(&attach);
+        composer.append(&cancel);
         composer.append(&entry);
-        composer.append(&recording);
+        composer.append(&voice);
         composer.append(&once);
-        for button in [&cancel, &record, &send] {
-            composer.append(button);
-        }
+        composer.append(&record);
+        composer.append(&send);
         let quoted = gtk::Label::builder().xalign(0.0).hexpand(true);
         let quoted = quoted.ellipsize(gtk::pango::EllipsizeMode::End).build();
         let unquote = icon_button("unquote", "window-close-symbolic", tr("Cancel reply"));
@@ -202,43 +213,48 @@ impl Chat {
         let chat = Self {
             page,
             title,
-            code,
-            members,
-            link,
-            more,
-            menus: [menu, group, channel],
+            about,
+            find,
+            timer,
+            controls,
             body,
             list,
             scroll,
             letters: RefCell::default(),
+            rows: RefCell::default(),
+            moving: RefCell::default(),
             menu: letter,
             follow: Cell::new(true),
             shown: Cell::new(STEP),
+            newest: Cell::new(u64::MAX),
             seen: Cell::default(),
             looking: Cell::default(),
             composer,
             quote,
             quoted,
             unquote,
-            corner,
-            pinned: Cell::default(),
-            hidden: Cell::default(),
             reader,
             attach,
             once,
             emphasis: Emphasis::of(&entry),
             entry,
+            taking: Cell::new(Taking::No),
+            voice,
+            dot,
+            listen,
+            wave,
             recording,
             record,
             cancel,
             send,
         };
-        chat.show_recording(false);
+        chat.show_taking(Taking::No);
         chat
     }
 
     pub fn clear(&self) {
         self.letters.take();
+        self.moving.take();
         self.menu.popdown();
         while let Some(child) = self.list.first_child() {
             self.list.remove(&child);
@@ -247,7 +263,7 @@ impl Chat {
         // The contact's name must not stay on a locked screen either.
         self.title.set_title("");
         self.title.set_subtitle("");
-        self.show_recording(false);
+        self.show_taking(Taking::No);
         self.show_quote("");
     }
 
@@ -256,72 +272,54 @@ impl Chat {
         self.quote.set_visible(!text.is_empty());
     }
 
-    /// The menu changes only together with the state: an open one would close under the hand otherwise.
-    fn show_corner(&self, pinned: bool, hidden: bool) {
-        let before = (self.pinned.replace(pinned), self.hidden.replace(hidden));
-        if before == (pinned, hidden) && self.corner.n_items() > 0 {
-            return;
-        }
-        self.corner.remove_all();
-        let pin = if pinned { tr("Unpin") } else { tr("Pin") };
-        let hide = if hidden { tr("Stop hiding") } else { tr("Hide…") };
-        self.corner.append(Some(tr("Search this chat…")), Some("win.find-here"));
-        self.corner.append(Some(pin), Some("win.pin"));
-        self.corner.append(Some(hide), Some("win.hide"));
-    }
-
-    fn show_recording(&self, on: bool) {
-        let label = if on { tr("Stop and send") } else { tr("Record voice") };
-        self.record.set_icon_name(if on {
-            "media-playback-stop-symbolic"
+    pub(crate) fn show_taking(&self, now: Taking) {
+        let before = self.taking.replace(now);
+        let (icon, label) = if now == Taking::Live {
+            ("media-playback-stop-symbolic", tr("Stop"))
         } else {
-            "audio-input-microphone-symbolic"
-        });
-        self.cancel.set_visible(on);
+            ("audio-input-microphone-symbolic", tr("Record voice"))
+        };
+        self.record.set_icon_name(icon);
         self.record.set_tooltip_text(Some(label));
         self.record.update_property(&[gtk::accessible::Property::Label(label)]);
+        let on = now != Taking::No;
+        self.cancel.set_visible(on);
         self.entry.set_visible(!on);
-        self.recording.set_visible(on);
+        self.voice.set_visible(on);
+        self.dot.set_visible(now == Taking::Live);
+        self.listen.set_visible(now == Taking::Held);
         self.once.set_visible(on);
-        if on {
+        if before == Taking::No {
             self.once.set_active(false);
         }
-        self.show_recorded(0, true);
         self.show_buttons();
     }
 
-    /// An empty field offers a recording and an attachment, a begun letter only to send it. A "Send" button next to
-    /// a recording would send the hidden draft, not the voice.
+    /// An empty field offers a recording and an attachment, a begun letter only to send it.
     fn show_buttons(&self) {
-        let (on, empty) = (self.recording.get_visible(), self.entry.text().trim().is_empty());
-        self.attach.set_visible(!on && empty);
-        self.record.set_visible(on || empty);
-        self.send.set_visible(!on && !empty);
+        let (now, empty) = (self.taking.get(), self.entry.text().trim().is_empty());
+        self.attach.set_visible(now == Taking::No && empty);
+        self.record.set_visible(now == Taking::Live || now == Taking::No && empty);
+        self.send.set_visible(now != Taking::No || !empty);
     }
 
-    /// `live` — the microphone still listens. Otherwise what was said waits for a decision.
-    fn show_recorded(&self, ms: u32, live: bool) {
-        let words = if live { tr("Recording {time}") } else { tr("Recorded, not sent: {time}") };
-        self.recording.set_label(&fill(words, &[("time", &seconds(ms))]));
+    pub(crate) fn may_write(&self) -> bool {
+        self.composer.get_sensitive()
     }
 }
 
-/// The voice button says what a press will do.
-fn show_playing(button: &gtk::Button, on: bool) {
-    let (icon, label) = if on {
-        ("media-playback-stop-symbolic", tr("Stop"))
-    } else {
-        ("media-playback-start-symbolic", tr("Play"))
-    };
-    button.set_icon_name(icon);
-    button.set_tooltip_text(Some(label));
-    button.update_property(&[gtk::accessible::Property::Label(label)]);
-}
-
-/// A line in the middle of the chat: who came and who left.
-fn event(text: &str, m: &Message) -> gtk::Widget {
+/// What a line in the middle of the chat says. `None`: it is a letter.
+pub(crate) fn event(m: &Message, other: &str) -> Option<String> {
     let who = m.from.as_ref().map_or("", |(_, name)| name);
-    line(&format!("{text}: {who}"))
+    Some(match &m.body {
+        Body::Joined => format!("{}: {who}", tr("Joined the group")),
+        Body::Left => format!("{}: {who}", tr("No longer in the group")),
+        Body::Timer(seconds) => fading::event(m, *seconds, other),
+        Body::Called(name) => {
+            fill(tr("{who} now goes by “{name}”"), &[("who", other), ("name", name)])
+        }
+        _ => return None,
+    })
 }
 
 fn line(text: &str) -> gtk::Widget {
@@ -329,16 +327,44 @@ fn line(text: &str) -> gtk::Widget {
     label.css_classes(["caption", "dim-label"]).build().upcast()
 }
 
-fn state(m: &Message) -> &'static str {
+/// How far a letter has gone: a sign, and words only where something is wrong.
+fn state(m: &Message) -> (Option<gtk::DrawingArea>, &'static str) {
+    let sign = |path, spoken| (Some(signs::sign(path, spoken)), "");
     match m.status {
-        MessageStatus::Waiting => tr("waiting"),
-        MessageStatus::Sent => tr("sent"),
-        MessageStatus::Delivered => tr("delivered"),
-        MessageStatus::Failed if m.outgoing => tr("not delivered"),
-        MessageStatus::Failed => tr("could not be downloaded"),
-        MessageStatus::Cancelled => tr("the sender took it back"),
-        MessageStatus::Received => "",
+        MessageStatus::Waiting => sign(signs::WAITING, tr("waiting")),
+        MessageStatus::Sent => sign(signs::SENT, tr("sent")),
+        MessageStatus::Delivered => sign(signs::DELIVERED, tr("delivered")),
+        MessageStatus::Failed if m.outgoing => {
+            (Some(signs::sign(signs::FAILED, "")), tr("not delivered"))
+        }
+        MessageStatus::Failed => (None, tr("could not be downloaded")),
+        MessageStatus::Cancelled => (None, tr("the sender took it back")),
+        MessageStatus::Received => (None, ""),
     }
+}
+
+/// Whether a letter looks the same as before. How much of its file has gone is shown without drawing it anew.
+fn alike(old: &Message, new: &Message) -> bool {
+    let still = |m: &Message| Message { progress: None, unplaced: 0, unacked: 0, ..m.clone() };
+    old == new || old.progress.is_some() == new.progress.is_some() && still(old) == still(new)
+}
+
+fn part((done, all): (usize, usize)) -> f64 {
+    done as f64 / all.max(1) as f64
+}
+
+fn percent(progress: (usize, usize)) -> String {
+    format!("{:.0} %", part(progress) * 100.0)
+}
+
+/// Signs that can be read on any picture.
+fn over(photo: &gtk::Widget, signs: &gtk::Widget) -> gtk::Widget {
+    signs.add_css_class("over");
+    signs.set_halign(gtk::Align::Center);
+    signs.set_valign(gtk::Align::Center);
+    let both = gtk::Overlay::builder().child(photo).build();
+    both.add_overlay(signs);
+    both.upcast()
 }
 
 /// The whole photo and no taller than 320 points, even if the proportions in the message are absurd.
@@ -357,6 +383,11 @@ fn framed(photo: &gdk::Paintable) -> gtk::Widget {
     };
     let narrow = clamp(picture.upcast_ref(), gtk::Orientation::Horizontal, width as i32);
     clamp(&narrow, gtk::Orientation::Vertical, height)
+}
+
+/// Room for a photo is taken at once: otherwise the chat would jump under the hand.
+fn empty_photo(width: u16, height: u16) -> gdk::Paintable {
+    gdk::Paintable::new_empty(i32::from(width).max(1), i32::from(height).max(1))
 }
 
 /// A message in one line: for a quote, a search result and a notification.
@@ -420,10 +451,6 @@ pub(crate) fn clock(ms: u64) -> String {
     at.and_then(|t| t.format("%d.%m %H:%M").ok()).map(Into::into).unwrap_or_default()
 }
 
-fn seconds(ms: u32) -> String {
-    format!("{}:{:02}", ms / 60_000, ms / 1000 % 60)
-}
-
 impl App {
     /// Opens a chat or the empty page.
     pub(crate) fn select(self: &Rc<Self>, id: Option<u32>) {
@@ -461,6 +488,7 @@ impl App {
         self.chat.emphasis.put(&self.chat.entry, &draft);
         self.chat.follow.set(end);
         self.chat.seen.set(0);
+        self.chat.newest.set(u64::MAX);
         self.chat.shown.set(STEP);
         // A narrow window shows only one of the columns.
         self.split.set_show_content(id.is_some());
@@ -497,29 +525,16 @@ impl App {
         groups: &[GroupView],
         channels: &[ChannelView],
     ) {
-        let current = all.iter().find(|c| Some(c.id) == self.current.get());
-        let group = groups.iter().find(|g| Some(g.id) == self.current.get());
-        let corner = current.map(|c| (c.pinned, c.hidden));
-        let corner = corner.or_else(|| group.map(|g| (g.pinned, g.hidden)));
-        let feed = channels.iter().find(|c| Some(c.id) == self.current.get());
-        let corner = corner.or_else(|| feed.map(|c| (c.pinned, c.hidden)));
-        let (pinned, hidden) = corner.unwrap_or_default();
-        self.chat.show_corner(pinned, hidden);
+        let mine = |id: u32| Some(id) == self.current.get();
+        let current = all.iter().find(|c| mine(c.id));
+        let group = groups.iter().find(|g| mine(g.id));
+        let channel = channels.iter().find(|c| mine(c.id));
         // Everything in a channel stays for its readers.
-        self.chat.once.set_sensitive(feed.is_none());
-        if let Some(action) =
-            self.window.lookup_action("photo-once").and_downcast::<gio::SimpleAction>()
-        {
-            action.set_enabled(feed.is_none());
-        }
-        self.chat.code.set_visible(current.is_some());
-        self.chat.members.set_visible(group.is_some());
-        let channel = feed;
-        self.chat.link.set_visible(channel.is_some());
-        self.chat.more.set_visible(current.is_some() || group.is_some() || channel.is_some());
-        let [contact, crowd, feed] = &self.chat.menus;
-        let menu = if channel.is_some() { feed } else { contact };
-        self.chat.more.set_menu_model(Some(if group.is_some() { crowd } else { menu }));
+        self.chat.once.set_sensitive(channel.is_none());
+        let any = current.is_some() || group.is_some() || channel.is_some();
+        self.chat.about.set_visible(any);
+        self.chat.find.set_visible(any);
+        self.show_timer(channel.is_none());
         let foreign = channel.filter(|c| !c.mine);
         self.chat.composer.set_visible(foreign.is_none());
         self.chat.reader.set_visible(foreign.is_some());
@@ -543,54 +558,88 @@ impl App {
             return self.chat.title.set_subtitle(&about);
         }
         self.chat.title.set_title(current.map_or("", |c| &c.name));
-        let ready = current.is_some_and(|c| c.confirmed);
-        write(ready);
-        let state = match current {
-            None => "",
+        write(current.is_some_and(|c| c.confirmed));
+        // All is well, so there is nothing to say.
+        self.chat.title.set_subtitle(match current {
             Some(c) if !c.confirmed => tr("waiting for the reply"),
-            Some(c) if c.verified => tr("code verified"),
-            Some(_) => tr("code not verified"),
-        };
-        let online = current.filter(|c| c.online).map(|_| tr("online"));
-        let about: Vec<&str> = online.into_iter().chain([state]).collect();
-        self.chat.title.set_subtitle(&about.join(" · "));
-        let verified = current.is_some_and(|c| c.verified);
-        let icon = if verified { "security-high-symbolic" } else { "security-medium-symbolic" };
-        self.chat.code.set_icon_name(icon);
+            Some(c) if !c.verified => tr("code not verified"),
+            _ => "",
+        });
     }
 
+    /// The clock at the top is lit while messages disappear here.
+    fn show_timer(&self, may: bool) {
+        let (client, id) = (self.client(), self.current.get());
+        let now = client.zip(id).filter(|_| may).and_then(|(client, id)| client.timer(id).ok());
+        let timer = &self.chat.timer;
+        timer.set_visible(now.is_some());
+        let on = now.filter(|seconds| *seconds > 0);
+        let class =
+            |on| if on { timer.add_css_class("accent") } else { timer.remove_css_class("accent") };
+        class(on.is_some());
+        let title = tr("Disappearing messages");
+        let words = on.map_or_else(|| title.into(), |s| format!("{title}: {}", fading::words(s)));
+        timer.set_tooltip_text(Some(&words));
+        timer.update_property(&[gtk::accessible::Property::Label(&words)]);
+    }
+
+    /// Draws every letter anew: something they do not know themselves has changed, a name or a picture.
     pub(crate) fn show_messages(self: &Rc<Self>) {
+        self.chat.rows.take();
+        self.renew_messages();
+    }
+
+    /// Draws the letters that have changed. All of them at every step of a letter on its way would make the window stumble.
+    pub(crate) fn renew_messages(self: &Rc<Self>) {
         let Some(client) = self.client() else { return };
-        let (selected, focused) = (self.selected(), self.focused());
-        self.chat.letters.take();
+        let (chat, shown) = (self.current.get(), self.chat.shown.get());
+        let all = chat.and_then(|id| self.check(client.messages(id, shown))).unwrap_or_default();
+        let before = self.chat.letters.take().into_iter().zip(self.chat.rows.take());
+        let mut before: HashMap<_, _> = before.map(|both| (both.0.seq, both)).collect();
+        let newest = all.iter().map(|m| m.seq).max().unwrap_or_default();
+        let newest = self.chat.newest.replace(newest);
+        let mut touched = HashSet::new();
+        let mut kept = Vec::with_capacity(all.len());
+        for m in &all {
+            let old = before.remove(&m.seq);
+            if old.as_ref().is_some_and(|(old, _)| old.reactions != m.reactions) {
+                touched.insert(m.seq);
+            }
+            kept.push(old.filter(|(old, _)| alike(old, m)).and_then(|(_, row)| row.upgrade()));
+        }
+        let stay: HashSet<gtk::Widget> = kept.iter().flatten().cloned().collect();
+        let focused =
+            self.focused().filter(|name| stay.iter().all(|row| row.widget_name() != *name));
+        let selected = self.selected().filter(|_| focused.is_some());
         // GTK 4.14 leaves a removed widget only in the next frame, and would take the focus from the new one then.
         if focused.is_some() {
             gtk::prelude::GtkWindowExt::set_focus(&self.window, gtk::Widget::NONE);
         }
-        // Cleared first: letters of the previous chat must not outlive it.
-        while let Some(child) = self.chat.list.first_child() {
-            self.chat.list.remove(&child);
-        }
-        self.voices.borrow_mut().clear();
+        // Removed first: letters of the previous chat must not outlive it.
+        let list = &self.chat.list;
+        let drawn: Vec<_> =
+            std::iter::successors(list.first_child(), WidgetExt::next_sibling).collect();
+        drawn.iter().filter(|row| !stay.contains(*row)).for_each(|row| list.remove(row));
         // The time of a letter is up: it is not heard any longer.
         if self.heard.get().is_some_and(|letter| !self.here(letter)) {
             self.stop_sound();
         }
-        let Some(id) = self.current.get() else { return };
-        let shown = self.chat.shown.get();
-        let all = self.check(client.messages(id, shown)).unwrap_or_default();
+        let Some(id) = chat else { return };
         let here = |blob: &u64| {
             let its = |m: &Message| matches!(m.body, Body::Media { blob: b, .. } if b == *blob);
             all.iter().any(its)
         };
         // Whole pictures lie here, megabytes each.
         self.pictures.borrow_mut().retain(|blob, _| here(blob));
+        self.trim_voices(here);
+        self.show_moving(&all);
         let showing = self.showing.borrow().as_ref().map(|(seq, _)| *seq);
         if showing.is_some_and(|seq| self.check(client.is_here(id, seq)) == Some(false)) {
             self.shut();
         }
         let channel = self.channel().is_some();
         let other = if channel { tr("Channel") } else { tr("Contact") };
+        let mut last = None;
         if all.len() == shown {
             let label = tr("Show earlier messages");
             let earlier = gtk::Button::builder().name("earlier").label(label).css_classes(["flat"]);
@@ -599,9 +648,10 @@ impl App {
             earlier.connect_clicked(move |_| {
                 app.chat.shown.set(shown + STEP);
                 app.chat.follow.set(false);
-                app.show_messages();
+                app.renew_messages();
             });
-            self.chat.list.append(&earlier);
+            list.prepend(&earlier);
+            last = Some(earlier.upcast());
         }
         // The newest photos take the places first: the chat opens at them.
         for m in all.iter().rev() {
@@ -614,19 +664,33 @@ impl App {
         }
         self.tales.set(all.iter().any(|m| m.story.is_some()));
         let title = self.chat.title.title();
-        for m in &all {
-            self.chat.list.append(&match &m.body {
-                Body::Joined => event(tr("Joined the group"), m),
-                Body::Left => event(tr("No longer in the group"), m),
-                Body::Timer(seconds) => line(&fading::event(m, *seconds, &title)),
-                Body::Called(name) => {
-                    let words = tr("{who} now goes by “{name}”");
-                    line(&fill(words, &[("who", &title), ("name", name)]))
-                }
-                _ => self.bubble(m, other).upcast(),
+        let build = |m: &Message| {
+            let row = event(m, &title).map(|text| line(&text));
+            let row = row.unwrap_or_else(|| self.bubble(m, other).upcast());
+            if m.seq > newest {
+                row.add_css_class("fresh");
+            }
+            if touched.contains(&m.seq) {
+                row.add_css_class("touched");
+            }
+            row
+        };
+        let mut rows = Vec::with_capacity(all.len());
+        for (m, row) in all.iter().zip(kept) {
+            let row = row.unwrap_or_else(|| {
+                let row: gtk::Widget = build(m);
+                list.insert_child_after(&row, last.as_ref());
+                row
             });
+            // Two letters change places when the one that stood between them goes.
+            if row.prev_sibling() != last {
+                list.reorder_child_after(&row, last.as_ref());
+            }
+            rows.push(row.downgrade());
+            last = Some(row);
         }
         self.chat.letters.replace(all);
+        self.chat.rows.replace(rows);
         let view = self.chat.scroll.child().and_downcast::<gtk::Viewport>();
         let grab = |part: &gtk::Widget| {
             // The new list has no layout yet: the view would jump to its top.
@@ -653,6 +717,16 @@ impl App {
         self.saw();
     }
 
+    /// The picture is ready or uncovered: its letter does not know.
+    fn renew_photo(self: &Rc<Self>, blob: u64) {
+        let rest = |m: &Message| !matches!(m.body, Body::Media { blob: b, .. } if b == blob);
+        let drawn = self.chat.letters.take().into_iter().zip(self.chat.rows.take());
+        let (letters, rows) = drawn.filter(|(m, _)| rest(m)).unzip();
+        self.chat.letters.replace(letters);
+        self.chat.rows.replace(rows);
+        self.renew_messages();
+    }
+
     /// The letter the keyboard is at: after a redraw it has to be there still.
     fn focused(&self) -> Option<glib::GString> {
         let focus = gtk::prelude::GtkWindowExt::focus(&self.window)?;
@@ -668,8 +742,10 @@ impl App {
 
     pub(crate) fn letter_text(&self, name: &str) -> Option<gtk::Label> {
         let letters = std::iter::successors(self.chat.list.first_child(), WidgetExt::next_sibling);
-        let mut parts = letters.flat_map(|letter| {
-            std::iter::successors(letter.first_child(), WidgetExt::next_sibling)
+        // What a letter says stands in a column, the reactions lie over it.
+        let columns = letters.filter_map(|letter| letter.first_child());
+        let mut parts = columns.flat_map(|column| {
+            std::iter::successors(column.first_child(), WidgetExt::next_sibling)
         });
         parts.find(|part| part.widget_name() == name).and_downcast()
     }
@@ -720,52 +796,102 @@ impl App {
         self.saw();
     }
 
-    pub(crate) fn bubble(self: &Rc<Self>, m: &Message, other: &str) -> gtk::Box {
+    /// How much of every file has gone. The letters stay as they are.
+    fn show_moving(&self, all: &[Message]) {
+        let mut moving = self.chat.moving.borrow_mut();
+        moving.retain(|seq, _| all.iter().any(|m| m.seq == *seq && m.progress.is_some()));
+        for m in all {
+            if let (Some(now), Some(shown)) = (m.progress, moving.get(&m.seq)) {
+                signs::flow(&shown.way, part(now));
+                shown.percent.set_label(&percent(now));
+            }
+        }
+    }
+
+    /// The ring of a file on its way. The button in it calls ours back, and puts off or asks for one that comes.
+    fn ring_of(self: &Rc<Self>, m: &Message) -> gtk::Box {
+        let progress = m.progress.unwrap_or_default();
+        let (icon, label, name) = match (m.outgoing, m.held) {
+            (true, _) => ("window-close-symbolic", tr("Cancel sending"), "stop"),
+            (_, true) => ("folder-download-symbolic", tr("Download"), "hold"),
+            (_, false) => ("media-playback-pause-symbolic", tr("Later"), "hold"),
+        };
+        let button = icon_button(&format!("{name}-{}", m.seq), icon, label);
+        button.add_css_class("circular");
+        button.add_css_class("flat");
+        let (app, seq, outgoing, held) = (self.clone(), m.seq, m.outgoing, m.held);
+        button.connect_clicked(move |_| {
+            let (Some(client), Some(id)) = (app.client(), app.current.get()) else { return };
+            if outgoing {
+                // Wiping a big file takes a while.
+                app.background(
+                    move || client.remove_message(id, seq),
+                    |app, done| {
+                        app.check(done);
+                    },
+                );
+            } else {
+                app.check(client.hold_file(id, seq, !held));
+            }
+        });
+        // Drawn anew, it goes on from where it was.
+        let before = self.chat.moving.borrow().get(&m.seq).map(|shown| shown.way.value());
+        let (area, way) = signs::ring(before.unwrap_or_else(|| part(progress)));
+        // Nothing turns while the file waits for the person.
+        area.set_visible(!m.held || progress.0 > 0);
+        let ring = gtk::Overlay::builder().child(&area).valign(gtk::Align::Center).build();
+        ring.set_size_request(44, 44);
+        button.set_halign(gtk::Align::Center);
+        button.set_valign(gtk::Align::Center);
+        ring.add_overlay(&button);
+        let share = gtk::Label::builder().name(format!("percent-{}", m.seq));
+        let share = share.label(percent(progress)).css_classes(["caption", "numeric"]).build();
+        let row = gtk::Box::builder().spacing(8).build();
+        row.append(&ring);
+        row.append(&share);
+        signs::flow(&way, part(progress));
+        self.chat.moving.borrow_mut().insert(m.seq, Moving { way, percent: share });
+        row
+    }
+
+    /// A file that is not here yet.
+    fn coming(self: &Rc<Self>, m: &Message) -> gtk::Widget {
+        if matches!(m.status, MessageStatus::Failed | MessageStatus::Cancelled) {
+            return gtk::Label::new(Some(&gist(&m.body))).upcast();
+        }
+        let ring = self.ring_of(m);
+        if let Body::Media { kind: Kind::Photo { width, height }, once: false, .. } = m.body
+            && !m.held
+        {
+            return over(&framed(&empty_photo(width, height)), ring.upcast_ref());
+        }
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        row.append(&ring);
+        let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical);
+        let about = about.valign(gtk::Align::Center).build();
+        // What it is and how big: nobody can decide without that.
+        about.append(&about_file(&m.body));
+        let state =
+            if m.held { tr("Waits for your decision") } else { tr("The attachment is loading") };
+        let state = gtk::Label::builder().label(state).wrap(true).xalign(0.0);
+        about.append(&state.css_classes(["caption", "dim-label"]).build());
+        row.append(&about);
+        row.upcast()
+    }
+
+    pub(crate) fn bubble(self: &Rc<Self>, m: &Message, other: &str) -> gtk::Overlay {
         let content: gtk::Widget = match &m.body {
             Body::Text(text) => {
                 let label = self.words(text, m.seq);
                 label.set_widget_name(&format!("text-{}", m.seq));
                 label.upcast()
             }
-            Body::Media { ready: false, .. } => {
-                if matches!(m.status, MessageStatus::Failed | MessageStatus::Cancelled) {
-                    gtk::Label::new(Some(&gist(&m.body))).upcast()
-                } else {
-                    let (here, all) = m.progress.unwrap_or_default();
-                    let done = here as f64 / all.max(1) as f64;
-                    let state = if m.held {
-                        tr("Waits for your decision")
-                    } else {
-                        tr("The attachment is loading")
-                    };
-                    let text = format!("{state}: {:.0} %", done * 100.0);
-                    let bar = gtk::ProgressBar::builder().show_text(true).text(text);
-                    let bar = bar.name("progress").fraction(done).width_request(220).build();
-                    let row = gtk::Box::new(gtk::Orientation::Vertical, 6);
-                    // What it is and how big: nobody can decide without that.
-                    row.append(&about_file(&m.body));
-                    row.append(&bar);
-                    // A big file waits for the person; any other can be put off.
-                    let label = if m.held { tr("Download") } else { tr("Later") };
-                    let hold = gtk::Button::builder().name(format!("hold-{}", m.seq)).label(label);
-                    let hold = hold.halign(gtk::Align::Start).build();
-                    let (app, seq, held) = (self.clone(), m.seq, m.held);
-                    hold.connect_clicked(move |_| {
-                        if let (Some(client), Some(id)) = (app.client(), app.current.get()) {
-                            app.check(client.hold_file(id, seq, !held));
-                        }
-                    });
-                    row.append(&hold);
-                    row.upcast()
-                }
-            }
+            Body::Media { ready: false, .. } => self.coming(m),
             Body::Media { once: true, kind, blob, .. } => self.sealed(m, *kind, *blob),
             Body::Media { kind: Kind::Photo { width, height }, blob, .. } => {
-                // Room for the photo is taken at once: otherwise the chat would jump under the hand.
-                let (width, height) = (i32::from(*width).max(1), i32::from(*height).max(1));
                 match self.photo(*blob) {
                     Photo::Damaged => gtk::Label::new(Some(tr("Damaged photo"))).upcast(),
-                    Photo::Loading => framed(&gdk::Paintable::new_empty(width, height)),
+                    Photo::Loading => framed(&empty_photo(*width, *height)),
                     Photo::Far => {
                         let open = gtk::Button::builder().label(tr("Show the photo"));
                         let open = open.name(format!("far-{blob}")).build();
@@ -777,9 +903,7 @@ impl App {
                         open.upcast()
                     }
                     Photo::Ready(texture)
-                        if !m.outgoing
-                            && self.settings.borrow().blur
-                            && !self.opened.borrow().contains(blob) =>
+                        if self.settings.borrow().blur && !self.opened.borrow().contains(blob) =>
                     {
                         let label = tr("Blurred photo, click to reveal");
                         let open = gtk::Button::builder().name(format!("open-{blob}"));
@@ -789,33 +913,38 @@ impl App {
                         let (app, blob) = (self.clone(), *blob);
                         open.connect_clicked(move |_| {
                             app.opened.borrow_mut().insert(blob);
-                            app.show_messages();
+                            app.renew_photo(blob);
                         });
                         open.upcast()
                     }
                     Photo::Ready(texture) => framed(texture.upcast_ref()),
                 }
             }
-            Body::Media { kind: Kind::Voice { ms }, blob, .. } => {
-                let (app, blob, seq) = (self.clone(), *blob, m.seq);
-                let button = gtk::Button::builder().name(format!("play-{blob}")).build();
-                let playing = self.player.borrow().as_ref().is_some_and(|(b, _)| *b == blob);
-                show_playing(&button, playing);
-                button.connect_clicked(move |_| app.play(seq, blob));
-                self.voices.borrow_mut().insert(blob, button.clone());
-                let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                row.append(&button);
-                row.append(&gtk::Label::new(Some(&seconds(*ms))));
-                row.upcast()
-            }
+            Body::Media { kind: Kind::Voice { ms }, blob, .. } => self.voice(m.seq, *blob, *ms),
             Body::Media { .. } => about_file(&m.body).upcast(),
             Body::Spot(spot) => self.pin(m.seq, *spot),
-            // Not a message: `event` draws the line about the members of the group.
+            // Not a message: `event` tells about the members of the group.
             Body::Joined | Body::Left | Body::Timer(_) | Body::Called(_) => {
-                return gtk::Box::default();
+                return gtk::Overlay::default();
             }
         };
-        let mut about = [clock(m.time_ms).as_str(), state(m)].join(" ");
+        // Ours on its way: the ring lies on the photo itself, and stands before anything else.
+        let ready = matches!(m.body, Body::Media { ready: true, .. });
+        let content = if m.outgoing && ready && m.progress.is_some() {
+            let ring = self.ring_of(m);
+            if matches!(m.body, Body::Media { kind: Kind::Photo { .. }, once: false, .. }) {
+                over(&content, ring.upcast_ref())
+            } else {
+                let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+                row.append(&ring);
+                row.append(&content);
+                row.upcast()
+            }
+        } else {
+            content
+        };
+        let (sign, words) = state(m);
+        let mut about = [clock(m.time_ms).as_str(), words].join(" ");
         if m.missed > 0 {
             about += ", ";
             let missed = tr("did not get it: {count}");
@@ -826,10 +955,10 @@ impl App {
             let until = fill(tr("disappears: {time}"), &[("time", &until)]);
             about = format!("{} · {until}", about.trim_end());
         }
-        if let Some((here, all)) = m.progress.filter(|_| m.outgoing) {
-            about = format!("{} · {} %", about.trim_end(), 100 * here / all.max(1));
-        }
         let foot = gtk::Box::builder().spacing(6).halign(gtk::Align::End).build();
+        // Reactions lie over the lower edge, to the left of the time.
+        let smiles = i32::try_from(m.reactions.len().min(6)).unwrap_or_default();
+        foot.set_margin_start(46 * smiles);
         if self.channel().is_none() {
             let name = format!("react-{}", m.seq);
             let react = icon_button(&name, "face-smile-symbolic", tr("Reaction"));
@@ -844,11 +973,19 @@ impl App {
         let label = gtk::Label::builder().label(about.trim_end()).wrap(true).xalign(1.0);
         let label = label.natural_wrap_mode(gtk::NaturalWrapMode::None);
         foot.append(&label.css_classes(["caption", "dim-label"]).build());
+        sign.iter().for_each(|sign| foot.append(sign));
         let side = if m.outgoing { gtk::Align::End } else { gtk::Align::Start };
-        let bubble = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(4)
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        // As wide as the window lets it be, but it is always seen whose side it is on. A voice is never that
+        // wide, and with this it would not fit into a narrow window.
+        let voice = matches!(m.body, Body::Media { kind: Kind::Voice { .. }, .. });
+        let aside = if voice { 0 } else { 64 };
+        let (left, right) = if m.outgoing { (aside, 0) } else { (0, aside) };
+        let bubble = gtk::Overlay::builder()
+            .child(&column)
             .halign(side)
+            .margin_start(left)
+            .margin_end(right)
             .name(format!("letter-{}", m.seq))
             // The menu key works on what has the focus.
             .focusable(true)
@@ -862,18 +999,20 @@ impl App {
         if let Some(name) = name.filter(|_| !m.outgoing) {
             let label =
                 gtk::Label::builder().label(name).xalign(0.0).css_classes(["caption-heading"]);
-            bubble.append(&label.ellipsize(gtk::pango::EllipsizeMode::End).build());
+            column.append(&label.ellipsize(gtk::pango::EllipsizeMode::End).build());
         }
         if m.reply.is_some() {
-            bubble.append(&self.quote(m));
+            column.append(&self.quote(m));
         }
         if let Some(story) = self.about_story(m) {
-            bubble.append(&story);
+            column.append(&story);
         }
-        bubble.append(&content);
-        bubble.append(&foot);
+        column.append(&content);
+        column.append(&foot);
         if !m.reactions.is_empty() {
-            bubble.append(&self.reactions(m));
+            bubble.add_overlay(&self.reactions(m));
+            // They hang over the edge, and the next letter must not cover them.
+            bubble.set_margin_bottom(16);
         }
         bubble
     }
@@ -897,7 +1036,7 @@ impl App {
         button.upcast()
     }
 
-    fn unquote(&self) {
+    pub(crate) fn unquote(&self) {
         self.quoted.set(None);
         self.chat.show_quote("");
     }
@@ -986,7 +1125,7 @@ impl App {
             if let Some(place) = app.pictures.borrow_mut().get_mut(&blob) {
                 *place = texture.map_or(Photo::Damaged, Photo::Ready);
             }
-            app.show_messages();
+            app.renew_photo(blob);
         });
         Photo::Loading
     }
@@ -1017,6 +1156,7 @@ impl App {
         self.split.connect_show_content_notify(move |_| act());
         let act = self.act(|app| app.turned());
         self.split.connect_collapsed_notify(move |_| act());
+        self.connect_voice();
         let act = self.act(App::send);
         self.chat.entry.connect_activate(move |_| act());
         let act = self.act(|app| app.chat.show_buttons());
@@ -1080,6 +1220,9 @@ impl App {
     }
 
     fn send(self: &Rc<Self>) {
+        if self.recorder.borrow().is_some() {
+            return self.send_recording();
+        }
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
         let text = self.chat.emphasis.read(&self.chat.entry);
         if text.trim().is_empty() {
@@ -1099,109 +1242,6 @@ impl App {
         }
     }
 
-    pub(crate) fn choose_photo(self: &Rc<Self>, once: bool) {
-        let dialog = crate::stories::photos(tr("Send a photo"));
-        let Some(id) = self.current.get() else { return };
-        self.pick(&dialog, false, move |app, file| {
-            if app.current.get() == Some(id) {
-                app.send_photo(file, once, id, app.quoted.get());
-            }
-        });
-    }
-
-    pub(crate) fn send_photo(
-        self: &Rc<Self>,
-        file: &gio::File,
-        once: bool,
-        id: u32,
-        to: Option<u64>,
-    ) {
-        let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
-        let work = move || {
-            let (photo, kind) = prepare_photo(&read_most(&path, MAX_PICTURE)?)?;
-            client.answer_media(id, to, photo, kind, once)
-        };
-        self.background(work, move |app, result| app.answered(result, id, to));
-    }
-
-    fn toggle_recording(self: &Rc<Self>) {
-        let Some(mut recorder) = self.stop_recording() else { return self.start_recording() };
-        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        if recorder.full() {
-            self.toast(tr("The recording was cut to 5 minutes"));
-        }
-        let once = self.chat.once.is_active() && self.channel().is_none();
-        if recorder.short() {
-            return self.toast(tr("The recording is too short"));
-        }
-        recorder.stop();
-        let (to, samples) = (self.quoted.get(), recorder.samples.clone());
-        let work = move || {
-            let samples = samples.lock().map_err(|_| ClientError::Internal)?;
-            let (voice, kind) = encode_voice(&samples)?;
-            client.answer_media(id, to, voice, kind, once)
-        };
-        self.sending.set(true);
-        self.background(work, move |app, result| {
-            app.sending.set(false);
-            let failed = result.as_ref().err().copied();
-            app.answered(result, id, to);
-            // It has not gone: the person decides whether to try again.
-            if let Some(why) = failed
-                && app.current.get() == Some(id)
-                && app.recorder.borrow().is_none()
-                && app.chat.composer.get_sensitive()
-            {
-                // The letter being answered has disappeared meanwhile.
-                if why == ClientError::NotFound {
-                    app.unquote();
-                }
-                app.show_recorder(recorder);
-                app.chat.once.set_active(once);
-            }
-        });
-    }
-
-    fn start_recording(self: &Rc<Self>) {
-        // A voice to be heard once is being opened: it would be lost. So would the previous recording, if it
-        // does not go.
-        if self.wanted.borrow().is_some() || self.sending.get() {
-            return;
-        }
-        self.stop_sound();
-        self.hush();
-        match Recorder::start() {
-            Ok(recorder) => self.show_recorder(recorder),
-            Err(_) => self.toast(tr("The microphone is unavailable")),
-        }
-    }
-
-    fn show_recorder(self: &Rc<Self>, recorder: Recorder) {
-        self.chat.show_recording(true);
-        self.chat.show_recorded(recorder.ms(), recorder.live());
-        self.recorder.replace(Some(recorder));
-        let act = self.act(|app| {
-            let look = |r: &mut Recorder| {
-                if r.full() {
-                    r.stop();
-                }
-                (r.ms(), r.failed(), r.live())
-            };
-            let Some((ms, failed, live)) = app.recorder.borrow_mut().as_mut().map(look) else {
-                return;
-            };
-            app.chat.show_recorded(ms, live);
-            if failed {
-                app.toast(tr("The microphone has stopped. What was recorded can still be sent"));
-            }
-        });
-        let tick = glib::timeout_add_local(Duration::from_millis(500), move || {
-            act();
-            glib::ControlFlow::Continue
-        });
-        self.ticking.replace(Some(tick));
-    }
-
     /// The attachment is gone. While it was prepared, the person may have begun to answer another message.
     pub(crate) fn answered(
         self: &Rc<Self>,
@@ -1213,94 +1253,6 @@ impl App {
         {
             self.unquote();
         }
-    }
-
-    fn discard_recording(&self) {
-        if self.stop_recording().is_some() {
-            self.toast(tr("Recording discarded"));
-        }
-    }
-
-    /// Stops the recording if there is one.
-    pub(crate) fn stop_recording(&self) -> Option<Recorder> {
-        let recorder = self.recorder.take()?;
-        if let Some(tick) = self.ticking.take() {
-            tick.remove();
-        }
-        self.chat.show_recording(false);
-        Some(recorder)
-    }
-
-    /// Plays a voice message; a second press stops it.
-    fn play(self: &Rc<Self>, seq: u64, blob: u64) {
-        // A voice to be heard once is being opened: it would be lost.
-        if self.wanted.borrow().is_some() || self.stop_sound() == Some(blob) {
-            return;
-        }
-        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        let turn = self.hushed.get();
-        let work =
-            move || client.media(blob).and_then(|v| decode_voice(&v.ok_or(ClientError::NotFound)?));
-        self.background(work, move |app, voice| {
-            // A recording may have started while decoding: the speaker would get into it.
-            if app.recorder.borrow().is_none()
-                && app.hushed.get() == turn
-                && app.here((id, seq))
-                && let Some(samples) = app.check(voice)
-            {
-                match Player::start() {
-                    Ok(player) => app.sound((id, seq), blob, player, samples),
-                    Err(_) => app.toast(tr("Sound is unavailable")),
-                }
-            }
-        });
-    }
-
-    /// Cuts off the sound if there is one, and says which.
-    pub(crate) fn stop_sound(&self) -> Option<u64> {
-        self.hushed.set(self.hushed.get().wrapping_add(1));
-        self.heard.set(None);
-        let (blob, _) = self.player.take()?;
-        if let Some(button) = self.voices.borrow().get(&blob) {
-            show_playing(button, false);
-        }
-        Some(blob)
-    }
-
-    /// Whether this letter of this chat may still be shown and heard.
-    pub(crate) fn here(&self, (chat, seq): (u32, u64)) -> bool {
-        // A failed reading says nothing about the letter, and one opened once is nowhere else.
-        let gone = |r| matches!(r, Ok(false) | Err(ClientError::NotFound));
-        self.client().is_some_and(|client| !gone(client.is_here(chat, seq)))
-    }
-
-    pub(crate) fn sound(
-        self: &Rc<Self>,
-        letter: (u32, u64),
-        blob: u64,
-        (player, mut finished): (Player, mpsc::Receiver<()>),
-        samples: Zeroizing<Vec<i16>>,
-    ) {
-        // An output that has died without a word must not look like a sound that goes on.
-        let most =
-            Duration::from_millis(samples.len() as u64 * 1000 / u64::from(VOICE_RATE) + 5000);
-        // Another recording may have started playing while this one was being decoded.
-        self.stop_sound();
-        let turn = self.hushed.get();
-        if let Some(button) = self.voices.borrow().get(&blob) {
-            show_playing(button, true);
-        }
-        player.say(samples);
-        self.player.replace(Some((blob, player)));
-        self.heard.set(Some(letter));
-        let app = self.clone();
-        glib::spawn_future_local(async move {
-            let _ = glib::future_with_timeout(most, finished.recv()).await;
-            // Stopped earlier: something else may be playing by now.
-            if app.hushed.get() == turn {
-                app.stop_sound();
-            }
-        });
     }
 }
 

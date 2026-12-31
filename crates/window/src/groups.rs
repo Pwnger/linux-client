@@ -9,7 +9,7 @@ use msgr_core::model::Standing;
 
 use crate::dialogs::{dialog, main_button, note, outlive_layout, rows};
 use crate::tr::{fill, tr};
-use crate::{App, icon_button};
+use crate::{App, icon_button, put_away};
 
 /// The open member list and what it shows: it is not redrawn without changes, otherwise the keyboard
 /// would lose its place.
@@ -169,7 +169,13 @@ impl App {
         let (body, g) = {
             let mut members = self.members.borrow_mut();
             let Some(open) = members.as_mut() else { return };
-            let Some(g) = groups.into_iter().find(|g| g.id == open.group) else { return };
+            let Some(g) = groups.into_iter().find(|g| g.id == open.group) else {
+                // Deleted or hidden while its page is open. On its own turn: closing it asks for this cell.
+                let page = open.body.ancestor(adw::Dialog::static_type());
+                let page = page.and_downcast::<adw::Dialog>();
+                drop(members);
+                return page.iter().for_each(put_away);
+            };
             let now = Some((g.clone(), contacts.clone()));
             if open.shown == now {
                 return;
@@ -180,6 +186,25 @@ impl App {
         while let Some(child) = body.first_child() {
             body.remove(&child);
         }
+        // Built last and put at the foot: what can be done with the whole group.
+        let foot = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        if g.standing != Standing::Out {
+            let words =
+                if g.leads { tr("Dissolve the group…") } else { tr("Leave the group…") };
+            let row = adw::ActionRow::builder().name("group-leave").title(words).activatable(true);
+            let row = row.build();
+            row.add_prefix(&gtk::Image::from_icon_name("system-log-out-symbolic"));
+            let app = Rc::downgrade(self);
+            row.connect_activated(move |_| {
+                app.upgrade().iter().for_each(|app| app.ask_leave());
+            });
+            let group = adw::PreferencesGroup::new();
+            group.add(&row);
+            foot.append(&group);
+        }
+        let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        self.draw_deeds(&deeds, g.id);
+        foot.append(&deeds);
         if let Some(text) = trouble(&g) {
             let warning = note(text);
             warning.add_css_class("warning");
@@ -220,7 +245,7 @@ impl App {
         }
         body.append(&list);
         if !leads {
-            return;
+            return body.append(&foot);
         }
         if !g.invited.is_empty() {
             let title = tr("Not answered yet");
@@ -254,6 +279,7 @@ impl App {
             list.add(&row);
         }
         body.append(&list);
+        body.append(&foot);
     }
 
     fn write_to(self: &Rc<Self>, contact: u32) {
