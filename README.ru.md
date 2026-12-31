@@ -69,9 +69,10 @@ flatpak-builder --user --install --install-deps-from=flathub --force-clean targe
 ```sh
 cp -r crates/window/snap . && snapcraft pack
 sudo snap install --dangerous ./pwnger_*.snap
+for p in audio-record bluez camera login-session-observe; do sudo snap connect pwnger:$p; done
 ```
 
-Flatpak просит доступ ко всем устройствам: иначе камера не прочтёт QR-код. Snap удаляет команда `sudo snap remove --purge pwnger`, и **вместе с ним пропадает база**: сначала сохраните резервную копию. Без `--purge` система ещё месяц хранит копию базы.
+`snap connect` разрешает микрофон, Bluetooth, камеру и блокировку перед сном: сама система этого не делает. Flatpak просит доступ ко всем устройствам: иначе камера не прочтёт QR-код. Snap удаляет команда `sudo snap remove --purge pwnger`, и **вместе с ним пропадает база**: сначала сохраните резервную копию. Без `--purge` система ещё месяц хранит копию базы.
 
 ## Безопасность
 

@@ -368,8 +368,9 @@ impl App {
         let all = self.chat.stickers.borrow();
         let mut letters: Vec<_> = all.iter().collect();
         letters.sort_by_key(|(seq, _)| std::cmp::Reverse(**seq));
-        // One that has left the screen has stopped before its rounds were over.
-        let plays = |stage: &&Rc<Stage>| stage.running.get() && stage.rounds.get() > 0;
+        // One that has left the screen stops before its rounds are over.
+        let shown = |stage: &Stage| stage.picture.upgrade().is_some_and(|p| seen(&p));
+        let plays = |s: &&Rc<Stage>| s.running.get() && s.rounds.get() > 0 && shown(s);
         let mut moving = all.values().filter(plays).count();
         let mut kept = 0;
         for (_, stage) in letters {

@@ -10,8 +10,8 @@
     <name>Pwnger</name>
   </developer>
   <description>
-    <p>Text, voice messages, photos and files over the Tor network, without a phone number, an e-mail address or servers of our own. When there is no internet, messages go to people nearby.</p>
-    <p xml:lang="ru">Текст, голосовые сообщения, фото и файлы через сеть Tor: без телефона, почты и своих серверов. Когда интернета нет, сообщения уходят людям рядом.</p>
+    <p>Text, voice messages, photos and files over the Tor network, without a phone number, an e-mail address or servers of our own. Without the internet messages can go through people nearby, if you turn that on.</p>
+    <p xml:lang="ru">Текст, голосовые сообщения, фото и файлы через сеть Tor: без телефона, почты и своих серверов. Без интернета сообщения могут идти через людей рядом, если вы это включите.</p>
     <p>There has been no external audit yet: do not trust it with anyone's safety.</p>
     <p xml:lang="ru">Внешнего аудита ещё не было: не доверяйте программе безопасность людей.</p>
   </description>
