@@ -1211,7 +1211,9 @@ fn left_column(app: &Rc<App>, friend: &Client, at_b: u32) {
         .unwrap();
     says("2");
     let gist = says("Последняя строка, которая ни за что не поместится в узкий столбец");
-    assert!(gist.downcast::<gtk::Label>().unwrap().layout().is_ellipsized());
+    let gist: gtk::Label = gist.downcast().unwrap();
+    until("cut to one line", || gist.layout().is_ellipsized().then_some(()));
+    drop(gist);
     until("online", || row_has(&row(), "online").then_some(()));
     app.shot("26-list");
     // The mouse opens the menu and not the chat.
