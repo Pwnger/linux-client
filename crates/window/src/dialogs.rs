@@ -557,8 +557,8 @@ impl App {
         let second = group(
             tr("Tor bridges"),
             tr(
-                "If Tor is blocked, the program tries built-in bridges by itself; it needs lyrebird for them. \
-                 Your own are tried first: one per line, get fresh ones at bridges.torproject.org.",
+                "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: \
+                 lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org.",
             ),
         );
         let lines = gtk::TextView::builder()
@@ -609,8 +609,9 @@ impl App {
             tr(
                 "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 \
                  Eyes countries: many Tor relays are there, so connecting may take longer. \
-                 Only the first Tor relay or a bridge sees your internet address: it will not be in \
-                 these countries, unless it is a bridge you have added yourself.",
+                 The first Tor relay or a bridge sees your internet address. The program looks for one \
+                 outside these countries, but the lists of addresses are sometimes wrong. A bridge you \
+                 have added yourself is used wherever it is.",
             ),
         );
         let entries =

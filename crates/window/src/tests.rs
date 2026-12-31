@@ -144,6 +144,7 @@ fn pump() {
     std::thread::sleep(Duration::from_millis(5));
 }
 
+#[track_caller]
 fn until<T>(what: &str, mut ready: impl FnMut() -> Option<T>) -> T {
     let start = Instant::now();
     loop {
@@ -176,16 +177,19 @@ impl App {
             .ok()
     }
 
+    #[track_caller]
     fn get<W: IsA<gtk::Widget>>(&self, name: &str) -> W {
         until(name, || self.find(name))
     }
 
+    #[track_caller]
     fn click(&self, name: &str) {
         self.get::<gtk::Button>(name).emit_clicked();
         pump();
     }
 
     /// Picks something in the menu of a letter.
+    #[track_caller]
     fn letter(self: &Rc<Self>, seq: u64, action: &str) {
         self.letter_menu(&self.get(&format!("letter-{seq}")), None, false);
         // Headless Wayland has no mouse, and without one it opens no menus.
@@ -234,6 +238,7 @@ impl App {
     }
 
     /// Agrees to the "are you sure" question.
+    #[track_caller]
     fn agree(&self) {
         let button = until("question", || {
             let dialog = self.window.visible_dialog()?.downcast::<adw::AlertDialog>().ok()?;
@@ -250,16 +255,33 @@ impl App {
         });
     }
 
+    /// Closes the upper dialog, to the end.
+    #[track_caller]
+    fn close(&self) {
+        let dialog = self.window.visible_dialog().unwrap();
+        put_away(&dialog);
+        until("closed", || (self.window.visible_dialog().as_ref() != Some(&dialog)).then_some(()));
+    }
+
+    /// Libadwaita 1.5 calls a dialog visible until it has closed to the end.
+    #[track_caller]
+    fn no_dialog(&self) {
+        until("no dialog", || self.window.visible_dialog().is_none().then_some(()));
+    }
+
+    #[track_caller]
     fn fill(&self, name: &str, text: &str) {
         self.get::<gtk::Widget>(name).dynamic_cast::<gtk::Editable>().unwrap().set_text(text);
     }
 
+    #[track_caller]
     fn action(&self, name: &str) {
         gtk::prelude::WidgetExt::activate_action(&self.window, name, None).unwrap();
         pump();
     }
 
     /// Waits for a label that contains this text.
+    #[track_caller]
     fn see(&self, text: &str) {
         until(text, || {
             walk(self.window.upcast_ref(), &mut |w| {
@@ -269,6 +291,7 @@ impl App {
         });
     }
 
+    #[track_caller]
     fn gone(&self, name: &str) {
         until(name, || self.find::<gtk::Widget>(name).is_none().then_some(()));
     }
@@ -451,9 +474,7 @@ fn leaks() {
         let before = Rc::strong_count(&app);
         app.action(&format!("win.{name}"));
         app.pause(50);
-        while let Some(dialog) = app.window.visible_dialog() {
-            dialog.force_close();
-        }
+        app.close_dialogs();
         app.pause(400);
         if Rc::strong_count(&app) != before {
             held.push((name, Rc::strong_count(&app) - before));
@@ -646,7 +667,7 @@ fn tales() {
     app.shot("40-viewers");
     row.activate();
     until("chat", || (app.current.get() == Some(1)).then_some(()));
-    until("dialogs closed", || app.window.visible_dialog().is_none().then_some(()));
+    app.no_dialog();
     friend.answer_story(at_b, &id, "🔥", true).unwrap();
     app.see("Реакция на вашу историю");
     let seq = client.messages(1, 1).unwrap()[0].seq;
@@ -771,9 +792,7 @@ fn tales() {
     assert!(client.lists().unwrap().is_empty());
     client.set_audience(true, &[], &[]).unwrap();
     app.see("опубликованную сейчас, увидят: 1");
-    while let Some(dialog) = app.window.visible_dialog() {
-        dialog.force_close();
-    }
+    app.close_dialogs();
 
     // What we say about ourselves and what they say.
     app.action("win.profile");
@@ -797,7 +816,7 @@ fn tales() {
     app.click("profile-remove");
     app.see("Фото нет");
     until("photo removed", || friend.contacts().unwrap()[0].photo.is_none().then_some(()));
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     friend.set_about("На связи <b>").unwrap();
     friend.set_photo(Some(&std::fs::read(&path).unwrap())).unwrap();
     app.action("win.person");
@@ -818,7 +837,7 @@ fn tales() {
     client.hide(1, "тихий омут").unwrap();
     until("viewing closed", || app.find::<gtk::Entry>("story-text").is_none().then_some(()));
     // The profile below it says no less about them.
-    until("profile closed", || app.window.visible_dialog().is_none().then_some(()));
+    app.no_dialog();
     app.select(None);
     app.gone("ring-1");
     app.action("win.stories");
@@ -832,7 +851,7 @@ fn tales() {
     app.get::<gtk::Picture>("story-photo");
     app.veil();
     app.gone("ring-1");
-    assert!(app.window.visible_dialog().is_none());
+    app.no_dialog();
 
     // Taken back: gone on both sides.
     client.reveal("тихий омут").unwrap();
@@ -847,7 +866,7 @@ fn tales() {
     });
     friend.drop_story(first).unwrap();
     app.gone("ring-1");
-    app.window.visible_dialog().unwrap().force_close();
+    app.close();
     app.window.close();
     forgotten(app, "stories");
     running.abort();
@@ -884,7 +903,7 @@ fn first_start(app: &Rc<App>, dir: &Path) {
     app.action("win.terms");
     app.see(msgr_words::first::Paper::Terms.title());
     app.shot("1-terms");
-    app.window.visible_dialog().unwrap().force_close();
+    app.close();
     app.click("truth-accept");
     part(0.6);
     app.fill("me-name", "Анна-Мария-Луиза-Шарлотта");
@@ -1017,15 +1036,15 @@ fn emphasis_and_links(app: &Rc<App>, friend: &Client, at_b: u32) {
     app.shot("25-link");
     let dialog = app.window.visible_dialog().unwrap().downcast::<adw::AlertDialog>().unwrap();
     dialog.emit_by_name::<()>("response", &[&"copy"]);
-    dialog.force_close();
+    put_away(dialog.upcast_ref());
     press(&own);
     until("our own link", || (app.find::<gtk::Editable>("join-link")?.text() == own).then_some(()));
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     // The question about a link goes with its letter.
     press("https://xn--e1afmkfd.xn--p1ai/");
     app.see("Название сайта: пример.рф");
     client.remove_message(1, seq).unwrap();
-    until("the question is closed", || app.window.visible_dialog().is_none().then_some(()));
+    app.no_dialog();
 }
 
 /// The letter shows only the smile, and only under the mouse. The rest is in its menu; two clicks or a pull answer it.
@@ -1126,7 +1145,7 @@ fn letters_and_the_mouse(app: &Rc<App>, friend: &Client, at_b: u32) {
     app.pick_in_menu("erase");
     app.see("Сотрётся только на этом устройстве");
     // Deleted while its menu is open: nothing to answer any more.
-    app.window.visible_dialog().unwrap().force_close();
+    app.close();
     app.letter_menu(&bubble(), None, false);
     app.menu_is_open();
     client.remove_message(1, seq).unwrap();
@@ -1158,7 +1177,7 @@ fn desk() {
     let picture = picture.downcast::<gdk::Texture>().unwrap().save_to_png_bytes();
     let live = qr::from_picture(&picture).unwrap().unwrap();
     assert!(live.starts_with(&link) && live.len() > link.len());
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     let friend = lab.person("b.db");
     let running = lab.run(&friend);
     let at_b = friend.meet(&live, "Анна").unwrap();
@@ -1186,7 +1205,7 @@ fn desk() {
     assert!(app.compare(1, &theirs, &mark));
     app.see("Код совпал: контакт проверен");
     assert!(client.contacts().unwrap()[0].verified && mark.is_active());
-    app.window.visible_dialog().unwrap().close();
+    app.close();
 
     // A reply with a quote both ways; a tap on the quote leads to the message, even the oldest one.
     friend.send_text(at_b, "Где <b>встретимся</b>?").unwrap();
@@ -1252,7 +1271,7 @@ fn desk() {
     app.fill("find-words", "нет такого");
     app.see("Ничего не нашлось");
     app.found(0);
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     app.gone("find-words");
     app.select(None);
     app.click("find");
@@ -1340,7 +1359,8 @@ fn desk() {
     app.choosing.set(None);
     app.veil();
     app.gone("contact-1");
-    assert!(app.current.get().is_none() && app.window.visible_dialog().is_none());
+    assert!(app.current.get().is_none());
+    app.no_dialog();
     // Typed, and the window went aside before the search began.
     app.click("find");
     app.fill("find-words", "тихий омут");
@@ -1348,7 +1368,7 @@ fn desk() {
     assert_eq!(app.get::<gtk::SearchEntry>("find-words").text(), "");
     app.pause(1500);
     assert!(app.find::<gtk::ListBoxRow>("contact-1").is_none());
-    app.window.visible_dialog().unwrap().force_close();
+    app.close();
     app.gone("find-words");
     reveal();
     app.action("win.hide");
@@ -1364,7 +1384,7 @@ fn desk() {
     app.click("drop-hidden");
     app.agree();
     app.see("Скрытые чаты удалены");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     assert!(!client.reveal("забытый пароль").unwrap());
 
     // Attachments: the progress of the download, the blur until a tap, saving as an ordinary file.
@@ -1429,7 +1449,7 @@ fn desk() {
     app.send_any(&gio::File::for_path(&big), 1, None);
     app.see("а в этом чате советуем до 66.0 МБ");
     app.shot("30-heavy");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     friend.send_path(at_b, None, &report).unwrap();
     let seq = until("file", || Some(last(&client, 1)).filter(|m| !m.outgoing)).seq;
     until("the whole letter", || match last(&client, 1).body {
@@ -1485,10 +1505,11 @@ fn desk() {
     app.ask_join("", Some(seq));
     app.sure("?", "", "!", |_, _| {});
     app.aside();
-    app.window.visible_dialog().unwrap().force_close();
-    assert_eq!(app.window.visible_dialog().unwrap().widget_name(), "join");
+    app.close();
+    let under = || app.window.visible_dialog().filter(|d| d.widget_name() == "join");
+    until("the invitation under it", under);
     app.close_once();
-    assert!(app.window.visible_dialog().is_none());
+    app.no_dialog();
     app.ask_join("", None);
     app.click(&format!("once-{seq}"));
     app.see("исчезнет навсегда");
@@ -1503,11 +1524,11 @@ fn desk() {
     // Even under another dialog.
     app.sure("?", "", "!", |_, _| {});
     assert!(hide(false) && app.window.visible_dialog().unwrap().widget_name() != "once");
-    app.window.visible_dialog().unwrap().force_close();
+    app.close();
     assert!(client.open_once(1, seq).is_err(), "the file is still on disk");
     app.aside();
     assert!(!hide(false) && hide(true));
-    app.window.visible_dialog().filter(|d| d.widget_name() == "join").unwrap().force_close();
+    put_away(&until("the invitation is left", under));
     app.see("Фото · уже удалено");
     let (jpeg, kind) = msgr_core::media::prepare_photo(raw.get_ref()).unwrap();
     friend.answer_media(at_b, None, jpeg, kind, true).unwrap();
@@ -1575,17 +1596,18 @@ fn desk() {
     app.click(&format!("place-{seq}"));
     app.see("узнает это место");
     app.shot("32-place");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     // Nothing of a letter outlives it, not even in a dialog.
     app.click(&format!("place-{seq}"));
     app.see("узнает это место");
     client.remove_message(1, seq).unwrap();
-    until("the map is closed", || app.window.visible_dialog().is_none().then_some(()));
+    app.no_dialog();
     // For one viewing the coordinates are not in the chat, and with the window they are gone.
     friend
         .send_spot(at_b, None, Spot { lat: -338_567_844, lon: 1_512_152_967, accuracy: 12 }, true)
         .unwrap();
-    let seq = until("view-once location", || mine(&client).filter(|new| *new != seq));
+    // The last one before it is for one viewing too.
+    let seq = until("view-once location", || mine(&client).filter(|new| *new > seq));
     app.gone(&format!("place-{seq}"));
     app.click(&format!("once-{seq}"));
     app.see("-33.856784, 151.215297");
@@ -1617,7 +1639,7 @@ fn desk() {
     let copy = lab.dir.join("copy.msgrbak");
     app.save_backup(&gio::File::for_path(&copy));
     app.see("Копия сохранена");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     drop(client);
     app.window.close();
     until("closing", || program.active_window().is_none().then_some(()));
@@ -1781,7 +1803,7 @@ fn scenario() {
     app.click("invite-link-copy");
     app.see(tr("Link copied"));
     app.shot("3-invite");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
 
     let friend = lab.person("b.db");
     let run = |c: &Arc<Client>| lab.run(c);
@@ -1846,7 +1868,7 @@ fn scenario() {
     ActionRowExt::activate(&app.get::<adw::ActionRow>("timer-3600"));
     until("the friend has the timer", || (friend.timer(at_b).unwrap() == 3600).then_some(()));
     app.shot("4-timer");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     let timer = |seconds| {
         let words = fading::words(seconds);
         let words = [("name", tr("You")), ("time", words.as_str())];
@@ -1869,7 +1891,7 @@ fn scenario() {
         let dialog = app.window.visible_dialog();
         dialog.is_some_and(|d| d.widget_name() == "timer 0").then_some(())
     });
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     app.see(&fill(
         tr("{name}: disappearing messages: {time}"),
         &[("name", "Борис <b>"), ("time", tr("off"))],
@@ -1888,7 +1910,7 @@ fn scenario() {
         app.pause(300);
     }
     drop((matches, scan));
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     app.see(&[tr("online"), tr("code verified")].join(" · "));
 
     // Photos both ways; a damaged one is shown as damaged.
@@ -2069,7 +2091,7 @@ fn scenario() {
     app.see(tr("Code verified"));
     let chat = theirs(Standing::Member).id;
     app.shot("5-members");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     app.see(&fill(tr("Members: {count}"), &[("count", "2")]));
     app.fill("entry", "Всем привет");
     app.click("send");
@@ -2081,7 +2103,7 @@ fn scenario() {
     app.action("win.members");
     app.click("member-remove");
     app.agree();
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     theirs(Standing::Out);
     app.see(&format!("{}: Борис <b>", tr("No longer in the group")));
     app.action("win.delete");
@@ -2096,6 +2118,7 @@ fn scenario() {
     let open = || {
         let row = format!("contact-{}", until("invitation", ours).id);
         app.get::<gtk::ListBoxRow>(&row).emit_activate();
+        app.get::<gtk::Button>("accept-join");
     };
     open();
     app.shot("5-accept");
@@ -2133,7 +2156,7 @@ fn scenario() {
         "Whoever gets this link can read the channel and pass the link on. It cannot be revoked.",
     ));
     app.shot("5-channel-link");
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     app.see(tr("Your channel"));
     app.fill("entry", "Воду дадут в шесть");
     app.click("send");
@@ -2178,7 +2201,7 @@ fn scenario() {
     drop(share);
     app.shot("6-offline");
     app.get::<adw::SwitchRow>("offline-switch").set_active(false);
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     let bundle = gio::File::for_path(dir.join("bundle"));
     app.save_bundle(&bundle);
     app.see(tr("Bundle saved"));
@@ -2189,7 +2212,7 @@ fn scenario() {
     for ms in (0..200).step_by(40) {
         app.action("win.offline");
         app.pause(300);
-        app.window.visible_dialog().unwrap().close();
+        app.close();
         app.pause(ms);
         app.window.set_default_size(360, 640);
         app.pause(100);
@@ -2307,7 +2330,7 @@ fn scenario() {
     assert!(CONCEALED.load(Ordering::Relaxed), "hidden from screenshots without being asked");
     app.get::<adw::SwitchRow>("settings-concealed").set_active(false);
     assert!(!CONCEALED.load(Ordering::Relaxed));
-    app.window.visible_dialog().unwrap().close();
+    app.close();
     let saved = settings::Settings::load(&app.config.settings);
     assert_eq!((saved.lock_after, saved.lock_with_screen, saved.notify), (5, true, 3));
     assert!(!saved.concealed);
@@ -2372,7 +2395,7 @@ fn scenario() {
     let delete = until("delete button", || {
         walk(app.window.upcast_ref(), &mut |w| {
             let button = w.downcast_ref::<gtk::Button>();
-            button.and_then(|b| b.label()).as_deref() == Some(tr("Delete"))
+            button.and_then(|b| b.label()).as_deref() == Some(tr("Delete")) && w.is_mapped()
         })
     });
     delete.downcast::<gtk::Button>().unwrap().emit_clicked();

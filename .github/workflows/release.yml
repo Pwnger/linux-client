@@ -11,6 +11,7 @@ jobs:
   packages:
     # The oldest system the packages promise to work on.
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     strategy: &both
       matrix:
         include:
@@ -57,6 +58,7 @@ jobs:
 
   flatpak:
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     strategy: *both
     steps:
       - *code
@@ -83,6 +85,7 @@ jobs:
   snap:
     # The system of `base: core26`: no virtual machine is needed.
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     strategy: *both
     steps:
       - *code
@@ -103,6 +106,7 @@ jobs:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [packages, flatpak, snap]
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     # The only job that may write here, and it runs nothing of ours or of the libraries.
     permissions:
       contents: write

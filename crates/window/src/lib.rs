@@ -180,6 +180,10 @@ impl App {
     fn open(app: &adw::Application, config: Config) -> Rc<Self> {
         let settings = settings::Settings::load(&config.settings);
         tr::choose(settings.language);
+        // GTK 4.14 on Wayland without the settings of GNOME: libadwaita would make everything as narrow as it can be.
+        if let Some(screen) = gtk::Settings::default().filter(|screen| screen.gtk_xft_dpi() <= 0) {
+            screen.set_gtk_xft_dpi(96 * 1024);
+        }
         gtk::Window::set_default_icon_name("com.pwnall.pwnger");
         let css = gtk::CssProvider::new();
         css.load_from_string(&(STYLE.to_owned() + &welcome::delays()));
@@ -519,11 +523,15 @@ impl App {
         }
     }
 
+    /// Not "while one is visible": libadwaita 1.5 calls one so that is closing already.
+    fn close_dialogs(&self) {
+        let open: Vec<_> = self.window.dialogs().iter::<adw::Dialog>().flatten().collect();
+        open.iter().rev().for_each(put_away);
+    }
+
     fn close_session(&self) {
         self.hush();
-        while let Some(dialog) = self.window.visible_dialog() {
-            dialog.force_close();
-        }
+        self.close_dialogs();
         self.renew.take();
         self.facing.set(false);
         self.turns.set(self.turns.get().wrapping_add(1));
@@ -564,6 +572,24 @@ impl App {
 }
 
 /// An icon button with a label for the mouse and the screen reader.
+/// Closes a dialog without asking. Libadwaita forgets that for one that has not opened yet, two frames after `present`,
+/// and it would come up over whatever stands there by then, the locked screen included.
+pub(crate) fn put_away(dialog: &adw::Dialog) {
+    match dialog.child() {
+        Some(child) if dialog.root().is_some() && !child.is_mapped() => {
+            let dialog = dialog.downgrade();
+            child.connect_map(move |_| {
+                let dialog = dialog.clone();
+                // Not at once: it is in the middle of opening.
+                glib::idle_add_local_once(move || {
+                    dialog.upgrade().iter().for_each(|d| d.force_close());
+                });
+            });
+        }
+        _ => dialog.force_close(),
+    }
+}
+
 fn icon_button(name: &str, icon: &str, label: &str) -> gtk::Button {
     let button = gtk::Button::builder().name(name).icon_name(icon).tooltip_text(label).build();
     button.update_property(&[gtk::accessible::Property::Label(label)]);

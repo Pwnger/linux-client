@@ -639,10 +639,12 @@ msgstr "  /only-bridges on|off     никогда не обращаться к �
 #: main.rs
 msgid ""
 "  /avoid RU BY|off         countries not to enter Tor through;\n"
-"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
 msgstr ""
 "  /avoid RU BY|off         страны, через которые в Tor не входить;\n"
-"                           5eyes, 9eyes, 14eyes — сразу все страны 5, 9 и 14 глаз"
+"                           5eyes, 9eyes, 14eyes — сразу все страны 5, 9 и 14 глаз;\n"
+"                           свой мост используется, где бы он ни был"
 
 #: main.rs
 msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"

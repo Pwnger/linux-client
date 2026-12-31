@@ -13,10 +13,10 @@ use msgr_core::media::{decode_voice, open_photo};
 use msgr_core::model::{Body, Kind, Message, MessageStatus, Spot};
 use zeroize::Zeroizing;
 
-use crate::App;
 use crate::audio::Player;
 use crate::dialogs::{dialog, note};
 use crate::tr::{fill, tr};
+use crate::{App, put_away};
 
 /// What kind of attachment this is.
 pub(crate) fn sort(kind: Kind) -> &'static str {
@@ -329,7 +329,7 @@ impl App {
     pub(crate) fn shut(&self) {
         let open = self.showing.take().and_then(|(_, dialog)| dialog.upgrade());
         // Closed by the person already, it has no place in the window.
-        open.iter().filter(|d| d.root().is_some()).for_each(|d| d.force_close());
+        open.iter().filter(|d| d.root().is_some()).for_each(put_away);
     }
 
     /// A place: coordinates and accuracy. We never load a map ourselves: that would tell its owner.

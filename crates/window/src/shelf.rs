@@ -45,9 +45,7 @@ impl App {
         self.hush();
         self.picker.borrow().cancel();
         // An open dialog may still show what was found in a hidden chat.
-        while let Some(dialog) = self.window.visible_dialog() {
-            dialog.force_close();
-        }
+        self.close_dialogs();
         // While they are closing, none of them may say a word about what they have shown.
         self.renew.take();
         if self.current.get().is_some_and(|id| self.name_of(id).is_none()) {

@@ -18,7 +18,7 @@ use crate::chat::{clock, within};
 use crate::dialogs::{dialog, main_button, note, rows};
 use crate::emphasis::Emphasis;
 use crate::tr::{fill, tr};
-use crate::{App, files, icon_button};
+use crate::{App, files, icon_button, put_away};
 
 /// Twice the side of a round photo in the list, for sharp screens.
 const SMALL: u32 = 128;
@@ -612,7 +612,7 @@ impl App {
             let Some(client) = app.client() else { return };
             let (Ok(mine), Ok(contacts)) = (client.my_stories(), client.contacts()) else { return };
             let Some(story) = mine.into_iter().find(|s| s.seq == seq) else {
-                window.upgrade().iter().for_each(|d| d.force_close());
+                window.upgrade().iter().for_each(put_away);
                 return;
             };
             let known: HashMap<_, _> = contacts.into_iter().map(|c| (c.id, c)).collect();
@@ -637,9 +637,7 @@ impl App {
                 let (app, id) = (Rc::downgrade(&app), c.id);
                 row.connect_activated(move |_| {
                     let Some(app) = app.upgrade() else { return };
-                    while let Some(dialog) = app.window.visible_dialog() {
-                        dialog.force_close();
-                    }
+                    app.close_dialogs();
                     app.select(Some(id));
                 });
                 list.append(&row);
@@ -756,7 +754,7 @@ impl App {
                 }
                 // The marks would show what was not saved.
                 if let Some(window) = window.upgrade() {
-                    window.force_close();
+                    put_away(&window);
                 }
                 app.ask_audience();
                 app.check(done);
@@ -864,9 +862,9 @@ impl App {
         body.append(&save);
         // The choice under it has been drawn with the former lists.
         let done = |app: &Rc<Self>, dialog: &adw::Dialog| {
-            dialog.force_close();
+            put_away(dialog);
             let under = app.window.visible_dialog().filter(|d| d.widget_name() == "audience");
-            under.iter().for_each(|d| d.force_close());
+            under.iter().for_each(put_away);
             app.ask_audience();
         };
         let (app, window) = (self.clone(), dialog.clone());
@@ -1023,7 +1021,7 @@ impl App {
             let all = client.contacts().unwrap_or_default();
             let Some(c) = all.into_iter().find(|c| c.id == id) else {
                 // Removed or hidden: at once, a closing window would still show them for a moment.
-                window.force_close();
+                put_away(&window);
                 return;
             };
             app.portrait(&look, &c.name, c.photo);

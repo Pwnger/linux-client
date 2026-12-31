@@ -7,9 +7,9 @@ use msgr_core::fading::USUAL;
 use msgr_core::model::{Message, Reacted, Standing};
 use msgr_core::reactions;
 
-use crate::App;
 use crate::dialogs::{dialog, note};
 use crate::tr::{fill, span, tr};
+use crate::{App, put_away};
 
 /// The time span in words, 0 means off.
 pub(crate) fn words(seconds: u32) -> String {
@@ -66,7 +66,7 @@ impl App {
                     dialog.set_widget_name(&format!("timer {seconds}"));
                 } else {
                     // Drawn anew: the mark returns to the time in force. What went wrong is told there.
-                    dialog.force_close();
+                    put_away(&dialog);
                     app.ask_timer();
                     app.check(done);
                 }
@@ -86,7 +86,7 @@ impl App {
             && let Some(now) = self.check(client.timer(id))
             && *shown != now.to_string()
         {
-            dialog.force_close();
+            put_away(&dialog);
             self.ask_timer();
         }
     }

@@ -12,7 +12,7 @@ use msgr_net::net::State;
 
 use crate::link::{Corner, online, words};
 use crate::tr::{fill, tr};
-use crate::{App, channels, groups, icon_button, menu_button};
+use crate::{App, channels, groups, icon_button, menu_button, put_away};
 
 pub struct Contacts {
     pub page: adw::NavigationPage,
@@ -196,7 +196,7 @@ impl App {
         // On its own line: closing a dialog calls back, and the cell must be free by then.
         let gone = self.invited.borrow_mut().take_if(|(id, _)| !waits(*id));
         if let Some((_, dialog)) = gone {
-            dialog.force_close();
+            put_away(&dialog);
         }
         self.contacts.list.remove_all();
         let stories = client.stories().unwrap_or_default();

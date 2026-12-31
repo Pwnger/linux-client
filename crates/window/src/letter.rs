@@ -208,8 +208,12 @@ impl App {
             None => (letter, f64::from(letter.width()) / 2.0, f64::from(letter.height()) / 2.0),
         };
         let from = gtk::graphene::Point::new(point.1 as f32, point.2 as f32);
-        if let Some(to) = point.0.compute_point(&self.chat.scroll, &from) {
-            popover.set_pointing_to(Some(&gdk::Rectangle::new(to.x() as i32, to.y() as i32, 1, 1)));
+        let scroll = &self.chat.scroll;
+        if let Some(to) = point.0.compute_point(scroll, &from) {
+            // The middle of a long letter may be out of sight, and GTK closes a menu at once if there is no room for it.
+            let x = (to.x() as i32).min(scroll.width() - 1).max(0);
+            let y = (to.y() as i32).min(scroll.height() - 1).max(0);
+            popover.set_pointing_to(Some(&gdk::Rectangle::new(x, y, 1, 1)));
         }
         popover.popup();
     }

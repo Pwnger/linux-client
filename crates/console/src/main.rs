@@ -82,7 +82,7 @@ fn text() -> &'static [&'static str] {
         "  /log, /reconnect         the log of the Tor connection; start it over",
         "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking",
         "  /only-bridges on|off     never contact the Tor network directly",
-        "  /avoid RU BY|off         countries not to enter Tor through;\n                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries",
+        "  /avoid RU BY|off         countries not to enter Tor through;\n                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n                           a bridge of your own is used wherever it is",
         "  /mailbox <link>|off      a mailbox keeps letters while you are away",
         "  /direct on|off           keep your own service; off means the mailbox only",
         "Without internet",

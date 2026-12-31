@@ -701,8 +701,8 @@ msgid "Tor bridges"
 msgstr "Мосты Tor"
 
 #: dialogs.rs
-msgid "If Tor is blocked, the program tries built-in bridges by itself; it needs lyrebird for them. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
-msgstr "Если Tor закрыт, программа сама пробует встроенные мосты, для них нужна lyrebird. Свои пробует раньше: по одному в строке, свежие даёт сайт bridges.torproject.org."
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Если Tor закрыт, программа сама пробует встроенные мосты. Для них нужен помощник: lyrebird или obfs4proxy и snowflake-client. Свои пробует раньше: по одному в строке, свежие даёт сайт bridges.torproject.org."
 
 #: dialogs.rs
 msgid "Through bridges only"
@@ -721,8 +721,8 @@ msgid "Countries to avoid"
 msgstr "Страны, которых избегать"
 
 #: dialogs.rs
-msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. Only the first Tor relay or a bridge sees your internet address: it will not be in these countries, unless it is a bridge you have added yourself."
-msgstr "Двухбуквенные коды через пробел: DE FR. 5eyes, 9eyes и 14eyes — страны 5, 9 и 14 глаз: узлов Tor там много, и подключение может занять больше времени. Ваш адрес в интернете видит только первый узел Tor или мост: в этих странах его не будет, если это не мост, который вы добавили сами."
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "Двухбуквенные коды через пробел: DE FR. 5eyes, 9eyes и 14eyes — страны 5, 9 и 14 глаз: узлов Tor там много, и подключение может занять больше времени. Ваш адрес в интернете видит первый узел Tor или мост. Программа ищет его за пределами этих стран, но списки адресов иногда ошибаются. Мост, который вы добавили сами, используется, где бы он ни был."
 
 #: dialogs.rs
 msgid "For the entry"

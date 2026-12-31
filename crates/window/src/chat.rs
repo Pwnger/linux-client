@@ -343,19 +343,20 @@ fn state(m: &Message) -> &'static str {
 
 /// The whole photo and no taller than 320 points, even if the proportions in the message are absurd.
 fn framed(photo: &gdk::Paintable) -> gtk::Widget {
-    const HEIGHT: i32 = 320;
+    // Not more than there is of it: GTK 4.14 counts the room as if the photo were enlarged.
+    let height = photo.intrinsic_height().clamp(40, 320);
     let picture = gtk::Picture::builder()
         .alternative_text(tr("Photo"))
         .content_fit(gtk::ContentFit::ScaleDown)
         .paintable(photo)
         .build();
-    let width = (f64::from(HEIGHT) * photo.intrinsic_aspect_ratio()).clamp(40.0, 700.0);
+    let width = (f64::from(height) * photo.intrinsic_aspect_ratio()).clamp(40.0, 700.0);
     let clamp = |child: &gtk::Widget, side, size| {
         let clamp = adw::Clamp::builder().orientation(side).maximum_size(size);
         clamp.tightening_threshold(size).child(child).build().upcast::<gtk::Widget>()
     };
     let narrow = clamp(picture.upcast_ref(), gtk::Orientation::Horizontal, width as i32);
-    clamp(&narrow, gtk::Orientation::Vertical, HEIGHT)
+    clamp(&narrow, gtk::Orientation::Vertical, height)
 }
 
 /// A message in one line: for a quote, a search result and a notification.
@@ -562,6 +563,10 @@ impl App {
         let Some(client) = self.client() else { return };
         let (selected, focused) = (self.selected(), self.focused());
         self.chat.letters.take();
+        // GTK 4.14 leaves a removed widget only in the next frame, and would take the focus from the new one then.
+        if focused.is_some() {
+            gtk::prelude::GtkWindowExt::set_focus(&self.window, gtk::Widget::NONE);
+        }
         // Cleared first: letters of the previous chat must not outlive it.
         while let Some(child) = self.chat.list.first_child() {
             self.chat.list.remove(&child);
