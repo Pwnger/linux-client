@@ -253,8 +253,14 @@ impl App {
 
     /// The real mouse of the virtual screen: it comes to this point of the widget and does the rest.
     fn mouse(&self, on: &impl IsA<gtk::Widget>, (x, y): (f32, f32), then: &str) {
-        let at = on.compute_point(&self.window, &gtk::graphene::Point::new(x, y)).unwrap();
-        let (left, top) = self.window.surface_transform();
+        // In GTK 4.14 the coordinates of a menu do not lead to those of the window under it.
+        let native = on.native().unwrap();
+        let at = on.compute_point(&native, &gtk::graphene::Point::new(x, y)).unwrap();
+        let (mut left, mut top) = native.surface_transform();
+        if let Some(menu) = native.surface().and_downcast::<gdk::Popup>() {
+            left += f64::from(menu.position_x());
+            top += f64::from(menu.position_y());
+        }
         let (x, y) = (f64::from(at.x()) + left, f64::from(at.y()) + top);
         let go = format!(
             "xdotool search --onlyvisible --name '^Pwnger$' mousemove --window %1 {x:.0} {y:.0} sleep 0.1 {then}"
