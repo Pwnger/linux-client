@@ -130,7 +130,13 @@ async fn main() -> std::process::ExitCode {
 async fn run() -> Result<(), BoxError> {
     // A crash must not leave a memory dump with keys on the disk.
     setrlimit(Resource::Core, Rlimit { current: Some(0), maximum: Some(0) })?;
-    let Some(path) = std::env::args_os().nth(1).map(PathBuf::from) else {
+    let path = std::env::args_os().nth(1).map(PathBuf::from);
+    if path.as_deref().is_some_and(|p| p == "--version" || p == "-V") {
+        println!("pwnger-cli {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    // `--help` too, or it would become the name of a new database. One that is really called so opens as `./--help`.
+    let Some(path) = path.filter(|p| !p.as_os_str().as_encoded_bytes().starts_with(b"-")) else {
         println!("{}", help());
         return Ok(());
     };

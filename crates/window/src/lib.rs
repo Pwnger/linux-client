@@ -235,6 +235,11 @@ const STYLE: &str = "
 .words { font-family: monospace; font-size: 1.1em; }
 ";
 
+/// The database given instead of the usual one. `--help` is not the name of a file.
+pub fn given() -> Option<std::ffi::OsString> {
+    std::env::args_os().nth(1).filter(|given| !given.as_encoded_bytes().starts_with(b"-"))
+}
+
 pub fn application(config: Config) -> adw::Application {
     let alone = gio::ApplicationFlags::NON_UNIQUE;
     let app = adw::Application::builder()

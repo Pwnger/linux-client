@@ -169,6 +169,25 @@ fn the_first_start_in_a_terminal() {
 }
 
 #[test]
+fn a_flag_is_not_a_database() {
+    let dir = std::env::temp_dir().join(format!("msgr-flags-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (flag, answer) in [
+        ("--version", concat!("pwnger-cli ", env!("CARGO_PKG_VERSION"))),
+        ("-V", "pwnger-cli "),
+        ("--help", "/invite [name]"),
+        ("-h", "/invite [name]"),
+    ] {
+        let mut run = Command::new(env!("CARGO_BIN_EXE_pwnger-cli"));
+        run.arg(flag).current_dir(&dir).env("MSGR_PASSWORD", "стенд").env("LC_ALL", "C.UTF-8");
+        let out = run.stdin(Stdio::null()).output().unwrap();
+        assert!(out.status.success() && String::from_utf8_lossy(&out.stdout).contains(answer));
+    }
+    assert!(std::fs::read_dir(&dir).unwrap().next().is_none(), "a database named like a flag");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn an_old_identity_in_a_terminal() {
     let dir = place("old", true);
     let mut old = Console::start(&dir, &["old.db"]);

@@ -11,7 +11,7 @@ fn main() -> Result<gtk::glib::ExitCode, std::io::Error> {
     // A crash must not leave a memory dump with keys on the disk.
     setrlimit(Resource::Core, Rlimit { current: Some(0), maximum: Some(0) })?;
     let runtime = tokio::runtime::Runtime::new()?;
-    let own = std::env::args_os().nth(1);
+    let own = msgr_gtk::given();
     let config = msgr_gtk::Config {
         single: own.is_none(),
         settings: own.as_deref().map_or_else(
