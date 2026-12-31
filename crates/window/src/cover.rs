@@ -137,16 +137,19 @@ impl App {
                     let (asks, start) = (app.start.password.title(), &app.start);
                     let (finger, others) = (start.finger.is_visible(), start.profiles.is_visible());
                     app.sign_out();
+                    start.covers.set(Some((asks.clone(), finger)));
                     // The new identity opens as if this had been the password.
-                    if !left {
-                        app.start.password.set_text(&same);
-                        app.submit();
-                        // Another page would show whoever demanded the PIN that it is not an ordinary one.
-                        app.start.look(Mode::Locked);
-                        app.start.password.set_title(&asks);
-                        start.finger.set_visible(finger);
-                        start.profiles.set_visible(others);
+                    start.password.set_text(&same);
+                    app.submit();
+                    if left {
+                        start.left.set(true);
+                        start.password.set_text("");
                     }
+                    // Another page would show whoever demanded the PIN that it is not an ordinary one.
+                    start.look(Mode::Locked);
+                    start.password.set_title(&asks);
+                    start.finger.set_visible(finger);
+                    start.profiles.set_visible(others);
                 }
                 Err(e) => {
                     let pin = client.takes_pin().unwrap_or(false);
@@ -321,6 +324,9 @@ impl App {
             app.start.busy(false);
             // The screen may have been locked meanwhile: that was about this, not about the next password.
             app.start.left.take();
+            if result.is_ok() {
+                app.change_settings(|s| s.profile = 1);
+            }
             app.show_start();
             app.check(result);
         });

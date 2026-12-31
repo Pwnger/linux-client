@@ -54,6 +54,9 @@ pub struct Start {
     pub over: Cell<bool>,
     /// The screen was locked while the login was still going on.
     pub left: Cell<bool>,
+    /// A PIN under duress is opening a new identity: the title of the field and whether the finger is offered. If the screen
+    /// is locked meanwhile, this page goes on looking locked, as after an ordinary PIN.
+    pub covers: Cell<Option<(gtk::glib::GString, bool)>>,
     /// The identity was made behind a locked screen: its 24 words are still to be shown.
     pub untold: Cell<bool>,
 }
@@ -149,6 +152,7 @@ impl Start {
             mode,
             over,
             left: Cell::default(),
+            covers: Cell::default(),
             untold: Cell::default(),
         }
     }
@@ -457,7 +461,7 @@ impl App {
             if result.is_err() {
                 app.start.set_mode(app.start.mode.get());
             }
-            let left = app.start.left.take();
+            let (left, covers) = (app.start.left.take(), app.start.covers.take());
             if left && result.is_err() && app.start.mode.get() == Mode::Create {
                 // The profile is gone with the rest, and that must be seen before the password.
                 app.start.go(HELLO);
@@ -465,6 +469,13 @@ impl App {
             let Some((client, words)) = app.check(result) else { return };
             app.start.untold.set(left && words.is_some());
             if left {
+                if let Some((asks, finger)) = covers {
+                    app.open_session(client);
+                    app.lock();
+                    app.start.password.set_title(&asks);
+                    app.start.finger.set_visible(finger);
+                    return;
+                }
                 drop(client);
                 return app.show_start();
             }
