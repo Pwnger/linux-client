@@ -363,9 +363,19 @@ impl App {
         yes: &str,
         then: impl Fn(&Rc<Self>) + 'static,
     ) {
+        self.ask(title, text, (yes, adw::ResponseAppearance::Destructive), then);
+    }
+
+    pub(crate) fn ask(
+        self: &Rc<Self>,
+        title: &str,
+        text: &str,
+        (yes, look): (&str, adw::ResponseAppearance),
+        then: impl Fn(&Rc<Self>) + 'static,
+    ) {
         let dialog = adw::AlertDialog::new(Some(title), Some(text));
         dialog.add_responses(&[("cancel", tr("Cancel")), ("yes", yes)]);
-        dialog.set_response_appearance("yes", adw::ResponseAppearance::Destructive);
+        dialog.set_response_appearance("yes", look);
         dialog.set_close_response("cancel");
         outlive_layout(&dialog);
         let app = self.clone();

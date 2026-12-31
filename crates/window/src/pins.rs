@@ -123,6 +123,10 @@ impl App {
             app.jump(seq);
             // The next press leads to the one before it, and from the first to the last.
             let count = pins.all.borrow().len();
+            // The last one has just been taken off.
+            if count == 0 {
+                return;
+            }
             pins.at.set((pins.at.get() + count - 1) % count);
             pins.draw();
         });

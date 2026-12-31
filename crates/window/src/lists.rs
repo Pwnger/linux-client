@@ -229,8 +229,10 @@ impl App {
         draft.points.iter().for_each(|point| paper.add(point, None));
         paper.tidy();
         let first = paper.rows.borrow().first().map(|(_, entry)| entry.clone());
-        let next = first.clone();
+        let own = Rc::downgrade(&paper);
         paper.title.connect_activate(move |_| {
+            // The line that was the first may have been removed.
+            let next = own.upgrade().and_then(|p| Some(p.rows.borrow().first()?.1.clone()));
             next.iter().for_each(|entry| {
                 entry.grab_focus();
             });

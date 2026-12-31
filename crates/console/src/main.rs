@@ -1,5 +1,6 @@
 //! The console client for Linux: everything the core can do, without graphics.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::io::IsTerminal;
 use std::os::unix::fs::DirBuilderExt;
@@ -75,6 +76,8 @@ fn text() -> &'static [&'static str] {
         "Stickers",
         "  /stickers [emoji]        your sets, or what goes with an emoji",
         "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture",
+        "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours",
+        "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it",
         "  /set add <file>|<N>      add a set from a file or from the Nth message from the end",
         "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added",
         "Channels",
@@ -1009,6 +1012,8 @@ struct Shown {
     /// The letters in the order they were printed, `true` for those of others. A file is there twice: when it was named
     /// and when it has come.
     order: Vec<((u32, u64), bool)>,
+    /// The pinned letters of a chat in the order `/pinned` printed them.
+    pins: RefCell<HashMap<u32, Vec<u64>>>,
 }
 
 impl Shown {

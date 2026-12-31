@@ -159,8 +159,12 @@ fn board(
     let list = list.model(&gtk::NoSelection::new(Some(model.clone())));
     let list = list.css_classes(["smiles"]).build();
     let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true);
-    let scroll = scroll.hscrollbar_policy(gtk::PolicyType::Never).height_request(280).build();
+    let scroll = scroll.hscrollbar_policy(gtk::PolicyType::Never).min_content_height(90).build();
+    // Both pages have its height, whatever has been found, and give it up on a phone that lies on its side.
     let nothing = gtk::Label::builder().label(tr("Nothing found")).css_classes(["dim-label"]);
+    let nothing = nothing.height_request(280).build();
+    let nothing = gtk::ScrolledWindow::builder().child(&nothing).propagate_natural_height(true);
+    let nothing = nothing.hscrollbar_policy(gtk::PolicyType::Never);
     let body = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).build();
     body.add_named(&scroll, Some("all"));
     body.add_named(&nothing.build(), Some("nothing"));

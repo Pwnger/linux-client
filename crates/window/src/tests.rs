@@ -81,9 +81,13 @@ fn run_scenario(scenario: &str, dir: &Path, language: &str, port: u16, display: 
 }
 
 fn on_x11(scenario: &str, language: &str, port: u16) {
-    let dir = temp(scenario);
+    on_screen(scenario, language, port, "1000x720x24");
+}
+
+fn on_screen(scenario: &str, language: &str, port: u16, size: &str) {
+    let dir = temp(&format!("{scenario}-{port}"));
     let mut server = Command::new("Xvfb");
-    server.args(["-displayfd", "1", "-screen", "0", "1000x720x24", "-nolisten", "tcp"]);
+    server.args(["-displayfd", "1", "-screen", "0", size, "-nolisten", "tcp"]);
     let mut server = Server(server.stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap());
     let mut number = String::new();
     BufReader::new(server.0.stdout.take().unwrap()).read_line(&mut number).unwrap();
@@ -105,6 +109,17 @@ fn desk_on_x11_in_russian() {
 #[test]
 fn accounts_on_x11_in_russian() {
     on_x11("accounts", "ru", 29180);
+}
+
+/// PinePhone, Librem 5 and others: 360 × 720 points, and on its side.
+#[test]
+fn phone_upright_in_russian() {
+    on_screen("phone", "ru", 29500, "360x720x24");
+}
+
+#[test]
+fn phone_on_its_side_in_english() {
+    on_screen("phone", "en", 29550, "720x360x24");
 }
 
 #[test]
@@ -578,6 +593,198 @@ impl App {
             (rows.filter(WidgetExt::is_mapped).count() == count).then_some(())
         });
     }
+}
+
+/// What does not fit into the window: it is wider or higher, or something in it is beyond its edge.
+fn misfits(app: &App, (width, height): (i32, i32), what: &str) -> Vec<String> {
+    let mut bad = Vec::new();
+    let now = (app.window.width(), app.window.height());
+    // Without a compositor X11 draws a frame of five points inside of it.
+    if now.0 > width || now.1 > height {
+        bad.push(format!("{what}: the window is {now:?}, not {:?}", (width, height)));
+    }
+    walk(app.window.upcast_ref(), &mut |w| {
+        let part = w.is::<gtk::Button>() || w.is::<gtk::Entry>() || w.is::<gtk::Label>();
+        if !part || !w.is_mapped() || w.root().as_ref() != Some(app.window.upcast_ref()) {
+            return false;
+        }
+        let Some(at) = w.compute_bounds(&app.window).filter(|at| at.width() > 0.0) else {
+            return false;
+        };
+        let scrolled = |up: bool| {
+            let over = std::iter::successors(w.parent(), WidgetExt::parent);
+            { over }.filter_map(|w| w.downcast::<gtk::ScrolledWindow>().ok()).any(|scroll| {
+                let end = if up { scroll.vadjustment() } else { scroll.hadjustment() };
+                end.upper() > end.page_size() + 1.0
+            })
+        };
+        let side = at.x() < -1.0 || at.x() + at.width() > width as f32 + 1.0;
+        let end = at.y() < -1.0 || at.y() + at.height() > height as f32 + 1.0;
+        if side && !scrolled(false) || end && !scrolled(true) {
+            let words =
+                w.downcast_ref::<gtk::Label>().map(|l| l.label().chars().take(30).collect());
+            let words: String = words.unwrap_or_else(|| w.widget_name().into());
+            let at = [at.x(), at.y(), at.width(), at.height()];
+            bad.push(format!("{what}: {} «{words}» at {at:?}", w.type_().name()));
+        }
+        false
+    });
+    bad
+}
+
+/// All that there is, on the screen of a phone: whole, over a keyboard, and on its side.
+#[test]
+#[ignore = "run by phone_upright_in_russian and phone_on_its_side_in_english"]
+fn phone() {
+    let lab = Lab::new();
+    crate::take_emoji();
+    gtk::init().unwrap();
+    adw::init().unwrap();
+    let (_bus, _shown) = desktop();
+    let program = application(Config { single: true, ..lab.config("none.db") });
+    program.register(gio::Cancellable::NONE).unwrap();
+    let app = App::open(&program, lab.config("a.db"));
+    let screen = gdk::Display::default().unwrap().monitors().item(0).unwrap();
+    let screen = screen.downcast::<gdk::Monitor>().unwrap().geometry();
+    let upright = screen.width() < screen.height();
+    let (whole, typing) = if upright { ((360, 720), (360, 400)) } else { ((720, 360), (720, 294)) };
+    let letter = if upright { "p" } else { "q" };
+    let mut bad = Vec::new();
+    let mut look = |size: (i32, i32), what: &str| {
+        app.window.set_default_size(size.0, size.1);
+        app.pause(700);
+        bad.extend(misfits(&app, size, &format!("{what} {}×{}", size.0, size.1)));
+        app.shot(&format!("{letter}-{what}-{}", size.1));
+    };
+    for (page, next) in [("hello", "hello-next"), ("truth", "truth-accept"), ("me", "me-next")] {
+        app.get::<gtk::Button>(next);
+        look(whole, page);
+        look(typing, page);
+        app.click(next);
+    }
+    app.fill("password", "верный пароль");
+    app.fill("again", "верный пароль");
+    look(whole, "password");
+    look(typing, "password");
+    app.click("submit");
+    app.get::<gtk::Button>("words-done");
+    look(whole, "words");
+    app.click("words-done");
+    app.gone("words-done");
+    look(whole, "nobody");
+
+    let client = app.client().unwrap();
+    let friend = lab.person("b.db");
+    let _running = lab.run(&friend);
+    let (id, link) = client.invite("Борис Владимирович Длиннофамильный-Задунайский").unwrap();
+    let at_b = friend.join(&link, "Анна").unwrap();
+    until("the first letter", || friend.send_text(at_b, "Привет! Как добрались?").ok());
+    let picture =
+        image::RgbImage::from_fn(900, 600, |x, y| image::Rgb([(x / 4) as u8, (y / 3) as u8, 120]));
+    let path = lab.dir.join("photo.png");
+    picture.save(&path).unwrap();
+    let long = "Всё хорошо, поезд пришёл вовремя, а вечером мы ещё успели пройтись по набережной.";
+    until("ours", || client.send_text(id, long).ok());
+    let list = msgr_core::model::Checklist {
+        title: "Купить".into(),
+        points: ["молоко", "хлеб"].map(Into::into).into(),
+    };
+    friend.send_list(at_b, None, &list).unwrap();
+    friend
+        .send_sticker(
+            at_b,
+            None,
+            msgr_core::model::Sticker { set: 1, number: 3, emoji: "👌".into() },
+        )
+        .unwrap();
+    until("all has come", || (client.messages(id, 9).unwrap().len() == 4).then_some(()));
+    // The list is what is seen first, and a chat takes the whole window.
+    if upright {
+        assert!(app.split.is_collapsed() && !app.split.shows_content());
+    }
+    look(whole, "chats");
+    app.get::<gtk::ListBoxRow>(&format!("contact-{id}")).emit_activate();
+    app.get::<gtk::Entry>("entry");
+    look(whole, "chat");
+    app.see_end();
+    look(typing, "chat");
+    app.fill("entry", "Уже ");
+    look(typing, "typed");
+    app.fill("entry", "");
+    for (button, what) in [("smiles", "smiles"), ("attach", "attach")] {
+        for size in [whole, typing] {
+            app.window.set_default_size(size.0, size.1);
+            app.pause(500);
+            let button: gtk::MenuButton = app.get(button);
+            button.popup();
+            until("the menu is open", || button.popover().filter(WidgetExt::is_mapped));
+            look(size, what);
+            assert!(button.popover().unwrap().is_mapped(), "there was no room for it");
+            button.popdown();
+            app.pause(400);
+        }
+    }
+    let last = app.letters().pop().unwrap();
+    app.letter_menu(&last, Some((20.0, 20.0)), true);
+    look(whole, "letter");
+    app.chat.menu.popdown();
+    app.pause(400);
+    app.send_photo(&gio::File::for_path(&path), id, None);
+    app.get::<gtk::Button>("photo-send");
+    look(whole, "photo");
+    look(typing, "photo");
+    app.close();
+    app.no_dialog();
+    app.hold(vec![path.clone()]);
+    app.get::<gtk::Button>("cancel");
+    look(whole, "held");
+    app.click("cancel");
+    for action in [
+        "about",
+        "code",
+        "timer",
+        "rename",
+        "find-here",
+        "list",
+        "find",
+        "settings",
+        "network",
+        "connection",
+        "offline",
+        "stories",
+        "profile",
+        "invite",
+        "join",
+        "group",
+        "channel",
+        "backup",
+        "words",
+        "password",
+        "duress",
+        "pin",
+        "erase",
+    ] {
+        app.action(&format!("win.{action}"));
+        until("a dialog", || app.window.visible_dialog());
+        look(whole, action);
+        look(typing, action);
+        app.close();
+        app.no_dialog();
+    }
+    app.window.set_default_size(whole.0, whole.1);
+    app.pause(300);
+    // Back is where it always is.
+    if upright {
+        let back = walk(app.chat.page.upcast_ref(), &mut |w| w.type_().name() == "AdwBackButton");
+        let back = walk(&back.unwrap(), &mut |w| w.is::<gtk::Button>()).unwrap();
+        app.mouse(&back, (12.0, 12.0), "click 1");
+        until("the list", || (!app.split.shows_content()).then_some(()));
+    }
+    app.action("win.lock");
+    app.see(tr("Locked"));
+    look(whole, "locked");
+    look(typing, "locked");
+    assert!(bad.is_empty(), "\n{}", bad.join("\n"));
 }
 
 /// Replies, search, hidden and pinned chats, attachments, verification at a meeting, the backup.
@@ -1651,9 +1858,9 @@ fn stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
     let client = app.client().unwrap();
     let last = |c: &Client, chat| c.messages(chat, 1).unwrap().pop().unwrap();
     let button: gtk::Widget = app.get("smiles");
+    // Found anew each time: a letter that has just come is drawn once more when it is read.
     let drawn = |name: &str| {
-        let picture = app.get::<gtk::Picture>(name);
-        until("a sticker is drawn", || picture.paintable())
+        until(&format!("{name} is drawn"), || app.find::<gtk::Picture>(name)?.paintable())
     };
     // Holding opens them, and the emoji are one press away.
     app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
@@ -1718,10 +1925,69 @@ fn stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
     });
     let name = format!("sticker-{seq}");
     assert!(!drawn(&name).is::<gdk::Texture>());
+    // GTK 4.14 under X11 loses the first press where the panel has been, unless the pointer leaves that place first.
+    app.mouse(&app.window, (60.0, 300.0), "");
     app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click 1");
-    until("uncovered", || {
-        app.get::<gtk::Picture>(&name).paintable().filter(|p| p.is::<gdk::Texture>())
+    let uncovered = |name: &str| {
+        until("uncovered", || {
+            app.get::<gtk::Picture>(name).paintable().filter(|p| p.is::<gdk::Texture>())
+        })
+    };
+    uncovered(&name);
+    app.pause(600);
+    // Two quick presses answer the letter as anywhere else, and nothing is asked over the answer.
+    app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click --repeat 2 --delay 60 1");
+    until("an answer", || app.quoted.get().filter(|to| *to == seq));
+    app.pause(1200);
+    app.no_dialog();
+    app.unquote();
+    // The next press offers to keep it, and so it is asked only once.
+    app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click 1");
+    app.see(tr("Add the sticker to yours?"));
+    app.pause(400);
+    app.shot("36-keep-sticker");
+    app.agree();
+    app.see(tr("The sticker is among yours"));
+    let mine = client.my_stickers().unwrap();
+    assert_eq!(mine.len(), 1);
+    app.pause(600);
+    app.mouse(&app.get::<gtk::Picture>(&name), (20.0, 20.0), "click 1");
+    app.pause(1200);
+    app.no_dialog();
+    // From the keyboard the fog is lifted in the menu, and only then can the sticker be kept.
+    let blue = image::RgbaImage::from_fn(200, 200, |x, _| image::Rgba([9, x as u8, 200, 255]));
+    let mut png = std::io::Cursor::new(Vec::new());
+    blue.write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let (file, shape) = msgr_pack::prepare(png.get_ref()).unwrap();
+    friend.answer_media(at_b, None, file, shape.into(), false).unwrap();
+    let other = until("the blue one", || {
+        let m = last(&client, 1);
+        (m.seq > seq && matches!(m.body, Body::Media { ready: true, .. })).then_some(m.seq)
     });
+    let name = format!("sticker-{other}");
+    assert!(!drawn(&name).is::<gdk::Texture>());
+    app.letter(other, "show");
+    uncovered(&name);
+    app.letter(other, "keep");
+    until("two of one's own", || (client.my_stickers().unwrap().len() == 2).then_some(()));
+    // It goes from the panel like any other, and what is one's own is never under the fog.
+    app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
+    let kept = format!("sticker-mine-{}", mine[0]);
+    drawn(&format!("look-{kept}"));
+    app.pause(400);
+    app.shot("37-my-stickers");
+    app.click(&kept);
+    let sent = until("it is sent", || {
+        let m = last(&client, 1);
+        let own = matches!(m.body, Body::Media { kind: Kind::Sticker { .. }, .. }) && m.outgoing;
+        own.then_some(m.seq)
+    });
+    assert!(drawn(&format!("sticker-{sent}")).is::<gdk::Texture>());
+    app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
+    app.mouse(&app.get::<gtk::Button>(&kept), (30.0, 30.0), "click 3");
+    app.see(tr("Remove the sticker?"));
+    app.agree();
+    until("it is gone", || (client.my_stickers().unwrap().len() == 1).then_some(()));
     app.change_settings(|all| all.blur = false);
 
     // One of a picture is shown before it goes.
@@ -1752,8 +2018,7 @@ fn sets_of_stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
     let client = app.client().unwrap();
     let last = |c: &Client, chat| c.messages(chat, 1).unwrap().pop().unwrap();
     let drawn = |name: &str| {
-        let picture = app.get::<gtk::Picture>(name);
-        until("a sticker is drawn", || picture.paintable())
+        until(&format!("{name} is drawn"), || app.find::<gtk::Picture>(name)?.paintable())
     };
     let round = |word: &str, emoji: &[&str], red: u8| {
         let mut png = std::io::Cursor::new(Vec::new());
@@ -2089,7 +2354,7 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.hold(vec![dir.to_owned()]);
     app.see("Это нельзя отправить как файл");
     app.hold(vec![notes]);
-    app.see("заметки.txt");
+    app.get::<gtk::Widget>("held");
     app.select(None);
     app.select(Some(1));
     assert!(app.chat.held.borrow().is_empty() && app.find::<gtk::Widget>("held").is_none());

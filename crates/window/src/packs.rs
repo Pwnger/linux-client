@@ -39,7 +39,7 @@ impl App {
             stage
         });
         // Somebody's picture may show anything.
-        stage.veil(self.settings.borrow().blur);
+        stage.veil(!m.outgoing && self.settings.borrow().blur);
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical);
         let words = words.valign(gtk::Align::Center).build();
         let line = |text: &str, class| {

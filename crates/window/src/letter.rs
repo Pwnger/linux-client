@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use msgr_core::model::{Body, Message};
+use msgr_core::model::{Body, Kind, Message};
 use zeroize::Zeroizing;
 
 use crate::App;
@@ -99,9 +99,14 @@ impl App {
             let at = app.letter_at(x, y).filter(|(_, under)| finger || !words(under));
             letter.set(at.map(|(letter, _)| letter).as_ref());
         });
-        let letter = held.clone();
+        let (app, letter) = (Rc::downgrade(self), held.clone());
         pull.connect_drag_update(move |pull, dx, dy| {
             let Some(letter) = letter.upgrade() else { return };
+            // On a phone a finger that goes to the right leads back to the list.
+            let finger = pull.device().is_some_and(|d| d.source() == gdk::InputSource::Touchscreen);
+            if dx > 0.0 && finger && app.upgrade().is_some_and(|app| app.split.is_collapsed()) {
+                return;
+            }
             if dx.abs() < START || dx.abs() < 2.0 * dy.abs() {
                 return aside(&letter, 0.0);
             }
@@ -222,6 +227,18 @@ impl App {
             add("save", "document-save-symbolic", tr("Save to the device"), save);
         }
         let erase: Run = Box::new(|app, m| app.ask_erase(m));
+        let stage = self.chat.stickers.borrow().get(&m.seq).cloned();
+        if stage.is_some_and(|stage| stage.is_foggy()) {
+            // What has not been seen is not kept, and there is no other way to it from the keyboard.
+            let show: Run = Box::new(|app, m| {
+                let stage = app.chat.stickers.borrow().get(&m.seq).cloned();
+                stage.iter().for_each(|stage| _ = stage.bare());
+            });
+            add("show", "view-reveal-symbolic", tr("Show the sticker"), show);
+        } else if matches!(m.body, Body::Media { kind: Kind::Sticker { .. }, ready: true, .. }) {
+            let keep: Run = Box::new(|app, m| app.keep_sticker(m.seq));
+            add("keep", "list-add-symbolic", tr("Add to my stickers"), keep);
+        }
         add("erase", "user-trash-symbolic", tr("Delete here"), erase);
         let menu = &self.chat.menu;
         let lines: Vec<_> =

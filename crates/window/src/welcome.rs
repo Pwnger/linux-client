@@ -38,7 +38,7 @@ pub struct Welcome {
     buttons: [gtk::Button; 4],
     photo: gtk::Button,
     remove: gtk::Button,
-    look: adw::Avatar,
+    pub look: adw::Avatar,
     /// Already cut and cleaned.
     face: RefCell<Option<Vec<u8>>>,
     name: adw::EntryRow,
@@ -48,6 +48,9 @@ pub struct Welcome {
     /// The film and the list next to it: one over the other in a narrow window.
     pub truth: gtk::Box,
     pub film: gtk::DrawingArea,
+    /// The pages with their buttons below. In a flat window those stand beside.
+    pub frames: [gtk::Box; 3],
+    pub emblem: gtk::DrawingArea,
 }
 
 /// What a person has said about themselves before there was a database for it.
@@ -101,7 +104,8 @@ fn page(content: &gtk::Box, width: i32, below: &[&gtk::Widget]) -> gtk::Box {
     let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
     page.append(&scroll.vexpand(true).child(&clamp).build());
     let foot = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6);
-    let foot = foot.margin_start(18).margin_end(18).margin_top(6).margin_bottom(18).build();
+    let foot = foot.margin_start(18).margin_end(18).margin_top(6).margin_bottom(18);
+    let foot = foot.valign(gtk::Align::Center).build();
     below.iter().for_each(|widget| foot.append(*widget));
     page.append(&foot);
     page
@@ -256,7 +260,8 @@ impl Welcome {
         hello.set_valign(gtk::Align::Center);
         let beta = gtk::Label::builder().label("Beta").css_classes(["beta", "caption-heading"]);
         let beta = beta.halign(gtk::Align::End).valign(gtk::Align::Start).build();
-        let logo = gtk::Overlay::builder().child(&emblem(176)).halign(gtk::Align::Center).build();
+        let emblem = emblem(176);
+        let logo = gtk::Overlay::builder().child(&emblem).halign(gtk::Align::Center).build();
         logo.add_overlay(&arrives(beta, 4));
         hello.append(&logo);
         hello.append(&arrives(headline("Pwnger", "title-4"), 2));
@@ -300,6 +305,7 @@ impl Welcome {
         for (name, page) in NAMES.into_iter().zip::<[&gtk::Widget; 4]>(all) {
             pages.add_named(page, Some(name));
         }
+        let frames = [hello, truth, me];
         Self {
             pages,
             bar: progress(0),
@@ -315,6 +321,8 @@ impl Welcome {
             notice,
             truth: facts,
             film,
+            frames,
+            emblem,
         }
     }
 

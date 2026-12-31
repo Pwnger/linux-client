@@ -271,10 +271,20 @@ impl App {
         let queue = queue.clone();
         let work = move || texture(&client, blob, SMALL);
         self.background(work, move |app, small| {
-            if let Some((picture, small)) = picture.upgrade().zip(small) {
-                let covered = app.settings.borrow().blur && !app.opened.borrow().contains(&blob);
-                let paint = if covered { fogged(&small) } else { small.upcast() };
-                picture.set_paintable(Some(&paint));
+            match (picture.upgrade(), small) {
+                (Some(picture), Some(small)) => {
+                    let covered =
+                        app.settings.borrow().blur && !app.opened.borrow().contains(&blob);
+                    let paint = if covered { fogged(&small) } else { small.upcast() };
+                    picture.set_paintable(Some(&paint));
+                }
+                (Some(picture), None) => {
+                    let sign = gtk::Image::from_icon_name("image-missing-symbolic");
+                    sign.set_tooltip_text(Some(tr("Damaged photo")));
+                    let square = picture.parent().and_downcast::<gtk::Overlay>();
+                    square.iter().for_each(|square| square.add_overlay(&sign));
+                }
+                (None, _) => {}
             }
             app.load_tiles(&queue);
         });

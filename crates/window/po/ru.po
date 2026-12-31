@@ -136,10 +136,6 @@ msgstr "Прослушать"
 msgid "Recording"
 msgstr "Запись"
 
-#: chat.rs
-msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
-msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl или Alt конец"
-
 #: chat.rs edit.rs lists.rs stickers.rs stories.rs
 msgid "Send"
 msgstr "Отправить"
@@ -304,7 +300,7 @@ msgstr "Ждёт вашего решения"
 msgid "The attachment is loading"
 msgstr "Вложение загружается"
 
-#: chat.rs edit.rs
+#: chat.rs edit.rs gallery.rs
 msgid "Damaged photo"
 msgstr "Фото повреждено"
 
@@ -548,7 +544,7 @@ msgstr "PIN убран"
 msgid "The PIN and the duress PIN must differ"
 msgstr "Обычный PIN и PIN под принуждением должны отличаться"
 
-#: cover.rs dialogs.rs groups.rs packs.rs
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
 msgid "Remove"
 msgstr "Убрать"
 
@@ -949,6 +945,10 @@ msgid "Send a photo"
 msgstr "Отправить фото"
 
 #: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "Эту картинку не открыть. Её можно отправить как файл"
+
+#: edit.rs
 msgid "Undo the last line"
 msgstr "Убрать последнюю линию"
 
@@ -1341,6 +1341,14 @@ msgid "Show the hidden text"
 msgstr "Показать скрытый текст"
 
 #: letter.rs
+msgid "Show the sticker"
+msgstr "Показать стикер"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "Добавить к моим стикерам"
+
+#: letter.rs
 msgid "Delete here"
 msgstr "Удалить у себя"
 
@@ -1465,10 +1473,6 @@ msgid "Add a set from a file"
 msgstr "Добавить набор из файла"
 
 #: packs.rs
-msgid "Add to my stickers"
-msgstr "Добавить к моим стикерам"
-
-#: packs.rs
 msgid "Remove the set"
 msgstr "Убрать набор"
 
@@ -1480,7 +1484,7 @@ msgstr "Набор добавлен к вашим стикерам"
 msgid "Remove the set?"
 msgstr "Убрать набор?"
 
-#: packs.rs
+#: packs.rs stickers.rs
 msgid "Stickers sent earlier stay in the chats."
 msgstr "Уже отправленные стикеры останутся в чатах."
 
@@ -1865,8 +1869,32 @@ msgid "Passwords do not match"
 msgstr "Пароли не совпадают"
 
 #: stickers.rs
+msgid "My stickers"
+msgstr "Мои стикеры"
+
+#: stickers.rs
 msgid "Sticker: {name}"
 msgstr "Стикер: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "Добавить стикер к своим?"
+
+#: stickers.rs
+msgid "Add"
+msgstr "Добавить"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "Он будет в панели у поля ввода, в разделе «Мои стикеры»."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "Стикер среди ваших"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "Убрать стикер?"
 
 #: stickers.rs
 msgid "Create a set in the browser"
@@ -2119,6 +2147,10 @@ msgstr "Идёт запись {time}"
 #: voice.rs
 msgid "Recorded, not sent: {time}"
 msgstr "Записано, не отправлено: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Стрелки перематывают, с Shift обрезают начало, с Ctrl или Alt конец"
 
 #: welcome.rs
 msgid "What awaits you"

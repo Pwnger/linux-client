@@ -98,6 +98,21 @@ impl Stage {
         self.foggy.set(is && !self.bared.get());
     }
 
+    pub(crate) fn is_foggy(&self) -> bool {
+        self.foggy.get()
+    }
+
+    /// Lifts the fog. `false`: there was none.
+    pub(crate) fn bare(self: &Rc<Self>) -> bool {
+        let was = self.foggy.replace(false);
+        if was {
+            self.bared.set(true);
+            self.paint();
+            self.run(1);
+        }
+        was
+    }
+
     /// Drawn once, not moving.
     pub(crate) async fn draw(&self, side: i32) {
         let (open, side) = (self.open.clone(), u32::try_from(side).unwrap_or(64));
@@ -181,9 +196,17 @@ fn seen(picture: &gtk::Picture) -> bool {
         && (picture.height() == 0 || frame.is_none_or(|frame| within(picture, &frame)))
 }
 
-/// The word of a sticker in its set, and the emoji that bring it up.
+/// The word of a sticker in its set, and the emoji that bring it up. A single one has neither.
 pub(crate) fn spoken(sticker: &msgr_pack::Sticker) -> String {
+    if sticker.word.is_empty() {
+        return tr("Sticker").into();
+    }
     format!("{} {}", sticker.word, sticker.emoji.join(""))
+}
+
+/// What a shelf of the panel is called.
+fn called(shelf: &Shelf) -> &str {
+    if shelf.source == Source::Mine { tr("My stickers") } else { &shelf.name }
 }
 
 /// A set in the name of a widget.
@@ -191,6 +214,7 @@ fn mark(source: Source) -> String {
     match source {
         Source::Ours(set) => set.to_string(),
         Source::Kept(id) => format!("k{id}"),
+        Source::Mine => "mine".into(),
     }
 }
 
@@ -235,20 +259,107 @@ impl App {
             self.chat.stickers.borrow_mut().insert(seq, stage.clone());
             stage
         });
-        // A picture from somebody may show anything. Ours are known.
-        let strange = matches!(m.body, Body::Media { .. });
+        // A picture from somebody may show anything. One's own and those of the program are known.
+        let strange = matches!(m.body, Body::Media { .. }) && !m.outgoing;
         stage.veil(strange && self.settings.borrow().blur);
         let place = stage.place(size, &label, &format!("sticker-{}", m.seq));
-        let press = gtk::GestureClick::new();
-        // Not claimed: a double click still answers the letter.
-        press.connect_released(move |_, _, _, _| {
-            stage.bared.set(true);
-            stage.foggy.set(false);
-            stage.paint();
-            stage.run(1);
-        });
-        place.add_controller(press);
+        // One of the program and one's own are only looked at.
+        if strange {
+            let press = gtk::GestureClick::new();
+            let (app, seq, asked) = (Rc::downgrade(self), m.seq, Rc::new(Cell::new(0)));
+            // Not claimed: a double click still answers the letter.
+            press.connect_released(move |press, times, _, _| {
+                asked.set(asked.get() + 1);
+                if stage.bare() {
+                    return;
+                }
+                let quoted = app.upgrade().and_then(|app| app.quoted.get());
+                let (app, asked, now) = (app.clone(), asked.clone(), asked.get());
+                let wait = press.widget().map_or(400, |w| w.settings().gtk_double_click_time());
+                let wait = Duration::from_millis(wait.try_into().unwrap_or(400));
+                glib::timeout_add_local_once(wait, move || {
+                    let alone = times == 1 && asked.get() == now;
+                    // The second press never gets here: the whole chat takes it and answers the letter.
+                    let same = |app: &Rc<App>| alone && app.quoted.get() == quoted;
+                    if let Some(app) = app.upgrade().filter(same) {
+                        app.offer_to_keep(seq);
+                    }
+                });
+            });
+            place.add_controller(press);
+        }
         place.upcast()
+    }
+
+    /// Asks whether to keep somebody's sticker. Of one that is kept already nothing is asked.
+    fn offer_to_keep(self: &Rc<Self>, seq: u64) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        self.background(
+            move || client.has_sticker(id, seq),
+            move |app, has| {
+                if app.check(has) == Some(false) && app.current.get() == Some(id) {
+                    let (title, yes) = (tr("Add the sticker to yours?"), tr("Add"));
+                    let text = tr("It will be in the panel by the field, under “My stickers”.");
+                    let look = adw::ResponseAppearance::Suggested;
+                    app.ask(title, text, (yes, look), move |app| app.keep_sticker(seq));
+                }
+            },
+        );
+    }
+
+    pub(crate) fn keep_sticker(self: &Rc<Self>, seq: u64) {
+        let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        self.background(
+            move || client.add_sticker(id, seq),
+            |app, added| {
+                if app.check(added).is_some() {
+                    app.chat.renew_panel();
+                    app.toast(tr("The sticker is among yours"));
+                }
+            },
+        );
+    }
+
+    /// One of the single stickers in the panel is taken away by the other button, by holding it or with Delete.
+    fn connect_removal(
+        self: &Rc<Self>,
+        button: &gtk::Button,
+        id: u64,
+        sent: Rc<impl Fn() + 'static>,
+    ) {
+        let app = Rc::downgrade(self);
+        let ask = Rc::new(move || {
+            let Some(app) = app.upgrade() else { return };
+            sent();
+            let (title, text) =
+                (tr("Remove the sticker?"), tr("Stickers sent earlier stay in the chats."));
+            app.sure(title, text, tr("Remove"), move |app, client| {
+                app.check(client.remove_my_sticker(id));
+                app.chat.renew_panel();
+            });
+        });
+        let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+        let other = ask.clone();
+        click.connect_pressed(move |_, _, _, _| other());
+        button.add_controller(click);
+        let hold = gtk::GestureLongPress::new();
+        // Before the button, which would send it when it is let go.
+        hold.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let other = ask.clone();
+        hold.connect_pressed(move |hold, _, _| {
+            hold.set_state(gtk::EventSequenceState::Claimed);
+            other();
+        });
+        button.add_controller(hold);
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed(move |_, key, _, _| {
+            if key != gdk::Key::Delete {
+                return glib::Propagation::Proceed;
+            }
+            ask();
+            glib::Propagation::Stop
+        });
+        button.add_controller(keys);
     }
 
     /// Those that have come to the screen are drawn and move for a while.
@@ -291,10 +402,12 @@ impl App {
             let head = self.head(shelf, sent.clone());
             column.append(&head);
             let grid = gtk::Grid::builder().column_homogeneous(true).build();
-            for (number, sticker) in shelf.stickers.iter().enumerate() {
-                let place = (shelf.source, number);
+            for (at, (number, sticker)) in (0..).zip(&shelf.stickers) {
+                let place = (shelf.source, *number);
                 let (button, stage) = self.sticker_button("sticker", place, sticker, sent.clone());
-                let at = i32::try_from(number).unwrap_or(0);
+                if shelf.source == Source::Mine {
+                    self.connect_removal(&button, *number, sent.clone());
+                }
                 grid.attach(&button, at % 4, at / 4, 1, 1);
                 stages.push(stage);
             }
@@ -348,7 +461,7 @@ impl App {
 
     /// The name of a set. One that the person has added opens.
     fn head(self: &Rc<Self>, shelf: &Shelf, sent: Rc<impl Fn() + 'static>) -> gtk::Widget {
-        let name = gtk::Label::builder().label(&shelf.name).xalign(0.0).hexpand(true);
+        let name = gtk::Label::builder().label(called(shelf)).xalign(0.0).hexpand(true);
         let name = name.css_classes(["caption-heading", "dim-label"]).build();
         let Source::Kept(id) = shelf.source else {
             name.set_margin_start(8);
@@ -375,12 +488,13 @@ impl App {
         scroll: &gtk::ScrolledWindow,
         head: &gtk::Widget,
     ) -> (gtk::Button, Rc<Stage>) {
-        let stage = self.stage(TAB, (shelf.source, 0));
-        let mark = mark(shelf.source);
-        let place = stage.place((TAB, TAB), &shelf.name, &format!("look-tab-{mark}"));
+        let first = shelf.stickers.first().map_or(0, |(number, _)| *number);
+        let stage = self.stage(TAB, (shelf.source, first));
+        let (mark, name) = (mark(shelf.source), called(shelf));
+        let place = stage.place((TAB, TAB), name, &format!("look-tab-{mark}"));
         let tab = gtk::Button::builder().child(&place).name(format!("tab-{mark}"));
-        let tab = tab.tooltip_text(&shelf.name).css_classes(["flat", "one-sticker"]).build();
-        tab.update_property(&[Property::Label(&shelf.name)]);
+        let tab = tab.tooltip_text(name).css_classes(["flat", "one-sticker"]).build();
+        tab.update_property(&[Property::Label(name)]);
         let (scroll, head) = (scroll.downgrade(), head.downgrade());
         tab.connect_clicked(move |_| {
             let (Some(scroll), Some(head)) = (scroll.upgrade(), head.upgrade()) else { return };
@@ -392,7 +506,7 @@ impl App {
         (tab, stage)
     }
 
-    fn stage(&self, side: i32, (source, number): (Source, usize)) -> Rc<Stage> {
+    fn stage(&self, side: i32, (source, number): (Source, u64)) -> Rc<Stage> {
         let client = self.weak();
         Stage::new(side, move || Moving::at(client.upgrade()?.as_ref(), source, number).ok())
     }
@@ -406,7 +520,7 @@ impl App {
     fn sticker_button(
         self: &Rc<Self>,
         kind: &str,
-        (source, number): (Source, usize),
+        (source, number): (Source, u64),
         sticker: &msgr_pack::Sticker,
         sent: Rc<impl Fn() + 'static>,
     ) -> (gtk::Button, Rc<Stage>) {
@@ -440,17 +554,20 @@ impl App {
         let all = all.unwrap_or_default();
         let found = matching(&all, &text);
         hints.set_reveal_child(!found.is_empty());
+        // The second press of a double one would send the sticker again while the row goes away.
+        hints.set_can_target(!found.is_empty());
         if found.is_empty() {
             return;
         }
         let row = gtk::Box::builder().margin_start(12).margin_end(12).build();
         let entry = entry.downgrade();
-        let sent = Rc::new(move || entry.upgrade().iter().for_each(|entry| entry.set_text("")));
-        for (source, number) in found {
-            let shelf = all.iter().find(|shelf| shelf.source == source);
-            let Some(sticker) = shelf.and_then(|shelf| shelf.stickers.get(number)) else {
-                continue;
-            };
+        let sent = Rc::new(move || {
+            if let Some(entry) = entry.upgrade() {
+                entry.set_text("");
+                entry.grab_focus();
+            }
+        });
+        for (source, number, sticker) in found {
             let place = (source, number);
             let (button, stage) = self.sticker_button("hint", place, sticker, sent.clone());
             button.connect_map(move |_| stage.run(0));

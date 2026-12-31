@@ -7,4 +7,5 @@ Exec=pwnger
 Icon=com.pwnall.pwnger
 Terminal=false
 Categories=Network;InstantMessaging;GTK;
+X-Purism-FormFactor=Workstation;Mobile;
 StartupWMClass=com.pwnall.pwnger

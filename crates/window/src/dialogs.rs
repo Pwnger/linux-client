@@ -55,6 +55,13 @@ pub(crate) fn shell(name: &str, title: &str, view: &adw::ToolbarView) -> adw::Di
     let dialog = adw::Dialog::builder().name(name).title(title).content_width(440);
     let dialog = dialog.child(&column).build();
     outlive_layout(&dialog);
+    // libadwaita computes the height for this width even if the window is narrower, and lines that wrap need more there.
+    dialog.connect_map(|d| {
+        let room = d.root().map_or(0, |window| window.width());
+        if (1..d.content_width()).contains(&room) {
+            d.set_content_width(room);
+        }
+    });
     // Buttons own the dialog and it owns them: a closed one would never leave memory.
     dialog.connect_unmap(|d| {
         let d = d.clone();

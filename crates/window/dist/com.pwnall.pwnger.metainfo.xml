@@ -19,9 +19,13 @@
   <url type="homepage">https://github.com/Pwnger/linux-client</url>
   <url type="vcs-browser">https://github.com/Pwnger/linux-client</url>
   <url type="bugtracker">https://github.com/Pwnger/linux-client/issues</url>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
   <supports>
     <control>pointing</control>
     <control>keyboard</control>
+    <control>touch</control>
   </supports>
   <content_rating type="oars-1.1">
     <content_attribute id="social-chat">intense</content_attribute>

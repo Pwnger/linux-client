@@ -348,12 +348,15 @@ impl App {
             draft_photo(&raw).map(|photo| (raw, photo))
         };
         self.background(work, move |app, read| {
-            let read = app.check(read);
-            let bad = read.is_none();
-            match read.and_then(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
-                Some((raw, sketch)) => app.edit_photo(Arc::new(raw), sketch, id, to),
-                None if !bad => app.toast(tr("Damaged photo")),
-                None => {}
+            match read.map(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
+                Ok(Some((raw, sketch))) => app.edit_photo(Arc::new(raw), sketch, id, to),
+                // Damaged, or of a kind that we cannot read: a drawing, a photo of iPhone, a raw one.
+                Ok(None) | Err(ClientError::BadInput) => {
+                    app.toast(tr("This picture cannot be opened. It can be sent as a file"));
+                }
+                Err(e) => {
+                    app.check(Err::<(), _>(e));
+                }
             }
             // Nothing has opened, and the others still wait.
             app.next_photo();

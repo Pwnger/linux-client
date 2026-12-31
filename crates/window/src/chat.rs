@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -30,6 +30,8 @@ use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, s
 
 /// So many messages are shown at once, and "Show earlier" adds as many.
 const STEP: usize = 200;
+/// A press this soon after files have gone is the second one of a double click.
+const AGAIN: Duration = Duration::from_millis(500);
 /// So many pictures at once, each up to 4 MB: the way to an old letter may lead past hundreds of them.
 const PHOTOS: usize = 100;
 /// Twice the side they are shown with, for sharp screens.
@@ -104,6 +106,8 @@ pub struct Chat {
     composer: gtk::Box,
     /// Stickers that go with the emoji in the field.
     pub(crate) hints: gtk::Revealer,
+    /// When files that waited by the field were sent.
+    pub(crate) sent: Cell<Option<Instant>>,
     /// The message being answered, above the input field.
     quote: gtk::Box,
     quoted: gtk::Label,
@@ -202,10 +206,6 @@ impl Chat {
         wave.area.set_hexpand(true);
         // In a narrow window the buttons beside it need the room.
         wave.area.set_content_width(60);
-        let keys = tr(
-            "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end",
-        );
-        wave.area.update_property(&[gtk::accessible::Property::Description(keys)]);
         let recording = gtk::Label::builder().name("recording").css_classes(["numeric"]);
         let recording = recording.width_chars(5).build();
         let file_name = gtk::Label::builder().name("held").xalign(0.0).build();
@@ -303,6 +303,7 @@ impl Chat {
             pins,
             composer,
             hints,
+            sent: Cell::default(),
             quote,
             quoted,
             unquote,
@@ -1453,7 +1454,8 @@ impl App {
         }
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
         let text = self.chat.emphasis.read(&self.chat.entry);
-        if text.trim().is_empty() {
+        let twice = self.chat.sent.get().is_some_and(|at| at.elapsed() < AGAIN);
+        if text.trim().is_empty() || twice {
             return;
         }
         self.hush();

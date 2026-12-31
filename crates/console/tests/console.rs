@@ -612,8 +612,16 @@ fn two_processes_share_lists_and_stickers() {
     b.hear("* Анна: сообщение закреплено: встреча в ▒▒▒ ▒▒▒▒ там");
     b.say("/pinned");
     b.hear("1. встреча в ▒▒▒ ▒▒▒▒ там");
+    // The numbers are those that were printed, whatever has been pinned since.
+    a.say("потом");
+    b.hear("Анна: потом");
+    a.say("/pin-message 1");
+    b.hear("* Анна: сообщение закреплено: потом");
     b.say("/unpin-message 1");
     a.hear("* Борис: сообщение откреплено: встреча");
+    a.say("/todo рис; к ужину: сыр");
+    b.hear("Анна: [список]");
+    b.hear("    2. [ ] к ужину: сыр");
 
     a.say("/todo Покупки: молоко; хлеб;");
     b.hear("Анна: [список «Покупки»]");
@@ -629,7 +637,7 @@ fn two_processes_share_lists_and_stickers() {
     b.say("/untick 2");
     a.say("/untick 2");
     b.hear("☐ ← [список «Покупки»]");
-    for wrong in ["/tick 3", "/tick 0", "/todo", "/show", "/unpin-message 1", "/set add нет"] {
+    for wrong in ["/tick 3", "/tick 0", "/todo", "/show", "/unpin-message 3", "/set add нет"] {
         a.say(wrong);
         a.hear("!");
     }
@@ -644,6 +652,16 @@ fn two_processes_share_lists_and_stickers() {
     picture.save_with_format(dir.join("p"), image::ImageFormat::Png).unwrap();
     a.say("/sticker p");
     b.hear("Анна: [стикер ");
+    b.say("/sticker keep 1");
+    b.hear("* стикер среди ваших");
+    b.say("/stickers");
+    b.hear("my ваши: 1");
+    b.hear("1 Little devil: ");
+    b.say("/sticker my 1");
+    a.hear("Борис: [стикер ");
+    b.say("/sticker drop 1");
+    b.say("/sticker my 1");
+    b.hear("! Не найдено");
     let (raw, _) = msgr_pack::prepare(&std::fs::read(dir.join("p")).unwrap()).unwrap();
     let one = msgr_pack::Sticker { word: "Shade".into(), emoji: vec!["🌗".into()] };
     let set = msgr_pack::Set::write("Shades", &[(one, raw)]).unwrap();

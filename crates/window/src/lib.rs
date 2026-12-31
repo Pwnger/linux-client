@@ -385,27 +385,47 @@ impl App {
             .default_width(width)
             .default_height(height)
             .width_request(360)
-            .height_request(400)
+            // As GNOME asks of what is also used on a phone: one on its side has no more.
+            .height_request(294)
             .content(&toasts)
             .build();
         let (start, contacts, chat) =
             (start::Start::new(), contacts::Contacts::new(), chat::Chat::new());
         let split =
             adw::NavigationSplitView::builder().sidebar(&contacts.page).content(&chat.page).build();
-        let narrow = adw::BreakpointCondition::new_length(
-            adw::BreakpointConditionLengthType::MaxWidth,
-            640.0,
-            adw::LengthUnit::Px,
-        );
-        let breakpoint = adw::Breakpoint::new(narrow);
-        breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
-        let vertical = gtk::Orientation::Vertical.to_value();
-        breakpoint.add_setter(&start.welcome.truth, "orientation", Some(&vertical));
-        breakpoint.add_setter(&start.welcome.truth, "homogeneous", Some(&false.to_value()));
-        for side in ["content-width", "content-height"] {
-            breakpoint.add_setter(&start.welcome.film, side, Some(&132.to_value()));
+        let most =
+            |of, length| adw::BreakpointCondition::new_length(of, length, adw::LengthUnit::Px);
+        let small = || {
+            let film = &start.welcome.film;
+            ["content-width", "content-height"]
+                .map(|side| (film.upcast_ref::<glib::Object>(), side, 132.to_value()))
+        };
+        let truth = start.welcome.truth.upcast_ref::<glib::Object>();
+        // A phone on its side: what a page says and its buttons are next to one another. The last one that fits is the one
+        // that works, so a narrow window stays narrow over a keyboard.
+        let flat = adw::Breakpoint::new(most(adw::BreakpointConditionLengthType::MaxHeight, 440.0));
+        let across = gtk::Orientation::Horizontal.to_value();
+        for frame in &start.welcome.frames {
+            flat.add_setter(frame, "orientation", Some(&across));
+            flat.add_setter(frame, "homogeneous", Some(&true.to_value()));
         }
-        window.add_breakpoint(breakpoint);
+        for side in ["width-request", "height-request"] {
+            flat.add_setter(&start.welcome.emblem, side, Some(&104.to_value()));
+        }
+        flat.add_setter(&start.welcome.look, "size", Some(&72.to_value()));
+        let narrow =
+            adw::Breakpoint::new(most(adw::BreakpointConditionLengthType::MaxWidth, 640.0));
+        narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
+        let down = gtk::Orientation::Vertical.to_value();
+        for point in [&flat, &narrow] {
+            point.add_setter(truth, "orientation", Some(&down));
+            point.add_setter(truth, "homogeneous", Some(&false.to_value()));
+            for (film, side, length) in small() {
+                point.add_setter(film, side, Some(&length));
+            }
+        }
+        window.add_breakpoint(flat);
+        window.add_breakpoint(narrow);
         pages.add_named(&start.page, Some("start"));
         pages.add_named(&split, Some("main"));
 

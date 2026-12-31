@@ -17,6 +17,14 @@ msgid "nothing found"
 msgstr "ничего не нашлось"
 
 #: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "стикер среди ваших: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "ваши"
+
+#: cards.rs
 msgid "Create a set in the browser:"
 msgstr "Создать набор в браузере:"
 
@@ -635,6 +643,14 @@ msgstr "  /stickers [смайлик]      ваши наборы или то, ч�
 #: main.rs
 msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
 msgstr "  /sticker <набор> <номер>, /sticker <файл картинки>   отправить стикер из набора или сделать из картинки"
+
+#: main.rs
+msgid "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours"
+msgstr "  /sticker keep <N>        оставить себе стикер из N-го сообщения с конца"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <номер>, /sticker drop <номер>   отправить один из своих или убрать его"
 
 #: main.rs
 msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"

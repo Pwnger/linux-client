@@ -6,6 +6,7 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Instant;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -206,16 +207,38 @@ impl App {
             return self.toast(tr("Send or discard your recording first"));
         }
         let known = |path: &PathBuf| self.chat.held.borrow().iter().any(|held| held.path == *path);
-        let fresh = paths.into_iter().filter(|path| !known(path));
-        let sized = fresh.filter_map(|path| {
-            let what = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file)?;
-            Some(Held { path, size: what.len() })
+        let fresh: Vec<_> = paths.into_iter().filter(|path| !known(path)).collect();
+        // All of them wait already.
+        if fresh.is_empty() {
+            return;
+        }
+        let id = self.current.get();
+        // The disk may be slow or far away.
+        let work = move || {
+            let sized = fresh.into_iter().filter_map(|path| {
+                let what = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file)?;
+                Some(Held { path, size: what.len() })
+            });
+            sized.collect::<Vec<_>>()
+        };
+        self.background(work, move |app, sized| {
+            if app.current.get() == id {
+                app.show_held(sized);
+            }
         });
-        let sized: Vec<_> = sized.collect();
+    }
+
+    fn show_held(self: &Rc<Self>, sized: Vec<Held>) {
         if sized.is_empty() {
             return self.toast(tr("This cannot be sent as a file"));
         }
+        // A recording may have begun meanwhile.
+        if self.recorder.borrow().is_some() || self.sending.get() {
+            return self.toast(tr("Send or discard your recording first"));
+        }
         self.quiet_held();
+        let known = |new: &Held| self.chat.held.borrow().iter().any(|held| held.path == new.path);
+        let sized: Vec<_> = sized.into_iter().filter(|new| !known(new)).collect();
         self.chat.held.borrow_mut().extend(sized);
         let (words, about, alone) = {
             let held = self.chat.held.borrow();
@@ -279,6 +302,8 @@ impl App {
         // Another chat may have been opened under the question.
         let Some(client) = self.client().filter(|_| self.current.get() == Some(id)) else { return };
         let (held, to) = (self.chat.held.take(), self.quoted.get());
+        // The second press of a double one would send the words that are still being written.
+        self.chat.sent.set(Some(Instant::now()));
         self.quiet_held();
         self.chat.show_taking(Taking::No);
         let work = move || {
@@ -297,9 +322,12 @@ impl App {
                 Ok(()) => (Ok(()), Vec::new()),
                 Err((why, left)) => (Err(why), left),
             };
-            let gone = done == Err(ClientError::NotFound);
+            // One of the files has been taken away, or the letter that is answered.
+            if done == Err(ClientError::NotFound) && app.current.get() == Some(id) {
+                app.unquote();
+            }
             app.answered(done, id, to);
-            if !left.is_empty() && !gone && app.current.get() == Some(id) {
+            if !left.is_empty() && app.current.get() == Some(id) {
                 app.hold(left);
             }
         });
