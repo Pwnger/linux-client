@@ -453,7 +453,7 @@ impl App {
             app.start.busy(false);
             // After a PIN under duress it still looks locked, and so it fades out.
             if result.is_err() {
-                app.start.look(app.start.mode.get());
+                app.start.set_mode(app.start.mode.get());
             }
             let left = app.start.left.take();
             if left && result.is_err() && app.start.mode.get() == Mode::Create {

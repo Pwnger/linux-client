@@ -55,7 +55,9 @@ impl App {
 
     /// The person has come back to the locked window: the question comes by itself, but once.
     pub(crate) fn welcome_back(self: &Rc<Self>) {
-        if self.covered.get() && self.start.finger.is_visible() && !self.asked.replace(true) {
+        let finger = &self.start.finger;
+        let can = self.covered.get() && finger.is_visible() && finger.is_sensitive();
+        if can && !self.asked.replace(true) {
             self.ask_finger();
         }
     }

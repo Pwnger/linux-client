@@ -692,6 +692,9 @@ impl App {
             .title(tr("Exchange with devices nearby"))
             .subtitle(if cfg!(target_os = "linux") {
                 tr("Local network and Bluetooth. Everyone around can see that the program is running")
+            } else if cfg!(target_os = "macos") {
+                tr("Local network and Bluetooth, if System Settings → Privacy & Security allow it. \
+                    Everyone around can see that the program is running")
             } else {
                 tr("Local network. Everyone around can see that the program is running")
             })

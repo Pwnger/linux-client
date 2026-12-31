@@ -527,10 +527,10 @@ impl App {
         let task = self.config.runtime.spawn({
             let client = client.clone();
             async move {
-                // shortcut: BlueZ only, other systems exchange nearby over the local network until they get their own.
-                #[cfg(target_os = "linux")]
+                // shortcut: Windows exchanges nearby over the local network until it gets a Bluetooth of its own.
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
                 tokio::join!(client.run(), msgr_bluetooth::run(client.clone()));
-                #[cfg(not(target_os = "linux"))]
+                #[cfg(not(any(target_os = "linux", target_os = "macos")))]
                 client.run().await;
             }
         });

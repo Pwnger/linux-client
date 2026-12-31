@@ -1908,7 +1908,7 @@ fn own_voice(app: &Rc<App>, friend: &Client, at_b: u32) {
     app.shot("35-wave");
     let at = || app.voices.borrow()[&blob].wave.at();
     app.mouse(&wave, (wave.width() as f32 * 0.3, 16.0), "click 1");
-    assert!(app.player.borrow().is_some() && at() > 0.28, "{}", at());
+    until("it plays from there", || (app.player.borrow().is_some() && at() > 0.28).then_some(()));
     app.click(&format!("play-{blob}"));
     let left = at();
     assert!(app.player.borrow().is_none() && left > 0.28, "it waits where it was left");

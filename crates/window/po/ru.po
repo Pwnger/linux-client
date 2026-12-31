@@ -669,6 +669,10 @@ msgid "Local network and Bluetooth. Everyone around can see that the program is 
 msgstr "Локальная сеть и Bluetooth. Все вокруг увидят, что программа запущена"
 
 #: dialogs.rs
+msgid "Local network and Bluetooth, if System Settings → Privacy & Security allow it. Everyone around can see that the program is running"
+msgstr "Локальная сеть и Bluetooth, если он разрешён в «Системных настройках → Конфиденциальность и безопасность». Все рядом видят, что программа запущена"
+
+#: dialogs.rs
 msgid "Local network. Everyone around can see that the program is running"
 msgstr "Локальная сеть. Все вокруг увидят, что программа запущена"
 
