@@ -6,7 +6,7 @@ version: '0.1.2'
 summary: Private messages without a phone number
 description: |
   Text, voice messages, photos and files over the Tor network, without a phone number, an e-mail
-  address or servers of our own. When there is no internet, messages go to people nearby.
+  address or servers of our own. Without the internet messages can go through people nearby, if you turn that on.
 
   There has been no external audit yet: do not trust it with anyone's safety.
 
