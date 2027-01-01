@@ -4,14 +4,18 @@ use std::cell::{Cell, RefCell};
 use std::f64::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::accessible::Property;
 use gtk::cairo::{self, Context};
 use gtk::{gdk, gio, glib};
 use msgr_core::client::ClientError;
-use msgr_core::media::{MAX_PICTURE, draft_photo, prepare_photo, prepare_picture, read_most};
+use msgr_core::media::{
+    MAX_PICTURE, Picture, draft_photo, prepare_photo, prepare_picture, read_most,
+};
 
+use crate::audio::Recorder;
 use crate::dialogs::shell;
 use crate::signs::{CROP, sign};
 use crate::sketch::{Line, Part, Place, Sketch, WHOLE, shade};
@@ -188,6 +192,8 @@ fn strip(name: &str, label: &str, at: &Cell<f64>) -> gtk::Scale {
     scale.add_css_class(name);
     scale.set_value(at.get());
     scale.set_hexpand(true);
+    // The colours of the strip run to the right everywhere.
+    scale.set_direction(gtk::TextDirection::Ltr);
     scale.set_tooltip_text(Some(label));
     scale.update_property(&[Property::Label(label)]);
     scale
@@ -329,6 +335,20 @@ fn area_of(board: &Rc<Board>, changed: impl Fn() + Clone + 'static) -> gtk::Draw
     area
 }
 
+/// The chat a photo is for, and the letter it answers.
+struct Aimed {
+    id: u32,
+    to: Option<u64>,
+    /// How often the field had been changed when the photo was meant for this chat. `None`: that is long ago.
+    typed: Option<u32>,
+}
+
+/// A photo that is to be looked over before it goes.
+pub(crate) struct Waiting {
+    read: Box<dyn FnOnce() -> Result<Vec<u8>, ClientError> + Send>,
+    aim: Aimed,
+}
+
 impl App {
     pub(crate) fn choose_photo(self: &Rc<Self>) {
         let dialog = crate::stories::photos(tr("Send a photo"));
@@ -344,37 +364,78 @@ impl App {
     /// Opens the photo to be looked over before it goes to this chat.
     pub(crate) fn send_photo(self: &Rc<Self>, file: &gio::File, id: u32, to: Option<u64>) {
         let Some(path) = file.path() else { return };
-        self.look_over(move || read_most(&path, MAX_PICTURE), id, to);
+        self.look_over(move || read_most(&path, MAX_PICTURE), id, to, self.chat.edits.get());
     }
 
+    /// Photos open one after another. `typed`: how often the field had been changed when this one was meant for the chat.
     pub(crate) fn look_over(
         self: &Rc<Self>,
         read: impl FnOnce() -> Result<Vec<u8>, ClientError> + Send + 'static,
         id: u32,
         to: Option<u64>,
+        typed: u32,
     ) {
+        let aim = Aimed { id, to, typed: Some(typed) };
+        self.chat.photos.borrow_mut().push_back(Waiting { read: Box::new(read), aim });
+        self.next_photo();
+    }
+
+    /// Reads the next photo that waits to be looked over.
+    fn next_photo(self: &Rc<Self>) {
+        let over = self.top_dialog().is_some_and(|d| d.widget_name() == "photo");
+        if over || self.chat.opening.get() {
+            return;
+        }
+        let next = self.chat.photos.borrow_mut().pop_front();
+        let Some(Waiting { read, aim }) = next else { return };
+        self.chat.opening.set(true);
         let work = move || {
             let raw = read()?;
             draft_photo(&raw).map(|photo| (raw, photo))
         };
-        self.background(work, move |app, read| {
-            // Another chat is open by now, and the keyboard belongs to it.
-            if !app.looks_at(id) {
-                return app.next_photo();
-            }
+        self.background(work, move |app, read| app.open_photo(read, aim));
+    }
+
+    fn open_photo(self: &Rc<Self>, read: Result<(Vec<u8>, Picture), ClientError>, mut aim: Aimed) {
+        let here = self.looks_at(aim.id);
+        // A microphone must not go on behind it either.
+        let listens = self.recorder.borrow().as_ref().is_some_and(Recorder::live);
+        if here && read.is_ok() && (listens || !self.bare()) {
+            // By then the next key may be meant for anything.
+            aim.typed = None;
+            let (app, turn) = (Rc::downgrade(self), self.turns.get());
+            glib::timeout_add_local_once(Duration::from_millis(300), move || {
+                if let Some(app) = app.upgrade().filter(|app| app.turns.get() == turn) {
+                    app.open_photo(read, aim);
+                }
+            });
+            return;
+        }
+        self.chat.opening.set(false);
+        // Another chat is open by now, and the keyboard belongs to it.
+        if here {
             match read.map(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
-                Ok(Some((raw, sketch))) => app.edit_photo(Arc::new(raw), sketch, id, to),
+                Ok(Some((raw, sketch))) => {
+                    self.edit_photo(Arc::new(raw), sketch, aim.id, aim.to);
+                    // Somebody is in the middle of a word: a space or Enter meant for it must not send the photo.
+                    let typed = aim.typed != Some(self.chat.edits.get());
+                    let page = self.top_dialog().filter(|_| typed);
+                    page.iter().for_each(|page| {
+                        page.set_default_widget(gtk::Widget::NONE);
+                        page.set_focus(gtk::Widget::NONE);
+                    });
+                }
                 // Damaged, or of a kind that we cannot read: a drawing, a photo of iPhone, a raw one.
                 Ok(None) | Err(ClientError::BadInput) => {
-                    app.toast(tr("This picture cannot be opened. It can be sent as a file"));
+                    self.toast(tr("This picture cannot be opened. It can be sent as a file"));
                 }
                 Err(e) => {
-                    app.check(Err::<(), _>(e));
+                    self.check(Err::<(), _>(e));
                 }
             }
-            // Nothing has opened, and the others still wait.
-            app.next_photo();
-        });
+        }
+        // Nothing has opened, and the others still wait.
+        self.next_photo();
     }
 
     fn edit_photo(self: &Rc<Self>, raw: Arc<Vec<u8>>, sketch: Sketch, id: u32, to: Option<u64>) {

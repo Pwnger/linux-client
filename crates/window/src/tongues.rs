@@ -97,11 +97,18 @@ fn load(client: &Client, code: &str) -> Result<(u32, bool), ClientError> {
     let (own, had) = client.tongues()?;
     let all = client.languages();
     let size = |code: &str| all.iter().find(|l| l.code == code);
-    let general = own.and_then(|own| size(&own)?.own).unwrap_or_default();
-    let along = !had.iter().any(|had| had.own);
-    let read = if code == MIDDLE { None } else { size(code).and_then(|l| l.read) };
-    let along_size = if along || code == MIDDLE { general } else { 0 };
-    Ok((read.unwrap_or_default() + along_size, along && code != MIDDLE))
+    // What is here already does not come a second time.
+    let left = |had: &Had| had.size.saturating_sub(had.got);
+    let here = had.iter().find(|had| had.own);
+    let general =
+        here.map_or_else(|| own.and_then(|own| size(&own)?.own).unwrap_or_default(), left);
+    if code == MIDDLE {
+        return Ok((general, false));
+    }
+    let read = had.iter().find(|had| !had.own && had.code == code);
+    let read = read.map_or_else(|| size(code).and_then(|l| l.read).unwrap_or_default(), left);
+    let along = here.is_none();
+    Ok((if along { read + general } else { read }, along))
 }
 
 impl App {
@@ -250,25 +257,17 @@ impl App {
     /// All languages there are, each with its button. `sought` stands first: somebody has written in it.
     pub(crate) fn load_tongues(self: &Rc<Self>, sought: Option<&str>) {
         let Some(client) = self.client() else { return };
-        let Some((mine, had)) = self.check(client.tongues()) else { return };
+        let Some((_, had)) = self.check(client.tongues()) else { return };
         let (dialog, body) = dialog("tongue-load", tr("Download languages"));
         body.set_height_request(440);
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None);
         let list = list.css_classes(["boxed-list"]).build();
         let mut all: Vec<Offer> = client.languages();
-        // Nobody needs a translation from their own language, and English comes with the general package.
-        all.retain(|l| l.read.is_some_and(|size| size > 0) && Some(&l.code) != mine.as_ref());
+        // English comes with the general package.
+        all.retain(|l| l.read.is_some_and(|size| size > 0));
         all.sort_by_key(|l| (sought != Some(&*l.code), tongue(&l.code).to_lowercase()));
         let mut rows = Vec::new();
-        let into = mine.as_ref().map(|code| short(&client, code));
-        let about = match &into {
-            Some(into) => fill(
-                tr("Tells languages apart and translates into your language: {language}"),
-                &[("language", into)],
-            ),
-            None => tr("First choose the language to translate into").into(),
-        };
-        rows.push(self.load_row(&list, MIDDLE, tr("General package"), &about));
+        rows.push(self.load_row(&list, MIDDLE, tr("General package"), ""));
         for l in all {
             let size = weight(l.read.unwrap_or_default().into());
             rows.push(self.load_row(&list, &l.code, &names(&l.code, &l.name), &size));
@@ -284,9 +283,20 @@ impl App {
         let app = Rc::downgrade(self);
         let draw = move || {
             let Some(client) = app.upgrade().and_then(|app| app.client()) else { return };
-            let Ok((_, all)) = client.tongues() else { return };
-            for (code, _, way) in &rows {
+            let Ok((mine, all)) = client.tongues() else { return };
+            for (code, row, way) in &rows {
                 let general = code == MIDDLE;
+                // It may have been chosen from this very page. Nobody needs a translation from their own language.
+                row.set_visible(mine.as_ref() != Some(code) || general);
+                if general {
+                    row.set_subtitle(&match &mine {
+                        Some(mine) => fill(
+                            tr("Tells languages apart and translates into your language: {language}"),
+                            &[("language", &*short(&client, mine))],
+                        ),
+                        None => tr("First choose the language to translate into").into(),
+                    });
+                }
                 way.show(
                     all.iter().find(|had| had.own == general && (general || had.code == *code)),
                 );
@@ -360,11 +370,10 @@ impl App {
         if had {
             let bytes = l.own.unwrap_or_default();
             self.ask_way(&names(&l.code, &l.name), bytes, false, move |client, direct| {
-                client.set_tongue(&code)?;
-                client.take_tongue(MIDDLE, direct)
+                client.set_tongue(&code, Some(direct))
             });
         } else if let Some(client) = self.client() {
-            self.check(client.set_tongue(&code));
+            self.check(client.set_tongue(&code, None));
         }
     }
 
@@ -477,8 +486,9 @@ impl App {
         self.background(
             move || client.translate(id, seq),
             move |app, done| {
-                // It may take seconds, and the answer is of no use over another chat.
+                // It may take seconds, and the answer is of no use over another chat or page.
                 if app.looks_at(id)
+                    && app.bare()
                     && let Some(Some(missing)) = app.check(done)
                 {
                     app.offer_tongue(missing);

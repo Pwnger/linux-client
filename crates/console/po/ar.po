@@ -102,7 +102,7 @@ msgstr "اسمك، بحد أقصى 16 حرفا:"
 
 #: first.rs
 msgid "A line about yourself, up to 64 characters:"
-msgstr "سطر عن نفسك، بحد أقصى 64 حرفا:"
+msgstr "نبذة عنك في سطر واحد، بحد أقصى 64 حرفا:"
 
 #: first.rs
 msgid "New password"
@@ -201,8 +201,8 @@ msgid "sharing internet: {value}"
 msgstr "مشاركة اتصال الإنترنت: {value}"
 
 #: main.rs
-msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
-msgstr "يدعوك {name} إلى المجموعة: /accept {number} <اسمك>. سيعرف الأعضاء هذا الاسم وبصمتك الدائمة، وهي نفسها في جميع المجموعات، وسيعرفون متى تكون متصلا"
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "يدعوك {name} إلى الانضمام إلى المجموعة: /accept {number} <اسمك>. سيرى الأعضاء ذلك الاسم ومعرّفك الدائم، وهو نفسه في جميع المجموعات. وسيعرفون أيضًا متى تكون متصلًا بالإنترنت."
 
 #: main.rs
 msgid "waiting for the leader"
@@ -246,7 +246,7 @@ msgstr "اطلع على الأرقام أولا: /open {group} ثم /members"
 
 #: main.rs
 msgid "not connected yet"
-msgstr "جارٍ التعارف"
+msgstr "لم يتم الاتصال بعد"
 
 #: main.rs
 msgid "verified"
@@ -406,7 +406,7 @@ msgstr "{kind} للعرض لمرة واحدة؛ لا يمكن فتح المحت�
 
 #: main.rs
 msgid "{kind} to be seen once; the program with a window opens it"
-msgstr "{kind} للعرض مرة واحدة؛ يفتحه البرنامج ذو الواجهة الرسومية"
+msgstr "{kind} للعرض لمرة واحدة؛ يمكن فتح المحتوى في البرنامج ذي الواجهة الرسومية"
 
 #: main.rs
 msgid "stickers: {count}"
@@ -514,7 +514,7 @@ msgstr "  /photo <ملف>, /file <ملف>     إرسال صورة أو أي مل
 
 #: main.rs
 msgid "  /photo-once <file>       a photo that can be viewed once"
-msgstr "  /photo-once <ملف>        صورة للعرض مرة واحدة"
+msgstr "  /photo-once <ملف>        صورة للعرض لمرة واحدة"
 
 #: main.rs
 msgid "  /save <number> <file>    save an attachment"
@@ -642,7 +642,7 @@ msgstr "  /leave                   مغادرة المجموعة أو رفض ا�
 
 #: main.rs
 msgid "  /write <number in the list>      write to a member privately"
-msgstr "  /write <الرقم في القائمة>        مراسلة عضو على الخاص"
+msgstr "  /write <الرقم في القائمة>        إرسال رسالة خاصة إلى عضو"
 
 #: main.rs
 msgid "Stickers"
@@ -880,7 +880,7 @@ msgstr "جارٍ الإرسال إلى صندوق الرسائل: {percent} %"
 
 #: stories.rs
 msgid "a file is arriving: {percent} %"
-msgstr "جارٍ استلام ملف: {percent} %"
+msgstr "جارٍ تلقي ملف: {percent} %"
 
 #: stories.rs
 msgid "seen"
@@ -907,16 +907,16 @@ msgid "stories are shown to {count}, only to: {names}"
 msgstr "تظهر القصص لهؤلاء فقط (عددهم {count}): {names}"
 
 #: tongues.rs
-msgid "messages are translated into: {language}"
-msgstr "تُترجم الرسائل إلى: {language}"
-
-#: tongues.rs
 msgid "choose the language to translate into: /language my <code>"
 msgstr "اختر اللغة التي تريد الترجمة إليها: /language my <رمز اللغة>"
 
 #: tongues.rs
 msgid "perhaps you understand one of these: {languages}"
 msgstr "ربما تفهم إحدى هذه اللغات: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "تُترجم الرسائل إلى: {language}"
 
 #: tongues.rs
 msgid "general package"

@@ -2,7 +2,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -18,6 +17,7 @@ use msgr_core::styled::Styled;
 use zeroize::Zeroizing;
 
 use crate::carry::{Held, landing};
+use crate::edit::Waiting;
 use crate::emphasis::Emphasis;
 use crate::letter::letter_of;
 use crate::lists::Points;
@@ -130,7 +130,11 @@ pub struct Chat {
     /// The files that wait by the field, the sound of the only one, and the photos still to be looked over.
     pub(crate) held: RefCell<Vec<Held>>,
     pub(crate) sound: RefCell<Option<Arc<Zeroizing<Vec<i16>>>>>,
-    pub(crate) photos: RefCell<VecDeque<(PathBuf, Option<u64>)>>,
+    pub(crate) photos: RefCell<VecDeque<Waiting>>,
+    /// One of them is being read or waits for its place on the screen.
+    pub(crate) opening: Cell<bool>,
+    /// How many times the field has been changed.
+    pub(crate) edits: Cell<u32>,
     /// Whether a list can be sent here.
     lists: Cell<bool>,
     /// Their name and size.
@@ -328,6 +332,8 @@ impl Chat {
             held: RefCell::default(),
             sound: RefCell::default(),
             photos: RefCell::default(),
+            opening: Cell::default(),
+            edits: Cell::default(),
             lists: Cell::new(true),
             file,
             file_name,
@@ -1480,6 +1486,12 @@ impl App {
         self.current.get() == Some(id) && self.chat_open()
     }
 
+    /// Whether nothing lies over it: keys meant for that must not press the buttons of what opens by itself.
+    pub(crate) fn bare(&self) -> bool {
+        let main = self.pages.visible_child_name().is_some_and(|name| name == "main");
+        main && self.top_dialog().is_none()
+    }
+
     /// In a narrow window the chat leaves the screen by Back, and no other one is opened.
     fn turned(self: &Rc<Self>) {
         if self.current.get().is_none() || !self.chat_open() {
@@ -1512,6 +1524,7 @@ impl App {
         let act = self.act(App::send);
         self.chat.entry.connect_activate(move |_| act());
         let act = self.act(|app| {
+            app.chat.edits.set(app.chat.edits.get().wrapping_add(1));
             app.chat.show_buttons();
             app.offer_stickers();
         });

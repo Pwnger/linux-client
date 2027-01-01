@@ -88,7 +88,7 @@ impl App {
         let (dialog, body) = dialog("group", tr("New group"));
         body.append(&note(tr(
             "Only you can change the members, and only from this device. Members learn each \
-             other's names and permanent fingerprints.",
+             other's names and permanent identifiers.",
         )));
         let name = adw::EntryRow::builder().name("group-name");
         let name = name.title(tr("Title")).build();
@@ -116,8 +116,9 @@ impl App {
         let (dialog, body) = dialog("accept", tr("Group invitation"));
         body.append(&note(&format!("{} «{}»", standing(&g), g.name)));
         body.append(&note(tr(
-            "If you agree, the members will learn the name you enter, your permanent fingerprint \
-             and when you are online. The fingerprint identifies you in other groups too.",
+            "If you agree, the members will learn the name you enter, your permanent identifier \
+             and when you are online. It is the same in other groups, and people recognise you by it \
+             there too.",
         )));
         body.append(&note(tr(
             "The leader introduces the members. Only comparing codes proves who they really are.",

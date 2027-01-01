@@ -422,7 +422,7 @@ msgstr "غير المقروءة: {count}"
 
 #: contacts.rs
 msgid "Pinned"
-msgstr "تم التثبيت"
+msgstr "مثبّت"
 
 #: contacts.rs
 msgid "Hidden chat"
@@ -514,7 +514,7 @@ msgstr "رمز PIN للنافذة المقفلة"
 
 #: cover.rs
 msgid "Set a PIN first: the duress PIN is given instead of it"
-msgstr "عيّن رمز PIN العادي أولا، فستعطي رمز PIN للإكراه بدلا منه"
+msgstr "عيّن رمز PIN العادي أولا، إذ يُعطى رمز PIN للإكراه بدلا منه"
 
 #: cover.rs
 msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
@@ -734,7 +734,7 @@ msgstr "أدخل رموز البلدان المكونة من حرفين وافص
 
 #: dialogs.rs
 msgid "For the entry"
-msgstr "للدخول"
+msgstr "لعقدة الدخول"
 
 #: dialogs.rs
 msgid "These bridges need the program lyrebird: {bridges}"
@@ -1214,7 +1214,7 @@ msgstr "بانتظار قائمة جديدة من مالك المجموعة"
 
 #: groups.rs
 msgid "Not connected yet"
-msgstr "جارٍ التعارف"
+msgstr "لم يتم الاتصال بعد"
 
 #: groups.rs stories.rs
 msgid "Code verified"
@@ -1237,16 +1237,16 @@ msgid "New group"
 msgstr "مجموعة جديدة"
 
 #: groups.rs
-msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent fingerprints."
-msgstr "أنت وحدك من يمكنه تعديل قائمة الأعضاء، ومن هذا الجهاز فقط. سيعرف الأعضاء أسماء بعضهم البعض وبصمات أصابعهم الدائمة."
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "أنت وحدك من يمكنه إضافة الأعضاء أو إزالتهم، ولا يمكنك فعل ذلك إلا من هذا الجهاز. سيرى كل عضو أسماء الأعضاء الآخرين ومعرّفاتهم الدائمة."
 
 #: groups.rs
 msgid "Group invitation"
 msgstr "دعوة للانضمام إلى مجموعة"
 
 #: groups.rs
-msgid "If you agree, the members will learn the name you enter, your permanent fingerprint and when you are online. The fingerprint identifies you in other groups too."
-msgstr "إذا قبلت الدعوة، فسيعرف الأعضاء الاسم الذي تدخله وبصمة إصبعك الدائمة ومتى تكون متصلا. وسيتعرفون عليك من بصمة إصبعك في مجموعات أخرى أيضا."
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "إذا وافقت، فسيرى الأعضاء الاسم الذي تدخله ومعرّفك الدائم. وسيعرفون أيضًا متى تكون متصلًا بالإنترنت. معرّفك هو نفسه في المجموعات الأخرى، وسيتعرّف عليك الناس من خلاله هناك أيضًا."
 
 #: groups.rs
 msgid "The leader introduces the members. Only comparing codes proves who they really are."
@@ -1298,7 +1298,7 @@ msgstr "سحب الدعوة"
 
 #: groups.rs
 msgid "You can invite only people from your contacts"
-msgstr "لا يمكنك دعوة إلا من هم ضمن جهات اتصالك"
+msgstr "يمكنك دعوة جهات اتصالك فقط"
 
 #: groups.rs
 msgid "Remove from the group: {name}"
@@ -1382,7 +1382,7 @@ msgstr "متصل عبر Tor"
 
 #: link.rs
 msgid "Through people nearby, slow"
-msgstr "عبر أشخاص بالقرب منك، ببطء"
+msgstr "عبر أشخاص بالقرب منك (اتصال بطيء)"
 
 #: link.rs
 msgid "Connecting…"
@@ -1626,7 +1626,7 @@ msgstr "قفل التطبيق عند عدم النشاط"
 
 #: prefs.rs
 msgid "Lock when the screen locks"
-msgstr "قفل النافذة عند قفل الشاشة"
+msgstr "قفل التطبيق عند قفل الشاشة"
 
 #: prefs.rs
 msgid "And when the computer goes to sleep"
@@ -1758,7 +1758,7 @@ msgstr "يحتوي الملف على الدردشات والمرفقات وجه�
 
 #: shelf.rs
 msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
-msgstr "لاستعادة دردشاتك، اختر «لدي 24 كلمة» على الجهاز الجديد، ثم أدخل الكلمات واختر هذا الملف. سيحل محتوى الملف محل كل شيء. سيعيد التطبيق الاتصال بجهات اتصالك تلقائيا عندما تصبح متصلة بالإنترنت."
+msgstr "لاستعادة دردشاتك، اختر «لدي 24 كلمة» على الجهاز الجديد، ثم أدخل الكلمات واختر هذا الملف. سيحل محتوى الملف محل كل شيء. سيعيد التطبيق الاتصال بجهات اتصالك تلقائيا عندما تكون متصلة."
 
 #: shelf.rs
 msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
@@ -1998,7 +1998,7 @@ msgstr "عرض صورة لمدة 24 ساعة"
 
 #: stories.rs
 msgid "Shown to contacts: {count}. Change…"
-msgstr "ستظهر لـ{count} من جهات اتصالك. تغيير…"
+msgstr "عدد جهات الاتصال التي سترى القصة: {count}. تغيير…"
 
 #: stories.rs
 msgid "Yours"
@@ -2014,7 +2014,7 @@ msgstr "من جهات اتصالك"
 
 #: stories.rs
 msgid "All seen: {count}"
-msgstr "شاهدتها كلها: {count}"
+msgstr "تمت مشاهدة الكل: {count}"
 
 #: stories.rs
 msgid "New: {count}"
@@ -2066,7 +2066,7 @@ msgstr "عرض على"
 
 #: stories.rs
 msgid "A story published now will be seen by: {count}. Those already published do not change."
-msgstr "إذا نشرت قصة الآن، فسيراها {count} من جهات اتصالك. لن يتغير جمهور القصص المنشورة من قبل."
+msgstr "عدد من سيرون القصة إذا نشرتها الآن: {count}. لن يتغير جمهور القصص المنشورة من قبل."
 
 #: stories.rs
 msgid "Your lists"
@@ -2158,7 +2158,7 @@ msgstr "الترجمة إلى"
 
 #: tongues.rs
 msgid "Downloaded translations"
-msgstr "الترجمات المنزلة"
+msgstr "الترجمات التي تم تنزيلها"
 
 #: tongues.rs
 msgid "Download languages"
@@ -2256,7 +2256,7 @@ msgstr "هذه الرسائل بلغة أخرى: {language}. لترجمتها، 
 
 #: tongues.rs
 msgid "Download a language: {language}?"
-msgstr "تنزيل لغة {language}؟"
+msgstr "تنزيل اللغة: {language}؟"
 
 #: tongues.rs
 msgid "To the languages"

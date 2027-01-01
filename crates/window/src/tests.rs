@@ -137,11 +137,15 @@ fn pictures_for_the_readme() {
 /// Arabic is written from the right: the whole window is turned around.
 #[test]
 fn window_in_the_other_languages() {
-    std::thread::scope(|all| {
-        for (language, port) in [("es", 29600), ("hi", 29650), ("ar", 29700), ("zh", 29750)] {
-            all.spawn(move || on_x11("poster", language, port));
-        }
-    });
+    let all = ["es", "hi", "ar", "zh", "fr", "pt", "uk", "cs", "de", "vi", "ja", "sw", "it"];
+    // Four windows at a time are enough for one computer.
+    for (some, first) in all.chunks(4).zip((29600..).step_by(200)) {
+        std::thread::scope(|now| {
+            for (language, port) in some.iter().zip((first..).step_by(50)) {
+                now.spawn(move || on_x11("poster", language, port));
+            }
+        });
+    }
 }
 
 #[test]
@@ -2481,6 +2485,14 @@ fn languages(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
         app.agree();
         app.gone(&format!("drop-{code}"));
     }
+    // The page of downloads knows the language that has been chosen over it.
+    app.click("tongue-add");
+    app.get::<gtk::Widget>("offer-en");
+    app.see("Отличает языки друг от друга и переводит на ваш: Английский");
+    client.set_tongue("ru", None).unwrap();
+    app.see("Отличает языки друг от друга и переводит на ваш: Русский");
+    client.set_tongue("en", None).unwrap();
+    app.close();
     app.enter("tongue-own");
     app.enter("into-ru");
     until("no questions without a package", || {
@@ -2695,6 +2707,33 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     let texture = gdk::Texture::from_filename(&photo).unwrap();
     clipboard.set_texture(&texture);
     paste();
+    // Who goes on typing meanwhile does not send it by the next key, whatever stands in the field then.
+    entry.set_text("пишу дальше");
+    entry.set_text("");
+    let send = app.get::<gtk::Button>("photo-send");
+    let page = app.top_dialog().unwrap();
+    until("no button waits for a key", || {
+        (page.default_widget().is_none() && !send.has_focus()).then_some(())
+    });
+    app.close();
+    entry.set_text("");
+    app.no_dialog();
+    paste();
+    let send = app.get::<gtk::Button>("photo-send");
+    until("Enter sends it", || send.has_focus().then_some(()));
+    // Two at once open one after the other, and nothing opens over what the person is busy with.
+    paste();
+    app.close();
+    app.get::<gtk::Button>("photo-send");
+    app.close();
+    app.no_dialog();
+    paste();
+    app.action("win.find");
+    app.pause(1000);
+    assert!(app.find::<gtk::Button>("photo-send").is_none());
+    app.close();
+    let send = app.get::<gtk::Button>("photo-send");
+    assert!(!send.has_focus());
     app.click("photo-send");
     let is_photo =
         |m: Message| matches!(m.body, Body::Media { kind: Kind::Photo { .. }, ready: true, .. });

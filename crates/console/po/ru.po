@@ -201,8 +201,8 @@ msgid "sharing internet: {value}"
 msgstr "делимся интернетом: {value}"
 
 #: main.rs
-msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
-msgstr "{name} зовёт вас в группу: /accept {number} <ваше имя>. Участники узнают это имя, ваш постоянный отпечаток, один для всех групп, и когда вы в сети"
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} зовёт вас в группу: /accept {number} <ваше имя>. Участники узнают это имя, ваш постоянный идентификатор, один для всех групп, и когда вы в сети"
 
 #: main.rs
 msgid "waiting for the leader"
@@ -907,16 +907,16 @@ msgid "stories are shown to {count}, only to: {names}"
 msgstr "истории видят {count}, только: {names}"
 
 #: tongues.rs
-msgid "messages are translated into: {language}"
-msgstr "сообщения переводятся на язык: {language}"
-
-#: tongues.rs
 msgid "choose the language to translate into: /language my <code>"
 msgstr "выберите язык, на который переводить: /language my <код>"
 
 #: tongues.rs
 msgid "perhaps you understand one of these: {languages}"
 msgstr "возможно, вы понимаете один из этих: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "сообщения переводятся на язык: {language}"
 
 #: tongues.rs
 msgid "general package"

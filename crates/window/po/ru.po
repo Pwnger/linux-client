@@ -1237,16 +1237,16 @@ msgid "New group"
 msgstr "Новая группа"
 
 #: groups.rs
-msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent fingerprints."
-msgstr "Список участников меняете только вы и только с этого устройства. Участники узнают имена и постоянные отпечатки друг друга."
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "Список участников меняете только вы и только с этого устройства. Участники узнают имена и постоянные идентификаторы друг друга."
 
 #: groups.rs
 msgid "Group invitation"
 msgstr "Приглашение в группу"
 
 #: groups.rs
-msgid "If you agree, the members will learn the name you enter, your permanent fingerprint and when you are online. The fingerprint identifies you in other groups too."
-msgstr "Если согласитесь, участники узнают имя, которое вы введёте, ваш постоянный отпечаток и когда вы в сети. По отпечатку вас узнают и в других группах."
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "Если согласитесь, участники узнают имя, которое вы введёте, ваш постоянный идентификатор и когда вы в сети. В других группах он тот же, и там вас тоже по нему узнают."
 
 #: groups.rs
 msgid "The leader introduces the members. Only comparing codes proves who they really are."

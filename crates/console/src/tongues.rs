@@ -20,6 +20,16 @@ fn named(client: &Client, code: &str) -> String {
     called(code, all.iter().find(|one| one.code == code).map_or(code, |one| &one.name))
 }
 
+/// Without a language to translate into nothing else can be done: it is chosen first.
+fn choose(client: &Client) {
+    println!("{}", tr("choose the language to translate into: /language my <code>"));
+    let near = client.near_tongues();
+    let near = near.iter().map(|code| format!("{code} {}", named(client, code)));
+    let near = near.collect::<Vec<_>>().join(", ");
+    let words = tr("perhaps you understand one of these: {languages}");
+    println!("{}", fill(words, &[("languages", &near)]));
+}
+
 /// What is here and what can be had.
 pub fn list(client: &Client) -> Result<(), BoxError> {
     let (own, here) = client.tongues()?;
@@ -28,19 +38,7 @@ pub fn list(client: &Client) -> Result<(), BoxError> {
             let words = tr("messages are translated into: {language}");
             println!("{}", fill(words, &[("language", &named(client, own))]));
         }
-        None => {
-            println!("{}", tr("choose the language to translate into: /language my <code>"));
-            let near: Vec<_> = client.near_tongues();
-            let near = near.iter().map(|code| format!("{code} {}", named(client, code)));
-            let near = near.collect::<Vec<_>>().join(", ");
-            println!(
-                "{}",
-                fill(
-                    tr("perhaps you understand one of these: {languages}"),
-                    &[("languages", &near)]
-                )
-            );
-        }
+        None => choose(client),
     }
     for one in &here {
         let (size, got) =
@@ -91,23 +89,24 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
         let words = tr(
             "{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n  {tor}   through Tor: the site sees that somebody takes this language, and not who\n  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site",
         );
-        let command = |way: &str| format!("/language {what} {code} {way}");
+        let command = |way: &str| format!("/language {what} {} {way}", asked.code);
         let (size, tor, direct) = (megabytes(size.into()), command("tor"), command("direct"));
         let about = [("language", name), ("size", &size), ("tor", &tor), ("direct", &direct)];
         println!("{}", fill(words, &about));
         true
     };
     let name = called(code, &asked.name);
+    // What is written in the own language needs no translation.
+    let code = if what == "add" && own.as_deref() == Some(code) { MIDDLE } else { code };
     match what {
         "my" if own.as_deref() == Some(code) && agreed.is_none() => {}
         "my" => {
             let size = into(code)?;
             // Whoever had the general package wants the one into the new language too.
             if !general {
-                client.set_tongue(code)?;
+                client.set_tongue(code, None)?;
             } else if !asks(&name, size) {
-                client.set_tongue(code)?;
-                client.take_tongue(MIDDLE, direct)?;
+                client.set_tongue(code, Some(direct))?;
             }
         }
         // It is here or comes already, and goes on the way that was chosen.
@@ -117,7 +116,10 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
                     if code == MIDDLE { one.own } else { !one.own && one.code == code }
                 }) => {}
         "add" => {
-            let own = own.ok_or(ClientError::NoLanguage)?;
+            let Some(own) = own else {
+                choose(client);
+                return Ok(());
+            };
             let package = if general && code != MIDDLE { 0 } else { into(&own)? };
             let along = tr("general package");
             let name = match (code, package) {
@@ -125,7 +127,8 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
                 (_, 0) => name,
                 _ => format!("{name} + {along}"),
             };
-            if !asks(&name, asked.read.unwrap_or_default() + package) {
+            let read = if code == MIDDLE { None } else { asked.read };
+            if !asks(&name, read.unwrap_or_default() + package) {
                 client.take_tongue(code, direct)?;
             }
         }
@@ -144,6 +147,9 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
 
 /// A language that is missing, and the command that brings it.
 fn lacks(client: &Client, code: &str) {
+    if client.tongues().is_ok_and(|(own, _)| own.is_none()) {
+        return choose(client);
+    }
     let name = if code == MIDDLE { tr("general package").to_owned() } else { named(client, code) };
     let words = tr("not downloaded yet: {language}. Get it: /language add {code}");
     println!("{}", fill(words, &[("language", &name), ("code", code)]));
@@ -166,6 +172,7 @@ pub fn translate(
         let seq = letter(client, shown, chat, Some(back))?;
         if let Some(missing) = client.translate(chat, seq)? {
             lacks(client, &missing);
+            return Ok(());
         }
         // Here, and not when the news comes: it may stand further up than the chat is read then.
         for m in client.letters(chat, [seq])? {

@@ -225,12 +225,17 @@ impl App {
             // words must not outlive a hidden chat.
             let chosen = self.letter_text(&format!("text-{}", m.seq));
             let chosen = chosen.and_then(|label| label.selection_bounds());
-            let turned = m.translated().is_some();
+            let into =
+                |m: &Message| m.translated().and(m.translation.as_ref()).map(|t| t.to.clone());
+            let was = into(&m);
             let copy = move |app: &Rc<App>, m: &Message| {
                 let Body::Text(text) = &m.body else { return };
-                // Translated under the open menu: what was chosen is not there any more.
-                let chosen = chosen.filter(|_| m.translated().is_some() == turned);
-                let text = m.translated().unwrap_or(text);
+                // It may have been translated under the open menu: words chosen in the original are taken from there.
+                let text = match chosen {
+                    Some(_) if was.is_none() => text,
+                    Some(_) if was != into(m) => return,
+                    _ => m.translated().unwrap_or(text),
+                };
                 // What is still under the sand is not given to the clipboard either.
                 let seen = app.chat.uncovered.borrow().contains(&m.seq);
                 let all = Zeroizing::new(if seen { text.plain() } else { text.veiled() });

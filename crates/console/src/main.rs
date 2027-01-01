@@ -440,7 +440,7 @@ fn standing(g: &GroupView) -> String {
         Standing::Invited => fill(
             tr(
                 "{name} invites you to the group: /accept {number} <your name>. The members will learn \
-                 that name, your permanent fingerprint, the same in all groups, and when you are online",
+                 that name, your permanent identifier, the same in all groups, and when you are online",
             ),
             &[("name", &g.leader), ("number", &g.id.to_string())],
         ),
@@ -1298,9 +1298,11 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
         numbers.iter().copied().filter(|seq| shown.watched(chat, *seq, before)).collect();
     for m in all.into_iter().filter(|m| watched.contains(&m.seq)) {
         // It comes some time after the letter, and the original stays where it is.
-        let turned = tongues::line(&m).filter(|_| {
-            let to = m.translation.as_ref().map(|made| made.to.clone());
-            to.is_some_and(|to| shown.turned.insert((chat, m.seq), to.clone()) != Some(to))
+        let to = m.translated().and(m.translation.as_ref()).map(|made| made.to.clone());
+        let to = to.filter(|to| shown.turned.get(&(chat, m.seq)) != Some(to));
+        let turned = to.and_then(|to| {
+            shown.turned.insert((chat, m.seq), to);
+            tongues::line(&m)
         });
         let Message { seq, status, body, outgoing, from, missed, reactions, .. } = m;
         let ready = !matches!(body, Body::Media { ready: false, .. });

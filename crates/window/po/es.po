@@ -14,7 +14,7 @@ msgstr "Podrás verlo todo antes de enviarlo"
 
 #: carry.rs dialogs.rs
 msgid "There is nothing suitable in the clipboard"
-msgstr "No hay nada que se pueda pegar en el portapapeles"
+msgstr "En el portapapeles no hay nada que se pueda pegar"
 
 #: carry.rs shelf.rs
 msgid "Only a place on this computer will do: copy the file here first"
@@ -514,7 +514,7 @@ msgstr "PIN de la ventana bloqueada"
 
 #: cover.rs
 msgid "Set a PIN first: the duress PIN is given instead of it"
-msgstr "Primero configura tu PIN habitual. Si te obligan a darlo, da el PIN de coacción en su lugar"
+msgstr "Primero configura tu PIN habitual. El PIN de coacción se da en su lugar si te obligan a revelarlo"
 
 #: cover.rs
 msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
@@ -862,7 +862,7 @@ msgstr "Código de seguridad"
 
 #: dialogs.rs
 msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
-msgstr "En persona, apunta la cámara al código de la otra persona y pídele que escanee el tuyo. A distancia, compara los dígitos con ella en voz alta. Si coinciden, no hay intermediarios en la conversación. Si no coinciden, no escribas nada importante."
+msgstr "En persona, apunta la cámara al código de la otra persona y pídele que escanee el tuyo. A distancia, compara los dígitos por voz. Si coinciden, no hay intermediarios en la conversación. Si no coinciden, no escribas nada importante."
 
 #: dialogs.rs
 msgid "The code matches"
@@ -1126,7 +1126,7 @@ msgstr "Abrir en el mapa"
 
 #: files.rs
 msgid "There is no map program on this computer. The site you choose will learn this place."
-msgstr "Este equipo no tiene ninguna aplicación de mapas. El sitio que elijas conocerá esta ubicación."
+msgstr "Este equipo no tiene ninguna aplicación de mapas. El sitio web que elijas conocerá esta ubicación."
 
 #: files.rs
 msgid "Could not open it"
@@ -1237,16 +1237,16 @@ msgid "New group"
 msgstr "Nuevo grupo"
 
 #: groups.rs
-msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent fingerprints."
-msgstr "Solo tú puedes cambiar la lista de miembros y solo desde este dispositivo. Cada miembro conocerá los nombres y las huellas digitales permanentes de los demás."
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "Solo tú puedes añadir o quitar miembros y solo desde este dispositivo. Cada miembro verá los nombres y los identificadores permanentes de los demás."
 
 #: groups.rs
 msgid "Group invitation"
 msgstr "Invitación al grupo"
 
 #: groups.rs
-msgid "If you agree, the members will learn the name you enter, your permanent fingerprint and when you are online. The fingerprint identifies you in other groups too."
-msgstr "Si aceptas, los miembros conocerán el nombre que escribas y tu huella digital permanente, y sabrán cuándo estás en línea. Tu huella digital también te identifica en otros grupos."
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "Si aceptas, los miembros verán el nombre que introduzcas y tu identificador permanente. También sabrán cuándo estás en línea. Tu identificador es el mismo en otros grupos y allí también te reconocerán por él."
 
 #: groups.rs
 msgid "The leader introduces the members. Only comparing codes proves who they really are."
@@ -1502,7 +1502,7 @@ msgstr "¿Quitar el paquete?"
 
 #: packs.rs stickers.rs
 msgid "Stickers sent earlier stay in the chats."
-msgstr "Los stickers que ya enviaste se conservarán en los chats."
+msgstr "Los stickers ya enviados se conservarán en los chats."
 
 #: packs.rs
 msgid "Send to this chat"
@@ -1626,7 +1626,7 @@ msgstr "Bloquear por inactividad"
 
 #: prefs.rs
 msgid "Lock when the screen locks"
-msgstr "Bloquear junto con la pantalla"
+msgstr "Bloquear al bloquearse la pantalla"
 
 #: prefs.rs
 msgid "And when the computer goes to sleep"
@@ -1650,7 +1650,7 @@ msgstr "Desde macOS 15.4, los programas de grabación de pantalla pueden verla d
 
 #: prefs.rs
 msgid "And from recordings of the screen and assistants that look at it"
-msgstr "También en las grabaciones de pantalla y para los asistentes que ven la pantalla"
+msgstr "También en las grabaciones de pantalla y a los asistentes que ven la pantalla"
 
 #: prefs.rs
 msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
@@ -2030,7 +2030,7 @@ msgstr "Enviando al buzón: {percent} %"
 
 #: stories.rs
 msgid "Seen by {seen} of {all}"
-msgstr "La han visto {seen} de {all}"
+msgstr "Vista por {seen} de {all}"
 
 #: stories.rs
 msgid "Delete the story"

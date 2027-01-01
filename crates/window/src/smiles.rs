@@ -1,4 +1,4 @@
-//! The panel of emoji: those used most, all of them by groups, and a search in two languages.
+//! The panel of emoji: those used most, all of them by groups, and a search in the language of the window.
 
 use std::rc::Rc;
 use std::time::Duration;

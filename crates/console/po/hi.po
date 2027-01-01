@@ -201,8 +201,8 @@ msgid "sharing internet: {value}"
 msgstr "इंटरनेट शेयर करना: {value}"
 
 #: main.rs
-msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
-msgstr "{name} ने आपको ग्रुप में इनवाइट किया है: /accept {number} <आपका नाम>। सदस्यों को यह नाम और आपका स्थायी फ़िंगरप्रिंट पता चल जाएगा, जो सभी ग्रुप में एक ही रहता है। उन्हें यह भी पता चलेगा कि आप कब ऑनलाइन हैं"
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} ने आपको ग्रुप में शामिल होने का न्योता दिया है: /accept {number} <आपका नाम>। सदस्यों को वह नाम और आपकी स्थायी आईडी दिखाई देंगे। यह आईडी सभी ग्रुप में एक ही रहती है। सदस्यों को यह भी पता चलेगा कि आप कब ऑनलाइन होते हैं।"
 
 #: main.rs
 msgid "waiting for the leader"
@@ -226,7 +226,7 @@ msgstr "चैनल"
 
 #: main.rs
 msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
-msgstr "लॉग का अगला हिस्सा आपके पढ़े हुए हिस्से से मेल नहीं खाता। मालिक ने पुरानी कॉपी वापस ला दी है या अलग-अलग लोगों को अलग-अलग चीज़ें दिखा रहे हैं। आगे पढ़ना रोक दिया गया है। फिर से शुरू करने के लिए चैनल हटाएँ और लिंक दोबारा खोलें"
+msgstr "लॉग का अगला हिस्सा आपके पढ़े हुए हिस्से से मेल नहीं खाता। मालिक ने पुरानी कॉपी वापस ला दी है या वे अलग-अलग लोगों को अलग-अलग चीज़ें दिखा रहे हैं। आगे पढ़ना रोक दिया गया है। फिर से शुरू करने के लिए चैनल हटाएँ और लिंक दोबारा खोलें"
 
 #: main.rs
 msgid "your channel"
@@ -342,7 +342,7 @@ msgstr "दबाव में बताया जाने वाला पा�
 
 #: main.rs
 msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
-msgstr "ब्रिज: {bridges}, सिर्फ़ इन्हीं के ज़रिए: {only}, इनके ज़रिए एंट्री नहीं: {entry}, मैसेज बॉक्स: {mailbox}, अपनी सर्विस: {direct}"
+msgstr "ब्रिज: {bridges}; सिर्फ़ इन्हीं के ज़रिए: {only}; इन देशों से एंट्री नहीं: {entry}; मैसेज बॉक्स: {mailbox}; अपनी सर्विस: {direct}"
 
 #: main.rs
 msgid "the program lyrebird for bridges {bridges} is not installed"
@@ -406,7 +406,7 @@ msgstr "{kind} (एक बार देखें) — इसे सिर्फ�
 
 #: main.rs
 msgid "{kind} to be seen once; the program with a window opens it"
-msgstr "{kind} (एक बार देखें) को विंडो वाला प्रोग्राम खोलेगा"
+msgstr "{kind} (एक बार देखें) — इसे विंडो वाले प्रोग्राम में खोल सकते हैं"
 
 #: main.rs
 msgid "stickers: {count}"
@@ -498,7 +498,7 @@ msgstr "pwnger-cli <डेटाबेस फ़ाइल>  पासवर्�
 
 #: main.rs
 msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
-msgstr "  /invite [नाम]            इनवाइट लिंक दिखाएँ। नाम न देने पर कॉन्टैक्ट का अपना रखा हुआ नाम इस्तेमाल होगा"
+msgstr "  /invite [नाम]            इनवाइट करें। यह कमांड एक लिंक दिखाती है। नाम न देने पर कॉन्टैक्ट का अपना रखा हुआ नाम इस्तेमाल होगा"
 
 #: main.rs
 msgid "  /join <link> [name]      accept an invitation"
@@ -622,7 +622,7 @@ msgstr "  /group <आपका नाम> <शीर्षक>       नया �
 
 #: main.rs
 msgid "  /add <contact number>, /members  invite into the open group, who is in it"
-msgstr "  /add <कॉन्टैक्ट नंबर>, /members  खुले हुए ग्रुप में इनवाइट करें या उसके सदस्य देखें"
+msgstr "  /add <लिस्ट में नंबर>, /members  खुले हुए ग्रुप में कॉन्टैक्ट को इनवाइट करें या ग्रुप के सदस्य देखें"
 
 #: main.rs
 msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
@@ -638,7 +638,7 @@ msgstr "  /accept <ग्रुप नंबर> <आपका नाम>   इ�
 
 #: main.rs
 msgid "  /leave                   leave or decline; for the leader, dissolve the group"
-msgstr "  /leave                   ग्रुप छोड़ें या इनवाइट ठुकराएँ। अगर आप ग्रुप के मालिक हैं तो ग्रुप भंग करें"
+msgstr "  /leave                   ग्रुप छोड़ें या इनवाइट ठुकराएँ। अगर आप ग्रुप के मालिक हैं तो ग्रुप खत्म करें"
 
 #: main.rs
 msgid "  /write <number in the list>      write to a member privately"
@@ -745,8 +745,8 @@ msgid ""
 "  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
 "                           nobody else sees them"
 msgstr ""
-"  /people <नंबर,नंबर,नंबर> <लिस्ट>, /people off <लिस्ट>   अपने कॉन्टैक्ट की लिस्ट नाम या नंबर से चुनें।\n"
-"                           ये लिस्ट सिर्फ़ आपको दिखती हैं"
+"  /people <नंबर,नंबर,नंबर> <लिस्ट>, /people off <लिस्ट>   नाम या नंबर से अपनी कॉन्टैक्ट लिस्ट मैनेज करें।\n"
+"                           इन्हें सिर्फ़ आप देख सकते हैं"
 
 #: main.rs
 msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
@@ -904,11 +904,7 @@ msgstr "सभी कॉन्टैक्ट आपकी स्टोरी �
 
 #: stories.rs
 msgid "stories are shown to {count}, only to: {names}"
-msgstr "सिर्फ़ ये {count} लोग आपकी स्टोरी देख सकते हैं: {names}"
-
-#: tongues.rs
-msgid "messages are translated into: {language}"
-msgstr "मैसेज का अनुवाद इस भाषा में होता है: {language}"
+msgstr "आपकी स्टोरी सिर्फ़ {count} कॉन्टैक्ट को दिखती है: {names}"
 
 #: tongues.rs
 msgid "choose the language to translate into: /language my <code>"
@@ -917,6 +913,10 @@ msgstr "जिस भाषा में अनुवाद चाहिए, उ
 #: tongues.rs
 msgid "perhaps you understand one of these: {languages}"
 msgstr "शायद आप इनमें से कोई भाषा समझते हैं: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "मैसेज का अनुवाद इस भाषा में होता है: {language}"
 
 #: tongues.rs
 msgid "general package"

@@ -20,6 +20,7 @@ pwnger-cli a.db
 | Keep everything | `/backup <file>`; a new database asks for the 24 words and this file. Disappearing messages, attachments to be seen once and unsent recordings are not in it. After restoring erase the database on the old device. If you lead a channel, make the backup after your last post |
 | Group | `/group <your name> <title>` (the name is one word here), `/add <contact number>`, `/members` numbers them, `/kick <number in the list>`, `/confirm`, `/accept <group number> <your name>`, `/leave` |
 | Channel | `/channel <title>`, `/link`, `/follow <link>` |
+| Translation, on this computer only | `/languages`, `/language add <code>`, `/language drop <code>`, `/language my <code>`; `/translate on` or `/translate off` for the open chat, `/translate <N>` for one message |
 | Network | `/status`, `/log`, `/reconnect`, `/bridges <file>`, `/only-bridges on`, `/avoid RU BY`, `/mailbox <link>` |
 | Without internet | `/near on`, `/share on`, `/export <file>`, `/import <file>` |
 

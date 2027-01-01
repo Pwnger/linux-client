@@ -659,6 +659,9 @@ fn letters_in_another_language() {
     }
     a.say("/language drop cs");
     a.hear("! ");
+    // The own language is the general package.
+    a.say("/language add ru");
+    a.hear("общий пакет, 0.6 МБ");
     a.say("/language add cs");
     a.hear("Чешский + общий пакет, 1.2 МБ");
     a.hear("/language add cs tor   через Tor");
@@ -705,8 +708,29 @@ fn letters_in_another_language() {
     a.say("/language drop en");
     a.say("/languages");
     a.hear("переводятся на язык: Английский");
+    a.say("/language my ru");
+    a.seen.clear();
+    a.say("/translate 1");
+    a.hear("ещё не скачано: общий пакет");
+    // The former translation is still there, and it is not shown instead.
+    a.say("/languages");
+    a.hear("переводятся на язык: Русский");
+    assert!(!a.seen.iter().any(|line| line.contains("⇄ See")), "{:?}", a.seen);
     a.quit();
     b.quit();
+    // Nobody translates into Kazakh: first of all another language is chosen.
+    let mut c = Console::speak(&dir, &["c.db"], "kk_KZ.UTF-8");
+    c.say("");
+    c.hear("Done");
+    for asked in ["/languages", "/language add cs"] {
+        c.say(asked);
+        c.hear("choose the language to translate into: /language my <code>");
+        c.hear("perhaps you understand one of these: ru ");
+    }
+    c.say("/language my ru");
+    c.say("/languages");
+    c.hear("messages are translated into: Russian");
+    c.quit();
     std::fs::remove_dir_all(dir).unwrap();
 }
 

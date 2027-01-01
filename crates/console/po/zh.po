@@ -201,8 +201,8 @@ msgid "sharing internet: {value}"
 msgstr "共享网络连接：{value}"
 
 #: main.rs
-msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
-msgstr "{name} 邀请你加入群聊：/accept {number} <你的名字>。群聊成员会知道这个名字、你在所有群聊中都相同的永久指纹，以及你何时在线"
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} 邀请你加入群聊：/accept {number} <你的名字>。成员将看到这个名字和你的永久标识符，也会知道你何时在线。你的永久标识符在所有群聊中都一样。"
 
 #: main.rs
 msgid "waiting for the leader"
@@ -238,7 +238,7 @@ msgstr "正在查找频道所有者"
 
 #: main.rs
 msgid "you read this channel"
-msgstr "你正在阅读此频道"
+msgstr "你已订阅此频道"
 
 #: main.rs
 msgid "first look at the numbers: /open {group}, then /members"
@@ -278,7 +278,7 @@ msgstr "尚未打开聊天：/open <编号>"
 
 #: main.rs
 msgid "new: {count}"
-msgstr "新增：{count}"
+msgstr "新消息：{count}"
 
 #: main.rs
 msgid "the invitation has expired"
@@ -306,15 +306,15 @@ msgstr "已隐藏"
 
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
-msgstr "虽然消息服务已关闭，但程序仍在为频道运行该服务"
+msgstr "这项服务已对消息停用，但程序仍在为频道运行这项服务"
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
-msgstr "结束后对所有人都生效，且无法撤销。确定要结束，请输入 {command}"
+msgstr "一旦结束，所有人都无法继续，且此操作无法撤销。如果确定要结束，请输入 {command}"
 
 #: main.rs
 msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
-msgstr "聊天消息已删除，但只要你们还有共同的群聊，就会保持联系。共同的群聊：{groups}"
+msgstr "聊天消息已删除，但只要你们还有共同的群聊，你们之间的连接就会保留。共同的群聊：{groups}"
 
 #: main.rs
 msgid "hidden chats are shown until /conceal"
@@ -322,7 +322,7 @@ msgstr "隐藏聊天将一直显示，直到你输入 /conceal"
 
 #: main.rs
 msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
-msgstr "备份已保存，不包含限时消息、仅可查看一次的附件和未发送的录制内容。如果你管理着频道，请在发布最后一条内容后重新备份，否则恢复后读者将收不到新内容"
+msgstr "备份已保存，不包含限时消息、仅可查看一次的附件和未发送的录制内容。如果你管理着频道，请在发布最新一条内容后重新备份，否则恢复后读者将收不到新内容"
 
 #: main.rs
 msgid "Compare with your contact: {code}"
@@ -738,7 +738,7 @@ msgstr "  /story <照片文件>, /unstory <编号>       发布一张展示 24 �
 
 #: main.rs
 msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
-msgstr "  /audience all|only [编号]      让除指定联系人和列表成员以外的所有人看到你的限时动态，或仅让他们看到"
+msgstr "  /audience all|only [编号]      向所有人展示你的限时动态（指定联系人和列表成员除外），或仅向指定联系人和列表成员展示"
 
 #: main.rs
 msgid ""
@@ -907,16 +907,16 @@ msgid "stories are shown to {count}, only to: {names}"
 msgstr "限时动态仅对以下 {count} 人可见：{names}"
 
 #: tongues.rs
-msgid "messages are translated into: {language}"
-msgstr "消息翻译为：{language}"
-
-#: tongues.rs
 msgid "choose the language to translate into: /language my <code>"
 msgstr "选择翻译的目标语言：/language my <语言代码>"
 
 #: tongues.rs
 msgid "perhaps you understand one of these: {languages}"
 msgstr "你或许能看懂以下某种语言：{languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "消息翻译为：{language}"
 
 #: tongues.rs
 msgid "general package"
@@ -942,7 +942,7 @@ msgstr "尚未下载：{language}。下载请用 /language add {code}"
 
 #: tongues.rs
 msgid "messages of this chat are translated only by hand: /translate <N>"
-msgstr "此聊天中的消息仅支持手动翻译：/translate <N>"
+msgstr "此聊天中的消息目前只能手动翻译：/translate <N>"
 
 #: tongues.rs
 msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"

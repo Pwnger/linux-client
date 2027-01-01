@@ -12,7 +12,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use msgr_core::client::ClientError;
 use msgr_core::files::file_name;
-use msgr_core::media::VOICE_RATE;
+use msgr_core::media::{MAX_PICTURE, VOICE_RATE, read_most};
 use symphonia::core::codecs::audio::AudioDecoderOptions;
 use symphonia::core::errors::Error;
 use symphonia::core::formats::probe::Hint;
@@ -87,9 +87,9 @@ impl App {
                 return false;
             };
             if let Ok(files) = value.get::<gdk::FileList>() {
-                app.take_files(&files.files(), aim, app.chat.entry.text());
+                app.take_files(&files.files(), aim, app.chat.edits.get());
             } else if let Ok(picture) = value.get::<gdk::Texture>() {
-                app.take_picture(picture, aim);
+                app.take_picture(picture, aim, app.chat.edits.get());
             }
             true
         });
@@ -112,7 +112,7 @@ impl App {
         let there = clipboard.formats().union_deserialize_types();
         let has = |kind: glib::Type| there.contains_type(kind);
         let (app, turn) = (self.clone(), self.turns.get());
-        let (aim, typed) = ((self.current.get(), self.quoted.get()), self.chat.entry.text());
+        let (aim, typed) = ((self.current.get(), self.quoted.get()), self.chat.edits.get());
         if has(gdk::FileList::static_type()) {
             let kind = gdk::FileList::static_type();
             let done = move |got: Result<glib::Value, glib::Error>| {
@@ -134,7 +134,7 @@ impl App {
         if has(gdk::Texture::static_type()) && !has(glib::Type::STRING) {
             clipboard.read_texture_async(gio::Cancellable::NONE, move |got| match got {
                 _ if app.turns.get() != turn => {}
-                Ok(Some(picture)) => app.take_picture(picture, aim),
+                Ok(Some(picture)) => app.take_picture(picture, aim, typed),
                 _ => app.toast(tr("There is nothing suitable in the clipboard")),
             });
             return true;
@@ -158,14 +158,14 @@ impl App {
         });
     }
 
-    fn take_picture(self: &Rc<Self>, picture: gdk::Texture, aim: Aim) {
+    fn take_picture(self: &Rc<Self>, picture: gdk::Texture, aim: Aim, typed: u32) {
         if let (Some(id), to) = aim {
-            self.look_over(move || Ok(picture.save_to_png_bytes().to_vec()), id, to);
+            self.look_over(move || Ok(picture.save_to_png_bytes().to_vec()), id, to, typed);
         }
     }
 
-    /// Photos are opened one after another, the rest waits by the field. `typed`: what stood in it at the beginning.
-    fn take_files(self: &Rc<Self>, files: &[gio::File], aim: Aim, typed: glib::GString) {
+    /// Photos are opened one after another, the rest waits by the field. `typed`: how often it had been changed by then.
+    fn take_files(self: &Rc<Self>, files: &[gio::File], aim: Aim, typed: u32) {
         let paths: Vec<_> = files.iter().filter_map(FileExt::path).collect();
         if paths.len() < files.len() {
             self.toast(tr("Only a place on this computer will do: copy the file here first"));
@@ -184,30 +184,18 @@ impl App {
             if !others.is_empty() {
                 app.hold_since(others.into_iter().map(|(_, path)| path).collect(), typed);
             }
-            let photos = photos.into_iter().map(|(_, path)| (path, to));
-            app.chat.photos.borrow_mut().extend(photos);
-            app.next_photo();
+            for (_, path) in photos {
+                app.look_over(move || read_most(&path, MAX_PICTURE), id, to, typed);
+            }
         });
-    }
-
-    /// Opens the next photo that waits to be looked over.
-    pub(crate) fn next_photo(self: &Rc<Self>) {
-        let Some(id) = self.current.get() else { return };
-        if self.top_dialog().is_some_and(|d| d.widget_name() == "photo") {
-            return;
-        }
-        let next = self.chat.photos.borrow_mut().pop_front();
-        if let Some((path, to)) = next {
-            self.send_photo(&gio::File::for_path(path), id, to);
-        }
     }
 
     /// Puts files by the field, where they can be thrown away or sent.
     pub(crate) fn hold(self: &Rc<Self>, paths: Vec<PathBuf>) {
-        self.hold_since(paths, self.chat.entry.text());
+        self.hold_since(paths, self.chat.edits.get());
     }
 
-    fn hold_since(self: &Rc<Self>, paths: Vec<PathBuf>, typed: glib::GString) {
+    fn hold_since(self: &Rc<Self>, paths: Vec<PathBuf>, typed: u32) {
         if self.recorder.borrow().is_some() || self.sending.get() {
             return self.toast(tr("Send or discard your recording first"));
         }
@@ -221,8 +209,8 @@ impl App {
         self.hold_by(fresh, typed);
     }
 
-    /// `typed`: what stood in the field when the files were meant to go there.
-    fn hold_by(self: &Rc<Self>, fresh: Vec<PathBuf>, typed: glib::GString) {
+    /// `typed`: how often the field had been changed when the files were meant to go there.
+    fn hold_by(self: &Rc<Self>, fresh: Vec<PathBuf>, typed: u32) {
         let id = self.current.get();
         // The disk may be slow or far away.
         let work = move || {
@@ -238,7 +226,7 @@ impl App {
             }
             app.show_held(sized);
             // Somebody is in the middle of a word: a space or Enter meant for it must not send the files.
-            if app.chat.entry.text() != typed {
+            if app.chat.edits.get() != typed {
                 app.chat.cancel.grab_focus();
             }
         });
@@ -356,7 +344,7 @@ impl App {
             self.chat.held.replace(later);
             return;
         }
-        let typed = self.chat.entry.text();
+        let typed = self.chat.edits.get();
         // The second press of a double one would send the words that are still being written.
         self.chat.sent.set(Some(Instant::now()));
         self.quiet_held();

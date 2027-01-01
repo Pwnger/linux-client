@@ -16,6 +16,7 @@
 - The smile in the message field opens the emoji and the stickers. For a single emoji typed there the window offers stickers that go with it. "+" under the stickers adds a set from a file `.pwngerStick`, the pencil opens [the page where sets are made](https://pwnger.github.io/stickers/). A set can be sent to a chat like a message.
 - A press on somebody's sticker offers to keep it: it goes to "My stickers", the first shelf of the panel. A right click there takes it away again.
 - On a phone (GNOME Mobile, Phosh; from 360×294 points) the list of chats takes the whole window and so does an open chat; the arrow on top or a swipe to the right leads back. The camera of a phone was not tried.
+- Translation, in the settings: 59 languages with the models of Firefox, on this computer only. Choose the language to translate into, then download the languages you need, each through Tor or directly. A right click translates one message or shows the original; the switch on the page of a contact translates the new ones by itself.
 - A checklist: up to 32 points of 100 characters. Everybody in the chat can tick them, and the faces beside a point show who has.
 - A message can be pinned for everybody in the chat: it stays on top, and a line in the chat tells who pinned or unpinned it.
 - A press on the name on top of a chat leads to its photos, videos, voice messages and files, the earliest first.

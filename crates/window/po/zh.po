@@ -90,7 +90,7 @@ msgstr "只有你能发帖，而且只能在这台设备上发帖。任何有链
 
 #: channels.rs
 msgid "You turned your own service off for letters. The program will keep one for the channel."
-msgstr "你已关闭本机的消息接收服务。程序仍会为频道保持这项服务运行。"
+msgstr "你已对消息停用本机服务。程序仍会为频道运行这项服务。"
 
 #: channels.rs groups.rs stories.rs
 msgid "Title"
@@ -202,7 +202,7 @@ msgstr "你置顶了一条消息"
 
 #: chat.rs
 msgid "You unpinned a message"
-msgstr "你取消了对一条消息的置顶"
+msgstr "你取消置顶了一条消息"
 
 #: chat.rs
 msgid "{name} pinned a message"
@@ -210,7 +210,7 @@ msgstr "{name} 置顶了一条消息"
 
 #: chat.rs
 msgid "{name} unpinned a message"
-msgstr "{name} 取消了对一条消息的置顶"
+msgstr "{name} 取消置顶了一条消息"
 
 #: chat.rs
 msgid "{who} now goes by “{name}”"
@@ -1237,16 +1237,16 @@ msgid "New group"
 msgstr "新建群聊"
 
 #: groups.rs
-msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent fingerprints."
-msgstr "只有你能更改成员名单，而且只能在此设备上更改。成员会知道彼此的名字和永久指纹。"
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "只有你可以添加或移除成员，而且只能在这台设备上操作。成员可以看到彼此的名字和永久标识符。"
 
 #: groups.rs
 msgid "Group invitation"
 msgstr "群聊邀请"
 
 #: groups.rs
-msgid "If you agree, the members will learn the name you enter, your permanent fingerprint and when you are online. The fingerprint identifies you in other groups too."
-msgstr "如果你接受邀请，成员就会知道你填写的名字、你的永久指纹以及你何时在线。在其他群聊中，别人也能通过这个指纹认出你。"
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "如果你同意，成员将看到你输入的名字和你的永久标识符，也会知道你何时在线。你在其他群聊中的标识符也一样，大家在那里也能凭它认出你。"
 
 #: groups.rs
 msgid "The leader introduces the members. Only comparing codes proves who they really are."
@@ -1598,7 +1598,7 @@ msgstr "你仍会收到消息。再次启动程序即可恢复窗口，按 Ctrl+
 
 #: prefs.rs tongues.rs
 msgid "Translation"
-msgstr "译文"
+msgstr "翻译"
 
 #: prefs.rs
 msgid "Never"
@@ -2018,7 +2018,7 @@ msgstr "全部已看过：{count} 条"
 
 #: stories.rs
 msgid "New: {count}"
-msgstr "新增：{count} 条"
+msgstr "未查看：{count} 条"
 
 #: stories.rs
 msgid "Who has seen it"
@@ -2070,7 +2070,7 @@ msgstr "现在发布的限时动态将对 {count} 人可见。已发布的限时
 
 #: stories.rs
 msgid "Your lists"
-msgstr "我的列表"
+msgstr "你的列表"
 
 #: stories.rs
 msgid "Only you see them"
@@ -2134,7 +2134,7 @@ msgstr "通过群聊“{group}”"
 
 #: stories.rs
 msgid "Code not verified. Press to compare it"
-msgstr "安全码尚未核对。点击核对"
+msgstr "安全码尚未验证。点击核对"
 
 #: tongues.rs
 msgid "Through Tor or directly"
@@ -2260,7 +2260,7 @@ msgstr "下载 {language} 语言包？"
 
 #: tongues.rs
 msgid "To the languages"
-msgstr "前往语言设置"
+msgstr "前往语言列表"
 
 #: tongues.rs
 msgid "Translate new letters"

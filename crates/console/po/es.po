@@ -201,8 +201,8 @@ msgid "sharing internet: {value}"
 msgstr "compartir conexión a internet: {value}"
 
 #: main.rs
-msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
-msgstr "{name} te invita al grupo: /accept {number} <tu nombre>. Los miembros conocerán ese nombre y tu huella digital permanente, que es la misma en todos los grupos. También sabrán cuándo estás en línea"
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} te invita al grupo: /accept {number} <tu nombre>. Los miembros verán ese nombre y tu identificador permanente, que es el mismo en todos los grupos. También sabrán cuándo estás en línea."
 
 #: main.rs
 msgid "waiting for the leader"
@@ -314,7 +314,7 @@ msgstr "terminará para todos y no se podrá deshacer. Si estás seguro, escribe
 
 #: main.rs
 msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
-msgstr "se eliminaron los mensajes, pero seguirán en contacto mientras tengan grupos en común: {groups}"
+msgstr "se eliminaron los mensajes, pero seguirás en contacto mientras tengas grupos en común con esa persona: {groups}"
 
 #: main.rs
 msgid "hidden chats are shown until /conceal"
@@ -550,7 +550,7 @@ msgid ""
 "                           to you; what is already printed in the terminal stays there"
 msgstr ""
 "  /timer 5m|1h|1d|1w|off   tiempo hasta que desaparecen los mensajes nuevos. Para los tuyos cuenta desde que los envías\n"
-"                           y para los demás, desde que se te muestran. Lo que ya aparece en la terminal no desaparecerá"
+"                           y para los recibidos, desde que se te muestran. Lo que ya aparece en la terminal no desaparecerá"
 
 #: main.rs
 msgid "  /code, /verified on|off  security code and the mark that it matched"
@@ -690,7 +690,7 @@ msgid ""
 "                           directly, and remove it; en is the general package that every language needs"
 msgstr ""
 "  /language add <código>, /language drop <código>   descargar un idioma en el que te escriben, a través de Tor o\n"
-"                           directamente, o eliminarlo. El paquete general en es necesario para todos los idiomas"
+"                           directamente, o eliminarlo. El paquete general «en» es necesario para todos los idiomas"
 
 #: main.rs
 msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
@@ -730,7 +730,7 @@ msgstr "  /watch <número> <archivo>   descargar una historia y guardarla en un 
 
 #: main.rs
 msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
-msgstr "  /answer <número> <texto> responder a una historia en el chat. Un emoji solo cuenta como reacción"
+msgstr "  /answer <número> <texto> responder a una historia en el chat. Un emoji por sí solo cuenta como reacción"
 
 #: main.rs
 msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
@@ -872,7 +872,7 @@ msgstr "historia guardada: {file}"
 
 #: stories.rs
 msgid "seen by {seen} of {all}"
-msgstr "la han visto {seen} de {all}"
+msgstr "vista por {seen} de {all}"
 
 #: stories.rs
 msgid "on its way to the mailbox: {percent} %"
@@ -896,19 +896,15 @@ msgstr "no hay historias"
 
 #: stories.rs
 msgid "stories are shown to all contacts, now {count}"
-msgstr "todos tus contactos pueden ver tus historias (ahora son {count})"
+msgstr "todos tus contactos pueden ver tus historias (ahora: {count})"
 
 #: stories.rs
 msgid "stories are shown to all contacts, now {count}, but not to: {names}"
-msgstr "todos tus contactos (ahora son {count}) pueden ver tus historias, excepto {names}"
+msgstr "todos tus contactos pueden ver tus historias (ahora: {count}), excepto {names}"
 
 #: stories.rs
 msgid "stories are shown to {count}, only to: {names}"
 msgstr "solo estos contactos pueden ver tus historias ({count}): {names}"
-
-#: tongues.rs
-msgid "messages are translated into: {language}"
-msgstr "idioma al que se traducen los mensajes: {language}"
 
 #: tongues.rs
 msgid "choose the language to translate into: /language my <code>"
@@ -917,6 +913,10 @@ msgstr "elige a qué idioma traducir: /language my <código>"
 #: tongues.rs
 msgid "perhaps you understand one of these: {languages}"
 msgstr "quizá entiendas alguno de estos idiomas: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "idioma al que se traducen los mensajes: {language}"
 
 #: tongues.rs
 msgid "general package"
