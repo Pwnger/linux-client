@@ -46,6 +46,23 @@ impl App {
         self.client()?.channels().ok()?.into_iter().find(|c| c.id == id)
     }
 
+    /// The owner decides whether the readers may react.
+    pub(crate) fn reaction_choice(self: &Rc<Self>, id: u32) -> adw::SwitchRow {
+        let row = adw::SwitchRow::builder().name("channel-reactions").use_markup(false);
+        let row = row.title(tr("Let readers react"));
+        let row = row.subtitle(tr("Nobody sees who it was, not even you")).build();
+        row.set_active(self.channel().is_some_and(|c| c.reactions));
+        row.add_prefix(&gtk::Image::from_icon_name("face-smile-symbolic"));
+        let app = Rc::downgrade(self);
+        row.connect_active_notify(move |row| {
+            let Some(app) = app.upgrade() else { return };
+            if let Some(client) = app.client() {
+                app.check(client.set_channel_reactions(id, row.is_active()));
+            }
+        });
+        row
+    }
+
     pub(crate) fn ask_channel(self: &Rc<Self>) {
         let (dialog, body) = dialog("channel", tr("New channel"));
         body.append(&note(tr(

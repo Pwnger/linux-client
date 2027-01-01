@@ -717,6 +717,14 @@ msgid "  /follow <link>, /link    read a channel; the link to the open channel"
 msgstr "  /follow <ссылка>, /link  читать канал; ссылка на открытый канал"
 
 #: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   сколько человек увидели последние записи открытого канала, и реакции на них"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        разрешить читателям вашего канала реакции на записи; кто их поставил, не видит никто"
+
+#: main.rs
 msgid "Stories and profile"
 msgstr "Истории и профиль"
 

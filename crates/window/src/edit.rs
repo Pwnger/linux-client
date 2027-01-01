@@ -15,7 +15,6 @@ use msgr_core::media::{
     MAX_PICTURE, Picture, draft_photo, prepare_photo, prepare_picture, read_most,
 };
 
-use crate::audio::Recorder;
 use crate::dialogs::shell;
 use crate::signs::{CROP, sign};
 use crate::sketch::{Line, Part, Place, Sketch, WHOLE, shade};
@@ -341,6 +340,8 @@ struct Aimed {
     to: Option<u64>,
     /// How often the field had been changed when the photo was meant for this chat. `None`: that is long ago.
     typed: Option<u32>,
+    /// The visit to the chat it belongs to.
+    visit: u32,
 }
 
 /// A photo that is to be looked over before it goes.
@@ -375,7 +376,11 @@ impl App {
         to: Option<u64>,
         typed: u32,
     ) {
-        let aim = Aimed { id, to, typed: Some(typed) };
+        // The chat was left while the file was being found.
+        if !self.looks_at(id) {
+            return;
+        }
+        let aim = Aimed { id, to, typed: Some(typed), visit: self.chat.visit.get() };
         self.chat.photos.borrow_mut().push_back(Waiting { read: Box::new(read), aim });
         self.next_photo();
     }
@@ -397,41 +402,40 @@ impl App {
     }
 
     fn open_photo(self: &Rc<Self>, read: Result<(Vec<u8>, Picture), ClientError>, mut aim: Aimed) {
-        let here = self.looks_at(aim.id);
+        // Another visit is on by now, perhaps with photos of its own.
+        if aim.visit != self.chat.visit.get() {
+            return;
+        }
         // A microphone must not go on behind it either.
-        let listens = self.recorder.borrow().as_ref().is_some_and(Recorder::live);
-        if here && read.is_ok() && (listens || !self.bare()) {
+        if read.is_ok() && (self.records() || !self.bare()) {
             // By then the next key may be meant for anything.
             aim.typed = None;
-            let (app, turn) = (Rc::downgrade(self), self.turns.get());
+            let app = Rc::downgrade(self);
             glib::timeout_add_local_once(Duration::from_millis(300), move || {
-                if let Some(app) = app.upgrade().filter(|app| app.turns.get() == turn) {
+                if let Some(app) = app.upgrade() {
                     app.open_photo(read, aim);
                 }
             });
             return;
         }
         self.chat.opening.set(false);
-        // Another chat is open by now, and the keyboard belongs to it.
-        if here {
-            match read.map(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
-                Ok(Some((raw, sketch))) => {
-                    self.edit_photo(Arc::new(raw), sketch, aim.id, aim.to);
-                    // Somebody is in the middle of a word: a space or Enter meant for it must not send the photo.
-                    let typed = aim.typed != Some(self.chat.edits.get());
-                    let page = self.top_dialog().filter(|_| typed);
-                    page.iter().for_each(|page| {
-                        page.set_default_widget(gtk::Widget::NONE);
-                        page.set_focus(gtk::Widget::NONE);
-                    });
-                }
-                // Damaged, or of a kind that we cannot read: a drawing, a photo of iPhone, a raw one.
-                Ok(None) | Err(ClientError::BadInput) => {
-                    self.toast(tr("This picture cannot be opened. It can be sent as a file"));
-                }
-                Err(e) => {
-                    self.check(Err::<(), _>(e));
-                }
+        match read.map(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
+            Ok(Some((raw, sketch))) => {
+                self.edit_photo(Arc::new(raw), sketch, aim.id, aim.to);
+                // Somebody is in the middle of a word: a space or Enter meant for it must not send the photo.
+                let typed = aim.typed != Some(self.chat.edits.get());
+                let page = self.top_dialog().filter(|_| typed);
+                page.iter().for_each(|page| {
+                    page.set_default_widget(gtk::Widget::NONE);
+                    page.set_focus(gtk::Widget::NONE);
+                });
+            }
+            // Damaged, or of a kind that we cannot read: a drawing, a photo of iPhone, a raw one.
+            Ok(None) | Err(ClientError::BadInput) => {
+                self.toast(tr("This picture cannot be opened. It can be sent as a file"));
+            }
+            Err(e) => {
+                self.check(Err::<(), _>(e));
             }
         }
         // Nothing has opened, and the others still wait.

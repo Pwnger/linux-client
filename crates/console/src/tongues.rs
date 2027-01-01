@@ -96,8 +96,9 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
         true
     };
     let name = called(code, &asked.name);
-    // What is written in the own language needs no translation.
-    let code = if what == "add" && own.as_deref() == Some(code) { MIDDLE } else { code };
+    // What is written in the own language needs no translation, but it may still be coming from before it was chosen.
+    let coming = here.iter().any(|one| !one.own && one.code == code);
+    let code = if what == "add" && own.as_deref() == Some(code) && !coming { MIDDLE } else { code };
     match what {
         "my" if own.as_deref() == Some(code) && agreed.is_none() => {}
         "my" => {

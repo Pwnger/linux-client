@@ -1,0 +1,961 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+"X-Name: 日本語\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "一覧"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "あなた"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "何も見つかりませんでした"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "このスタンプは自分のスタンプ一覧にあります：/stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "自分のスタンプ"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "ブラウザでスタンプパックを作成："
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "スタンプパックを追加しました：{name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "{count}文字（最大{most}文字）"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "同意して続けるには「はい」、利用規約を読むには「terms」、プライバシーポリシーを読むには「privacy」と入力してください："
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "はい"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "新しいIDを作成します。以前のIDを復元するには復元用の24単語を入力し、新規作成するにはEnterキーを押してください："
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "以前のIDの復元用の24単語："
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "バックアップファイルがある場合は指定し、ない場合はEnterキーを押してください："
+
+#: first.rs
+msgid "New password: "
+msgstr "新しいパスワード： "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "8文字以上必要です"
+
+#: first.rs
+msgid "Once more: "
+msgstr "もう一度： "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "パスワードが一致しません"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "単語を順番どおりに紙に書き留めてください。この単語を知っている人は誰でもあなたになりすませます。単語を紛失すると、誰にも復元できません。"
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "書き留めたらEnterキーを押してください："
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "電話番号もメールアドレスも不要です。鍵はこの端末で作成され、端末の外には出ません。"
+
+#: first.rs
+msgid "What awaits you"
+msgstr "ご利用にあたって"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "プロフィールの入力"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "この情報は連絡先に登録した人にだけ表示されます。どの項目も空欄のままで構いません。後から名前は /name、自己紹介は /about、写真は /face で変更できます。"
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "名前（最大16文字）："
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "ひとこと自己紹介（最大64文字）："
+
+#: first.rs
+msgid "New password"
+msgstr "新しいパスワード"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "この端末でメッセージを開くためのパスワードです。忘れた場合、誰にも復元できません。"
+
+#: first.rs
+msgid "24 words"
+msgstr "24単語"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite で最初の連絡先を招待するリンクを作成できます。/help ですべてのコマンドを表示できます。"
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "何も送信されませんでした。ターミナルから受け取れるのは1行の先頭4095バイトだけです。分割するか、ファイルとして送信してください"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "連絡先に登録済み：{name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "削除しました。この端末にはアカウントのデータは何も残っていません。"
+
+#: main.rs
+msgid "Database password: "
+msgstr "データベースのパスワード： "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "次に、古い端末のデータベースを消去してください。同じIDのコピーが2つあると、互いに干渉します。バックアップの作成後に追加されたデータは復元されていません。"
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "完了しました。/words で復元用の単語を表示できます。"
+
+#: main.rs
+msgid "the network is off"
+msgstr "ネットワークがオフです"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "Torに接続中… {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "Tor経由でオンライン"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "インターネットに接続されていません。接続を待っています"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "Torネットワークに接続できません。再試行しています。ブリッジを使うと接続できる場合があります：/bridges"
+
+#: main.rs
+msgid "no"
+msgstr "なし"
+
+#: main.rs
+msgid "works"
+msgstr "動作中"
+
+#: main.rs
+msgid "does not answer"
+msgstr "応答なし"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "メッセージボックス：{value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "送信待ち：{value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "近くの端末との通信：{value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "近くの端末：{value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "近くの人を経由：{value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "インターネット接続の共有：{value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name}さんからグループへの招待が届きました：/accept {number} <あなたの名前>。メンバーにはその名前とあなたの固定IDが表示されます。固定IDはすべてのグループで共通です。あなたがいつオンラインかもメンバーにわかります。"
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "グループのオーナーを待っています"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "あなたがグループのオーナーです"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "グループに参加しています"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "現在はグループに参加していません"
+
+#: main.rs
+msgid "channel"
+msgstr "チャンネル"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "チャンネルの履歴がこれまでに読んだ内容とつながっていません。オーナーが古いコピーを復元したか、人によって異なる内容を表示しています。読み込みを停止しました。最初からやり直すには、チャンネルを削除してリンクをもう一度開いてください"
+
+#: main.rs
+msgid "your channel"
+msgstr "自分のチャンネル"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "オーナーを探しています"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "このチャンネルを購読中です"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "まず /open {group}、続いて /members を入力して番号を確認してください"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "連絡先の登録中…"
+
+#: main.rs
+msgid "verified"
+msgstr "セキュリティコード確認済み"
+
+#: main.rs
+msgid "leader"
+msgstr "グループのオーナー"
+
+#: main.rs
+msgid "invited"
+msgstr "招待への返信待ち"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "グループをバックアップから復元したため、バックアップの作成後に削除したメンバーが一覧に戻っています。該当するメンバーをもう一度削除してから、{command} を入力してください。それまでは誰にも一覧が送信されず、グループにメッセージを送信することもできません"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "メンバーによって一覧の内容が異なります。グループのオーナーと直接会ってメンバー一覧を照合してください"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "新しいメンバー一覧があります。グループのオーナーから届くのを待っています"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "チャットが開いていません：/open <番号>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "新着：{count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "招待の有効期限が切れました"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "返信待ち"
+
+#: main.rs
+msgid "online"
+msgstr "オンライン"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "グループ「{group}」経由"
+
+#: main.rs
+msgid ", a new story"
+msgstr "、新しいストーリーあり"
+
+#: main.rs
+msgid "hidden"
+msgstr "非表示"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "メッセージ用のサービスはオフですが、チャンネル用にはサービスを稼働させています"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "全員が利用できなくなり、元に戻せません。本当に終了する場合は {command} を入力してください"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "メッセージを削除しましたが、共通のグループがある間は相手とのつながりが残ります。共通のグループ：{groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "非表示のチャットは /conceal を入力するまで表示されます"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "バックアップを保存しました。消えるメッセージ、「1回のみ表示」の添付ファイル、未送信の録音・録画は含まれていません。チャンネルを運営している場合は、最新の投稿後にバックアップを作成し直してください。そうしないと、復元後に読者が新しい投稿を受け取れなくなります"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "連絡先の相手とコードを照合してください：{code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "連絡先の相手からまだ返信がありません"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "自分宛てに受信：{own}、中継用に受信：{carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "強要時のパスワードが設定されています"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "ブリッジ数：{bridges}、ブリッジ経由のみ：{only}、入口ノードに使わない国：{entry}、メッセージボックス：{mailbox}、自分のサービス：{direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "ブリッジ（{bridges}）に必要なプログラム lyrebird がインストールされていません"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "大きなファイルです（{size}）。{advised}以下をおすすめします。あなたがオンラインの間、読者はファイルをダウンロードできます。/delete で削除されるのはこの端末のファイルだけです"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "大きなファイルです（{size}）。{advised}以下をおすすめします。あなたと相手の両方がオンラインの間にファイルが転送されます。/delete で送信を停止しても、ファイルが相手に届くことがあります"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "位置情報 {place}、±{count} m"
+
+#: main.rs
+msgid "photo"
+msgstr "写真"
+
+#: main.rs
+msgid "voice"
+msgstr "ボイスメッセージ"
+
+#: main.rs
+msgid "video"
+msgstr "動画"
+
+#: main.rs
+msgid "video circle"
+msgstr "ビデオメッセージ"
+
+#: main.rs
+msgid "file"
+msgstr "ファイル"
+
+#: main.rs
+msgid "location"
+msgstr "位置情報"
+
+#: main.rs
+msgid "sticker"
+msgstr "スタンプ"
+
+#: main.rs
+msgid "sticker set"
+msgstr "スタンプパック"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind}（1回のみ表示）"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind}（1回のみ表示、スマートフォンでのみ開けます）"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind}（1回のみ表示、ウィンドウ版で開けます）"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "スタンプ数：{count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count}秒"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "消えるメッセージはオフです。"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "消えるメッセージ：{time}"
+
+#: main.rs
+msgid "place"
+msgstr "位置情報"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "大容量ファイル（{size}）の受信には同意が必要です。/open {chat} の後に /get を実行してください。"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "チャット{chat}でファイルを受信中：{percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "削除済み"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "グループに参加しました：{name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "グループのメンバーではなくなりました：{name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who}が名前を「{name}」に変更しました。自分の画面に表示される名前は、/open {chat} の後に /rename で変更できます。"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "元のメッセージはありません。"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "メッセージがピン留めされました：{text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "メッセージのピン留めが解除されました：{text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "リアクションなし"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "（ストーリーへのリアクション） {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "（ストーリーについて） {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "{count}人に届きませんでした"
+
+#: main.rs
+msgid "not delivered"
+msgstr "配信されませんでした"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "送信者が送信を取り消しました"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "ファイルが届きませんでした。"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <データベースファイル>  パスワードは入力を求められるか、MSGR_PASSWORD から取得されます。"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [名前]           招待リンクを表示します。名前を省略すると、本人が設定した名前が連絡先に使われます。"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <リンク> [名前]    招待を承諾します。"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <番号>      連絡先を一覧表示します。相手を選んだら、そのままメッセージを入力できます。"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <ファイル>, /file <ファイル>   写真や任意のファイルをそのまま送信します。"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <ファイル>   1回のみ表示できる写真を送信します。"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <番号> <ファイル>  添付ファイルを保存します。"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <ファイル>, /voice-once <ファイル>   ボイスメッセージを送信します（ヘッダーなしの16ビットサンプル、モノラル、16 kHz）。"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     大容量ファイルの受信を開始、一時停止します。一時停止した受信は後で再開されます。"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              最後からN番目のメッセージを自分の端末から削除し、送信キューからも取り除きます。\n"
+"                           すでに配信中のメッセージは届くことがあります。チャンネルへの投稿はチャンネルに残ります。"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <本文>        最後からN番目のメッセージに返信します。"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <絵文字>|off [N]  最後に受信したメッセージか、最後からN番目のメッセージにリアクションします。"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   新しいメッセージが消えるまでの時間を設定します。自分のメッセージは送信時から、相手のメッセージは\n"
+"                           表示時から時間を数えます。ターミナルにすでに表示された内容は消えません。"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  セキュリティコードを表示し、コードの一致を示す確認済みマークを設定、解除します。"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <検索語>           すべてのチャットを検索します。"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                最後からN番目のメッセージの非表示のテキストや、チェックリストで誰がどの項目にチェックを入れたかを表示します。\n"
+"                           自分のメッセージでも `**テキスト**` のように囲むと同じように非表示になります。"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   開いているチャットの写真、ボイスメッセージ、動画、ファイルを古い順に表示します。"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <題名>: <項目>; <項目>      チャットの全員がチェックを入れられるチェックリストを作成します。最大32項目で、\n"
+"                           各項目は100文字までです。"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <項目> [N], /untick <項目> [N]     最新のチェックリストか、最後からN番目のメッセージで、項目にチェックを入れたり外したりします。"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <番号>     チャットの全員に向けてメッセージをピン留めします。\n"
+"                           ピン留めしたメッセージの一覧を表示したり、ピン留めを解除したりできます。"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              開いているチャットを一覧の先頭にピン留めします。"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         開いているチャットに専用のパスワードを設定して非表示にします。/find にそのパスワードを指定すると、\n"
+"                           /conceal を実行するまでチャットが表示されます。"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         パスワードを忘れた場合に、非表示の内容をすべて削除します。"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <名前>, /remove <番号>     連絡先やグループの名前を変更するか、メッセージごと削除します。"
+
+#: main.rs
+msgid "Groups"
+msgstr "グループ"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <自分の名前> <名称>       自分がグループのオーナーになる新しいグループを作成します。"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <連絡先の番号>, /members    開いているグループに連絡先を招待するか、メンバー一覧を表示します。"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <一覧の番号>               メンバーをグループから外すか、招待を取り消します。"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         バックアップから復元したグループのメンバー一覧が正しいことを確認します。"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <グループ番号> <自分の名前>  招待を承諾します。この名前はメンバーに表示されます。"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   グループを退出するか、招待を辞退します。グループのオーナーの場合はグループを解散します。"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <一覧の番号>              メンバーに個別にメッセージを送信します。"
+
+#: main.rs
+msgid "Stickers"
+msgstr "スタンプ"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [絵文字]       自分のスタンプパックか、指定した絵文字に合うスタンプを表示します。"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <パック> <番号>, /sticker <画像ファイル>  スタンプパックからスタンプを送信するか、画像からスタンプを作成します。"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        最後からN番目のメッセージのスタンプを自分のスタンプに追加します。\n"
+"                           アプリに付属のスタンプはいつでも使えます。"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <番号>, /sticker drop <番号>       自分のスタンプを送信するか、削除します。"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <ファイル>|<N>  ファイルか、最後からN番目のメッセージからスタンプパックを追加します。"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <パック>, /set save <パック> <ファイル>   追加したスタンプパックを転送、削除、保存します。"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "翻訳（このコンピューター内のみ）"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               自分の言語、ダウンロード済みの言語、ダウンロード可能な言語を表示します。"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <コード>, /language drop <コード>   相手が使う言語をTor経由または直接ダウンロードしたり、削除したりします。\n"
+"                           enはすべての言語に必要な基本パッケージです。"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <コード>    翻訳先の言語を設定します。システムの言語が利用できる場合は、その言語が初期設定になります。"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        開いているチャットの直近20件のメッセージと、それ以降の新しいメッセージをすべて翻訳します。"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           最後からN番目のメッセージを翻訳します。"
+
+#: main.rs
+msgid "Channels"
+msgstr "チャンネル"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <チャンネル名>  新しいチャンネルを作成します。投稿できるのは自分だけで、リンクを持つ人は誰でも読めます。"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <リンク>, /link  チャンネルを購読するか、開いているチャンネルのリンクを表示します。"
+
+#: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   開いているチャンネルの最新の投稿を何人が閲覧したかと、各投稿へのリアクションを表示します。"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        自分のチャンネルの読者が投稿にリアクションできるようにします。誰がリアクションしたかは誰にもわかりません。"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "ストーリーとプロフィール"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 連絡先と自分のストーリーを表示します。各ストーリーは24時間で消えます。"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <番号> <ファイル> ストーリーをダウンロードしてファイルに保存します。投稿者には誰がいつ保存したかが表示されます。"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <番号> <本文>    ストーリーにチャットで返信します。絵文字1つだけの場合はリアクションになります。"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <写真ファイル>, /unstory <番号>   写真を24時間公開するか、ストーリーを削除します。"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [番号]      指定した連絡先とリストを除く全員、または指定した相手だけにストーリーを公開します。"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <番号,番号,番号> <リスト>, /people off <リスト>    自分の連絡先リストを名前または番号で管理します。\n"
+"                           リストは自分にしか表示されません。"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <名前>|off         連絡先に表示される自分の名前を設定します（最大16文字）。"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <紹介文>|off      1行の自己紹介を設定します（最大64文字）。紹介文を省略すると、現在の内容を表示します。"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <ファイル>|off     自分のプロフィール写真を設定します。"
+
+#: main.rs
+msgid "Network"
+msgstr "ネットワーク"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  Torへの接続、メッセージボックス、キューの状態を表示します。"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         Torの接続ログを表示するか、Torに再接続します。"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <ファイル>|off  自分のTorブリッジを1行に1つずつ指定します。組み込みのブリッジは自動で試されます。"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     Torネットワークには決して直接接続しません。"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         Torへの接続時に経由しない国を指定します。\n"
+"                           5eyes、9eyes、14eyesは、それぞれファイブアイズ、ナインアイズ、フォーティーンアイズの全加盟国を指定します。\n"
+"                           自分で指定したブリッジは所在国にかかわらず使用されます。"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <リンク>|off    オフラインの間、メッセージボックスにメッセージが保管されます。"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           自分のサービスを稼働させるかどうかを設定します。offではメッセージボックス経由でのみ通信します。"
+
+#: main.rs
+msgid "Without internet"
+msgstr "インターネットなし"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <ファイル>, /import <ファイル>   データを1つのファイルにまとめてやり取りします。"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             近くの端末とデータをやり取りします。"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            近くの人とインターネット接続を共有します。"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   復元用の24単語を表示します。"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <ファイル>       すべてのチャットを1つのファイルに保存します。開くには復元用の24単語が必ず必要です。\n"
+"                           新しいデータベースでは、24単語を入力した後にこのファイルの指定を求められます。"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     強要時のパスワードを入力すると、ログインせずにすべてのデータを復元できないように消去し、\n"
+"                           新しいIDで起動します。元のIDを取り戻すには復元用の24単語が必ず必要です。"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      この端末のメッセージ、連絡先、鍵、以前のデータベースを完全に消去して終了します。\n"
+"                           連絡先には通知されません。"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         利用規約とプライバシーポリシーを表示します。"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[写真{number}、{date}に設定]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "新しいストーリーがあります。/stories でご覧ください。"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "今はストーリーが見つかりません。しばらくしてからもう一度お試しください。"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "このストーリーはもうありません。"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "ストーリーを保存しました：{file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "{all}人中{seen}人が閲覧"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "メッセージボックスに送信中：{percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "ファイルを受信中：{percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "閲覧済み"
+
+#: stories.rs
+msgid "new"
+msgstr "新着"
+
+#: stories.rs
+msgid "no stories"
+msgstr "ストーリーはありません。"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "ストーリーはすべての連絡先（現在{count}人）に公開されます。"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "ストーリーはすべての連絡先（現在{count}人）に公開されます。ただし、{names}を除きます。"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "ストーリーは次の{count}人にのみ公開されます：{names}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "翻訳先の言語を選んでください：/language my <言語コード>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "次の中にわかる言語があるかもしれません：{languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "メッセージは{language}に翻訳されます。"
+
+#: tongues.rs
+msgid "general package"
+msgstr "基本パッケージ"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "言語：{languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"Hugging Faceにある私たちのページから、{language}の翻訳モデル（{size}）をダウンロードします。Firefoxの開発元であるMozillaが作成したモデルです。\n"
+"  {tor}   Tor経由：サイト側には誰かがこの言語をダウンロードしていることはわかりますが、それが誰かはわかりません。\n"
+"  {direct}   直接接続：通常はこちらの方が速く、Torなしでも利用できます。ただし、サイト側にはあなたのIPアドレスが、プロバイダにはあなたがこのサイトにアクセスしていることがわかります。"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "{language}はまだダウンロードされていません。ダウンロード：/language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "このチャットのメッセージは手動でのみ翻訳されます：/translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "直近の20件と今後のすべての新しいメッセージを{language}から自動翻訳します。"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "直近の20件と今後のすべての新しいメッセージを自動翻訳します。"

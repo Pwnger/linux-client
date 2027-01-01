@@ -717,6 +717,14 @@ msgid "  /follow <link>, /link    read a channel; the link to the open channel"
 msgstr "  /follow <लिंक>, /link    चैनल पढ़ें या खुले हुए चैनल का लिंक देखें"
 
 #: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   देखें कि खुले हुए चैनल की हाल की पोस्ट कितने लोगों ने देखीं और उन पर क्या रिएक्शन आए"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        अपने चैनल के पाठकों को पोस्ट पर रिएक्शन देने दें। किसने रिएक्शन दिया, यह कोई नहीं देख सकता"
+
+#: main.rs
 msgid "Stories and profile"
 msgstr "स्टोरी और प्रोफ़ाइल"
 

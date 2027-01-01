@@ -1,0 +1,961 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi\n"
+"X-Name: Tiếng Việt\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "danh sách"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "bạn"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "không tìm thấy gì"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "bạn đã có nhãn dán này: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "của bạn"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "Tạo bộ nhãn dán trong trình duyệt:"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "đã thêm bộ nhãn dán: {name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "{count} ký tự, tối đa {most} ký tự"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "Nhập “có” để chấp nhận và tiếp tục, hoặc nhập terms hay privacy để đọc:"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "có"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "Tạo danh tính mới. Để khôi phục danh tính cũ, hãy nhập 24 từ khôi phục của danh tính đó. Nếu không, hãy nhấn Enter:"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "24 từ khôi phục của danh tính cũ:"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "Nhập đường dẫn đến tệp sao lưu nếu có, nếu không thì nhấn Enter:"
+
+#: first.rs
+msgid "New password: "
+msgstr "Mật khẩu mới: "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "Cần ít nhất 8 ký tự"
+
+#: first.rs
+msgid "Once more: "
+msgstr "Nhập lại: "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "Mật khẩu không khớp"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Hãy ghi các từ này ra giấy theo đúng thứ tự. Bất kỳ ai biết các từ này đều có thể mạo danh bạn. Nếu bạn làm mất, không ai có thể khôi phục các từ này."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "Nhấn Enter sau khi ghi lại các từ:"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "Không cần số điện thoại hay email. Các khóa được tạo và chỉ được lưu trên thiết bị này."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "Những điều chờ đón bạn"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "Giới thiệu về bạn"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "Chỉ các liên hệ của bạn mới thấy thông tin này. Bạn có thể để trống bất kỳ trường nào và thay đổi mọi thông tin sau này bằng /name, /about và /face để đổi ảnh."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "Tên của bạn, tối đa 16 ký tự:"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "Một dòng giới thiệu về bản thân, tối đa 64 ký tự:"
+
+#: first.rs
+msgid "New password"
+msgstr "Mật khẩu mới"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Mật khẩu này dùng để mở tin nhắn trên thiết bị này. Nếu bạn quên mật khẩu, không ai có thể khôi phục được."
+
+#: first.rs
+msgid "24 words"
+msgstr "24 từ"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite tạo liên kết cho liên hệ đầu tiên của bạn, /help hiển thị tất cả các lệnh."
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "chưa gửi gì cả vì thiết bị đầu cuối chỉ chuyển 4095 byte đầu tiên của mỗi dòng. Hãy chia nhỏ nội dung để gửi hoặc gửi dưới dạng tệp"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "đã thiết lập liên hệ với {name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "Đã xóa. Không còn gì của tài khoản này trên thiết bị này."
+
+#: main.rs
+msgid "Database password: "
+msgstr "Mật khẩu cơ sở dữ liệu: "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "Bây giờ hãy xóa cơ sở dữ liệu trên thiết bị cũ vì hai bản sao của cùng một danh tính sẽ gây trở ngại cho nhau. Những gì phát sinh sau khi tạo bản sao lưu không được khôi phục."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "Xong. Dùng /words để xem các từ khôi phục."
+
+#: main.rs
+msgid "the network is off"
+msgstr "đã tắt mạng"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "đang kết nối với Tor: {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "đang trực tuyến qua Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "không có kết nối Internet, đang chờ kết nối"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "không thể kết nối với mạng Tor, đang thử lại. Bạn có thể thử dùng cầu nối: /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "không"
+
+#: main.rs
+msgid "works"
+msgstr "đang hoạt động"
+
+#: main.rs
+msgid "does not answer"
+msgstr "không phản hồi"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "hộp tin nhắn: {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "đang chờ gửi: {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "trao đổi với thiết bị ở gần: {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "thiết bị ở gần: {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "qua những người ở gần: {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "chia sẻ kết nối Internet: {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} mời bạn tham gia nhóm: /accept {number} <tên của bạn>. Các thành viên sẽ thấy tên đó và mã định danh cố định của bạn. Mã này giống nhau trong tất cả các nhóm. Họ cũng sẽ biết khi nào bạn đang trực tuyến."
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "đang chờ chủ sở hữu nhóm"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "bạn là chủ sở hữu nhóm"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "bạn đang ở trong nhóm"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "bạn không còn trong nhóm nữa"
+
+#: main.rs
+msgid "channel"
+msgstr "kênh"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "nhật ký không nối tiếp phần bạn đã đọc. Chủ sở hữu đã khôi phục một bản sao cũ hoặc đang cho mỗi người xem nội dung khác nhau. Chương trình đã ngừng đọc. Để bắt đầu lại, hãy xóa kênh và mở lại liên kết"
+
+#: main.rs
+msgid "your channel"
+msgstr "kênh của bạn"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "đang tìm chủ sở hữu"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "bạn đang theo dõi kênh này"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "trước tiên hãy xem số của các thành viên bằng /open {group}, sau đó dùng /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "đang thiết lập liên hệ"
+
+#: main.rs
+msgid "verified"
+msgstr "đã xác minh"
+
+#: main.rs
+msgid "leader"
+msgstr "chủ sở hữu nhóm"
+
+#: main.rs
+msgid "invited"
+msgstr "đang chờ phản hồi"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "nhóm đã được khôi phục từ bản sao lưu. Những người bạn đã xóa sau khi tạo bản sao lưu lại có tên trong danh sách. Hãy xóa họ lần nữa rồi nhập {command}. Cho đến lúc đó, danh sách sẽ không được gửi cho ai và bạn không thể gửi tin nhắn vào nhóm"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "danh sách của các thành viên không giống nhau. Hãy gặp trực tiếp chủ sở hữu nhóm để đối chiếu danh sách thành viên"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "đã có danh sách mới hơn, đang chờ chủ sở hữu nhóm gửi"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "chưa mở cuộc trò chuyện nào: /open <số>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "mới: {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "lời mời đã hết hạn"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "đang chờ lời nhắn trả lời"
+
+#: main.rs
+msgid "online"
+msgstr "đang trực tuyến"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "qua nhóm “{group}”"
+
+#: main.rs
+msgid ", a new story"
+msgstr ", có tin mới"
+
+#: main.rs
+msgid "hidden"
+msgstr "ẩn"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "chương trình vẫn duy trì dịch vụ cho kênh dù dịch vụ này đã tắt đối với tin nhắn"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "sẽ kết thúc với tất cả mọi người và không thể hoàn tác. Nếu chắc chắn, hãy nhập: {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "đã xóa các tin nhắn nhưng hai bạn vẫn kết nối với nhau chừng nào còn ở chung các nhóm: {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "các cuộc trò chuyện ẩn vẫn hiển thị cho đến khi bạn nhập /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "đã lưu bản sao lưu, không bao gồm tin nhắn tự biến mất, tệp đính kèm chỉ xem một lần và bản ghi chưa gửi. Nếu bạn quản lý một kênh, hãy tạo lại bản sao lưu sau bài đăng mới nhất. Nếu không, sau khi khôi phục, người theo dõi sẽ không nhận được bài đăng mới nữa"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "Đối chiếu mã này với liên hệ của bạn: {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "liên hệ chưa trả lời"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "tin nhắn gửi cho bạn đã nhận: {own}, tin nhắn đã nhận để trung chuyển: {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "đã đặt mật khẩu khi bị ép buộc"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "số cầu nối: {bridges}; chỉ qua cầu nối: {only}; tránh nút đầu vào ở: {entry}; hộp tin nhắn: {mailbox}; dịch vụ riêng: {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "chưa cài đặt chương trình lyrebird cho các cầu nối {bridges}"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "tệp lớn: {size}, dung lượng tối đa đề xuất là {advised}. Người theo dõi có thể tải tệp khi bạn đang trực tuyến. Lệnh /delete chỉ xóa tệp trên thiết bị này"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "tệp lớn: {size}, dung lượng tối đa đề xuất là {advised}. Tệp được truyền khi cả hai bạn đều đang trực tuyến. Lệnh /delete sẽ dừng gửi tệp nhưng người nhận vẫn có thể nhận được tệp"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "vị trí {place}, ±{count} m"
+
+#: main.rs
+msgid "photo"
+msgstr "ảnh"
+
+#: main.rs
+msgid "voice"
+msgstr "tin nhắn thoại"
+
+#: main.rs
+msgid "video"
+msgstr "video"
+
+#: main.rs
+msgid "video circle"
+msgstr "tin nhắn video"
+
+#: main.rs
+msgid "file"
+msgstr "tệp"
+
+#: main.rs
+msgid "location"
+msgstr "vị trí"
+
+#: main.rs
+msgid "sticker"
+msgstr "nhãn dán"
+
+#: main.rs
+msgid "sticker set"
+msgstr "bộ nhãn dán"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} chỉ xem một lần"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} chỉ xem một lần, chỉ mở được trên điện thoại"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} chỉ xem một lần. Mở bằng phiên bản có giao diện đồ họa"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "nhãn dán: {count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} giây"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "đã tắt tin nhắn tự biến mất"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "tin nhắn tự biến mất: {time}"
+
+#: main.rs
+msgid "place"
+msgstr "vị trí"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "một tệp lớn ({size}) đang chờ bạn đồng ý nhận: /open {chat}, rồi /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "đang nhận tệp trong cuộc trò chuyện {chat}: {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "đã xóa rồi"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "đã tham gia nhóm: {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "không còn trong nhóm: {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} hiện dùng tên “{name}”. Để đổi tên hiển thị ở phía bạn, dùng /open {chat}, rồi /rename"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "tin nhắn gốc không còn nữa"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "đã ghim tin nhắn: {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "đã bỏ ghim tin nhắn: {text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "không có cảm xúc nào"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(cảm xúc về tin) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(về tin) {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "số người không nhận được: {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "không chuyển được"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "người gửi đã thu hồi"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "không nhận được tệp"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <tệp CSDL>      chương trình sẽ hỏi mật khẩu hoặc lấy mật khẩu từ MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [tên]            hiện liên kết mời. Nếu bạn không nhập tên, liên hệ sẽ mang tên họ tự đặt"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <liên kết> [tên]   chấp nhận lời mời"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <số>        xem các liên hệ, chọn một người rồi cứ thế nhắn tin"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <tệp>, /file <tệp>     gửi ảnh hoặc gửi nguyên trạng tệp bất kỳ"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <tệp>        gửi ảnh chỉ xem một lần"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <số> <tệp>         lưu tệp đính kèm"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <tệp>, /voice-once <tệp>     tin nhắn thoại: mẫu 16 bit, không có phần đầu tệp, đơn âm, 16 kHz"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     nhận tệp lớn hoặc tạm dừng để tiếp tục nhận sau"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              xóa tin nhắn thứ N từ cuối lên ở phía bạn và đưa tin nhắn đó ra khỏi hàng đợi.\n"
+"                           Tin nhắn đang gửi vẫn có thể đến nơi. Bài đăng trên kênh vẫn còn trên kênh"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <nội dung>    trả lời tin nhắn thứ N từ cuối lên"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <biểu tượng cảm xúc>|off [N]   bày tỏ cảm xúc với tin nhắn gần nhất bạn nhận được hoặc tin nhắn thứ N từ cuối lên"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   tin nhắn mới tự biến mất sau thời gian này, tính từ lúc gửi đối với tin nhắn của bạn\n"
+"                           và từ lúc hiển thị đối với tin nhắn bạn nhận. Nội dung đã hiện trên màn hình dòng lệnh sẽ không biến mất"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  xem mã bảo mật và đánh dấu mã trùng khớp"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <từ khóa>          tìm trong tất cả các cuộc trò chuyện"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                xem văn bản ẩn trong tin nhắn thứ N từ cuối lên hoặc xem ai đã đánh dấu mục nào trong danh sách.\n"
+"                           `**văn bản**` trong tin nhắn của bạn cũng sẽ được ẩn như vậy"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   xem ảnh, tin nhắn thoại, video và tệp của cuộc trò chuyện đang mở, từ cũ đến mới"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <tiêu đề>: <mục>; <mục>     tạo danh sách việc cần làm mà ai trong cuộc trò chuyện cũng có thể đánh dấu,\n"
+"                           tối đa 32 mục, mỗi mục tối đa 100 ký tự"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <mục> [N], /untick <mục> [N]       đánh dấu hoặc bỏ đánh dấu trong danh sách gần nhất hoặc trong tin nhắn thứ N từ cuối lên"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <số>       ghim tin nhắn cho mọi người trong cuộc trò chuyện, xem các tin nhắn\n"
+"                           đã ghim hoặc bỏ ghim một tin nhắn"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              ghim cuộc trò chuyện đang mở lên đầu danh sách"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         ẩn cuộc trò chuyện đang mở bằng mật khẩu riêng. Dùng /find với mật khẩu đó để hiện\n"
+"                           cuộc trò chuyện cho đến khi bạn dùng /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         xóa tất cả nội dung ẩn nếu bạn quên mật khẩu"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <tên>, /remove <số>        đổi tên hoặc xóa liên hệ hay nhóm cùng toàn bộ tin nhắn liên quan"
+
+#: main.rs
+msgid "Groups"
+msgstr "Nhóm"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <tên bạn> <tên nhóm>      tạo nhóm mới do bạn làm chủ sở hữu"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <số liên hệ>, /members      mời vào nhóm đang mở hoặc xem các thành viên trong nhóm"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <số trong danh sách>       xóa thành viên khỏi nhóm hoặc thu hồi lời mời"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         xác nhận danh sách thành viên của nhóm được khôi phục từ bản sao lưu là chính xác"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <số nhóm> <tên của bạn>     đồng ý tham gia nhóm. Các thành viên sẽ thấy tên này"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   rời nhóm hoặc từ chối lời mời. Nếu bạn là chủ sở hữu nhóm, lệnh này sẽ giải tán nhóm"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <số trong danh sách>      nhắn tin riêng cho một thành viên"
+
+#: main.rs
+msgid "Stickers"
+msgstr "Nhãn dán"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [biểu tượng cảm xúc]   xem các bộ nhãn dán của bạn hoặc các nhãn dán phù hợp với biểu tượng cảm xúc"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <bộ nhãn dán> <số>, /sticker <tệp ảnh>    gửi nhãn dán trong bộ hoặc tạo nhãn dán từ ảnh"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        lưu nhãn dán trong tin nhắn thứ N từ cuối lên vào bộ sưu tập của bạn.\n"
+"                           Các nhãn dán của chương trình luôn có sẵn"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <số>, /sticker drop <số>           gửi hoặc xóa một nhãn dán của bạn"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <tệp>|<N>       thêm bộ nhãn dán từ tệp hoặc từ tin nhắn thứ N từ cuối lên"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <bộ>, /set save <bộ> <tệp>      chuyển tiếp, xóa hoặc lưu bộ nhãn dán đã thêm"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "Chỉ dịch trên máy tính này"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               xem ngôn ngữ của bạn, các ngôn ngữ đã tải xuống và các ngôn ngữ có thể tải xuống"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <mã>, /language drop <mã>       tải gói ngôn ngữ người khác dùng để nhắn tin (tải qua Tor hoặc\n"
+"                           trực tiếp) hoặc xóa gói đó. en là gói cơ bản cần cho mọi ngôn ngữ"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <mã>        chọn ngôn ngữ đích khi dịch. Mặc định là ngôn ngữ hệ thống nếu có"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        dịch 20 tin nhắn gần nhất trong cuộc trò chuyện đang mở và tất cả tin nhắn mới"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           dịch tin nhắn thứ N từ cuối lên"
+
+#: main.rs
+msgid "Channels"
+msgstr "Kênh"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <tên>           tạo kênh mới. Chỉ bạn mới có thể đăng bài, ai có liên kết cũng có thể đọc"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <liên kết>, /link   theo dõi kênh hoặc lấy liên kết đến kênh đang mở"
+
+#: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   xem có bao nhiêu người đã xem các bài đăng mới nhất trên kênh đang mở và họ đã thả những cảm xúc nào"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        cho phép người đọc kênh của bạn thả cảm xúc vào các bài đăng. Không ai thấy được ai đã thả cảm xúc"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "Tin và hồ sơ"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 xem tin của các liên hệ và của bạn. Mỗi tin hiển thị trong 24 giờ"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <số> <tệp>        tải tin xuống và lưu vào tệp. Người đăng sẽ biết ai đã tải và tải lúc nào"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <số> <nội dung>  trả lời tin trong cuộc trò chuyện. Nếu chỉ gửi một biểu tượng cảm xúc thì đó là cách bày tỏ cảm xúc"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <tệp ảnh>, /unstory <số>       đăng ảnh trong 24 giờ hoặc xóa tin"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [các số]    cho mọi người xem tin của bạn trừ các liên hệ và danh sách này, hoặc chỉ cho họ xem"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <số,số,số> <danh sách>, /people off <danh sách>   quản lý danh sách liên hệ theo tên hoặc số.\n"
+"                           Chỉ bạn mới thấy các danh sách này"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <tên>|off          tên mà các liên hệ của bạn sẽ thấy, tối đa 16 ký tự"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <nội dung>|off    một dòng giới thiệu về bạn, tối đa 64 ký tự. Không nhập nội dung để xem lời giới thiệu hiện tại"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <tệp>|off          ảnh của bạn"
+
+#: main.rs
+msgid "Network"
+msgstr "Mạng"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  xem kết nối với Tor, hộp tin nhắn và hàng đợi"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         xem nhật ký kết nối với Tor hoặc kết nối lại từ đầu"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <tệp>|off       các cầu nối Tor của riêng bạn, mỗi dòng một cầu nối. Chương trình tự động thử các cầu nối có sẵn"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     không bao giờ kết nối trực tiếp với mạng Tor"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         các quốc gia cần tránh khi kết nối vào mạng Tor.\n"
+"                           5eyes, 9eyes, 14eyes lần lượt bao gồm tất cả các nước thuộc nhóm 5 Eyes, 9 Eyes và 14 Eyes.\n"
+"                           Cầu nối riêng của bạn vẫn được dùng dù ở quốc gia nào"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <liên kết>|off  hộp tin nhắn giữ tin nhắn trong lúc bạn vắng mặt"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           duy trì dịch vụ riêng của bạn. Với off, tin nhắn chỉ đi qua hộp tin nhắn"
+
+#: main.rs
+msgid "Without internet"
+msgstr "Không cần Internet"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <tệp>, /import <tệp>     trao đổi dữ liệu theo gói"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             trao đổi dữ liệu với các thiết bị ở gần"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            cho phép những người ở gần dùng kết nối Internet của bạn"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   24 từ khôi phục"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <tệp>            sao lưu tất cả các cuộc trò chuyện vào một tệp. Chỉ có thể mở tệp bằng 24 từ khôi phục.\n"
+"                           Khi tạo cơ sở dữ liệu mới, chương trình sẽ hỏi tệp này sau khi bạn nhập 24 từ"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     mật khẩu khi bị ép buộc: thay vì đăng nhập, chương trình sẽ xóa vĩnh viễn mọi thứ\n"
+"                           và mở một danh tính mới. Chỉ 24 từ khôi phục mới lấy lại được danh tính cũ của bạn"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      xóa vĩnh viễn tin nhắn, liên hệ, khóa và các cơ sở dữ liệu cũ trên máy này rồi thoát.\n"
+"                           Các liên hệ của bạn sẽ không được thông báo"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         điều khoản sử dụng và chính sách quyền riêng tư"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[ảnh {number}, đặt vào {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "có tin mới, xem /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "hiện không tìm thấy tin này, hãy thử lại sau"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "tin này không còn nữa"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "đã lưu tin: {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "đã có {seen} trong số {all} người xem"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "đang gửi đến hộp tin nhắn: {percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "đang nhận tệp: {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "đã xem"
+
+#: stories.rs
+msgid "new"
+msgstr "mới"
+
+#: stories.rs
+msgid "no stories"
+msgstr "không có tin nào"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "tất cả liên hệ đều xem được tin, hiện có {count} người"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "tất cả liên hệ đều xem được tin, hiện có {count} người, ngoại trừ: {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "chỉ {count} người sau đây xem được tin: {names}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "chọn ngôn ngữ để dịch sang: /language my <mã>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "có thể bạn hiểu một trong các ngôn ngữ sau: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "tin nhắn được dịch sang: {language}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "gói cơ bản"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "ngôn ngữ: {languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}, {size}: các mô hình dịch của Mozilla, nhà phát triển Firefox, sẽ được tải xuống từ trang của chúng tôi trên Hugging Face.\n"
+"  {tor}   qua Tor: trang web biết có người tải ngôn ngữ này xuống nhưng không biết đó là ai\n"
+"  {direct}   trực tiếp: thường nhanh hơn và không cần Tor, nhưng trang web thấy địa chỉ IP của bạn và nhà cung cấp dịch vụ Internet biết bạn truy cập trang web này"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "chưa tải xuống: {language}. Tải xuống: /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "tin nhắn trong cuộc trò chuyện này chỉ được dịch thủ công: /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "tự động dịch 20 tin nhắn gần nhất và tất cả tin nhắn mới từ ngôn ngữ: {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "tự động dịch 20 tin nhắn gần nhất và tất cả tin nhắn mới"

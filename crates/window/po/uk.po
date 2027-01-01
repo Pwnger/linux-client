@@ -1,0 +1,2375 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+"X-Name: Українська\n"
+
+#: carry.rs
+msgid "Drop it here"
+msgstr "Відпустіть тут"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "Перед надсиланням ви ще все побачите"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "У буфері обміну немає нічого, що можна вставити"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "Файл має бути на цьому комп’ютері. Спочатку скопіюйте його сюди"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "Спочатку надішліть або видаліть свій запис"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "Це не можна надіслати як файл"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "Файлів: {count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "Розмір файлу — {size}, а в цьому чаті радимо надсилати файли до {advised}. Передавання триває, поки ви обоє в мережі, а після перерви відновлюється з того самого місця."
+
+#: carry.rs
+msgid "A big file"
+msgstr "Великий файл"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "Усе одно надіслати"
+
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "За цей час розмір файлу збільшився, тож файл не надіслано"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "Канал"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "Читання зупинено"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "Ваш канал"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "Шукаємо власника"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "Ви читаєте цей канал"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "Немає зв’язку з власником"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "Нові дописи в каналі не продовжують послідовності тих, які ви вже прочитали. Власник відновив стару копію або показує різним людям різні дописи. Нові дописи не завантажуються. Запитайте у власника, що сталося. Щоб почати спочатку, видаліть канал і знову відкрийте посилання."
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "Тут може писати лише власник каналу"
+
+#: channels.rs
+msgid "Let readers react"
+msgstr "Дозволити читачам реагувати"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "Ніхто не бачить, хто відреагував, навіть ви"
+
+#: channels.rs
+msgid "New channel"
+msgstr "Новий канал"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "Писати зможете лише ви й лише з цього пристрою, а читати — усі, хто має посилання. Дописи роздає сам пристрій. Поки програму закрито, нові читачі їх не отримають."
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "Ви вимкнули власну службу для повідомлень. Для каналу програма підтримуватиме її роботу."
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "Назва"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "Створити"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "Кожен, хто отримає це посилання, зможе читати канал і передати посилання далі. Відкликати його неможливо."
+
+#: channels.rs
+msgid "Channel link"
+msgstr "Посилання на канал"
+
+#: chat.rs
+msgid "Profile"
+msgstr "Профіль"
+
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "Пошук у цьому чаті"
+
+#: chat.rs
+msgid "Attach"
+msgstr "Прикріпити"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "Емодзі"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "Можна прослухати лише раз"
+
+#: chat.rs
+msgid "Message"
+msgstr "Повідомлення"
+
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "Прослухати"
+
+#: chat.rs
+msgid "Recording"
+msgstr "Запис"
+
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
+msgid "Send"
+msgstr "Надіслати"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "Не відповідати"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "Виберіть контакт"
+
+#: chat.rs
+msgid "Messages"
+msgstr "Повідомлення"
+
+#: chat.rs
+msgid "Stop"
+msgstr "Зупинити"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "Записати голос"
+
+#: chat.rs
+msgid "Remove the files"
+msgstr "Прибрати файли"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "Скасувати запис"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "Фото…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "Наліпка із зображення…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "Файл без змін…"
+
+#: chat.rs
+msgid "List…"
+msgstr "Список…"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "Тепер у групі"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "Більше не в групі"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "Ви закріпили повідомлення"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "Ви відкріпили повідомлення"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "{name}: повідомлення закріплено"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "{name}: повідомлення відкріплено"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "{who} тепер називає себе «{name}»"
+
+#: chat.rs
+msgid "waiting"
+msgstr "очікує на надсилання"
+
+#: chat.rs
+msgid "sent"
+msgstr "надіслано"
+
+#: chat.rs
+msgid "delivered"
+msgstr "доставлено"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "не доставлено"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "не вдалося завантажити"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "відправник передумав"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "Перегляди: {count}"
+
+#: chat.rs edit.rs files.rs stories.rs view.rs
+msgid "Photo"
+msgstr "Фото"
+
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "Набір наліпок: {name}"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "Місцеположення"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "Наліпка"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "Список: {name}"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "чекаємо відповіді на запрошення"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "код не перевірено"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "Повідомлення, що зникають"
+
+#: chat.rs
+msgid "Contact"
+msgstr "Контакт"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "Показати попередні"
+
+#: chat.rs lists.rs
+msgid "The message you were answering is gone"
+msgstr "Повідомлення, на яке ви відповідали, більше немає"
+
+#: chat.rs
+msgid "Cancel sending"
+msgstr "Скасувати надсилання"
+
+#: chat.rs
+msgid "Download"
+msgstr "Завантажити"
+
+#: chat.rs
+msgid "Later"
+msgstr "Пізніше"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "Чекає на ваше рішення"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "Вкладення завантажується"
+
+#: chat.rs edit.rs gallery.rs
+msgid "Damaged photo"
+msgstr "Фото пошкоджено"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "Показати фото"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "Фото розмито. Натисніть, щоб відкрити"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "Відкрити фото"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "не отримали: {count}"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "зникне: {time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "Реакція"
+
+#: chat.rs
+msgid "Translated"
+msgstr "Перекладено"
+
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
+msgid "You"
+msgstr "Ви"
+
+#: chat.rs pins.rs
+msgid "The original message is gone"
+msgstr "Початкового повідомлення вже немає"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "Збережено. Цей файл більше не зашифрований"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "Пошук у всіх чатах"
+
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "Налаштування"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "Запросити…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "Відкрити посилання чи QR-код…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "Нова група…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "Новий канал…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "Історії…"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "Новий контакт, група чи канал"
+
+#: contacts.rs
+msgid "Show only photos"
+msgstr "Показати лише фото"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "Показати імена й повідомлення"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "Не вдається з’єднатися з мережею Tor. Можуть допомогти мости"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "Мости…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "Поки що нікого. Запросіть перший контакт"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "Контакти"
+
+#: contacts.rs
+msgid "Online"
+msgstr "У мережі"
+
+#: contacts.rs
+msgid "Offline"
+msgstr "Поза мережею"
+
+#: contacts.rs
+msgid "Group"
+msgstr "Група"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "Непрочитаних: {count}"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "Закріплено"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "Прихований чат"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "Термін дії запрошення минув"
+
+#: contacts.rs stories.rs
+msgid "Waiting for a reply"
+msgstr "Чекаємо на відповідь"
+
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "Повідомлення, що зникає"
+
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "для одноразового перегляду"
+
+#: contacts.rs
+msgid "No messages yet"
+msgstr "Повідомлень ще немає"
+
+#: contacts.rs pins.rs
+msgid "Unpin"
+msgstr "Відкріпити"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "Закріпити"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "Більше не приховувати"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "Приховати…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "Видалити контакт…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "Видалити групу…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "Видалити канал…"
+
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "ПІН-код — це від 4 до 7 цифр"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "ПІН-коди не збігаються"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "Торкніться сканера відбитків пальців"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "відкрити Pwnger"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "Відбиток пальця не розпізнано. Можна ввести ПІН-код або пароль"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "Неправильний ПІН-код або пароль"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "Забагато помилок. Тепер допоможе лише пароль"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "Від 4 до 7 цифр замість пароля, поки програма працює. Після п’яти помилок поспіль допоможе лише пароль. Після виходу з програми завжди потрібен пароль."
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "ПІН-код заблокованого вікна"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "Спочатку задайте звичайний ПІН-код. Замість нього називають ПІН-код на випадок примусу"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "Якщо вас змушують відкрити заблоковане вікно, назвіть цей ПІН-код замість справжнього. Він діє так само, як пароль на випадок примусу: повідомлення, контакти й цифрова ідентичність цього профілю стираються назавжди, а натомість відкривається нова порожня ідентичність. Відтоді цей ПІН-код буде також її паролем. Виберіть цифри, які ви не наберете помилково."
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "ПІН-код на випадок примусу"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "Пароль"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "Новий ПІН-код"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "Новий ПІН-код ще раз"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "Зберегти"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "ПІН-код задано"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "ПІН-код видалено"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "Звичайний ПІН-код і ПІН-код на випадок примусу мають відрізнятися"
+
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
+msgid "Remove"
+msgstr "Прибрати"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "Повідомлення, контакти, ключі та попередні бази даних цього профілю назавжди видаляються з комп’ютера. Контакти про це не дізнаються — для них ви просто поза мережею. Відновити цифрову ідентичність можна лише за допомогою 24 слів, а чати — лише з файлу резервної копії."
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "Видалити обліковий запис"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "Видалити назавжди"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "Увімкнути"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "Видалення…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "Розблоковувати через Windows Hello"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "Хто може розблокувати цей комп’ютер за відбитком пальця, обличчям чи ПІН-кодом, той зможе відкрити й це вікно"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "Розблоковувати відбитком пальця"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "Підійде будь-який відбиток пальця, який розпізнає цей комп’ютер. Ваш палець можуть силоміць прикласти до сканера"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "Ім’я можна не вказувати. Тоді контакт відображатиметься під іменем, яке він сам собі вибрав."
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "Копіювати"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "Введіть ім’я"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "Запросити"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "Ім’я контакту"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "Створити посилання"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "Якщо ви поруч, нехай людина наведе камеру на код — ви обоє одразу пройдете перевірку. Якщо ні, передайте посилання лише цій людині через канал, якому довіряєте, а згодом звірте код безпеки. Посилання діє 7 днів і лише для одного контакту."
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "Запрошення"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "{title}: QR-код"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "Посилання скопійовано"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "Перегляди й реакції надходять без імен. Збільшити їхню кількість може кожен, хто має посилання. Тож це не голосування."
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "Посилання або QR-код"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "Підійде як запрошення від людини, так і посилання на канал."
+
+#: dialogs.rs
+msgid "Link"
+msgstr "Посилання"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "Прийняти"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "Замість посилання можна відсканувати QR-код:"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "Камера"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "Файл…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "З буфера обміну"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "Піднесіть QR-код так, щоб він зайняв майже весь кадр. Кадри ніде не зберігаються."
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "Кадр із камери"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "Камера недоступна"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "На зображенні немає відповідного коду"
+
+#: dialogs.rs
+msgid "Network"
+msgstr "Мережа"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "Скринька повідомлень"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "Зберігає повідомлення, поки ви поза мережею. Власник скриньки бачить, коли вони надходять, але не бачить, від кого вони та що в них. Без скриньки повідомлення чекають на пристрої відправника."
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "Посилання на скриньку повідомлень"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "Лише через скриньку повідомлень"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "Витрачається менше заряду батареї та трафіку: люди зв’язуються з вами через скриньку повідомлень. Великі файли можна надсилати лише у власні канали"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "Мости Tor"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Якщо Tor заблоковано, програма сама пробує з’єднатися через вбудовані мости. Для цього потрібна програма lyrebird або дві програми — obfs4proxy і snowflake-client. Спершу програма пробує ваші власні мости. Вкажіть по одному в кожному рядку. Нові мости можна отримати на сайті bridges.torproject.org."
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "Лише через мости"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "Ніколи не з’єднуватися з мережею Tor безпосередньо"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "Посилання на скриньку повідомлень і мости можна зчитати з QR-коду:"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "Країни, яких слід уникати"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "Вводьте дволітерні коди через пробіл, наприклад DE FR. Коди 5eyes, 9eyes і 14eyes позначають країни об’єднань «П’ять очей», «Дев’ять очей» і «Чотирнадцять очей» відповідно. У цих країнах багато вузлів Tor, тому встановлення з’єднання може тривати довше. Вашу адресу в інтернеті бачить вхідний вузол Tor або міст. Програма шукає вузол або міст за межами цих країн, але в списках адрес іноді трапляються помилки. Міст, який ви додали самі, використовується незалежно від того, де він розташований."
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "Для входу"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "Для цих мостів потрібна програма lyrebird: {bridges}"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "Без інтернету"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "Обмін із пристроями поблизу"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "Локальна мережа та Bluetooth. Усі поблизу побачать, що програму запущено"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "Локальна мережа. Усі поблизу побачать, що програму запущено"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "Ділитися інтернетом із людьми поблизу"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "Їхні зашифровані повідомлення, фото й голосові повідомлення передаватимуться через ваш інтернет — до 200 МБ на добу. Ви не зможете прочитати їх чи дізнатися, кому вони адресовані"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "Можна також передати повідомлення файлом. Збережіть пакет, перенесіть його на інший пристрій і відкрийте там. Прочитати його зможе лише адресат."
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "Зберегти пакет…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "Відкрити пакет…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "Пакет збережено"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "Для вас: {own}, для передавання далі: {carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24 слова"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Запишіть слова на папері в тому самому порядку. Хто їх знає, може видати себе за вас. Втрачені слова ніхто не зможе відновити."
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "Слова записано"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "Слова для відновлення"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "Показати"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "Змінити пароль"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "Старий пароль"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "Новий пароль"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "Новий пароль ще раз"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "Змінити"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "Пароль змінено"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "Пароль на випадок примусу"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Якщо вас змушують відкрити програму, назвіть цей пароль замість справжнього. Повідомлення, контакти й цифрову ідентичність цього профілю буде видалено назавжди. Відкриється порожній профіль із новою цифровою ідентичністю, наче ви ввійшли як завжди. Цей пароль спрацьовує скрізь, де програма запитує пароль. Інші профілі залишаться, і програма показуватиме, що вони є. Відновити цифрову ідентичність можна лише за допомогою 24 слів. Контакти й повідомлення відновити неможливо. Виберіть пароль, який ви не введете випадково."
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "Справжній пароль"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "Пароль на випадок примусу ще раз"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "Пароль на випадок примусу встановлено"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "Пароль на випадок примусу видалено"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "Контакт ще не відповів"
+
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "Код безпеки"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "Коли зустрінетеся, наведіть камеру на код співрозмовника й дайте йому відсканувати ваш. Якщо ви не поруч, звірте цифри під час голосової розмови. Якщо цифри збігаються, між вами немає посередника. Якщо ні — не пишіть нічого важливого."
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "Код збігається"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "QR-код"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "Зчитати код камерою"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "Код збігається: контакт перевірено"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "Код НЕ збігається. Можливо, між вами є посередник"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "Перейменувати"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "Нове ім’я"
+
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
+msgid "Delete"
+msgstr "Видалити"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "Групу буде розпущено, а її повідомлення та вкладення видалено з цього пристрою."
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "Ви вийдете з групи, а її повідомлення та вкладення буде видалено з цього пристрою."
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "Видалити групу?"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "Канал закриється для всіх. Ніхто не зможе вести його далі. На цьому пристрої дописи буде видалено, а в читачів вони залишаться."
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "На цьому пристрої дописи буде видалено. Повернутися можна за тим самим посиланням."
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "Видалити канал?"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "На цьому пристрої повідомлення та вкладення буде видалено. У вашого контакту вони залишаться."
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "Ви залишитеся разом у групах і бачитимете там повідомлення одне одного: {groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "Видалити контакт?"
+
+#: edit.rs
+msgid "Line colour"
+msgstr "Колір лінії"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "Світліше чи темніше"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "Товщина лінії"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "Під час обрізання клавіші зі стрілками пересувають рамку, а з натиснутою клавішею Shift — її нижній правий кут"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "Надіслати фото"
+
+#: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "Не вдається відкрити це зображення. Його можна надіслати як файл"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "Стерти останню лінію"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "Повернути"
+
+#: edit.rs
+msgid "Crop"
+msgstr "Обрізати"
+
+#: edit.rs
+msgid "Draw"
+msgstr "Малювати"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "Одноразовий перегляд"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "Зміни у фото не збережуться."
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "Закрити без надсилання?"
+
+#: edit.rs view.rs
+msgid "Close"
+msgstr "Закрити"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "Жирний"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "Курсив"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "Підкреслений"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "Закреслений"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "Прихований"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "Натисніть, щоб побачити повністю"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "Браузер відкриє посилання безпосередньо, без Tor. Сайт побачить вашу IP-адресу."
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "Назва сайту: {name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "Відкрити посилання?"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "Відкрити"
+
+#: fading.rs
+msgid "off"
+msgstr "вимкнено"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "{name}: повідомлення, що зникають: {time}"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "Нові повідомлення буде видалено в усіх через указаний час. Для ваших повідомлень відлік починається після надсилання, а для отриманих — після прочитання. Недоставлене повідомлення залишається у вас, поки ми намагаємося його доставити. Це не заважає зробити знімок екрана чи копію."
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "Час для всіх визначає власник групи"
+
+#: files.rs voice.rs
+msgid "Voice"
+msgstr "Голос"
+
+#: files.rs
+msgid "Video"
+msgstr "Відео"
+
+#: files.rs
+msgid "Video circle"
+msgstr "Відеоповідомлення"
+
+#: files.rs
+msgid "File"
+msgstr "Файл"
+
+#: files.rs
+msgid "Sticker set"
+msgstr "Набір наліпок"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "{size} КБ"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "Фото: JPEG, PNG, WebP"
+
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "Зображення: JPEG, PNG, WebP, GIF"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "Надіслати файл без змін"
+
+#: files.rs
+msgid "Listened to"
+msgstr "Прослухано"
+
+#: files.rs
+msgid "Viewed"
+msgstr "Переглянуто"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "одноразовий перегляд, цей застосунок поки що не може показати вміст"
+
+#: files.rs
+msgid "opens once"
+msgstr "відкриється лише раз"
+
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "Звук недоступний"
+
+#: files.rs
+msgid "Playing once"
+msgstr "Відтворюється лише раз"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "Закриєте чи згорнете — зникне назавжди"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "Точність: ±{count} м"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "Відкрити на карті"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "На цьому комп’ютері немає застосунку з картами. Сайт, який ви виберете, отримає дані про це місцеположення."
+
+#: files.rs
+msgid "Could not open it"
+msgstr "Не вдалося відкрити"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "Тут допис більше не відображатиметься. Він залишиться в каналі разом із вкладенням, і читачі й далі отримуватимуть його з цього пристрою."
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "Повідомлення ще не дійшло до всіх, і цей пристрій більше його не надсилатиме. Копії, які вже в дорозі, ще можуть надійти, а в тих, хто вже отримав повідомлення, воно залишиться."
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "Повідомлення разом із вкладенням буде видалено лише на цьому пристрої."
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "Видалити повідомлення?"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "Фото"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "Відео"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "Аудіо"
+
+#: gallery.rs
+msgid "Files"
+msgstr "Файли"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "Що тут надсилали"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "Тут поки нічого немає"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "Цей застосунок поки що не відтворює відео. Натисніть на відео, щоб зберегти його."
+
+#: gallery.rs
+msgid "Show more"
+msgstr "Показати ще"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "Зберегти на пристрої"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "{name} запрошує вас до групи"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "Чекаємо на власника групи"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "Учасників: {count}"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "Ви більше не в групі"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "Групу відновлено з резервної копії. Перегляньте список учасників і підтвердьте його"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "Учасники мають різні списки. Особисто звірте з власником групи, хто до неї входить"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "Чекаємо на новий список від власника групи"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "Ще знайомимося"
+
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "Код перевірено"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "Код не перевірено"
+
+#: groups.rs
+msgid "leader"
+msgstr "власник групи"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "Ваше ім’я в групі"
+
+#: groups.rs
+msgid "New group"
+msgstr "Нова група"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "Додавати й видаляти учасників можете лише ви й лише з цього пристрою. Учасники бачитимуть імена та постійні ідентифікатори одне одного."
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "Запрошення до групи"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "Якщо ви погодитеся, учасники бачитимуть ім’я, яке ви введете, і ваш постійний ідентифікатор. Вони також знатимуть, коли ви у мережі. В інших групах у вас той самий ідентифікатор. Там вас теж упізнаватимуть за ним."
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "Учасників знайомить власник групи. Лише звіривши коди, можна переконатися, що це справді вони."
+
+#: groups.rs
+msgid "Join"
+msgstr "Долучитися"
+
+#: groups.rs
+msgid "Decline"
+msgstr "Відхилити"
+
+#: groups.rs
+msgid "Members"
+msgstr "Учасники"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "Розпустити групу…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "Вийти з групи…"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "Ті, кого ви видалили після створення резервної копії, знову в списку. Видаліть їх ще раз. Поки ви не підтвердите список, ніхто його не отримає, а ви не зможете писати в групу."
+
+#: groups.rs
+msgid "The list is right"
+msgstr "Список правильний"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "Написати приватно"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "Видалити з групи"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "Ще не відповіли"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "Відкликати запрошення"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "Запрошувати можна лише тих, хто вже є у ваших контактах"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "Видалити з групи: {name}"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "Ця людина не отримуватиме нових повідомлень. Уже отримані в неї залишаться."
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "Розпустити групу?"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "Ніхто більше не зможе писати в цю групу. Відновити її неможливо."
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "Розпустити"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "Вийти з групи?"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "Повідомлення залишаться. Повернутися можна лише за новим запрошенням."
+
+#: groups.rs
+msgid "Leave"
+msgstr "Вийти"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "Відповісти"
+
+#: letter.rs
+msgid "Pin the message"
+msgstr "Закріпити повідомлення"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "Відкріпити повідомлення"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "Показати прихований текст"
+
+#: letter.rs
+msgid "Show the original"
+msgstr "Показати оригінал"
+
+#: letter.rs
+msgid "Translate"
+msgstr "Перекласти"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "Показати наліпку"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "Додати до моїх наліпок"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "Видалити в себе"
+
+#: lib.rs
+msgid "New message"
+msgstr "Нове повідомлення"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "Налаштування не збереглися"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "У мережі через Tor"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "Через людей поблизу, повільно"
+
+#: link.rs
+msgid "Connecting…"
+msgstr "З’єднання…"
+
+#: link.rs
+msgid "No internet"
+msgstr "Немає інтернету"
+
+#: link.rs
+msgid "No connection"
+msgstr "Немає з’єднання"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "З’єднання з Tor: {percent} %"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "Немає інтернету, чекаємо"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "скринька повідомлень не відповідає"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "поблизу: {count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "у черзі на надсилання: {count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "З’єднатися знову"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "Мости, скринька повідомлень і країни…"
+
+#: link.rs
+msgid "Without internet…"
+msgstr "Без інтернету…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "Журнал Tor"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "Журнал зберігається лише в оперативній пам’яті й зникає, щойно ви виходите з облікового запису. У ньому немає ні адрес, ні імен. Коли мережа змінюється, застосунок сам відновлює з’єднання."
+
+#: lists.rs
+msgid "A former member"
+msgstr "Колишній учасник"
+
+#: lists.rs
+msgid "List"
+msgstr "Список завдань"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "{count} із {all}"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "Хто позначив"
+
+#: lists.rs
+msgid "New list"
+msgstr "Новий список завдань"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "Назва, якщо потрібна"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "Позначили: {names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "Пункт"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "Видалити пункт"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "Наліпок: {count}"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "Відкрити набір"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "Набори наліпок"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "Додати набір із файлу"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "Видалити набір"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "Набір додано до ваших наліпок"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "Видалити набір?"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "Надіслані раніше наліпки залишаться в чатах."
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "Надіслати в цей чат"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "Цифри обчислено за вмістом самого файлу. Якщо цифри збігаються, це той самий набір."
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "Набір збережено"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "Закріплене повідомлення"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "Закріплене повідомлення {number} із {all}"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "Повідомлення зникне з верхньої частини чату в усіх учасників."
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "Відкріпити повідомлення?"
+
+#: prefs.rs
+msgid "General"
+msgstr "Загальні"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "З’єднання"
+
+#: prefs.rs
+msgid "Security"
+msgstr "Безпека"
+
+#: prefs.rs
+msgid "About"
+msgstr "Відомості"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "Ваш профіль"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "Історії"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "Нічого"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "Лише те, що надійшло повідомлення"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "Ім’я"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "Ім’я та текст"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "Що показувати в сповіщеннях"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "Ім’я та текст будуть доступні середовищу робочого столу й усім, хто дивиться на екран"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "Розмивати фото"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "Фото в чаті відкриється, коли ви натиснете на нього"
+
+#: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "Працювати й після закриття вікна"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "Повідомлення й далі надходитимуть. Повторний запуск застосунку знову відкриє вікно, а Ctrl+Q або ⌘Q завершить роботу застосунку"
+
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "Переклад"
+
+#: prefs.rs
+msgid "Never"
+msgstr "Ніколи"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "1 хвилина"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5 хвилин"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15 хвилин"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "1 година"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "Блокувати під час простою"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "Блокувати разом з екраном"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "І коли комп’ютер засинає"
+
+#: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "Перемикати профілі в заблокованому вікні"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "Кнопка перемикання — у кутку. Коли ви перейдете до іншого профілю, то вийдете з цього"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "Приховувати вікно на знімках екрана"
+
+#: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "Починаючи з macOS 15.4, програми для запису екрана все одно можуть бачити це вікно"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "А також на записах екрана й від помічників, які бачать екран"
+
+#: prefs.rs
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "Поки вікно заблоковано, повідомлення й далі надходять, а ключі залишаються в пам’яті. Якщо натиснути «Вийти» в заблокованому вікні, ключі буде стерто з пам’яті. Мову можна змінити на екрані входу. Щоб потрапити на нього, вийдіть."
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "ПІН-код заблокованого вікна…"
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "Заблокувати зараз"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "Змінити пароль…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "Пароль на випадок примусу…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "ПІН-код на випадок примусу…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "Слова для відновлення…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "Резервна копія…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "На випадок, якщо ви забули пароль до прихованих чатів."
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "Видалити приховані чати…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "Видалити обліковий запис…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "Перемкнути профіль"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "Новий профіль"
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "Приховати чат"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "Придумайте окремий пароль, відмінний від того, яким відкриваєте застосунок. Введіть його в полі пошуку серед усіх чатів, і чат буде видно, доки ви не залишите це вікно. Повідомлення й далі надходитимуть, але без сповіщень. Забутий пароль відновити неможливо. Такі чати можна лише видалити в налаштуваннях."
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "Пароль чату"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "Приховати"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "Мінімальна довжина пароля: {count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "Чат приховано"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "Видалити приховані чати?"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "З цього пристрою буде стерто всі чати, які зараз приховано, разом із відповідними контактами. Ви вийдете з груп, а групи й канали, що належать вам, перестануть існувати для всіх."
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "Приховані чати видалено"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "Чат"
+
+#: shelf.rs smiles.rs stories.rs tongues.rs
+msgid "Nothing found"
+msgstr "Нічого не знайдено"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "Резервна копія"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "Файл містить чати, вкладення та контакти. У ньому немає повідомлень, що зникають, вкладень для одноразового перегляду, ненадісланих записів і налаштувань цього вікна. Відкрити файл можна лише за допомогою ваших 24 слів. Якщо хтось інший змінить файл, застосунок його не прийме."
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "Щоб відновити чати, на новому пристрої виберіть «У мене є 24 слова», введіть їх і вкажіть цей файл. Він замінить усе без винятку. Застосунок сам відновить зв’язок із вашими контактами, коли вони будуть у мережі."
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "Потім зітріть базу даних на старому пристрої. Дві копії однієї ідентичності заважають одна одній. Контакти й повідомлення, що з’явилися після створення резервної копії, не відновляться. Якщо ви ведете канал, створюйте резервну копію після останнього допису в ньому, інакше читачі перестануть отримувати нові дописи."
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "Зберегти резервну копію…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "Резервну копію збережено"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "Наліпки"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "Часто вживані"
+
+#: smiles.rs
+msgid "Search"
+msgstr "Пошук"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24 слова через пробіл"
+
+#: start.rs
+msgid "Password again"
+msgstr "Пароль ще раз"
+
+#: start.rs
+msgid "Language"
+msgstr "Мова"
+
+#: start.rs
+msgid "File chosen"
+msgstr "Файл вибрано"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "Маю файл резервної копії"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "Введіть пароль"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "Базу даних на цьому пристрої зашифровано"
+
+#: start.rs
+msgid "Unlock"
+msgstr "Розблокувати"
+
+#: start.rs
+msgid "Locked"
+msgstr "Заблоковано"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "Повідомлення й далі надходять. Якщо ви вийдете, застосунок зітре ключі з пам’яті й закриється"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Цей пароль дає доступ до повідомлень на цьому пристрої. Якщо ви його забудете, ніхто не зможе його відновити."
+
+#: start.rs
+msgid "Recovery"
+msgstr "Відновлення"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "Слова відновлять вашу ідентичність. Чати можна відновити лише з файлу резервної копії"
+
+#: start.rs
+msgid "Restore"
+msgstr "Відновити"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "Забули пароль?"
+
+#: start.rs
+msgid "Log out"
+msgstr "Вийти"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "Створити нову ідентичність"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "ПІН-код або пароль"
+
+#: start.rs
+msgid "Start over?"
+msgstr "Почати спочатку?"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "Без пароля повідомлення не відкрити, а відновити пароль неможливо. За допомогою 24 слів можна відновити вашу ідентичність, а контакти й повідомлення — лише з файлу резервної копії. Якщо ви ще можете згадати пароль, залиште стару базу даних. Вона зберігатиметься поруч із новою."
+
+#: start.rs
+msgid "Keep the old database"
+msgstr "Залишити стару базу даних"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "Видалити все назавжди?"
+
+#: start.rs
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "З комп’ютера буде стерто базу даних цього профілю, її ключі та попередні бази даних. Після цього навіть із правильним паролем нічого не вдасться відновити."
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "Ваші чати відновлено. Зітріть базу даних на старому пристрої"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "Потрібно щонайменше 8 символів"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "Паролі не збігаються"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "Мої наліпки"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "Наліпка: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "Додати наліпку до своїх?"
+
+#: stickers.rs
+msgid "Add"
+msgstr "Додати"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "Вона з’явиться на панелі біля поля введення в розділі «Мої наліпки»."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "Наліпка тепер серед ваших"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "Прибрати наліпку?"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "Створити набір у браузері"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "Наліпка із зображення"
+
+#: stories.rs
+msgid "No photo"
+msgstr "Фото немає"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "Фото встановлено {date}"
+
+#: stories.rs
+msgid "New story"
+msgstr "Нова історія"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "Реакція на вашу історію"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "Ваша реакція на історію"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "Відповідь на вашу історію"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "Ваша відповідь на історію"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "Попередня історія"
+
+#: stories.rs
+msgid "Next story"
+msgstr "Наступна історія"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "Цієї історії більше немає"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "Надіслано в чат"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "Зараз історію не вдається завантажити. Не відповідають ні скринька повідомлень автора, ні сам автор."
+
+#: stories.rs
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "{kind}: цей застосунок не може показати файл. Щоб переглянути його, збережіть файл. Автор побачить, що ви це зробили."
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "Не вдається показати це зображення"
+
+#: stories.rs
+msgid "Loading"
+msgstr "Завантаження"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "Показати фото на 24 години…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "Показати фото на 24 години"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "Контактів, які побачать фото: {count}. Змінити…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "Ваші"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "Поки що нічого"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "Від ваших контактів"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "Усі переглянуто: {count}"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "Нових: {count}"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "Хто переглянув"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "Надсилання до скриньки повідомлень: {percent} %"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "Переглянули {seen} із {all}"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "Видалити історію"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "Історія зникне зі скриньки повідомлень і в усіх, хто зараз у мережі. Ті, хто вже її бачив, могли її зберегти."
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "Видалити історію?"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "Ваші контакти бачитимуть історію 24 години"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "Хто бачить ваші історії"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "Усі контакти, крім позначених"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "Лише позначені"
+
+#: stories.rs
+msgid "Show to"
+msgstr "Показувати"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "Якщо опублікувати історію зараз, її побачать: {count}. Для вже опублікованих історій нічого не зміниться."
+
+#: stories.rs
+msgid "Your lists"
+msgstr "Ваші списки"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "Їх бачите лише ви"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "Змінити список"
+
+#: stories.rs
+msgid "New list…"
+msgstr "Новий список…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "Список контактів"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "Видалити список"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "Вибрати фото…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "Прибрати фото"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "Ваше ім’я: {count} із {most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "Рядок про себе: {count} із {most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "Ваші контакти бачать ваше ім’я, фото, дату, коли ви його додали, і рядок про себе. Ті, хто записав вас під іншим ім’ям, і далі бачать саме його. Люди, яких ви знаєте лише з групи, нічого з цього не бачать."
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "Вибрати фото"
+
+#: stories.rs
+msgid "Rename…"
+msgstr "Перейменувати…"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "Називає себе «{name}»"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "та сама особа, що й {name}"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "через групу «{group}»"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "Код не перевірено. Натисніть, щоб звірити"
+
+#: tongues.rs
+msgid "Through Tor or directly"
+msgstr "Через Tor або безпосередньо"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "Завантажено"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "{part} із {all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "Повідомлення іншими мовами перекладаються прямо на цьому комп’ютері. Ніхто інший їх не бачить, адже ні повідомлення, ні переклад не залишають комп’ютера."
+
+#: tongues.rs
+msgid "Translate into"
+msgstr "Мова перекладу"
+
+#: tongues.rs
+msgid "Downloaded translations"
+msgstr "Завантажені переклади"
+
+#: tongues.rs
+msgid "Download languages"
+msgstr "Завантажити мови"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "Завантаження продовжиться, щойно з’явиться з’єднання з Tor."
+
+#: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "Щоб усі нові повідомлення в чаті перекладалися автоматично, увімкніть переклад на сторінці контакту. Будь-яке інше повідомлення можна перекласти вручну. Клацніть його правою кнопкою миші або натисніть і утримуйте, а потім виберіть «Перекласти». У цьому ж меню є пункт «Показати оригінал»."
+
+#: tongues.rs
+msgid "Choose"
+msgstr "Виберіть"
+
+#: tongues.rs
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "Перекладу вашою мовою поки що немає. Виберіть іншу мову, яку ви розумієте."
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "Поки що порожньо. Натисніть стрілку."
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "{language} і розпізнавання мов · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "Базовий пакет"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "Видалити: {name}"
+
+#: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "Без базового пакета переклад більше не працюватиме. Усі готові переклади залишаться. Ви можете будь-коли завантажити пакет знову."
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "Файли цієї мови буде видалено. Усі готові переклади залишаться. Ви можете будь-коли завантажити файли знову."
+
+#: tongues.rs
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "Розпізнає мови й перекладає вашою мовою: {language}"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "Спочатку виберіть мову перекладу"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "Завантажити: {name}"
+
+#: tongues.rs
+msgid ""
+"{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"З нашої сторінки на Hugging Face буде завантажено моделі перекладу ({size}) від Mozilla, розробника Firefox.\n"
+"\n"
+"Якщо завантажувати через Tor, сайт бачить, що хтось завантажує цю мову, але не бачить, хто саме.\n"
+"\n"
+"Безпосереднє завантаження зазвичай швидше й працює без Tor, але сайт бачить вашу інтернет-адресу, а провайдер — що ви звертаєтеся до цього сайту."
+
+#: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "Разом із ним завантажиться базовий пакет. Він потрібен для всіх мов."
+
+#: tongues.rs
+msgid "Directly"
+msgstr "Безпосередньо"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "Через Tor"
+
+#: tongues.rs
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "Для перекладу програмі спочатку потрібен базовий пакет. Він розпізнає мови й перекладає вашою мовою."
+
+#: tongues.rs
+msgid "Download the general package?"
+msgstr "Завантажити базовий пакет?"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "Ці повідомлення написано іншою мовою: {language}. Щоб їх перекладати, потрібно один раз завантажити цю мову."
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "Завантажити мову: {language}?"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "До мов"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "Перекладати нові повідомлення"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "Базовий пакет не завантажено"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "Ще не завантажено: {language}"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "Мову буде визначено за останніми 5 повідомленнями"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "Знайти мову"
+
+#: voice.rs
+msgid "Pause"
+msgstr "Пауза"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "Запис закороткий"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "Мікрофон недоступний"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "Запис обрізано до 5 хвилин"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "Мікрофон вимкнувся. Записане ще можна надіслати"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "Запис скасовано"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "Триває запис {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "Записано, але не надіслано: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Клавіші зі стрілками перемотують запис, із Shift обрізають початок, а з Ctrl або Alt — кінець"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "Що на вас чекає"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "Продовжити"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "У мене є 24 слова"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "Прийняти й продовжити"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "Створити профіль"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "Ні номера телефону, ні електронної пошти не потрібно. Ключі створюються тут і тут залишаються"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "Розкажіть про себе"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "Це бачать лише ваші контакти. Будь-яке поле можна залишити порожнім, а згодом усе змінити."
+
+#: welcome.rs
+msgid "Back"
+msgstr "Назад"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "Крок {count} із {most}"

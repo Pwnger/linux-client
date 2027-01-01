@@ -12,6 +12,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use msgr_core::channels::ChannelView;
 use msgr_core::client::{Client, ClientError, ContactView, Event, Options, Status};
 use msgr_core::db::DbError;
+use msgr_core::echoes::brief;
 use msgr_core::groups::{GroupView, MemberView};
 use msgr_core::identity::{Fingerprint, Seed};
 use msgr_core::media::{MAX_PICTURE, MAX_SAMPLES, encode_voice, prepare_photo, read_most};
@@ -89,6 +90,8 @@ fn text() -> &'static [&'static str] {
         "Channels",
         "  /channel <title>         a new channel: only you write, everyone with the link reads",
         "  /follow <link>, /link    read a channel; the link to the open channel",
+        "  /views                   how many have seen the latest posts of the open channel, and their reactions",
+        "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did",
         "Stories and profile",
         "  /stories                 stories of your contacts and yours; each lives for 24 hours",
         "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when",
@@ -635,6 +638,14 @@ fn command(
             let c = client.channels()?.into_iter().find(|c| c.id == open);
             println!("{}", *c.ok_or(ClientError::NotFound)?.link);
         }
+        "/views" => {
+            let all = client.messages(chosen()?, 50)?;
+            for (m, echo) in all.iter().filter_map(|m| Some((m, m.echo?))) {
+                let marks: Vec<_> = m.reactions.iter().map(counted).collect();
+                println!("{}\t{}  {}", brief(echo.views), gist(&m.body), marks.join("  "));
+            }
+        }
+        "/reactions" => client.set_channel_reactions(chosen()?, on?)?,
         "/add" => {
             let who = number(rest)?;
             name(client, who)?;
@@ -1241,6 +1252,10 @@ fn painted(text: &Styled, terminal: bool, open: bool) -> String {
     out
 }
 
+fn counted(r: &Reacted) -> String {
+    format!("{} {}", r.emoji, brief(u32::try_from(r.count).unwrap_or(u32::MAX)))
+}
+
 /// A message in one line: for a quote and search results.
 fn gist(body: &Body) -> String {
     match body {
@@ -1336,8 +1351,12 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             }
             continue;
         }
-        let word = |r: &Reacted| format!("{} {}", r.emoji, r.count);
-        let mut marks: Vec<_> = reactions.iter().map(word).collect();
+        // News about those of many readers would never end: `/views` tells of them.
+        let mut marks: Vec<_> = if m.post == 0 {
+            reactions.iter().map(counted).collect()
+        } else {
+            reactions.iter().filter(|r| r.mine).map(|r| r.emoji.clone()).collect()
+        };
         marks.extend(cards::ticked(&m.ticks));
         let marks = marks.join("  ");
         // The points of a list are not printed again with every tick.

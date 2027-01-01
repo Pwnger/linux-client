@@ -832,8 +832,7 @@ impl App {
         self.hush();
         // A dialog that closes draws the chat under it anew and brings up the next photo: for nobody any more.
         self.listed.take();
-        self.chat.photos.take();
-        self.chat.opening.set(false);
+        self.chat.drop_photos();
         self.close_dialogs();
         self.shut();
         self.renew.take();

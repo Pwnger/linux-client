@@ -717,6 +717,14 @@ msgid "  /follow <link>, /link    read a channel; the link to the open channel"
 msgstr "  /follow <链接>, /link    订阅频道，查看当前频道的链接"
 
 #: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   查看当前打开的频道中最新的帖子有多少人看过，以及这些帖子收到的表情回应"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        允许你频道的读者对帖子发表情回应。谁都看不到是谁发的"
+
+#: main.rs
 msgid "Stories and profile"
 msgstr "限时动态和个人资料"
 

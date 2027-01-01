@@ -1,0 +1,961 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"X-Name: Français\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "liste"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "vous"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "aucun résultat"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "ce sticker figure dans votre collection : /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "les vôtres"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "Créer un pack de stickers dans le navigateur :"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "pack de stickers ajouté : {name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "{count} caractères (maximum : {most})"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "Tapez « oui » pour accepter et continuer, ou « terms » ou « privacy » pour lire les textes :"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "oui"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "Nouvelle identité. Pour restaurer une ancienne identité, saisissez ses 24 mots. Sinon, appuyez sur Entrée :"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "Les 24 mots de l’ancienne identité :"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "Indiquez le fichier de sauvegarde si vous en avez un. Sinon, appuyez sur Entrée :"
+
+#: first.rs
+msgid "New password: "
+msgstr "Nouveau mot de passe : "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "Il faut au moins 8 caractères"
+
+#: first.rs
+msgid "Once more: "
+msgstr "Encore une fois : "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "Les mots de passe ne correspondent pas"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Notez les mots sur papier, dans l’ordre. Quiconque les connaît peut se faire passer pour vous. Si vous les perdez, personne ne pourra les récupérer."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "Une fois les mots notés, appuyez sur Entrée :"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "Ni numéro de téléphone ni adresse e-mail. Les clés sont créées ici et y restent."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "Ce qui vous attend"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "Présentez-vous"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "Seuls vos contacts voient ces informations. Vous pouvez laisser chaque champ vide et tout modifier plus tard avec /name, /about et /face pour la photo."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "Votre nom, 16 caractères maximum :"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "Une ligne pour vous présenter, 64 caractères maximum :"
+
+#: first.rs
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Ce mot de passe vous donne accès aux messages sur cet appareil. Si vous l’oubliez, personne ne pourra le récupérer."
+
+#: first.rs
+msgid "24 words"
+msgstr "24 mots"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite crée un lien d’invitation pour votre premier contact. /help affiche toutes les commandes."
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "rien n’a été envoyé : le terminal ne transmet que les 4 095 premiers octets d’une ligne. Envoyez le message en plusieurs parties ou sous forme de fichier"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "contact établi : {name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "Compte supprimé. Il n’en reste plus rien ici."
+
+#: main.rs
+msgid "Database password: "
+msgstr "Mot de passe de la base de données : "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "Effacez maintenant la base de données sur l’ancien appareil : deux copies d’une même identité se gênent mutuellement. Rien de ce qui a été ajouté après la sauvegarde n’a été restauré."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "C’est fait. La commande /words affiche les mots de récupération."
+
+#: main.rs
+msgid "the network is off"
+msgstr "le réseau est désactivé"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "connexion à Tor : {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "en ligne via Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "pas de connexion Internet, en attente de son rétablissement"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "le réseau Tor est inaccessible, nouvelle tentative en cours. Les ponts peuvent aider : /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "non"
+
+#: main.rs
+msgid "works"
+msgstr "fonctionne"
+
+#: main.rs
+msgid "does not answer"
+msgstr "ne répond pas"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "boîte à messages : {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "en attente d’envoi : {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "échanges à proximité : {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "appareils à proximité : {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "via les personnes à proximité : {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "partage de connexion Internet : {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} vous invite à rejoindre le groupe : /accept {number} <votre nom>. Les membres verront ce nom et votre identifiant permanent, qui est le même dans tous les groupes. Ils sauront aussi quand vous êtes en ligne."
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "en attente du propriétaire du groupe"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "vous êtes propriétaire du groupe"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "vous faites partie du groupe"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "vous ne faites plus partie du groupe"
+
+#: main.rs
+msgid "channel"
+msgstr "chaîne"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "le journal ne fait pas suite à ce que vous avez lu : le propriétaire a restauré une ancienne copie ou montre des contenus différents selon les personnes. La lecture s’est arrêtée. Pour recommencer, supprimez la chaîne et ouvrez à nouveau le lien"
+
+#: main.rs
+msgid "your channel"
+msgstr "votre chaîne"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "recherche du propriétaire"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "vous suivez cette chaîne"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "consultez d’abord les numéros : /open {group}, puis /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "prise de contact en cours"
+
+#: main.rs
+msgid "verified"
+msgstr "code vérifié"
+
+#: main.rs
+msgid "leader"
+msgstr "propriétaire du groupe"
+
+#: main.rs
+msgid "invited"
+msgstr "en attente d’une réponse"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "le groupe a été restauré à partir d’une sauvegarde. Les personnes que vous avez retirées du groupe depuis cette sauvegarde figurent de nouveau dans la liste. Retirez-les à nouveau, puis tapez {command}. D’ici là, personne ne recevra la liste et vous ne pourrez pas écrire dans le groupe"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "les membres ont des listes différentes : vérifiez la liste des membres en personne avec le propriétaire du groupe"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "une liste plus récente existe. En attente de son envoi par le propriétaire du groupe"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "aucune discussion ouverte : /open <numéro>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "nouveaux : {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "l’invitation a expiré"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "en attente d’une réponse"
+
+#: main.rs
+msgid "online"
+msgstr "en ligne"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "via le groupe « {group} »"
+
+#: main.rs
+msgid ", a new story"
+msgstr ", une nouvelle story"
+
+#: main.rs
+msgid "hidden"
+msgstr "masquée"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "le programme maintient le service actif pour la chaîne, même s’il est désactivé pour les messages"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "cela prendra fin pour tout le monde, sans retour possible. Si vous en êtes sûr, tapez {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "les messages ont été supprimés, mais vous resterez en contact tant que vous aurez des groupes en commun : {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "les discussions masquées restent visibles jusqu’à ce que vous tapiez /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "sauvegarde enregistrée, sans les messages éphémères, les pièces jointes en vue unique ni les enregistrements non envoyés. Si vous gérez une chaîne, refaites une sauvegarde après votre dernière publication. Sinon, après une restauration, les lecteurs ne recevront plus les nouvelles publications"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "Comparez ce code avec celui de votre contact : {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "le contact n’a pas encore répondu"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "messages reçus pour vous : {own}, reçus pour être relayés : {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "un mot de passe sous contrainte est défini"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "ponts : {bridges} ; uniquement via ces ponts : {only} ; pays exclus à l’entrée : {entry} ; boîte à messages : {mailbox} ; votre service : {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "le programme lyrebird pour les ponts {bridges} n’est pas installé"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "fichier volumineux : {size}. Taille maximale conseillée : {advised}. Les lecteurs peuvent le télécharger tant que vous êtes en ligne. La commande /delete ne le supprime qu’ici"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "fichier volumineux : {size}. Taille maximale conseillée : {advised}. Le transfert se poursuit tant que vous êtes tous les deux en ligne. La commande /delete interrompt l’envoi, mais le fichier peut tout de même parvenir au destinataire"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} Mo"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "localisation {place}, ±{count} m"
+
+#: main.rs
+msgid "photo"
+msgstr "photo"
+
+#: main.rs
+msgid "voice"
+msgstr "message vocal"
+
+#: main.rs
+msgid "video"
+msgstr "vidéo"
+
+#: main.rs
+msgid "video circle"
+msgstr "message vidéo"
+
+#: main.rs
+msgid "file"
+msgstr "fichier"
+
+#: main.rs
+msgid "location"
+msgstr "localisation"
+
+#: main.rs
+msgid "sticker"
+msgstr "sticker"
+
+#: main.rs
+msgid "sticker set"
+msgstr "pack de stickers"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} en vue unique"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} en vue unique ; ouverture possible uniquement sur téléphone"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} en vue unique ; utilisez la version graphique pour l’ouvrir"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "stickers : {count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} s"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "les messages éphémères sont désactivés"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "messages éphémères : {time}"
+
+#: main.rs
+msgid "place"
+msgstr "localisation"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "un fichier volumineux ({size}) attend votre accord : /open {chat}, puis /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "réception d’un fichier dans la discussion {chat} : {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "déjà supprimé"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "a rejoint le groupe : {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "ne fait plus partie du groupe : {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} se fait désormais appeler « {name} » ; pour modifier le nom qui s’affiche pour vous, tapez /open {chat}, puis /rename"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "le message d’origine n’est plus disponible"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "message épinglé : {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "message désépinglé : {text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "aucune réaction"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(réaction à la story) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(à propos de la story) {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "ne l’ont pas reçu : {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "non distribué"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "l’expéditeur s’est ravisé"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "le fichier n’a pas été reçu"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <fichier de la base de données>  le mot de passe vous est demandé ou est lu dans MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [nom]            inviter un contact en affichant un lien ; si vous omettez le nom, le contact garde celui qu’il a choisi"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <lien> [nom]       accepter une invitation"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <numéro>    contacts ; choisissez un contact et écrivez-lui"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <fichier>, /file <fichier>   envoyer une photo ou tout autre fichier tel quel"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <fichier>    une photo en vue unique"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <numéro> <fichier> enregistrer une pièce jointe"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <fichier>, /voice-once <fichier>   un message vocal : échantillons de 16 bits sans en-tête, mono, 16 kHz"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     recevoir un fichier volumineux ou suspendre la réception ; elle reprendra plus tard"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              supprimer de votre côté le Nᵉ message en partant de la fin et le retirer de la file d’attente ;\n"
+"                           une distribution déjà en cours peut aboutir, une publication de chaîne reste dans la chaîne"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <texte>       répondre au Nᵉ message en partant de la fin"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <emoji>|off [N]   réagir au dernier message reçu ou au Nᵉ message en partant de la fin"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   délai de disparition des nouveaux messages à compter de l’envoi pour les vôtres ou de l’affichage\n"
+"                           pour ceux que vous recevez ; ce qui est déjà affiché dans le terminal y reste"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  afficher le code de sécurité et indiquer s’il correspond"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <mots>             rechercher dans toutes les discussions"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                afficher le texte masqué du Nᵉ message en partant de la fin ou voir qui a coché quoi dans une liste de tâches ;\n"
+"                           dans vos messages, écrivez `**mots**` pour masquer ces mots de la même façon"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   photos, messages vocaux, vidéos et fichiers de la discussion ouverte, les plus anciens en premier"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <titre>: <tâche>; <tâche>   une liste de tâches que tout le monde peut cocher dans la discussion :\n"
+"                           jusqu’à 32 tâches de 100 caractères maximum chacune"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <tâche> [N], /untick <tâche> [N]   cocher ou décocher une tâche dans la dernière liste ou dans le Nᵉ message en partant de la fin"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <numéro>   épingler un message pour tout le monde dans la discussion, afficher les messages\n"
+"                           épinglés ou en désépingler un"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              épingler la discussion ouverte en tête de liste"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         masquer la discussion ouverte avec un mot de passe distinct ; tapez /find suivi de ce mot de passe\n"
+"                           pour afficher la discussion jusqu’à la commande /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         supprimer tout ce qui est masqué en cas d’oubli du mot de passe"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <nom>, /remove <numéro>    renommer un contact ou un groupe, ou le supprimer avec ses messages"
+
+#: main.rs
+msgid "Groups"
+msgstr "Groupes"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <votre nom> <titre>       créer un groupe dont vous serez propriétaire"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <n° du contact>, /members   inviter un contact dans le groupe ouvert ou afficher la liste des membres"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <numéro dans la liste>     retirer un membre ou annuler une invitation"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         confirmer que la liste des membres du groupe restauré à partir d’une sauvegarde est correcte"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <numéro du groupe> <votre nom>   accepter l’invitation ; les membres verront ce nom"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   quitter le groupe ou refuser l’invitation ; si vous êtes propriétaire du groupe, le dissoudre"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <numéro dans la liste>    écrire en privé à un membre"
+
+#: main.rs
+msgid "Stickers"
+msgstr "Stickers"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [emoji]        vos packs de stickers ou les stickers correspondant à un emoji"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <pack> <numéro>, /sticker <fichier image>   envoyer un sticker d’un pack ou en créer un à partir d’une image"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        ajouter à vos stickers celui du Nᵉ message en partant de la fin ;\n"
+"                           les stickers fournis avec le programme sont toujours disponibles"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <numéro>, /sticker drop <numéro>   envoyer ou supprimer l’un de vos stickers"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <fichier>|<N>   ajouter un pack de stickers depuis un fichier ou depuis le Nᵉ message en partant de la fin"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <pack>, /set save <pack> <fichier>   transférer, supprimer ou enregistrer un pack de stickers que vous avez ajouté"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "Traduction sur cet ordinateur uniquement"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               votre langue, les langues téléchargées et celles disponibles au téléchargement"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <code>, /language drop <code>   télécharger une langue utilisée par vos interlocuteurs, via Tor ou directement,\n"
+"                           ou la supprimer ; en désigne le pack de base nécessaire à toutes les langues"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <code>      langue vers laquelle traduire : celle du système si elle est disponible"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        traduire les 20 derniers messages de la discussion ouverte et tous les nouveaux"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           traduire le Nᵉ message en partant de la fin"
+
+#: main.rs
+msgid "Channels"
+msgstr "Chaînes"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <titre>         créer une chaîne : vous seul pouvez y publier, toute personne ayant le lien peut la lire"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <lien>, /link    lire une chaîne ou afficher le lien de la chaîne ouverte"
+
+#: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   afficher le nombre de personnes qui ont vu les dernières publications de la chaîne ouverte et les réactions à ces publications"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        autoriser les lecteurs de votre chaîne à réagir aux publications. Personne ne peut voir qui a réagi"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "Stories et profil"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 les stories de vos contacts et les vôtres ; chacune reste visible pendant 24 heures"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <numéro> <fichier>   télécharger une story et l’enregistrer dans un fichier ; son auteur verra qui l’a fait et quand"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <numéro> <texte> répondre à une story dans la discussion ; un emoji seul compte comme une réaction"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <fichier photo>, /unstory <numéro>   publier une photo pour 24 heures ou supprimer une story"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [numéros]   montrer vos stories à tout le monde sauf aux contacts et listes indiqués, ou à eux seuls"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <numéros,séparés,par,des,virgules> <liste>, /people off <liste>   vos listes de contacts, par nom ou numéro ;\n"
+"                           personne d’autre ne les voit"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <nom>|off          votre nom tel que vos contacts le voient, 16 caractères maximum"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <texte>|off       une ligne de présentation de 64 caractères maximum ; sans texte, afficher la présentation actuelle"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <fichier>|off      votre photo"
+
+#: main.rs
+msgid "Network"
+msgstr "Réseau"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  connexion à Tor, boîte à messages, file d’attente"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         afficher le journal de la connexion à Tor ou relancer la connexion"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <fichier>|off   vos propres ponts Tor, un par ligne ; les ponts intégrés sont essayés automatiquement"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     ne jamais contacter directement le réseau Tor"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         pays à éviter pour entrer sur le réseau Tor ;\n"
+"                           5eyes, 9eyes et 14eyes désignent respectivement tous les pays des alliances Five Eyes, Nine Eyes et Fourteen Eyes ;\n"
+"                           votre propre pont est utilisé où qu’il se trouve"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <lien>|off      une boîte à messages conserve vos messages pendant votre absence"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           maintenir votre propre service actif ; avec off, tout passe par la boîte à messages"
+
+#: main.rs
+msgid "Without internet"
+msgstr "Sans Internet"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <fichier>, /import <fichier>   échanger des messages par lots"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             échanger avec les appareils à proximité"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            partager votre connexion Internet avec les personnes à proximité"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   24 mots de récupération"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <fichier>        toutes les discussions dans un seul fichier ; seuls les 24 mots de récupération permettent de l’ouvrir :\n"
+"                           lors de la création d’une base de données, ce fichier vous sera demandé après la saisie des mots"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     mot de passe sous contrainte : au lieu de vous connecter, il efface tout définitivement et ouvre une nouvelle identité ;\n"
+"                           seuls les 24 mots de récupération permettent de retrouver la vôtre"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      effacer définitivement de cet appareil les messages, les contacts, les clés et les anciennes bases de données, puis quitter le programme ;\n"
+"                           vos contacts n’en seront pas informés"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         les conditions d’utilisation et la politique de confidentialité"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[photo {number}, définie le {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "une nouvelle story, voir /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "la story est introuvable pour le moment, réessayez plus tard"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "la story n’est plus disponible"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "story enregistrée : {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "vues : {seen} sur {all}"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "envoi vers la boîte à messages : {percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "réception d’un fichier : {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "vue"
+
+#: stories.rs
+msgid "new"
+msgstr "nouvelle"
+
+#: stories.rs
+msgid "no stories"
+msgstr "aucune story"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "vos stories sont visibles par tous vos contacts (actuellement {count})"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "vos stories sont visibles par tous vos contacts (actuellement {count}), sauf : {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "vos stories ne sont visibles que par les contacts suivants ({count}) : {names}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "choisissez la langue de traduction : /language my <code>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "vous comprenez peut-être l’une de ces langues : {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "langue de traduction des messages : {language}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "pack de base"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "langues : {languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}, {size} : les modèles de traduction de Mozilla, à l’origine de Firefox, seront téléchargés depuis notre page sur Hugging Face.\n"
+"  {tor}   via Tor : le site voit que quelqu’un télécharge cette langue, mais ne voit pas qui\n"
+"  {direct}   directement : généralement plus rapide et possible sans Tor, mais le site voit votre adresse IP et votre fournisseur d’accès voit que vous consultez ce site"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "pas encore téléchargé : {language}. Télécharger : /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "les messages de cette discussion ne sont traduits que sur demande : /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "traduction automatique des 20 derniers messages et de tous les nouveaux, langue source : {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "traduction automatique des 20 derniers messages et de tous les nouveaux"

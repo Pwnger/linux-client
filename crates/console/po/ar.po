@@ -717,6 +717,14 @@ msgid "  /follow <link>, /link    read a channel; the link to the open channel"
 msgstr "  /follow <رابط>, /link    قراءة قناة؛ رابط القناة المفتوحة"
 
 #: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   عرض عدد من شاهدوا أحدث منشورات القناة المفتوحة والتفاعلات مع تلك المنشورات"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        السماح لقراء قناتك بالتفاعل مع منشوراتها. لا أحد يرى من تفاعل"
+
+#: main.rs
 msgid "Stories and profile"
 msgstr "القصص والملف الشخصي"
 

@@ -1,0 +1,2375 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi\n"
+"X-Name: Tiếng Việt\n"
+
+#: carry.rs
+msgid "Drop it here"
+msgstr "Thả vào đây"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "Bạn sẽ được xem trước mọi thứ trước khi gửi"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "Không có nội dung phù hợp trong khay nhớ tạm"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "Chỉ có thể dùng tệp trên máy tính này. Hãy sao chép tệp vào máy trước"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "Hãy gửi hoặc xóa bản ghi của bạn trước"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "Không thể gửi nội dung này dưới dạng tệp"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "Số tệp: {count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "Tệp này có dung lượng {size}. Trong cuộc trò chuyện này, bạn chỉ nên gửi tệp có dung lượng tối đa {advised}. Tệp được truyền khi cả hai bạn đều đang trực tuyến. Nếu bị gián đoạn, quá trình truyền sẽ tiếp tục từ chỗ đã dừng."
+
+#: carry.rs
+msgid "A big file"
+msgstr "Tệp lớn"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "Vẫn gửi"
+
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "Dung lượng tệp đã tăng trong lúc chờ nên tệp không được gửi"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "Kênh"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "Đã dừng đọc kênh"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "Kênh của bạn"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "Đang tìm chủ kênh"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "Bạn đang đọc kênh này"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "Không có kết nối với chủ kênh"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "Nội dung hiện tại của kênh không nối tiếp phần bạn đã đọc. Chủ kênh đã khôi phục một bản sao cũ hoặc đang cho những người khác nhau xem nội dung khác nhau. Các bài đăng mới không được tải xuống. Hãy hỏi chủ kênh xem chuyện gì đã xảy ra. Để bắt đầu lại, hãy xóa kênh rồi mở lại liên kết."
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "Chỉ chủ kênh mới có thể đăng bài ở đây"
+
+#: channels.rs
+msgid "Let readers react"
+msgstr "Cho phép người đọc thả cảm xúc"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "Không ai thấy được ai đã thả cảm xúc, kể cả bạn"
+
+#: channels.rs
+msgid "New channel"
+msgstr "Kênh mới"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "Chỉ bạn mới có thể đăng bài và chỉ từ thiết bị này. Bất kỳ ai có liên kết đều có thể đọc. Chính thiết bị này gửi các bài đăng đến người đọc. Khi ứng dụng đóng, người đọc mới sẽ không nhận được bài đăng nào."
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "Bạn đã tắt dịch vụ riêng của mình cho tin nhắn. Ứng dụng vẫn sẽ duy trì dịch vụ này cho kênh."
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "Tên"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "Tạo"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "Bất kỳ ai nhận được liên kết này đều có thể đọc kênh và chia sẻ liên kết với người khác. Không thể thu hồi liên kết này."
+
+#: channels.rs
+msgid "Channel link"
+msgstr "Liên kết kênh"
+
+#: chat.rs
+msgid "Profile"
+msgstr "Hồ sơ"
+
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "Tìm trong cuộc trò chuyện này"
+
+#: chat.rs
+msgid "Attach"
+msgstr "Đính kèm"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "Biểu tượng cảm xúc"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "Chỉ có thể nghe một lần"
+
+#: chat.rs
+msgid "Message"
+msgstr "Tin nhắn"
+
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "Phát"
+
+#: chat.rs
+msgid "Recording"
+msgstr "Đang ghi âm"
+
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
+msgid "Send"
+msgstr "Gửi"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "Hủy trả lời"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "Chọn liên hệ"
+
+#: chat.rs
+msgid "Messages"
+msgstr "Tin nhắn"
+
+#: chat.rs
+msgid "Stop"
+msgstr "Dừng"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "Ghi âm giọng nói"
+
+#: chat.rs
+msgid "Remove the files"
+msgstr "Gỡ các tệp"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "Hủy bản ghi"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "Ảnh…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "Tạo nhãn dán từ ảnh…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "Tệp nguyên bản…"
+
+#: chat.rs
+msgid "List…"
+msgstr "Danh sách…"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "Đã tham gia nhóm"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "Không còn trong nhóm"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "Bạn đã ghim một tin nhắn"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "Bạn đã bỏ ghim một tin nhắn"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "{name} đã ghim một tin nhắn"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "{name} đã bỏ ghim một tin nhắn"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "{who} hiện dùng tên “{name}”"
+
+#: chat.rs
+msgid "waiting"
+msgstr "đang chờ gửi"
+
+#: chat.rs
+msgid "sent"
+msgstr "đã gửi"
+
+#: chat.rs
+msgid "delivered"
+msgstr "đã chuyển"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "không chuyển được"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "không thể tải xuống"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "người gửi đã thu hồi"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "Lượt xem: {count}"
+
+#: chat.rs edit.rs files.rs stories.rs view.rs
+msgid "Photo"
+msgstr "Ảnh"
+
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "Bộ nhãn dán: {name}"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "Vị trí"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "Nhãn dán"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "Danh sách: {name}"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "đang chờ phản hồi về lời mời"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "chưa xác minh mã"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "Tin nhắn tự biến mất"
+
+#: chat.rs
+msgid "Contact"
+msgstr "Liên hệ"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "Xem tin nhắn cũ hơn"
+
+#: chat.rs lists.rs
+msgid "The message you were answering is gone"
+msgstr "Tin nhắn bạn đang trả lời không còn nữa"
+
+#: chat.rs
+msgid "Cancel sending"
+msgstr "Hủy gửi"
+
+#: chat.rs
+msgid "Download"
+msgstr "Tải xuống"
+
+#: chat.rs
+msgid "Later"
+msgstr "Để sau"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "Đang chờ bạn quyết định"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "Đang tải tệp đính kèm"
+
+#: chat.rs edit.rs gallery.rs
+msgid "Damaged photo"
+msgstr "Ảnh bị hỏng"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "Hiện ảnh"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "Ảnh đã được làm mờ. Nhấp để xem rõ"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "Mở ảnh"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "số người không nhận được: {count}"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "sẽ biến mất: {time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "Cảm xúc"
+
+#: chat.rs
+msgid "Translated"
+msgstr "Đã dịch"
+
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
+msgid "You"
+msgstr "Bạn"
+
+#: chat.rs pins.rs
+msgid "The original message is gone"
+msgstr "Tin nhắn gốc không còn nữa"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "Đã lưu. Tệp này không còn được mã hóa"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "Tìm trong mọi cuộc trò chuyện"
+
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "Cài đặt"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "Mời…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "Mở liên kết hoặc mã QR…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "Nhóm mới…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "Kênh mới…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "Tin…"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "Tạo liên hệ, nhóm hoặc kênh mới"
+
+#: contacts.rs
+msgid "Show only photos"
+msgstr "Chỉ hiện ảnh"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "Hiện tên và tin nhắn"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "Không thể kết nối với mạng Tor. Bạn có thể thử dùng cầu nối"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "Cầu nối…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "Chưa có ai. Hãy mời liên hệ đầu tiên của bạn"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "Liên hệ"
+
+#: contacts.rs
+msgid "Online"
+msgstr "Đang trực tuyến"
+
+#: contacts.rs
+msgid "Offline"
+msgstr "Ngoại tuyến"
+
+#: contacts.rs
+msgid "Group"
+msgstr "Nhóm"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "Chưa đọc: {count}"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "Đã ghim"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "Cuộc trò chuyện ẩn"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "Lời mời đã hết hạn"
+
+#: contacts.rs stories.rs
+msgid "Waiting for a reply"
+msgstr "Đang chờ phản hồi"
+
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "Tin nhắn tự biến mất"
+
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "chỉ xem một lần"
+
+#: contacts.rs
+msgid "No messages yet"
+msgstr "Chưa có tin nhắn nào"
+
+#: contacts.rs pins.rs
+msgid "Unpin"
+msgstr "Bỏ ghim"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "Ghim"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "Bỏ ẩn"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "Ẩn…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "Xóa liên hệ…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "Xóa nhóm…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "Xóa kênh…"
+
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "Mã PIN gồm 4 đến 7 chữ số"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "Hai mã PIN không khớp"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "Chạm vào cảm biến vân tay"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "mở Pwnger"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "Không nhận dạng được vân tay. Bạn cũng có thể nhập mã PIN hoặc mật khẩu"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "Sai mã PIN hoặc mật khẩu"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "Bạn đã nhập sai quá nhiều lần. Giờ chỉ có thể mở khóa bằng mật khẩu"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "Dùng 4 đến 7 chữ số thay cho mật khẩu khi ứng dụng đang chạy. Sau 5 lần nhập sai liên tiếp, bạn chỉ có thể mở khóa bằng mật khẩu. Sau khi thoát ứng dụng, bạn luôn phải nhập mật khẩu để mở lại."
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "Mã PIN mở khóa cửa sổ"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "Hãy đặt mã PIN thông thường trước. Bạn sẽ cho người khác biết mã PIN khi bị ép buộc thay vì mã PIN thông thường"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "Nếu có người ép bạn mở khóa cửa sổ, hãy cho họ biết mã PIN này thay vì mã PIN thật. Mã PIN này có tác dụng giống như mật khẩu khi bị ép buộc. Toàn bộ tin nhắn, liên hệ và danh tính của hồ sơ này sẽ bị xóa vĩnh viễn và ứng dụng sẽ mở một danh tính mới chưa có dữ liệu. Từ đó, mã PIN này cũng là mật khẩu của danh tính mới. Hãy chọn một dãy số mà bạn sẽ không vô tình nhập nhầm."
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "Mã PIN khi bị ép buộc"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "Mật khẩu"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "Mã PIN mới"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "Nhập lại mã PIN mới"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "Lưu"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "Đã đặt mã PIN"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "Đã gỡ mã PIN"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "Mã PIN thông thường và mã PIN khi bị ép buộc phải khác nhau"
+
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
+msgid "Remove"
+msgstr "Gỡ"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "Tin nhắn, liên hệ, khóa và các cơ sở dữ liệu cũ của hồ sơ này sẽ bị xóa vĩnh viễn khỏi máy tính. Các liên hệ sẽ không được thông báo. Họ chỉ thấy bạn ngoại tuyến. Chỉ 24 từ khôi phục mới giúp bạn lấy lại danh tính và chỉ tệp sao lưu mới giúp bạn khôi phục các cuộc trò chuyện."
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "Xóa tài khoản"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "Xóa vĩnh viễn"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "Bật"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "Đang xóa…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "Mở khóa bằng Windows Hello"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "Bất kỳ ai mở khóa được máy tính này bằng vân tay, khuôn mặt hoặc mã PIN đều có thể mở khóa cửa sổ này"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "Mở khóa bằng vân tay"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "Mọi vân tay đã đăng ký trên máy tính này đều dùng được. Người khác cũng có thể dùng vũ lực để ấn ngón tay bạn lên cảm biến"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "Bạn có thể để trống tên. Khi đó, liên hệ sẽ hiển thị với tên họ tự đặt."
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "Sao chép"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "Nhập tên"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "Mời"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "Tên liên hệ"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "Tạo liên kết"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "Nếu hai bạn đang ở gần nhau, hãy nhờ người kia dùng camera quét mã. Cả hai sẽ được xác minh ngay. Nếu ở xa nhau, hãy chỉ gửi liên kết cho người đó qua một kênh bạn tin tưởng, rồi đối chiếu mã bảo mật sau. Liên kết có hiệu lực trong 7 ngày và chỉ dùng được cho một liên hệ."
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "Lời mời"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "{title}: mã QR"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "Đã sao chép liên kết"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "Lượt xem và cảm xúc được gửi đến mà không kèm tên. Bất kỳ ai có liên kết đều có thể làm tăng cả hai con số này, nên đây không phải là một cuộc bỏ phiếu."
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "Liên kết hoặc mã QR"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "Bạn có thể dùng lời mời từ người khác hoặc liên kết đến một kênh."
+
+#: dialogs.rs
+msgid "Link"
+msgstr "Liên kết"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "Chấp nhận"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "Bạn có thể quét mã QR thay vì dùng liên kết:"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "Camera"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "Tệp…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "Bộ nhớ tạm"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "Đưa mã QR lại gần sao cho mã chiếm gần hết khung hình. Không khung hình nào được lưu lại ở bất cứ đâu."
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "Khung hình từ camera"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "Camera không khả dụng"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "Không có mã phù hợp trong ảnh"
+
+#: dialogs.rs
+msgid "Network"
+msgstr "Mạng"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "Hộp tin nhắn"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "Giữ tin nhắn khi bạn ngoại tuyến. Chủ hộp tin nhắn thấy được thời điểm tin nhắn đến nhưng không biết ai gửi hay nội dung là gì. Nếu không có hộp tin nhắn, tin nhắn sẽ chờ trên thiết bị của người gửi."
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "Liên kết đến hộp tin nhắn"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "Chỉ qua hộp tin nhắn"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "Mọi người liên lạc với bạn qua hộp tin nhắn nên ít tốn pin và dữ liệu hơn. Bạn chỉ có thể gửi tệp lớn vào các kênh của mình"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "Cầu nối Tor"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Nếu Tor bị chặn, ứng dụng sẽ tự động thử các cầu nối tích hợp sẵn. Để dùng các cầu nối này, ứng dụng cần lyrebird hoặc cả obfs4proxy và snowflake-client. Ứng dụng sẽ thử các cầu nối của bạn trước. Nhập mỗi cầu nối trên một dòng. Bạn có thể lấy cầu nối mới tại bridges.torproject.org."
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "Chỉ qua cầu nối"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "Không bao giờ kết nối trực tiếp với mạng Tor"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "Bạn có thể quét mã QR để lấy liên kết đến hộp tin nhắn và các cầu nối:"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "Các quốc gia cần tránh"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "Nhập mã quốc gia gồm hai chữ cái, cách nhau bằng dấu cách, ví dụ DE FR. 5eyes, 9eyes và 14eyes lần lượt chỉ các quốc gia thuộc liên minh 5 Mắt, 9 Mắt và 14 Mắt. Các nước này có nhiều nút Tor nên việc kết nối có thể mất nhiều thời gian hơn. Nút Tor đầu tiên hoặc cầu nối thấy được địa chỉ IP của bạn. Ứng dụng tìm nút hoặc cầu nối nằm ngoài các quốc gia này, nhưng danh sách địa chỉ đôi khi không chính xác. Cầu nối bạn tự thêm sẽ được dùng bất kể nằm ở đâu."
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "Cho nút đầu vào"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "Các cầu nối sau cần chương trình lyrebird: {bridges}"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "Không cần Internet"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "Trao đổi với thiết bị ở gần"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "Mạng nội bộ và Bluetooth. Mọi người xung quanh đều có thể thấy ứng dụng đang chạy"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "Mạng nội bộ. Mọi người xung quanh đều có thể thấy ứng dụng đang chạy"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "Chia sẻ kết nối Internet của bạn với những người ở gần"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "Tin nhắn, ảnh và tin nhắn thoại của họ đều được mã hóa và sẽ đi qua kết nối Internet của bạn, tối đa 200 MB mỗi ngày. Bạn không thể đọc nội dung hay biết người nhận là ai"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "Bạn cũng có thể dùng tệp. Hãy lưu một gói tin nhắn, chuyển sang thiết bị khác rồi mở trên thiết bị đó. Chỉ người nhận mới đọc được nội dung."
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "Lưu gói tin nhắn…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "Mở gói tin nhắn…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "Đã lưu gói tin nhắn"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "Dành cho bạn: {own}, cần chuyển đi: {carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24 từ"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Hãy ghi các từ này ra giấy theo đúng thứ tự. Bất kỳ ai biết các từ này đều có thể mạo danh bạn. Nếu bạn làm mất, không ai có thể khôi phục các từ này."
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "Tôi đã ghi lại"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "Từ khôi phục"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "Hiển thị"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "Đổi mật khẩu"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "Mật khẩu cũ"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "Mật khẩu mới"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "Nhập lại mật khẩu mới"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "Đổi"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "Đã đổi mật khẩu"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "Mật khẩu khi bị ép buộc"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Nếu ai đó ép bạn mở ứng dụng, hãy cho họ biết mật khẩu này thay vì mật khẩu thật. Tin nhắn, liên hệ và danh tính của hồ sơ này sẽ bị xóa vĩnh viễn. Ứng dụng sẽ mở một danh tính mới chưa có dữ liệu, như thể bạn vừa đăng nhập bình thường. Mật khẩu này có tác dụng ở mọi nơi ứng dụng yêu cầu nhập mật khẩu. Các hồ sơ khác vẫn còn và ứng dụng vẫn cho thấy các hồ sơ đó tồn tại. Chỉ 24 từ khôi phục mới giúp bạn lấy lại danh tính. Không có cách nào khôi phục liên hệ và tin nhắn. Hãy chọn một mật khẩu mà bạn sẽ không vô tình nhập nhầm."
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "Mật khẩu thật"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "Nhập lại mật khẩu khi bị ép buộc"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "Đã đặt mật khẩu khi bị ép buộc"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "Đã gỡ mật khẩu khi bị ép buộc"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "Liên hệ chưa trả lời"
+
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "Mã bảo mật"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "Khi gặp nhau, hai bạn hãy dùng camera quét mã của nhau. Khi ở xa nhau, hãy đọc các chữ số cho nhau nghe để đối chiếu. Nếu mã trùng khớp, không có ai xen vào giữa hai bạn. Nếu không trùng khớp, đừng nhắn bất cứ điều gì quan trọng."
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "Mã trùng khớp"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "Mã QR"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "Quét mã bằng camera"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "Mã trùng khớp: đã xác minh liên hệ"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "Mã KHÔNG trùng khớp. Có thể có người đang xen vào giữa hai bạn"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "Đổi tên"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "Tên mới"
+
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
+msgid "Delete"
+msgstr "Xóa"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "Nhóm sẽ bị giải tán. Tin nhắn và tệp đính kèm của nhóm sẽ bị xóa khỏi thiết bị này."
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "Bạn sẽ rời nhóm. Tin nhắn và tệp đính kèm của nhóm sẽ bị xóa khỏi thiết bị này."
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "Xóa nhóm?"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "Kênh sẽ ngừng hoạt động đối với tất cả mọi người. Không ai có thể tiếp tục duy trì kênh. Các bài đăng sẽ bị xóa trên thiết bị này nhưng người đọc vẫn giữ được các bài đăng đó."
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "Các bài đăng sẽ bị xóa trên thiết bị này. Bạn có thể quay lại bằng liên kết cũ."
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "Xóa kênh?"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "Tin nhắn và tệp đính kèm sẽ bị xóa trên thiết bị này. Liên hệ của bạn vẫn giữ được các tin nhắn và tệp đó."
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "Hai bạn vẫn sẽ ở cùng nhóm và thấy tin nhắn của nhau trong các nhóm sau: {groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "Xóa liên hệ?"
+
+#: edit.rs
+msgid "Line colour"
+msgstr "Màu nét vẽ"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "Sáng hơn hoặc tối hơn"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "Độ dày nét vẽ"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "Khi cắt ảnh, dùng các phím mũi tên để di chuyển khung cắt, giữ thêm phím Shift để di chuyển góc dưới bên phải của khung"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "Gửi ảnh"
+
+#: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "Không thể mở ảnh này. Bạn có thể gửi ảnh dưới dạng tệp"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "Hủy nét vẽ cuối"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "Xoay"
+
+#: edit.rs
+msgid "Crop"
+msgstr "Cắt ảnh"
+
+#: edit.rs
+msgid "Draw"
+msgstr "Vẽ"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "Chỉ xem một lần"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "Các chỉnh sửa trên ảnh sẽ bị mất."
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "Đóng mà không gửi?"
+
+#: edit.rs view.rs
+msgid "Close"
+msgstr "Đóng"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "In đậm"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "In nghiêng"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "Gạch chân"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "Gạch ngang"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "Ẩn"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "Nhấp để xem toàn bộ"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "Trình duyệt sẽ mở liên kết trực tiếp, không qua Tor. Trang web sẽ thấy địa chỉ IP của bạn."
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "Tên trang web: {name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "Mở liên kết?"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "Hủy"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "Mở"
+
+#: fading.rs
+msgid "off"
+msgstr "tắt"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "{name}: tin nhắn tự biến mất: {time}"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "Tin nhắn mới sẽ bị xóa đối với tất cả mọi người sau khoảng thời gian này. Với tin nhắn bạn gửi, thời gian được tính từ lúc gửi. Với tin nhắn bạn nhận, thời gian được tính từ lúc bạn đọc. Tin nhắn chưa chuyển đến người nhận vẫn còn trên thiết bị của bạn trong khi chúng tôi tiếp tục thử chuyển. Tính năng này không ngăn được việc chụp màn hình hoặc sao chép tin nhắn."
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "Chủ sở hữu nhóm đặt thời gian cho mọi người"
+
+#: files.rs voice.rs
+msgid "Voice"
+msgstr "Tin nhắn thoại"
+
+#: files.rs
+msgid "Video"
+msgstr "Video"
+
+#: files.rs
+msgid "Video circle"
+msgstr "Tin nhắn video"
+
+#: files.rs
+msgid "File"
+msgstr "Tệp"
+
+#: files.rs
+msgid "Sticker set"
+msgstr "Bộ nhãn dán"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "Ảnh: JPEG, PNG, WebP"
+
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "Hình ảnh: JPEG, PNG, WebP, GIF"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "Gửi nguyên tệp"
+
+#: files.rs
+msgid "Listened to"
+msgstr "Đã nghe"
+
+#: files.rs
+msgid "Viewed"
+msgstr "Đã xem"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "chỉ xem một lần, ứng dụng hiện chưa thể hiển thị nội dung này"
+
+#: files.rs
+msgid "opens once"
+msgstr "chỉ mở được một lần"
+
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "Âm thanh không khả dụng"
+
+#: files.rs
+msgid "Playing once"
+msgstr "Chỉ phát một lần"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "Nội dung này sẽ biến mất vĩnh viễn nếu bạn đóng hoặc thu nhỏ cửa sổ"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "Độ chính xác: ±{count} m"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "Mở trên bản đồ"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "Máy tính này không có ứng dụng bản đồ. Trang web bạn chọn sẽ biết vị trí này."
+
+#: files.rs
+msgid "Could not open it"
+msgstr "Không thể mở"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "Bài đăng sẽ không còn hiển thị ở đây. Bài đăng cùng tệp đính kèm vẫn còn trong kênh và người đọc vẫn nhận được bài đăng từ thiết bị này."
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "Tin nhắn chưa đến được với tất cả mọi người và thiết bị này sẽ không gửi tin nhắn đó nữa. Các bản sao đang được chuyển vẫn có thể đến nơi. Những ai đã nhận được tin nhắn vẫn giữ được tin nhắn đó."
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "Tin nhắn cùng tệp đính kèm sẽ chỉ bị xóa trên thiết bị này."
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "Xóa tin nhắn?"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "Ảnh"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "Video"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "Âm thanh"
+
+#: gallery.rs
+msgid "Files"
+msgstr "Tệp"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "Nội dung đã gửi ở đây"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "Ở đây chưa có gì"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "Ứng dụng này chưa thể phát video. Nhấn vào video để lưu."
+
+#: gallery.rs
+msgid "Show more"
+msgstr "Xem thêm"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "Lưu vào thiết bị"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "{name} mời bạn tham gia nhóm"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "Đang chờ chủ sở hữu nhóm"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "Thành viên: {count}"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "Bạn không còn trong nhóm"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "Nhóm đã được khôi phục từ bản sao lưu. Hãy kiểm tra và xác nhận danh sách thành viên"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "Danh sách thành viên của mọi người không trùng khớp. Hãy gặp trực tiếp chủ sở hữu nhóm để đối chiếu xem ai có trong nhóm"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "Đang chờ danh sách mới từ chủ sở hữu nhóm"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "Chưa kết nối"
+
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "Đã xác minh mã"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "Chưa xác minh mã"
+
+#: groups.rs
+msgid "leader"
+msgstr "chủ sở hữu nhóm"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "Tên của bạn trong nhóm"
+
+#: groups.rs
+msgid "New group"
+msgstr "Nhóm mới"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "Chỉ bạn mới có thể thêm hoặc xóa thành viên và chỉ có thể làm vậy trên thiết bị này. Các thành viên sẽ thấy tên và mã định danh cố định của nhau."
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "Lời mời tham gia nhóm"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "Nếu bạn đồng ý, các thành viên sẽ thấy tên bạn nhập và mã định danh cố định của bạn. Họ cũng sẽ biết khi nào bạn đang trực tuyến. Mã định danh của bạn vẫn giữ nguyên trong các nhóm khác. Ở đó, mọi người cũng sẽ nhận ra bạn qua mã này."
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "Chủ sở hữu nhóm giới thiệu các thành viên với nhau. Chỉ khi đối chiếu mã, bạn mới có thể xác minh danh tính của họ."
+
+#: groups.rs
+msgid "Join"
+msgstr "Tham gia"
+
+#: groups.rs
+msgid "Decline"
+msgstr "Từ chối"
+
+#: groups.rs
+msgid "Members"
+msgstr "Thành viên"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "Giải tán nhóm…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "Rời nhóm…"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "Những người bạn đã xóa khỏi nhóm sau khi tạo bản sao lưu lại có tên trong danh sách. Hãy xóa họ lần nữa. Khi bạn chưa xác nhận danh sách, danh sách sẽ không được gửi cho ai và bạn không thể nhắn tin vào nhóm."
+
+#: groups.rs
+msgid "The list is right"
+msgstr "Danh sách chính xác"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "Nhắn tin riêng"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "Xóa khỏi nhóm"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "Chưa trả lời"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "Thu hồi lời mời"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "Bạn chỉ có thể mời những người đã có trong danh sách liên hệ"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "Xóa {name} khỏi nhóm"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "Người này sẽ không nhận được tin nhắn mới nhưng vẫn giữ được những tin nhắn đã nhận."
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "Giải tán nhóm?"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "Sẽ không ai có thể nhắn tin vào nhóm nữa. Bạn không thể khôi phục nhóm."
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "Giải tán"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "Rời nhóm?"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "Các tin nhắn sẽ vẫn còn. Bạn chỉ có thể tham gia lại nhóm khi có lời mời mới."
+
+#: groups.rs
+msgid "Leave"
+msgstr "Rời nhóm"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "Trả lời"
+
+#: letter.rs
+msgid "Pin the message"
+msgstr "Ghim tin nhắn"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "Bỏ ghim tin nhắn"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "Hiện văn bản ẩn"
+
+#: letter.rs
+msgid "Show the original"
+msgstr "Xem văn bản gốc"
+
+#: letter.rs
+msgid "Translate"
+msgstr "Dịch"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "Hiện nhãn dán"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "Thêm vào nhãn dán của tôi"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "Xóa ở phía tôi"
+
+#: lib.rs
+msgid "New message"
+msgstr "Tin nhắn mới"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "Không lưu được cài đặt"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "Đang trực tuyến qua Tor"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "Qua người ở gần, tốc độ chậm"
+
+#: link.rs
+msgid "Connecting…"
+msgstr "Đang kết nối…"
+
+#: link.rs
+msgid "No internet"
+msgstr "Không có Internet"
+
+#: link.rs
+msgid "No connection"
+msgstr "Không có kết nối"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "Đang kết nối với Tor: {percent} %"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "Chưa có Internet, đang chờ kết nối"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "hộp tin nhắn không phản hồi"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "ở gần: {count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "đang chờ gửi: {count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "Kết nối lại"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "Cầu nối, hộp tin nhắn và quốc gia…"
+
+#: link.rs
+msgid "Without internet…"
+msgstr "Không cần Internet…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "Nhật ký Tor"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "Nhật ký chỉ được giữ trong bộ nhớ và sẽ mất ngay khi bạn đăng xuất. Nhật ký không chứa địa chỉ hay tên nào. Khi mạng thay đổi, ứng dụng sẽ tự động kết nối lại."
+
+#: lists.rs
+msgid "A former member"
+msgstr "Thành viên cũ"
+
+#: lists.rs
+msgid "List"
+msgstr "Danh sách việc cần làm"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "{count} trên {all}"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "Ai đã đánh dấu"
+
+#: lists.rs
+msgid "New list"
+msgstr "Danh sách việc cần làm mới"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "Tiêu đề (nếu cần)"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "Người đã đánh dấu: {names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "Mục"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "Xóa mục"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "Nhãn dán: {count}"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "Mở bộ nhãn dán"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "Bộ nhãn dán"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "Thêm bộ nhãn dán từ tệp"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "Xóa bộ nhãn dán"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "Đã thêm bộ này vào nhãn dán của bạn"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "Xóa bộ nhãn dán?"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "Các nhãn dán đã gửi sẽ vẫn còn trong các cuộc trò chuyện."
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "Gửi vào cuộc trò chuyện này"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "Dãy số này được tính từ chính nội dung tệp. Hai bộ nhãn dán có cùng dãy số là cùng một bộ."
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "Đã lưu bộ nhãn dán"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "Tin nhắn đã ghim"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "Tin nhắn đã ghim {number} trên {all}"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "Mọi người sẽ không còn thấy tin nhắn này ở đầu cuộc trò chuyện."
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "Bỏ ghim tin nhắn?"
+
+#: prefs.rs
+msgid "General"
+msgstr "Chung"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "Kết nối"
+
+#: prefs.rs
+msgid "Security"
+msgstr "Bảo mật"
+
+#: prefs.rs
+msgid "About"
+msgstr "Giới thiệu"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "Hồ sơ của bạn"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "Tin"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "Không hiển thị gì"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "Chỉ báo có tin nhắn mới"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "Tên"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "Tên và nội dung"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "Nội dung hiển thị trong thông báo"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "Hệ thống thông báo trên máy tính và bất kỳ ai nhìn vào màn hình đều có thể thấy tên và nội dung tin nhắn"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "Làm mờ ảnh"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "Nhấp vào ảnh trong cuộc trò chuyện để xem ảnh"
+
+#: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "Tiếp tục chạy khi đóng cửa sổ"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "Bạn vẫn nhận được tin nhắn. Mở lại ứng dụng để hiện lại cửa sổ. Nhấn Ctrl+Q hoặc ⌘Q để thoát ứng dụng"
+
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "Dịch thuật"
+
+#: prefs.rs
+msgid "Never"
+msgstr "Không bao giờ"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "1 phút"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5 phút"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15 phút"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "1 giờ"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "Khóa khi không hoạt động"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "Khóa khi màn hình bị khóa"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "Và khi máy tính chuyển sang chế độ ngủ"
+
+#: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "Chuyển hồ sơ từ cửa sổ đang khóa"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "Nút chuyển hồ sơ nằm ở góc cửa sổ. Khi chuyển, bạn sẽ đăng xuất khỏi hồ sơ này"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "Ẩn cửa sổ khỏi ảnh chụp màn hình"
+
+#: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "Từ macOS 15.4 trở đi, các ứng dụng ghi màn hình vẫn có thể thấy cửa sổ này"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "Đồng thời ẩn cửa sổ khi ghi màn hình và khi các trợ lý xem màn hình"
+
+#: prefs.rs
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "Khi cửa sổ đang khóa, bạn vẫn nhận được tin nhắn và các khóa vẫn nằm trong bộ nhớ. Nút “Đăng xuất” trên cửa sổ đang khóa sẽ xóa các khóa này khỏi bộ nhớ. Để đổi ngôn ngữ, hãy đăng xuất để quay lại màn hình đăng nhập."
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "Mã PIN mở khóa cửa sổ…"
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "Khóa ngay"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "Đổi mật khẩu…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "Mật khẩu khi bị ép buộc…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "Mã PIN khi bị ép buộc…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "Từ khôi phục…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "Bản sao lưu…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "Dùng khi bạn quên mật khẩu của các cuộc trò chuyện ẩn."
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "Xóa các cuộc trò chuyện ẩn…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "Xóa tài khoản…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "Chuyển hồ sơ"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "Hồ sơ mới"
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "Ẩn cuộc trò chuyện"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "Hãy đặt mật khẩu riêng, khác với mật khẩu mở ứng dụng. Nhập mật khẩu đó vào ô tìm kiếm trong tất cả cuộc trò chuyện. Cuộc trò chuyện sẽ hiện ra cho đến khi bạn rời khỏi cửa sổ. Bạn vẫn nhận được tin nhắn nhưng không có thông báo. Nếu quên mật khẩu, bạn không thể khôi phục mật khẩu đó mà chỉ có thể xóa các cuộc trò chuyện này trong phần Cài đặt."
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "Mật khẩu cuộc trò chuyện"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "Ẩn"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "Độ dài mật khẩu tối thiểu: {count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "Đã ẩn cuộc trò chuyện"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "Xóa các cuộc trò chuyện ẩn?"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "Tất cả cuộc trò chuyện hiện đang ẩn sẽ bị xóa khỏi thiết bị này cùng với các liên hệ tương ứng. Bạn sẽ rời khỏi các nhóm. Các nhóm và kênh bạn sở hữu sẽ ngừng hoạt động với tất cả mọi người."
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "Đã xóa các cuộc trò chuyện ẩn"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "Cuộc trò chuyện"
+
+#: shelf.rs smiles.rs stories.rs tongues.rs
+msgid "Nothing found"
+msgstr "Không tìm thấy gì"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "Bản sao lưu"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "Tệp này chứa các cuộc trò chuyện, tệp đính kèm và liên hệ. Tệp không chứa tin nhắn tự biến mất, tệp đính kèm chỉ xem một lần, bản ghi chưa gửi và cài đặt của cửa sổ này. Chỉ 24 từ khôi phục của bạn mới mở được tệp này. Ứng dụng sẽ từ chối tệp nếu người khác đã chỉnh sửa tệp."
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "Để khôi phục các cuộc trò chuyện, hãy chọn “Tôi có 24 từ” trên thiết bị mới, nhập 24 từ đó rồi chọn tệp này. Tệp sẽ thay thế toàn bộ dữ liệu. Ứng dụng sẽ tự kết nối lại với các liên hệ của bạn khi họ trực tuyến."
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "Sau đó, hãy xóa cơ sở dữ liệu trên thiết bị cũ vì hai bản sao của cùng một danh tính sẽ xung đột với nhau. Các liên hệ và tin nhắn có sau thời điểm sao lưu sẽ không được khôi phục. Nếu bạn quản lý một kênh, hãy tạo bản sao lưu sau khi đăng bài gần nhất trên kênh. Nếu không, người đọc sẽ ngừng nhận được bài đăng mới."
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "Lưu bản sao lưu…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "Đã lưu bản sao lưu"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "Nhãn dán"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "Thường dùng"
+
+#: smiles.rs
+msgid "Search"
+msgstr "Tìm kiếm"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24 từ cách nhau bằng dấu cách"
+
+#: start.rs
+msgid "Password again"
+msgstr "Nhập lại mật khẩu"
+
+#: start.rs
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#: start.rs
+msgid "File chosen"
+msgstr "Đã chọn tệp"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "Tôi có tệp sao lưu"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "Nhập mật khẩu"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "Cơ sở dữ liệu trên thiết bị này đã được mã hóa"
+
+#: start.rs
+msgid "Unlock"
+msgstr "Mở khóa"
+
+#: start.rs
+msgid "Locked"
+msgstr "Đã khóa"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "Bạn vẫn nhận được tin nhắn. Khi bạn đăng xuất, ứng dụng sẽ xóa các khóa khỏi bộ nhớ rồi đóng lại"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Mật khẩu này dùng để mở tin nhắn trên thiết bị này. Nếu bạn quên mật khẩu, không ai có thể khôi phục được."
+
+#: start.rs
+msgid "Recovery"
+msgstr "Khôi phục"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "Các từ khôi phục giúp bạn lấy lại danh tính. Chỉ tệp sao lưu mới khôi phục được các cuộc trò chuyện"
+
+#: start.rs
+msgid "Restore"
+msgstr "Khôi phục"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "Quên mật khẩu?"
+
+#: start.rs
+msgid "Log out"
+msgstr "Đăng xuất"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "Tạo danh tính mới"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "Mã PIN hoặc mật khẩu"
+
+#: start.rs
+msgid "Start over?"
+msgstr "Bắt đầu lại?"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "Không có mật khẩu thì không thể mở tin nhắn. Bạn cũng không thể khôi phục mật khẩu. 24 từ khôi phục giúp bạn lấy lại danh tính, còn liên hệ và tin nhắn chỉ có thể khôi phục từ tệp sao lưu. Nếu bạn nghĩ mình có thể nhớ ra mật khẩu, hãy giữ lại cơ sở dữ liệu cũ. Cơ sở dữ liệu này sẽ được lưu bên cạnh cơ sở dữ liệu mới."
+
+#: start.rs
+msgid "Keep the old database"
+msgstr "Giữ cơ sở dữ liệu cũ"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "Xóa vĩnh viễn mọi thứ?"
+
+#: start.rs
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "Cơ sở dữ liệu của hồ sơ này cùng các khóa của nó và các cơ sở dữ liệu trước đây sẽ bị xóa khỏi máy tính. Sau đó, dù nhập đúng mật khẩu, bạn cũng không thể khôi phục được gì."
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "Đã khôi phục các cuộc trò chuyện của bạn. Hãy xóa cơ sở dữ liệu trên thiết bị cũ"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "Cần ít nhất 8 ký tự"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "Mật khẩu không khớp"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "Nhãn dán của tôi"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "Nhãn dán: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "Thêm vào nhãn dán của bạn?"
+
+#: stickers.rs
+msgid "Add"
+msgstr "Thêm"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "Nhãn dán sẽ nằm trong mục “Nhãn dán của tôi” trên bảng bên cạnh ô nhập tin nhắn."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "Đã có trong “Nhãn dán của tôi”"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "Gỡ nhãn dán?"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "Tạo bộ nhãn dán trên trình duyệt"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "Tạo nhãn dán từ ảnh"
+
+#: stories.rs
+msgid "No photo"
+msgstr "Không có ảnh"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "Ảnh được đặt vào {date}"
+
+#: stories.rs
+msgid "New story"
+msgstr "Tin mới"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "Cảm xúc dành cho tin của bạn"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "Cảm xúc bạn đã thả vào tin"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "Lời nhắn trả lời tin của bạn"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "Lời nhắn trả lời của bạn cho tin này"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "Tin trước"
+
+#: stories.rs
+msgid "Next story"
+msgstr "Tin tiếp theo"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "Tin này không còn nữa"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "Đã gửi vào cuộc trò chuyện"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "Hiện không thể tải tin này vì cả người đăng lẫn hộp tin nhắn của họ đều không phản hồi."
+
+#: stories.rs
+msgid "Try again"
+msgstr "Thử lại"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "{kind}: ứng dụng này không thể hiển thị nội dung này. Hãy lưu lại để xem. Người đăng sẽ biết bạn đã lưu nội dung này."
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "Không thể hiển thị ảnh này"
+
+#: stories.rs
+msgid "Loading"
+msgstr "Đang tải"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "Hiển thị ảnh trong 24 giờ…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "Hiển thị ảnh trong 24 giờ"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "{count} liên hệ sẽ thấy tin này. Thay đổi…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "Của bạn"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "Chưa có gì"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "Từ các liên hệ của bạn"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "Đã xem hết {count} tin"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "Tin mới: {count}"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "Ai đã xem"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "Đang gửi đến hộp tin nhắn: {percent} %"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "{seen}/{all} người đã xem"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "Xóa tin"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "Tin sẽ biến mất khỏi hộp tin nhắn và thiết bị của tất cả những người đang trực tuyến. Những người đã xem tin có thể đã lưu lại."
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "Xóa tin?"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "Các liên hệ của bạn sẽ thấy tin này trong 24 giờ"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "Ai có thể xem tin của bạn"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "Tất cả liên hệ trừ những người đã chọn"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "Chỉ những người đã chọn"
+
+#: stories.rs
+msgid "Show to"
+msgstr "Hiển thị cho"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "Nếu bạn đăng tin bây giờ, {count} người sẽ thấy tin đó. Các tin đã đăng sẽ không thay đổi."
+
+#: stories.rs
+msgid "Your lists"
+msgstr "Danh sách của bạn"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "Chỉ bạn mới thấy các danh sách này"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "Sửa danh sách"
+
+#: stories.rs
+msgid "New list…"
+msgstr "Danh sách mới…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "Danh sách liên hệ"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "Xóa danh sách"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "Chọn ảnh…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "Gỡ ảnh"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "Tên của bạn: {count}/{most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "Dòng giới thiệu: {count}/{most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "Các liên hệ của bạn thấy tên, ảnh đại diện, ngày bạn đặt ảnh và dòng giới thiệu của bạn. Ai đã đặt tên riêng cho bạn thì vẫn thấy tên họ đặt. Những người bạn chỉ quen qua nhóm không thấy bất kỳ thông tin nào trong số này."
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "Chọn ảnh"
+
+#: stories.rs
+msgid "Rename…"
+msgstr "Đổi tên…"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "Tự đặt tên là “{name}”"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "cùng danh tính với {name}"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "qua nhóm “{group}”"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "Mã chưa được xác minh. Nhấn để đối chiếu"
+
+#: tongues.rs
+msgid "Through Tor or directly"
+msgstr "Qua Tor hoặc trực tiếp"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "Đã tải xuống"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "{part}/{all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "Tin nhắn bằng ngôn ngữ khác được dịch ngay trên máy tính này. Không ai khác thấy được nội dung vì cả tin nhắn lẫn bản dịch đều không rời khỏi máy tính này."
+
+#: tongues.rs
+msgid "Translate into"
+msgstr "Dịch sang"
+
+#: tongues.rs
+msgid "Downloaded translations"
+msgstr "Gói dịch đã tải xuống"
+
+#: tongues.rs
+msgid "Download languages"
+msgstr "Tải ngôn ngữ xuống"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "Sẽ tiếp tục ngay khi có kết nối với Tor."
+
+#: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "Để tự động dịch tất cả tin nhắn mới trong một cuộc trò chuyện, hãy bật tính năng này trên trang của liên hệ. Để dịch thủ công bất kỳ tin nhắn nào khác, hãy nhấp chuột phải hoặc nhấn giữ tin nhắn rồi chọn “Dịch”. Mục “Hiển thị văn bản gốc” cũng nằm trong trình đơn đó."
+
+#: tongues.rs
+msgid "Choose"
+msgstr "Chọn"
+
+#: tongues.rs
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "Hiện chưa hỗ trợ dịch sang ngôn ngữ của bạn. Hãy chọn một ngôn ngữ khác mà bạn hiểu."
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "Chưa có gì. Hãy nhấn vào mũi tên."
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "Dịch sang {language} và nhận diện ngôn ngữ · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "Gói cơ bản"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "Xóa: {name}"
+
+#: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "Nếu không có gói cơ bản, ứng dụng sẽ không dịch được bất kỳ nội dung nào nữa. Các bản dịch hiện có vẫn được giữ lại. Bạn có thể tải lại gói này bất cứ lúc nào."
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "Các tệp của ngôn ngữ này sẽ bị xóa. Các bản dịch hiện có vẫn được giữ lại. Bạn có thể tải lại các tệp này bất cứ lúc nào."
+
+#: tongues.rs
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "Nhận diện ngôn ngữ và dịch sang ngôn ngữ của bạn: {language}"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "Trước tiên, hãy chọn ngôn ngữ muốn dịch sang"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "Tải xuống: {name}"
+
+#: tongues.rs
+msgid ""
+"{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"Các mô hình dịch của Mozilla, nhà phát triển Firefox, sẽ được tải xuống từ trang của chúng tôi trên Hugging Face ({size}).\n"
+"\n"
+"Khi bạn tải qua Tor, trang web biết có người đang tải ngôn ngữ này nhưng không biết đó là ai.\n"
+"\n"
+"Tải trực tiếp thường nhanh hơn và không cần Tor, nhưng trang web sẽ thấy địa chỉ IP của bạn, còn nhà cung cấp dịch vụ Internet của bạn sẽ biết bạn truy cập trang web này."
+
+#: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "Gói cơ bản sẽ được tải xuống cùng vì ngôn ngữ nào cũng cần gói này."
+
+#: tongues.rs
+msgid "Directly"
+msgstr "Trực tiếp"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "Qua Tor"
+
+#: tongues.rs
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "Để dịch, trước tiên ứng dụng cần có gói cơ bản. Gói này giúp nhận diện ngôn ngữ và dịch sang ngôn ngữ của bạn."
+
+#: tongues.rs
+msgid "Download the general package?"
+msgstr "Tải xuống gói cơ bản?"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "Các tin nhắn này được viết bằng ngôn ngữ khác: {language}. Để dịch các tin nhắn này, bạn cần tải ngôn ngữ đó xuống một lần."
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "Tải xuống ngôn ngữ {language}?"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "Đến mục Ngôn ngữ"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "Dịch tin nhắn mới"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "Chưa tải xuống gói cơ bản"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "Chưa tải xuống: {language}"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "Ngôn ngữ sẽ được xác định dựa trên 5 tin nhắn gần nhất"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "Tìm ngôn ngữ"
+
+#: voice.rs
+msgid "Pause"
+msgstr "Tạm dừng"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "Bản ghi âm quá ngắn"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "Không dùng được micrô"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "Bản ghi âm đã được cắt ngắn còn 5 phút"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "Micrô đã ngừng hoạt động. Bạn vẫn có thể gửi phần đã ghi âm"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "Đã hủy bản ghi âm"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "Đang ghi âm {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "Đã ghi âm, chưa gửi: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Dùng các phím mũi tên để tua, nhấn cùng Shift để cắt phần đầu, cùng Ctrl hoặc Alt để cắt phần cuối"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "Những điều chờ đón bạn"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "Tôi có 24 từ khôi phục"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "Chấp nhận và tiếp tục"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "Tạo hồ sơ"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "Không cần số điện thoại hay email. Các khóa được tạo và chỉ lưu trên thiết bị này"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "Giới thiệu về bạn"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "Chỉ các liên hệ của bạn mới thấy thông tin này. Bạn có thể để trống bất kỳ mục nào và thay đổi mọi thông tin sau này."
+
+#: welcome.rs
+msgid "Back"
+msgstr "Quay lại"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "Bước {count}/{most}"

@@ -489,6 +489,8 @@ impl App {
                 // It may take seconds, and the answer is of no use over another chat or page.
                 if app.looks_at(id)
                     && app.bare()
+                    // The question would cover the button that stops it.
+                    && !app.records()
                     && let Some(Some(missing)) = app.check(done)
                 {
                     app.offer_tongue(missing);

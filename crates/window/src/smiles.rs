@@ -18,6 +18,18 @@ impl App {
         board(self.settings.borrow().language, &USUAL, marked, choose)
     }
 
+    /// Only the usual ones.
+    pub(crate) fn few(&self, marked: &[String], choose: impl Fn(&str) + 'static) -> gtk::Grid {
+        let (choose, others): (Choose, Others) = (Rc::new(choose), Rc::new(|_, _| None));
+        let grid = gtk::Grid::builder().halign(gtk::Align::Center).css_classes(["smiles"]).build();
+        for (emoji, at) in USUAL.iter().zip(0..) {
+            let button = cell(&choose, &others);
+            show(&button, emoji, self.settings.borrow().language, marked);
+            grid.attach(&button, at % WIDE as i32, at / WIDE as i32, 1, 1);
+        }
+        grid
+    }
+
     /// A press shows the emoji, holding or the right button the stickers. Another press closes the panel, and the keyboard
     /// is back at the words.
     pub(crate) fn connect_smiles(self: &Rc<Self>) {

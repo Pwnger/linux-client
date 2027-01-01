@@ -1,0 +1,2375 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: cs\n"
+"X-Name: Čeština\n"
+
+#: carry.rs
+msgid "Drop it here"
+msgstr "Tady to pusťte"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "Před odesláním všechno ještě uvidíte"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "Ve schránce není nic vhodného k vložení"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "Lze použít jen soubor uložený v tomto počítači. Nejprve ho sem zkopírujte"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "Nejprve nahrávku odešlete nebo smažte"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "Toto nelze odeslat jako soubor"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "Počet souborů: {count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "Soubor má velikost {size}. V tomto chatu doporučujeme soubory do {advised}. Přenos probíhá, dokud jste oba online, a po přerušení pokračuje tam, kde skončil."
+
+#: carry.rs
+msgid "A big file"
+msgstr "Velký soubor"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "Přesto odeslat"
+
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "Soubor se mezitím zvětšil a nebyl odeslán"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "Kanál"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "Čtení zastaveno"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "Váš kanál"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "Hledáme vlastníka"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "Čtete tento kanál"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "Bez spojení s vlastníkem"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "Obsah kanálu nenavazuje na to, co jste už četli. Vlastník obnovil starou kopii nebo různým lidem ukazuje různý obsah. Nové příspěvky se nenačítají. Zeptejte se vlastníka, co se stalo. Pokud chcete začít znovu, smažte kanál a znovu otevřete odkaz."
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "Psát sem může jen vlastník kanálu"
+
+#: channels.rs
+msgid "Let readers react"
+msgstr "Povolit čtenářům reakce"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "Nikdo nevidí, kdo reagoval, ani vy"
+
+#: channels.rs
+msgid "New channel"
+msgstr "Nový kanál"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "Psát budete moct jen vy a jen z tohoto zařízení. Číst mohou všichni, kdo mají odkaz. Příspěvky rozesílá samotné zařízení. Dokud je program zavřený, noví čtenáři je nedostanou."
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "Pro zprávy jste vlastní službu vypnuli. Pro kanál ji program nechá běžet."
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "Název"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "Vytvořit"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "Každý, kdo získá tento odkaz, může číst kanál a předat odkaz dál. Odkaz nelze zneplatnit."
+
+#: channels.rs
+msgid "Channel link"
+msgstr "Odkaz na kanál"
+
+#: chat.rs
+msgid "Profile"
+msgstr "Profil"
+
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "Hledat v chatu"
+
+#: chat.rs
+msgid "Attach"
+msgstr "Přiložit"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "Emoji"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "Lze přehrát jen jednou"
+
+#: chat.rs
+msgid "Message"
+msgstr "Zpráva"
+
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "Přehrát"
+
+#: chat.rs
+msgid "Recording"
+msgstr "Nahrávka"
+
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
+msgid "Send"
+msgstr "Odeslat"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "Zrušit odpověď"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "Vyberte kontakt"
+
+#: chat.rs
+msgid "Messages"
+msgstr "Zprávy"
+
+#: chat.rs
+msgid "Stop"
+msgstr "Zastavit"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "Nahrát hlasovou zprávu"
+
+#: chat.rs
+msgid "Remove the files"
+msgstr "Odebrat soubory"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "Zahodit nahrávku"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "Fotka…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "Samolepka z obrázku…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "Soubor beze změn…"
+
+#: chat.rs
+msgid "List…"
+msgstr "Seznam…"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "Teď je ve skupině"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "Už není ve skupině"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "Připnuli jste zprávu"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "Odepnuli jste zprávu"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "{name}: zpráva připnuta"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "{name}: zpráva odepnuta"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "{who} si teď říká „{name}“"
+
+#: chat.rs
+msgid "waiting"
+msgstr "čeká na odeslání"
+
+#: chat.rs
+msgid "sent"
+msgstr "odesláno"
+
+#: chat.rs
+msgid "delivered"
+msgstr "doručeno"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "nedoručeno"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "nepodařilo se stáhnout"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "odesílatel si to rozmyslel"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "Počet zobrazení: {count}"
+
+#: chat.rs edit.rs files.rs stories.rs view.rs
+msgid "Photo"
+msgstr "Fotka"
+
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "Balíček samolepek: {name}"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "Poloha"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "Samolepka"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "Seznam: {name}"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "čekáme na odpověď na pozvánku"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "kód nebyl ověřen"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "Mizející zprávy"
+
+#: chat.rs
+msgid "Contact"
+msgstr "Kontakt"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "Zobrazit starší zprávy"
+
+#: chat.rs lists.rs
+msgid "The message you were answering is gone"
+msgstr "Zpráva, na kterou jste odpovídali, už tu není"
+
+#: chat.rs
+msgid "Cancel sending"
+msgstr "Zrušit odesílání"
+
+#: chat.rs
+msgid "Download"
+msgstr "Stáhnout"
+
+#: chat.rs
+msgid "Later"
+msgstr "Později"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "Čeká na vaše rozhodnutí"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "Příloha se stahuje"
+
+#: chat.rs edit.rs gallery.rs
+msgid "Damaged photo"
+msgstr "Poškozená fotka"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "Zobrazit fotku"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "Fotka je rozmazaná. Kliknutím ji zobrazíte"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "Otevřít fotku"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "zprávu nedostali: {count}"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "zmizí: {time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "Reakce"
+
+#: chat.rs
+msgid "Translated"
+msgstr "Přeloženo"
+
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
+msgid "You"
+msgstr "Vy"
+
+#: chat.rs pins.rs
+msgid "The original message is gone"
+msgstr "Původní zpráva už tu není"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "Uloženo. Tento soubor už není zašifrovaný"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "Hledat ve všech chatech"
+
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "Nastavení"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "Pozvat…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "Otevřít odkaz nebo QR kód…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "Nová skupina…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "Nový kanál…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "Příběhy…"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "Nový kontakt, skupina nebo kanál"
+
+#: contacts.rs
+msgid "Show only photos"
+msgstr "Zobrazit jen fotky"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "Zobrazit jména a zprávy"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "Síť Tor je nedostupná. Mohou pomoci mosty"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "Mosty…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "Zatím tu nikdo není. Pozvěte první kontakt"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "Kontakty"
+
+#: contacts.rs
+msgid "Online"
+msgstr "Online"
+
+#: contacts.rs
+msgid "Offline"
+msgstr "Offline"
+
+#: contacts.rs
+msgid "Group"
+msgstr "Skupina"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "Nepřečtené: {count}"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "Připnuto"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "Skrytý chat"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "Platnost pozvánky vypršela"
+
+#: contacts.rs stories.rs
+msgid "Waiting for a reply"
+msgstr "Čekáme na odpověď"
+
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "Mizející zpráva"
+
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "k jednorázovému zobrazení"
+
+#: contacts.rs
+msgid "No messages yet"
+msgstr "Zatím žádné zprávy"
+
+#: contacts.rs pins.rs
+msgid "Unpin"
+msgstr "Odepnout"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "Připnout"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "Přestat skrývat"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "Skrýt…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "Smazat kontakt…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "Smazat skupinu…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "Smazat kanál…"
+
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "PIN má 4 až 7 číslic"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "Kódy PIN se neshodují"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "Dotkněte se čtečky otisků prstů"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "otevřít Pwnger"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "Otisk prstu nebyl rozpoznán. Můžete zadat PIN nebo heslo"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "Nesprávný PIN nebo heslo"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "Příliš mnoho chybných pokusů. Teď lze aplikaci odemknout jen heslem"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "Dokud aplikace běží, můžete místo hesla zadat 4 až 7 číslic. Po pěti chybných pokusech za sebou lze aplikaci odemknout jen heslem. Po ukončení aplikace je vždy potřeba heslo."
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "PIN k odemknutí okna"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "Nejdřív si nastavte běžný PIN. PIN pro případ nátlaku sdělíte místo něj"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "Pokud vás někdo nutí odemknout okno, sdělte mu tento PIN místo skutečného. Funguje stejně jako heslo pro případ nátlaku. Zprávy, kontakty a identita tohoto profilu se navždy smažou a otevře se nová prázdná identita. Od té chvíle je tento PIN zároveň heslem nové identity. Zvolte kombinaci číslic, kterou nezadáte omylem."
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "PIN pro případ nátlaku"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "Heslo"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "Nový PIN"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "Nový PIN znovu"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "Uložit"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "PIN je nastaven"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "PIN byl odstraněn"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "Běžný PIN a PIN pro případ nátlaku se musí lišit"
+
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
+msgid "Remove"
+msgstr "Odstranit"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "Z počítače se natrvalo smažou zprávy, kontakty, klíče a starší databáze tohoto profilu. Vaše kontakty se o tom nedozvědí. Pro ně budete prostě offline. Identitu lze obnovit pouze pomocí 24 slov a chaty pouze ze souboru zálohy."
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "Smazat účet"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "Trvale smazat"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "Zapnout"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "Mazání…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "Odemykat pomocí Windows Hello"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "Kdo odemkne tento počítač otiskem prstu, obličejem nebo PINem, odemkne i toto okno"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "Odemykat otiskem prstu"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "Stačí kterýkoli otisk prstu uložený v tomto počítači. Někdo vám může přitisknout prst ke čtečce i násilím"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "Jméno nemusíte vyplňovat. Kontakt se pak zobrazí pod jménem, které si sám zvolil."
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "Zadejte jméno"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "Pozvat"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "Jméno kontaktu"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "Vytvořit odkaz"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "Pokud jste spolu, stačí, když druhá osoba namíří kameru na kód. Hned budete oba ověřeni. Pokud spolu nejste, pošlete odkaz jen této osobě přes kanál, kterému důvěřujete, a později si porovnejte bezpečnostní kód. Odkaz platí 7 dní a lze ho použít jen pro jeden kontakt."
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "Pozvánka"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "{title}: QR kód"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "Odkaz zkopírován"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "Zobrazení a reakce se odesílají bez jmen. Jejich počet může zvýšit kdokoli, kdo má odkaz. Nejde tedy o hlasování."
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "Odkaz nebo QR kód"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "Můžete použít pozvánku od jiného uživatele nebo odkaz na kanál."
+
+#: dialogs.rs
+msgid "Link"
+msgstr "Odkaz"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "Přijmout"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "Místo odkazu můžete naskenovat QR kód:"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "Soubor…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "Ze schránky"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "Přibližte QR kód ke kameře tak, aby zabíral téměř celý záběr. Snímky se nikam neukládají."
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "Snímek z kamery"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "Kamera není k dispozici"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "Na obrázku není žádný vhodný kód"
+
+#: dialogs.rs
+msgid "Network"
+msgstr "Síť"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "Schránka zpráv"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "Uchovává zprávy, když jste offline. Vlastník schránky vidí, kdy zprávy přicházejí, ale nevidí, od koho jsou ani co obsahují. Bez schránky zprávy čekají na zařízení odesílatele."
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "Odkaz na schránku zpráv"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "Pouze přes schránku zpráv"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "Ostatní se s vámi spojí přes schránku zpráv, což šetří baterii i data. Velké soubory můžete posílat jen do vlastních kanálů"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "Mosty Tor"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Pokud je Tor zablokovaný, program automaticky vyzkouší vestavěné mosty. K tomu potřebuje buď program lyrebird, nebo oba programy obfs4proxy a snowflake-client. Vaše vlastní mosty vyzkouší jako první. Zadejte každý na samostatný řádek. Nové mosty získáte na webu bridges.torproject.org."
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "Pouze přes mosty"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "Nikdy se nepřipojovat přímo k síti Tor"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "Odkaz na schránku zpráv i mosty lze načíst z QR kódu:"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "Země, kterým se vyhnout"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "Dvoupísmenné kódy oddělte mezerou, například DE FR. Zkratky 5eyes, 9eyes a 14eyes označují země aliancí 5 Eyes, 9 Eyes a 14 Eyes. V těchto zemích je mnoho uzlů sítě Tor, takže připojení může trvat déle. Vaši internetovou adresu vidí první uzel sítě Tor nebo most. Program hledá uzel nebo most mimo tyto země, ale seznamy adres někdy obsahují chyby. Most, který jste přidali sami, se použije bez ohledu na to, kde se nachází."
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "Pro vstup"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "Tyto mosty vyžadují program lyrebird: {bridges}"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "Bez internetu"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "Výměna dat se zařízeními v okolí"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "Místní síť a Bluetooth. Všichni v okolí uvidí, že program běží"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "Místní síť. Všichni v okolí uvidí, že program běží"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "Sdílet připojení k internetu s lidmi v okolí"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "Přes vaše připojení k internetu se budou přenášet jejich šifrované zprávy, fotky a hlasové zprávy, a to až 200 MB denně. Jejich obsah si nebudete moci přečíst ani nezjistíte, komu jsou určené"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "Zprávy můžete přenést i v souboru. Uložte balíček, přeneste ho na jiné zařízení a tam ho otevřete. Přečíst si ho může jen adresát."
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "Uložit balíček…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "Otevřít balíček…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "Balíček uložen"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "Pro vás: {own}, k předání: {carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24 slov"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Zapište si slova na papír v uvedeném pořadí. Kdo je zná, může se za vás vydávat. Ztracená slova nedokáže nikdo obnovit."
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "Slova mám zapsaná"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "Slova pro obnovení"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "Zobrazit"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "Změnit heslo"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "Staré heslo"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "Nové heslo"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "Nové heslo znovu"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "Změnit"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "Heslo změněno"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "Heslo pro případ nátlaku"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Pokud vás někdo nutí otevřít program, sdělte mu toto heslo místo skutečného. Zprávy, kontakty a identita tohoto profilu se nenávratně smažou a otevře se nová prázdná identita jako při běžném přihlášení. Toto heslo funguje všude, kde program žádá o heslo. Ostatní profily zůstanou zachovány a v programu bude vidět, že existují. Identitu lze obnovit pouze pomocí 24 slov. Kontakty a zprávy nelze nijak obnovit. Zvolte heslo, které nezadáte omylem."
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "Skutečné heslo"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "Heslo pro případ nátlaku znovu"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "Heslo pro případ nátlaku nastaveno"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "Heslo pro případ nátlaku odstraněno"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "Kontakt zatím neodpověděl"
+
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "Bezpečnostní kód"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "Až se setkáte, naskenujte kamerou kód druhé osoby a nechte ji naskenovat ten váš. Pokud nejste spolu, zavolejte si a porovnejte jednotlivé číslice. Pokud se kódy shodují, komunikujete spolu bez prostředníka. Pokud se neshodují, nepište nic důležitého."
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "Kód se shoduje"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "QR kód"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "Naskenovat kód kamerou"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "Kód se shoduje, kontakt ověřen"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "Kód se NESHODUJE. Mezi vámi může být prostředník"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "Přejmenovat"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "Nové jméno"
+
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
+msgid "Delete"
+msgstr "Smazat"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "Skupina se rozpustí a její zprávy i přílohy se z tohoto zařízení smažou."
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "Opustíte skupinu a její zprávy i přílohy se z tohoto zařízení smažou."
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "Smazat skupinu?"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "Kanál skončí pro všechny a nikdo v něm nebude moct pokračovat. Na tomto zařízení se příspěvky smažou, čtenářům zůstanou."
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "Na tomto zařízení se příspěvky smažou. Vrátit se můžete pomocí stejného odkazu."
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "Smazat kanál?"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "Na tomto zařízení se zprávy a přílohy smažou. Vašemu kontaktu zůstanou."
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "V těchto skupinách zůstanete spolu a dál uvidíte zprávy toho druhého: {groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "Smazat kontakt?"
+
+#: edit.rs
+msgid "Line colour"
+msgstr "Barva čáry"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "Světlejší nebo tmavší"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "Tloušťka čáry"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "Při ořezávání posouváte šipkami rámeček a se stisknutou klávesou Shift jeho pravý dolní roh"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "Odeslat fotku"
+
+#: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "Tento obrázek nelze otevřít. Můžete ho odeslat jako soubor"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "Odstranit poslední čáru"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "Otočit"
+
+#: edit.rs
+msgid "Crop"
+msgstr "Oříznout"
+
+#: edit.rs
+msgid "Draw"
+msgstr "Kreslit"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "Jednorázové zobrazení"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "O úpravy fotky přijdete."
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "Zavřít bez odeslání?"
+
+#: edit.rs view.rs
+msgid "Close"
+msgstr "Zavřít"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "Tučné"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "Kurzíva"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "Podtržení"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "Přeškrtnutí"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "Skrytý text"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "Kliknutím zobrazíte celý odkaz"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "Prohlížeč otevře odkaz přímo, bez použití sítě Tor. Web uvidí vaši IP adresu."
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "Název webu: {name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "Otevřít odkaz?"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "Otevřít"
+
+#: fading.rs
+msgid "off"
+msgstr "vypnuto"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "{name}: mizející zprávy: {time}"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "Nové zprávy se smažou u všech. U vašich zpráv se nastavená doba počítá od odeslání, u zpráv od ostatních od přečtení. Nedoručená zpráva u vás zůstane, dokud se ji budeme pokoušet doručit. Pořízení snímku obrazovky ani vytvoření kopie to nezabrání."
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "Dobu pro všechny nastavuje vlastník skupiny"
+
+#: files.rs voice.rs
+msgid "Voice"
+msgstr "Hlasová zpráva"
+
+#: files.rs
+msgid "Video"
+msgstr "Video"
+
+#: files.rs
+msgid "Video circle"
+msgstr "Videozpráva"
+
+#: files.rs
+msgid "File"
+msgstr "Soubor"
+
+#: files.rs
+msgid "Sticker set"
+msgstr "Balíček samolepek"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "Fotky: JPEG, PNG, WebP"
+
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "Obrázky: JPEG, PNG, WebP, GIF"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "Odeslat soubor beze změn"
+
+#: files.rs
+msgid "Listened to"
+msgstr "Poslechnuto"
+
+#: files.rs
+msgid "Viewed"
+msgstr "Zobrazeno"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "k jednorázovému zobrazení, tento program zatím neumí obsah zobrazit"
+
+#: files.rs
+msgid "opens once"
+msgstr "lze otevřít jen jednou"
+
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "Zvuk není k dispozici"
+
+#: files.rs
+msgid "Playing once"
+msgstr "Přehraje se jen jednou"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "Po zavření nebo minimalizaci zmizí navždy"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "Přesnost: ±{count} m"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "Otevřít na mapě"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "Na tomto počítači není žádná mapová aplikace. Web, který si vyberete, se dozví tuto polohu."
+
+#: files.rs
+msgid "Could not open it"
+msgstr "Nepodařilo se otevřít"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "Příspěvek se tu už nebude zobrazovat. V kanálu zůstane i s přílohou a čtenáři ho budou dál dostávat z tohoto zařízení."
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "Zpráva ještě nedorazila ke všem a toto zařízení ji už nebude odesílat. Kopie, které jsou na cestě, mohou ještě dorazit. Těm, kteří už zprávu mají, zůstane."
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "Zpráva se i s přílohou smaže jen na tomto zařízení."
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "Smazat zprávu?"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "Fotky"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "Videa"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "Zvuk"
+
+#: gallery.rs
+msgid "Files"
+msgstr "Soubory"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "Co se tu posílalo"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "Zatím tu nic není"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "Tento program zatím neumí přehrávat videa. Kliknutím video uložíte."
+
+#: gallery.rs
+msgid "Show more"
+msgstr "Zobrazit víc"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "Uložit do zařízení"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "{name} vás zve do skupiny"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "Čekáme na vlastníka skupiny"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "Počet členů: {count}"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "Už nejste ve skupině"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "Skupina se obnovila ze zálohy. Zkontrolujte seznam členů a potvrďte ho"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "Seznamy členů se liší. Ověřte si osobně u vlastníka skupiny, kdo do ní patří"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "Čekáme na nový seznam od vlastníka skupiny"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "Navazování spojení"
+
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "Kód ověřen"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "Kód neověřen"
+
+#: groups.rs
+msgid "leader"
+msgstr "vlastník skupiny"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "Vaše jméno ve skupině"
+
+#: groups.rs
+msgid "New group"
+msgstr "Nová skupina"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "Členy můžete přidávat a odebírat jen vy, a to pouze z tohoto zařízení. Každý člen uvidí jména a trvalé identifikátory ostatních členů."
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "Pozvánka do skupiny"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "Pokud budete souhlasit, členové uvidí jméno, které zadáte, a váš trvalý identifikátor. Také uvidí, kdy jste online. V ostatních skupinách máte stejný identifikátor. I tam vás podle něj lidé poznají."
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "Členy navzájem seznamuje vlastník skupiny. Jejich skutečnou totožnost potvrdí jen porovnání kódů."
+
+#: groups.rs
+msgid "Join"
+msgstr "Připojit se"
+
+#: groups.rs
+msgid "Decline"
+msgstr "Odmítnout"
+
+#: groups.rs
+msgid "Members"
+msgstr "Členové"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "Rozpustit skupinu…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "Opustit skupinu…"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "Na seznamu jsou znovu i ti, které jste po vytvoření zálohy odebrali. Odeberte je ještě jednou. Dokud seznam nepotvrdíte, nikomu se neodešle a nebudete moct do skupiny psát."
+
+#: groups.rs
+msgid "The list is right"
+msgstr "Seznam je správný"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "Napsat soukromě"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "Odebrat ze skupiny"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "Zatím bez odpovědi"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "Odvolat pozvánku"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "Pozvat můžete jen lidi, které už máte v kontaktech"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "Odebrat ze skupiny: {name}"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "Tento člověk už nebude dostávat nové zprávy. Ty, které už dostal, mu zůstanou."
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "Rozpustit skupinu?"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "Nikdo už do ní nebude moct psát. Skupinu nelze obnovit."
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "Rozpustit"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "Opustit skupinu?"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "Zprávy vám zůstanou. Vrátit se můžete jen s novou pozvánkou."
+
+#: groups.rs
+msgid "Leave"
+msgstr "Odejít"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "Odpovědět"
+
+#: letter.rs
+msgid "Pin the message"
+msgstr "Připnout zprávu"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "Odepnout zprávu"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "Zobrazit skrytý text"
+
+#: letter.rs
+msgid "Show the original"
+msgstr "Zobrazit originál"
+
+#: letter.rs
+msgid "Translate"
+msgstr "Přeložit"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "Zobrazit samolepku"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "Přidat k mým samolepkám"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "Smazat jen u sebe"
+
+#: lib.rs
+msgid "New message"
+msgstr "Nová zpráva"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "Nastavení se nepodařilo uložit"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "Online přes Tor"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "Přes lidi v okolí, pomalu"
+
+#: link.rs
+msgid "Connecting…"
+msgstr "Připojování…"
+
+#: link.rs
+msgid "No internet"
+msgstr "Bez internetu"
+
+#: link.rs
+msgid "No connection"
+msgstr "Bez připojení"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "Připojování k síti Tor: {percent} %"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "Bez internetu, čekáme na připojení"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "schránka zpráv neodpovídá"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "v okolí: {count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "čeká na odeslání: {count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "Znovu se připojit"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "Mosty, schránka zpráv a země…"
+
+#: link.rs
+msgid "Without internet…"
+msgstr "Bez internetu…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "Protokol sítě Tor"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "Protokol se uchovává jen v paměti a při odhlášení zmizí. Neobsahuje žádné adresy ani jména. Při změně sítě se aplikace sama znovu připojí."
+
+#: lists.rs
+msgid "A former member"
+msgstr "Bývalý člen"
+
+#: lists.rs
+msgid "List"
+msgstr "Seznam úkolů"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "{count} z {all}"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "Kdo úkol zaškrtl"
+
+#: lists.rs
+msgid "New list"
+msgstr "Nový seznam úkolů"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "Název (nepovinný)"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "Zaškrtli: {names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "Úkol"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "Odebrat úkol"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "Samolepek: {count}"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "Otevřít balíček"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "Balíčky samolepek"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "Přidat balíček ze souboru"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "Odebrat balíček"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "Balíček byl přidán k vašim samolepkám"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "Odebrat balíček?"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "Dříve odeslané samolepky zůstanou v chatech."
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "Odeslat do tohoto chatu"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "Číslice se vypočítají přímo z obsahu souboru. Pokud se u dvou balíčků shodují, jde o tentýž balíček."
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "Balíček uložen"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "Připnutá zpráva"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "Připnutá zpráva {number} z {all}"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "Zpráva už se nikomu nebude zobrazovat nahoře v tomto chatu."
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "Odepnout zprávu?"
+
+#: prefs.rs
+msgid "General"
+msgstr "Obecné"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "Připojení"
+
+#: prefs.rs
+msgid "Security"
+msgstr "Zabezpečení"
+
+#: prefs.rs
+msgid "About"
+msgstr "O aplikaci"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "Váš profil"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "Příběhy"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "Nic"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "Jen to, že přišla zpráva"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "Jméno"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "Jméno a text"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "Co zobrazovat v oznámeních"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "Jméno a text zprávy budou dostupné desktopovému prostředí a uvidí je každý, kdo se dívá na obrazovku"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "Rozmazat fotky"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "Fotku v chatu otevřete kliknutím"
+
+#: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "Nechat běžet i po zavření okna"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "Zprávy budou dál přicházet. Opětovným spuštěním aplikace znovu otevřete okno. Aplikaci ukončíte zkratkou Ctrl+Q nebo ⌘Q"
+
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "Překlad"
+
+#: prefs.rs
+msgid "Never"
+msgstr "Nikdy"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "1 minuta"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5 minut"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15 minut"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "1 hodina"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "Zamknout při nečinnosti"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "Zamknout spolu s obrazovkou"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "I při uspání počítače"
+
+#: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "Přepínat profily i v zamčeném okně"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "Tlačítko najdete v rohu okna. Přepnutím se odhlásíte z aktuálního profilu"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "Skrývat okno na snímcích obrazovky"
+
+#: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "Od macOS 15.4 mohou programy pro záznam obrazovky okno přesto zachytit"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "I v záznamech obrazovky a před asistenty, kteří sledují její obsah"
+
+#: prefs.rs
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "I když je okno zamčené, zprávy dál přicházejí a klíče zůstávají v paměti. Tlačítkem „Odhlásit se“ v zamčeném okně klíče z paměti vymažete. Jazyk můžete změnit na přihlašovací obrazovce. Dostanete se na ni odhlášením."
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "PIN zamčeného okna…"
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "Zamknout nyní"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "Změnit heslo…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "Heslo pro případ nátlaku…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "PIN pro případ nátlaku…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "Slova pro obnovení…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "Záloha…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "Pro případ, že zapomenete heslo ke skrytým chatům."
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "Smazat skryté chaty…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "Smazat účet…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "Přepnout profil"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "Nový profil"
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "Skrýt chat"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "Zvolte si jiné heslo než to, kterým otevíráte program. Když ho zadáte do vyhledávání ve všech chatech, chat se zobrazí a zůstane viditelný, dokud neopustíte okno. Zprávy budou dál přicházet, ale bez oznámení. Zapomenuté heslo nelze obnovit. Takové chaty pak můžete už jen smazat v nastavení."
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "Heslo chatu"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "Skrýt"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "Minimální délka hesla: {count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "Chat skryt"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "Smazat skryté chaty?"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "Z tohoto zařízení se smažou všechny aktuálně skryté chaty i s příslušnými kontakty. Ze skupin odejdete. Skupiny a kanály, které vlastníte, zaniknou pro všechny."
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "Skryté chaty smazány"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "Chat"
+
+#: shelf.rs smiles.rs stories.rs tongues.rs
+msgid "Nothing found"
+msgstr "Nic se nenašlo"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "Záloha"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "Soubor obsahuje chaty, přílohy a kontakty. Neobsahuje mizející zprávy, přílohy k jednorázovému zobrazení, neodeslané nahrávky ani nastavení tohoto okna. Soubor otevřete pouze pomocí svých 24 slov pro obnovení. Pokud ho někdo jiný pozmění, program ho odmítne."
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "Chcete-li obnovit chaty, na novém zařízení zvolte „Mám 24 slov“, zadejte je a vyberte tento soubor. Jeho obsah nahradí úplně vše. Program se sám znovu spojí s vašimi kontakty, jakmile budou online."
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "Potom smažte databázi na starém zařízení. Dvě kopie téže identity si navzájem překážejí. Kontakty a zprávy, které přibyly po vytvoření zálohy, se neobnoví. Pokud vedete kanál, vytvořte zálohu až po zveřejnění posledního příspěvku. Jinak čtenáři přestanou dostávat nové příspěvky."
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "Uložit zálohu…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "Záloha uložena"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "Samolepky"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "Často používané"
+
+#: smiles.rs
+msgid "Search"
+msgstr "Hledat"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24 slov oddělených mezerami"
+
+#: start.rs
+msgid "Password again"
+msgstr "Heslo znovu"
+
+#: start.rs
+msgid "Language"
+msgstr "Jazyk"
+
+#: start.rs
+msgid "File chosen"
+msgstr "Soubor vybrán"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "Mám soubor se zálohou"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "Zadejte heslo"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "Databáze na tomto zařízení je zašifrovaná"
+
+#: start.rs
+msgid "Unlock"
+msgstr "Odemknout"
+
+#: start.rs
+msgid "Locked"
+msgstr "Zamčeno"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "Zprávy dál přicházejí. Odhlášením vymažete klíče z paměti a zavřete program"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Tímto heslem odemknete zprávy na tomto zařízení. Pokud ho zapomenete, nikdo ho nedokáže obnovit."
+
+#: start.rs
+msgid "Recovery"
+msgstr "Obnovení"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "Pomocí slov obnovíte svou identitu. Chaty obnovíte pouze ze souboru se zálohou"
+
+#: start.rs
+msgid "Restore"
+msgstr "Obnovit"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "Zapomněli jste heslo?"
+
+#: start.rs
+msgid "Log out"
+msgstr "Odhlásit se"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "Vytvořit novou identitu"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "PIN nebo heslo"
+
+#: start.rs
+msgid "Start over?"
+msgstr "Začít znovu?"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "Bez hesla nelze zprávy otevřít a heslo nelze obnovit. Pomocí 24 slov obnovíte svou identitu. Kontakty a zprávy obnovíte pouze ze souboru se zálohou. Pokud je šance, že si na heslo ještě vzpomenete, ponechte si starou databázi. Zůstane uložená vedle nové."
+
+#: start.rs
+msgid "Keep the old database"
+msgstr "Ponechat starou databázi"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "Smazat vše natrvalo?"
+
+#: start.rs
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "Z počítače se smaže databáze tohoto profilu, její klíče i dřívější databáze. Potom už nic neobnovíte ani se správným heslem."
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "Vaše chaty jsou zpět. Smažte databázi na starém zařízení"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "Heslo musí mít alespoň 8 znaků"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "Hesla se neshodují"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "Moje samolepky"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "Samolepka: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "Přidat mezi své samolepky?"
+
+#: stickers.rs
+msgid "Add"
+msgstr "Přidat"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "Najdete ji na panelu vedle pole pro psaní zpráv v části „Moje samolepky“."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "Samolepku máte mezi svými"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "Odebrat samolepku?"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "Vytvořit balíček v prohlížeči"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "Samolepka z obrázku"
+
+#: stories.rs
+msgid "No photo"
+msgstr "Žádná fotka"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "Fotka nastavena {date}"
+
+#: stories.rs
+msgid "New story"
+msgstr "Nový příběh"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "Reakce na váš příběh"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "Vaše reakce na příběh"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "Odpověď na váš příběh"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "Vaše odpověď na příběh"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "Předchozí příběh"
+
+#: stories.rs
+msgid "Next story"
+msgstr "Další příběh"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "Příběh už není k dispozici"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "Odesláno do chatu"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "Příběh teď nelze načíst. Neodpovídá ani autorova schránka zpráv, ani sám autor."
+
+#: stories.rs
+msgid "Try again"
+msgstr "Zkusit znovu"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "{kind}: tento program neumí zobrazit tento typ obsahu. Abyste si ho mohli prohlédnout, uložte si ho. Autor uvidí, že jste si ho uložili."
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "Tento obrázek nelze zobrazit"
+
+#: stories.rs
+msgid "Loading"
+msgstr "Načítání"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "Sdílet fotku na 24 hodin…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "Sdílet fotku na 24 hodin"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "Počet kontaktů, které fotku uvidí: {count}. Změnit…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "Vaše"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "Zatím nic"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "Od vašich kontaktů"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "Vše zhlédnuto: {count}"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "Nové: {count}"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "Kdo příběh viděl"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "Odesílání do schránky zpráv: {percent} %"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "Zhlédnutí: {seen} z {all}"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "Smazat příběh"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "Příběh zmizí ze schránky zpráv i u všech, kdo jsou online. Ti, kdo ho už viděli, si ho mohli uložit."
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "Smazat příběh?"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "Vaše kontakty uvidí příběh po dobu 24 hodin"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "Kdo vidí vaše příběhy"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "Všechny kontakty kromě označených"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "Jen označené"
+
+#: stories.rs
+msgid "Show to"
+msgstr "Komu zobrazovat"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "Pokud příběh zveřejníte teď, uvidí ho tento počet kontaktů: {count}. U už zveřejněných příběhů se nic nezmění."
+
+#: stories.rs
+msgid "Your lists"
+msgstr "Vaše seznamy"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "Vidíte je jen vy"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "Upravit seznam"
+
+#: stories.rs
+msgid "New list…"
+msgstr "Nový seznam…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "Seznam kontaktů"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "Smazat seznam"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "Vybrat fotku…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "Odebrat fotku"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "Vaše jméno: {count} z {most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "Krátce o sobě: {count} z {most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "Vaše kontakty vidí vaše jméno, fotku, datum, kdy jste ji nastavili, a krátký text o vás. Kdo si vás pojmenoval po svém, vidí dál jméno, které vám dal. Lidé, které znáte jen ze skupiny, nic z toho nevidí."
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "Vybrat fotku"
+
+#: stories.rs
+msgid "Rename…"
+msgstr "Přejmenovat…"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "Říká si „{name}“"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "stejná identita jako {name}"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "přes skupinu „{group}“"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "Kód není ověřený. Stisknutím ho můžete porovnat"
+
+#: tongues.rs
+msgid "Through Tor or directly"
+msgstr "Přes Tor nebo přímo"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "Staženo"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "{part} z {all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "Zprávy v jiných jazycích se překládají přímo na tomto počítači. Nikdo jiný je nevidí. Zpráva ani její překlad počítač neopustí."
+
+#: tongues.rs
+msgid "Translate into"
+msgstr "Překládat do"
+
+#: tongues.rs
+msgid "Downloaded translations"
+msgstr "Stažené překlady"
+
+#: tongues.rs
+msgid "Download languages"
+msgstr "Stáhnout jazyky"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "Stahování bude pokračovat, jakmile se naváže připojení k síti Tor."
+
+#: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "Pokud chcete překládat všechny nové zprávy v chatu, zapněte překlad na stránce kontaktu. Kteroukoli jinou zprávu můžete přeložit ručně. Klikněte na ni pravým tlačítkem myši nebo ji podržte a vyberte „Přeložit“. Ve stejné nabídce najdete i možnost „Zobrazit originál“."
+
+#: tongues.rs
+msgid "Choose"
+msgstr "Vyberte"
+
+#: tongues.rs
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "Překlad do vašeho jazyka zatím není k dispozici. Vyberte jiný jazyk, kterému rozumíte."
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "Zatím tu nic není. Klepněte na šipku."
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "{language} a rozpoznávání jazyků · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "Základní balíček"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "Smazat: {name}"
+
+#: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "Bez základního balíčku se už nic nebude překládat. Dosavadní překlady zůstanou zachované. Balíček si můžete kdykoli stáhnout znovu."
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "Soubory pro tento jazyk se smažou. Dosavadní překlady zůstanou zachované. Soubory si můžete kdykoli stáhnout znovu."
+
+#: tongues.rs
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "Rozpoznává jazyky a překládá do vašeho jazyka: {language}"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "Nejdřív vyberte jazyk, do kterého chcete překládat"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "Stáhnout: {name}"
+
+#: tongues.rs
+msgid ""
+"{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"Z naší stránky na Hugging Face se stáhnou překladové modely od Mozilly, tvůrce prohlížeče Firefox. Velikost ke stažení: {size}.\n"
+"\n"
+"Při připojení přes Tor web vidí, že si někdo stahuje tento jazyk, ale nevidí kdo.\n"
+"\n"
+"Přímé stahování je obvykle rychlejší a funguje i bez sítě Tor. Web ale vidí vaši internetovou adresu a váš poskytovatel internetu vidí, že se k tomuto webu připojujete."
+
+#: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "Zároveň se stáhne i základní balíček, který je potřeba pro každý jazyk."
+
+#: tongues.rs
+msgid "Directly"
+msgstr "Přímo"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "Přes Tor"
+
+#: tongues.rs
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "K překládání program nejdřív potřebuje základní balíček. Ten rozpoznává jazyky a překládá do vašeho jazyka."
+
+#: tongues.rs
+msgid "Download the general package?"
+msgstr "Stáhnout základní balíček?"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "Tyto zprávy jsou v jiném jazyce: {language}. Aby se daly překládat, je potřeba tento jazyk jednou stáhnout."
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "Stáhnout jazyk: {language}?"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "Přejít k jazykům"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "Překládat nové zprávy"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "Základní balíček není stažený"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "Zatím nestaženo: {language}"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "Jazyk se určí podle posledních 5 zpráv"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "Najít jazyk"
+
+#: voice.rs
+msgid "Pause"
+msgstr "Pauza"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "Nahrávka je příliš krátká"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "Mikrofon není k dispozici"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "Nahrávka byla zkrácena na 5 minut"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "Mikrofon se odpojil. Dosavadní nahrávku můžete stále odeslat"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "Nahrávání zrušeno"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "Nahrávání {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "Nahráno, neodesláno: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Šipkami se posouváte v nahrávce, se stisknutou klávesou Shift zkracujete začátek, s Ctrl nebo Alt konec"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "Co vás čeká"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "Pokračovat"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "Mám 24 slov"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "Přijmout a pokračovat"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "Vytvořit profil"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "Bez telefonního čísla a e-mailu. Klíče se vytvoří na tomto zařízení a zůstanou na něm"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "Napište něco o sobě"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "Tyto údaje vidí jen vaše kontakty. Kterékoli pole můžete nechat prázdné a později vše změnit."
+
+#: welcome.rs
+msgid "Back"
+msgstr "Zpět"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "Krok {count} z {most}"

@@ -138,7 +138,8 @@ fn the_first_start_in_a_terminal() {
     assert!(text.contains(" 3/5") && text.contains(BACK));
     assert!(me.answer("up to 16 characters:", "Anna").contains("24 characters, the most is 16"));
     me.answer("up to 64 characters:", "I like silence");
-    let mut said = me.answer("New password:", "short");
+    // No word of the 24: those are on the screen.
+    let mut said = me.answer("New password:", "sh0rt");
     assert!(said.contains(" 4/5"));
     said += &me.answer("New password:", "long enough");
     assert!(said.contains("At least 8"));
@@ -153,7 +154,7 @@ fn the_first_start_in_a_terminal() {
     assert!(text.contains(" 5/5") && text.contains("24. ") && words.count() >= 24);
     said += &text;
     assert!(
-        !said.contains("short") && !said.contains("long enou"),
+        !said.contains("sh0rt") && !said.contains("long enou"),
         "the password is on the screen"
     );
     let text = me.answer("/help shows all the commands", "/about");
@@ -730,6 +731,22 @@ fn letters_in_another_language() {
     c.say("/language my ru");
     c.say("/languages");
     c.hear("messages are translated into: Russian");
+    // A language that is still coming when it becomes the own one: the word about the way is meant for it.
+    std::fs::write(dir.join("net/walled"), "").unwrap();
+    for said in ["/language add cs tor", "/language my cs tor", "/language add cs direct"] {
+        c.say(said);
+    }
+    let ready = Instant::now() + Duration::from_secs(20);
+    loop {
+        c.say("/languages");
+        let (own, cs) = (c.hear("  en general package (Czech):"), c.hear("  cs Czech:"));
+        assert!(own.contains('%'), "{own}");
+        if !cs.contains('%') {
+            break;
+        }
+        assert!(Instant::now() < ready, "{cs}");
+        std::thread::sleep(Duration::from_millis(100));
+    }
     c.quit();
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -968,6 +985,26 @@ fn three_processes_talk_in_a_group() {
     b.hear("! Писать сюда может только владелец канала");
     b.say("/list");
     b.hear("4: #Вести — вы читаете канал");
+    // The word of a reader takes its time.
+    let views = |a: &mut Console, wanted: &str| {
+        let all = (0..80).any(|_| {
+            a.say("/views");
+            std::thread::sleep(Duration::from_millis(200));
+            a.hear("\tвсем читателям") == wanted
+        });
+        assert!(all, "{wanted}");
+    };
+    views(&mut a, "1\tвсем читателям  ");
+    b.say("/react 👍");
+    b.hear("! Не найдено");
+    a.say("/reactions on");
+    std::thread::sleep(Duration::from_secs(1));
+    b.say("/react 👍");
+    b.hear("👍 ← всем читателям");
+    views(&mut a, "1\tвсем читателям  👍 1");
+    a.say("/pin-message 1");
+    a.hear("вы: сообщение закреплено: всем читателям");
+    b.hear("#Вести: сообщение закреплено: всем читателям");
     b.say("/remove 4");
     a.say("/remove 4");
     a.hear("/remove 4 yes");

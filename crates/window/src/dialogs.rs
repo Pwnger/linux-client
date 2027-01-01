@@ -381,11 +381,16 @@ impl App {
         {
             let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
             body.append(&self.media_row(id));
-            if self.channel().is_some_and(|c| !c.mine) {
-                let group = adw::PreferencesGroup::new();
+            let group = adw::PreferencesGroup::new();
+            if self.channel().is_some_and(|c| c.mine) {
+                group.set_description(Some(tr(
+                    "Views and reactions come without names. Whoever has the link can add to them, so they are not votes.",
+                )));
+                group.add(&self.reaction_choice(id));
+            } else {
                 group.add(&self.tongue_choice(id));
-                body.append(&group);
             }
+            body.append(&group);
             body.append(&deeds);
             let (app, place) = (Rc::downgrade(self), deeds.downgrade());
             let draw = move || {

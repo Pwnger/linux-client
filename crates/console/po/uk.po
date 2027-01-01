@@ -1,0 +1,961 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+"X-Name: Українська\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "список"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "ви"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "нічого не знайдено"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "ця наліпка є серед ваших: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "ваші"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "Створити набір у браузері:"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "набір додано: {name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "символів: {count}, максимум — {most}"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "Введіть «так», щоб прийняти й продовжити, або «terms» чи «privacy», щоб прочитати:"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "так"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "Нова ідентичність. Щоб відновити попередню, введіть 24 слова для відновлення, інакше натисніть Enter:"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "24 слова для відновлення попередньої ідентичності:"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "Укажіть файл резервної копії, якщо він є, інакше натисніть Enter:"
+
+#: first.rs
+msgid "New password: "
+msgstr "Новий пароль: "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "Потрібно щонайменше 8 символів"
+
+#: first.rs
+msgid "Once more: "
+msgstr "Ще раз: "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "Паролі не збігаються"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Запишіть слова на папері в тому самому порядку. Хто їх знає, може видати себе за вас. Втрачені слова ніхто не зможе відновити."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "Коли запишете слова, натисніть Enter:"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "Ні номера телефону, ні електронної пошти. Ключі створюються тут і тут залишаються."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "Що на вас чекає"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "Розкажіть про себе"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "Це бачать лише ваші контакти. Будь-яке поле можна залишити порожнім, а згодом усе змінити: /name, /about, а для фото — /face."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "Ваше ім’я, до 16 символів:"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "Рядок про себе, до 64 символів:"
+
+#: first.rs
+msgid "New password"
+msgstr "Новий пароль"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Цей пароль дає доступ до повідомлень на цьому пристрої. Якщо ви його забудете, ніхто не зможе його відновити."
+
+#: first.rs
+msgid "24 words"
+msgstr "24 слова"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite створить посилання для першого контакту, а /help покаже всі команди."
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "нічого не надіслано: термінал передає лише перші 4095 байтів рядка. Надішліть частинами або файлом"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "тепер ви знайомі: {name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "Видалено. Від облікового запису тут нічого не залишилося."
+
+#: main.rs
+msgid "Database password: "
+msgstr "Пароль бази даних: "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "Тепер зітріть базу даних на старому пристрої: дві копії однієї ідентичності заважають одна одній. Тут немає того, що з’явилося після створення резервної копії."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "Готово. Команда /words покаже слова для відновлення."
+
+#: main.rs
+msgid "the network is off"
+msgstr "мережу вимкнено"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "з’єднання з Tor: {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "у мережі через Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "інтернету немає, чекаємо"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "не вдається з’єднатися з мережею Tor, пробуємо ще раз. Можуть допомогти мости: /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "ні"
+
+#: main.rs
+msgid "works"
+msgstr "працює"
+
+#: main.rs
+msgid "does not answer"
+msgstr "не відповідає"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "скринька повідомлень: {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "чекають на надсилання: {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "обмін поблизу: {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "пристроїв поблизу: {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "через людей поблизу: {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "ділимося інтернетом: {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} запрошує вас до групи: /accept {number} <ваше ім’я>. Учасники бачитимуть це ім’я та ваш постійний ідентифікатор, однаковий у всіх групах. Вони також знатимуть, коли ви у мережі."
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "чекаємо на власника групи"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "ви — власник групи"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "ви в групі"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "ви більше не в групі"
+
+#: main.rs
+msgid "channel"
+msgstr "канал"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "нові записи в журналі не є продовженням уже прочитаних: власник відновив стару копію або показує різним людям різні записи. Читання зупинено. Щоб почати спочатку, видаліть канал і знову відкрийте посилання"
+
+#: main.rs
+msgid "your channel"
+msgstr "ваш канал"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "шукаємо власника"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "ви читаєте цей канал"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "спочатку перегляньте номери: /open {group}, потім /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "ще знайомимося"
+
+#: main.rs
+msgid "verified"
+msgstr "код перевірено"
+
+#: main.rs
+msgid "leader"
+msgstr "власник групи"
+
+#: main.rs
+msgid "invited"
+msgstr "чекаємо на відповідь"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "групу відновлено з резервної копії. Ті, кого ви видалили після її створення, знову в списку. Видаліть їх ще раз, а потім введіть {command}. Доти ніхто не отримає списку, а ви не зможете писати в групу"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "в учасників різні списки: особисто звірте склад групи з її власником"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "є новіший список, чекаємо на нього від власника групи"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "жодного чату не відкрито: /open <номер>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "нових: {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "термін дії запрошення минув"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "чекаємо на відповідь"
+
+#: main.rs
+msgid "online"
+msgstr "у мережі"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "через групу «{group}»"
+
+#: main.rs
+msgid ", a new story"
+msgstr ", нова історія"
+
+#: main.rs
+msgid "hidden"
+msgstr "прихований"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "для каналу програма підтримує роботу служби, хоча для повідомлень її вимкнено"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "завершиться для всіх. Скасувати цю дію неможливо. Якщо ви впевнені, введіть {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "повідомлення видалено, але зв’язок збережеться, доки ви разом у групах: {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "приховані чати видно до виконання команди /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "резервну копію збережено. До неї не ввійшли вкладення для одноразового перегляду, ненадіслані записи й повідомлення, що зникають. Якщо ви ведете канал, створюйте резервну копію заново після останнього допису. Інакше після відновлення читачі перестануть отримувати нові дописи"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "Звірте код із контактом: {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "контакт ще не відповів"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "отримано для вас: {own}, прийнято для ретрансляції: {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "встановлено пароль на випадок примусу"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "мостів: {bridges}; лише через них: {only}; не входимо через: {entry}; скринька повідомлень: {mailbox}; власна служба: {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "для мостів {bridges} не встановлено програму lyrebird"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "великий файл: {size}, радимо до {advised}. Читачі можуть завантажити його, поки ви в мережі. Команда /delete видалить його лише тут"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "великий файл: {size}, радимо до {advised}. Файл передається, поки ви обоє в мережі. Команда /delete зупинить надсилання, але файл усе ще може дійти до одержувача"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "місцеположення {place}, ±{count} м"
+
+#: main.rs
+msgid "photo"
+msgstr "фото"
+
+#: main.rs
+msgid "voice"
+msgstr "голосове повідомлення"
+
+#: main.rs
+msgid "video"
+msgstr "відео"
+
+#: main.rs
+msgid "video circle"
+msgstr "відеоповідомлення"
+
+#: main.rs
+msgid "file"
+msgstr "файл"
+
+#: main.rs
+msgid "location"
+msgstr "місцеположення"
+
+#: main.rs
+msgid "sticker"
+msgstr "наліпка"
+
+#: main.rs
+msgid "sticker set"
+msgstr "набір наліпок"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} для одноразового перегляду"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} для одноразового перегляду. Відкрити можна лише на телефоні"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} для одноразового перегляду — відкриється у графічній версії програми"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "наліпок: {count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} с"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "повідомлення, що зникають, вимкнено"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "повідомлення, що зникають: {time}"
+
+#: main.rs
+msgid "place"
+msgstr "місцеположення"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "для отримання великого файлу ({size}) потрібна ваша згода — /open {chat}, потім /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "у чат {chat} надходить файл: {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "уже видалено"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "тепер у групі: {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "більше не в групі: {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} тепер називає себе «{name}». Щоб змінити ім’я, яке бачите ви, введіть /open {chat}, а потім /rename"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "початкового повідомлення вже немає"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "повідомлення закріплено: {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "повідомлення відкріплено: {text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "немає реакцій"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(реакція на історію) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(про історію) {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "не отримали: {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "не доставлено"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "відправник передумав"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "файл не надійшов"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <файл бази>      програма запитує пароль або бере його з MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [ім’я]           вивести посилання для запрошення. Якщо не вказати ім’я, контакт матиме ім’я, яке сам собі вибрав"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <посилання> [ім’я] прийняти запрошення"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <номер>     контакти — виберіть співрозмовника й просто пишіть"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <файл>, /file <файл>   надіслати фото або будь-який файл без змін"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <файл>       фото для одноразового перегляду"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <номер> <файл>     зберегти вкладення"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <файл>, /voice-once <файл>   голосове повідомлення — 16-бітні відліки без заголовка, моно, 16 кГц"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     почати або призупинити отримання великого файлу. Згодом завантаження відновиться"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              видалити в себе N-те з кінця повідомлення й вилучити його з черги.\n"
+"                           Якщо доставку вже розпочато, повідомлення може надійти. Допис у каналі залишиться"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <текст>       відповісти на N-те з кінця повідомлення"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <емодзі>|off [N]  додати реакцію до останнього отриманого повідомлення або до N-го з кінця"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   через скільки часу зникають нові повідомлення — ваші після надсилання, чужі після\n"
+"                           показу. Усе, що вже виведено в терміналі, залишиться там"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  код безпеки й позначка «Код збігається»"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <слова>            пошук у всіх чатах"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                показати прихований текст N-го з кінця повідомлення або те, хто що позначив у списку завдань.\n"
+"                           `**слова**` у вашому повідомленні приховуються так само"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   фото, голосові повідомлення, відео та файли відкритого чату, спочатку найдавніші"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <назва>: <пункт>; <пункт>   список завдань, у якому кожен у чаті може позначати виконане. До 32 пунктів,\n"
+"                           кожен до 100 символів"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <пункт> [N], /untick <пункт> [N]   позначити пункт або зняти позначку в останньому списку завдань чи в N-му з кінця повідомленні"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <номер>    закріпити повідомлення для всіх у чаті, переглянути\n"
+"                           закріплені повідомлення, відкріпити одне з них"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              закріпити відкритий чат на початку списку"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         приховати відкритий чат і захистити його окремим паролем. Команда /find із цим паролем\n"
+"                           покаже чат до виконання /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         видалити все приховане, якщо ви забули пароль"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <ім’я>, /remove <номер>    перейменувати контакт чи групу або видалити разом із повідомленнями"
+
+#: main.rs
+msgid "Groups"
+msgstr "Групи"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <ваше ім’я> <назва>       нова група, власником якої будете ви"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <номер контакту>, /members  запросити до відкритої групи, переглянути список учасників"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <номер у списку>           видалити учасника або відкликати запрошення"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         підтвердити, що список учасників групи, відновленої з резервної копії, правильний"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <номер групи> <ваше ім’я>    прийняти запрошення. Учасники побачать це ім’я"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   вийти з групи або відхилити запрошення, а власнику групи — розпустити її"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <номер у списку>          написати учаснику приватно"
+
+#: main.rs
+msgid "Stickers"
+msgstr "Наліпки"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [емодзі]       ваші набори наліпок або наліпки, що пасують до емодзі"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <набір> <номер>, /sticker <файл зображення>   надіслати наліпку з набору або створити її із зображення"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        додати наліпку з N-го з кінця повідомлення до своїх.\n"
+"                           Вбудовані наліпки завжди доступні"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <номер>, /sticker drop <номер>     надіслати одну зі своїх наліпок або видалити її"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <файл>|<N>      додати набір наліпок із файлу або з N-го з кінця повідомлення"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <набір>, /set save <набір> <файл>   переслати, видалити або зберегти доданий набір наліпок"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "Переклад лише на цьому комп’ютері"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               ваша мова, завантажені мови й ті, які можна завантажити"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <код>, /language drop <код>     завантажити мову, якою пишуть інші, через Tor або\n"
+"                           безпосередньо, чи видалити її. en — базовий пакет, потрібний для всіх мов"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <код>       мова, якою перекладати. Типово — мова системи, якщо вона доступна"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        перекладати останні 20 повідомлень відкритого чату й усі нові"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           перекласти N-те з кінця повідомлення"
+
+#: main.rs
+msgid "Channels"
+msgstr "Канали"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <назва>         новий канал — пишете лише ви, читають усі, хто має посилання"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <посилання>, /link  читати канал, отримати посилання на відкритий канал"
+
+#: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   показати, скільки людей переглянули останні дописи відкритого каналу та які реакції отримали ці дописи"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        дозволити читачам вашого каналу реагувати на дописи. Ніхто не бачить, хто відреагував"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "Історії та профіль"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 ваші історії та історії контактів. Кожна доступна 24 години"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <номер> <файл>    завантажити історію та зберегти її у файл. Автор побачить, хто й коли це зробив"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <номер> <текст>  відповісти на історію в чаті. Один емодзі — це реакція"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <файл фото>, /unstory <номер>     опублікувати фото на 24 години, видалити історію"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [номери]    показувати свої історії всім, крім зазначених контактів і списків, або лише їм"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <номери,через,кому> <список>, /people off <список>   ваші списки контактів за іменем або номером.\n"
+"                           Їх бачите лише ви"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <ім’я>|off         ваше ім’я для контактів, до 16 символів"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <текст>|off       рядок про себе, до 64 символів. Без тексту — показати поточний опис"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <файл>|off         ваше фото"
+
+#: main.rs
+msgid "Network"
+msgstr "Мережа"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  з’єднання з Tor, скринька повідомлень, черга"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         переглянути журнал з’єднання з Tor, установити з’єднання заново"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <файл>|off      власні мости Tor, по одному в рядку. Програма автоматично пробує вбудовані мости"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     ніколи не з’єднуватися з мережею Tor безпосередньо"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         країни, через які не слід входити в мережу Tor.\n"
+"                           5eyes, 9eyes, 14eyes — усі країни об’єднань «П’ять очей», «Дев’ять очей» і «Чотирнадцять очей» відповідно.\n"
+"                           Власний міст використовується незалежно від того, де він розташований"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <посилання>|off скринька повідомлень зберігає повідомлення, поки ви поза мережею"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           підтримувати роботу власної служби. off — лише через скриньку повідомлень"
+
+#: main.rs
+msgid "Without internet"
+msgstr "Без інтернету"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <файл>, /import <файл>   обмін повідомленнями одним пакетом"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             обмін із пристроями поблизу"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            дозволити людям поблизу користуватися вашим інтернетом"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   24 слова для відновлення"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <файл>           резервна копія всіх чатів в одному файлі. Відкрити його можна лише за допомогою 24 слів.\n"
+"                           Під час створення бази даних програма запитає про цей файл після введення слів"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     пароль на випадок примусу — замість входу безповоротно стирає все й\n"
+"                           відкриває програму з новою ідентичністю. Попередню можна відновити лише за допомогою 24 слів"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      назавжди стерти з цього пристрою повідомлення, контакти, ключі й попередні бази даних і вийти.\n"
+"                           Контакти не отримають про це сповіщення"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         умови використання та політика конфіденційності"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[фото {number}, опубліковано {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "нова історія, дивіться /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "зараз не вдається знайти історію, спробуйте пізніше"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "історії більше немає"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "історію збережено: {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "переглянули {seen} з {all}"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "надсилається до скриньки повідомлень: {percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "надходить файл: {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "переглянуто"
+
+#: stories.rs
+msgid "new"
+msgstr "нова"
+
+#: stories.rs
+msgid "no stories"
+msgstr "історій немає"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "історії бачать усі контакти, зараз їх {count}"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "історії бачать усі контакти (зараз їх {count}), крім таких: {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "історії бачать лише ці контакти ({count}): {names}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "виберіть мову, якою перекладати: /language my <код>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "можливо, ви розумієте одну з цих мов: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "мова перекладу повідомлень: {language}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "базовий пакет"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "мови: {languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}, {size}: з нашої сторінки на Hugging Face буде завантажено моделі перекладу від Mozilla, розробників Firefox.\n"
+"  {tor}   через Tor: сайт бачить, що хтось завантажує цю мову, але не бачить, хто саме\n"
+"  {direct}   безпосередньо: зазвичай швидше й працює без Tor, але сайт бачить вашу IP-адресу, а провайдер — що ви звертаєтеся до цього сайту"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "ще не завантажено: {language}. Завантажити: /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "повідомлення в цьому чаті перекладаються лише вручну: /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "автоматично перекладаються останні 20 повідомлень і всі нові. Мова оригіналу: {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "автоматично перекладаються останні 20 повідомлень і всі нові"

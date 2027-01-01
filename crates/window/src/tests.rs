@@ -1200,6 +1200,8 @@ fn poster() {
     app.begin();
     let client = app.client().unwrap();
     let language = std::env::var("LANGUAGE").unwrap();
+    // Otherwise a language that is not here would pass for English.
+    assert_eq!(crate::tr::system(), language);
     let words = match language.as_str() {
         "en" => [
             "Anna",
@@ -2721,9 +2723,53 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     paste();
     let send = app.get::<gtk::Button>("photo-send");
     until("Enter sends it", || send.has_focus().then_some(()));
-    // Two at once open one after the other, and nothing opens over what the person is busy with.
-    paste();
     app.close();
+    app.no_dialog();
+    // Two at once open one after the other, however long the first is read.
+    let raw = std::fs::read(&photo).unwrap();
+    let (go, wait) = std::sync::mpsc::channel::<()>();
+    let (one, two) = (raw.clone(), raw);
+    let held = move || {
+        wait.recv().ok();
+        Ok(one)
+    };
+    app.look_over(held, 1, None, 0);
+    app.look_over(move || Ok(two), 1, None, 0);
+    app.pause(700);
+    assert!(app.top_dialog().is_none() && app.chat.photos.borrow().len() == 1);
+    go.send(()).unwrap();
+    app.get::<gtk::Button>("photo-send");
+    assert_eq!(app.chat.photos.borrow().len(), 1);
+    // A result of the search in the same chat leaves them alone.
+    app.open_chat(Some(1), false);
+    assert_eq!(app.chat.photos.borrow().len(), 1);
+    app.close();
+    app.get::<gtk::Button>("photo-send");
+    app.close();
+    app.no_dialog();
+    // One that is never read holds up nobody after the chat has been left, and opens nowhere.
+    let (late, wait) = std::sync::mpsc::channel::<()>();
+    let again = std::fs::read(&photo).unwrap();
+    let stuck = move || {
+        wait.recv().ok();
+        Ok(again)
+    };
+    app.look_over(stuck, 1, None, 0);
+    app.select(None);
+    app.select(Some(1));
+    paste();
+    app.get::<gtk::Button>("photo-send");
+    app.close();
+    app.no_dialog();
+    late.send(()).unwrap();
+    app.pause(700);
+    assert!(app.top_dialog().is_none());
+    // Nothing opens over what the person is busy with: the panel with the emoji, a search.
+    paste();
+    app.chat.smiles.popup();
+    app.pause(1000);
+    assert!(app.top_dialog().is_none());
+    app.chat.smiles.popdown();
     app.get::<gtk::Button>("photo-send");
     app.close();
     app.no_dialog();
@@ -4467,6 +4513,40 @@ fn scenario() {
     until("the friend has the post", || {
         (texts(&friend, theirs) == ["Воду дадут в шесть"]).then_some(())
     });
+    // How many have seen it is counted, and nobody is named. Reactions wait for the owner's word.
+    let us = app.client().unwrap();
+    let newest = |who: &Client, chat: u32| who.messages(chat, 1).unwrap().pop().unwrap();
+    let post = newest(&us, app.current.get().unwrap()).seq;
+    let copy = newest(&friend, theirs).seq;
+    let counted = |post: u64, count: &str| {
+        until(count, || {
+            let views = app.get::<adw::Bin>(&format!("views-{post}")).child()?;
+            let number = views.last_child().and_downcast::<gtk::Label>()?;
+            (number.label() == count).then_some(())
+        });
+    };
+    counted(post, "0");
+    friend.mark_read(theirs, copy, copy, &[copy].into()).unwrap();
+    counted(post, "1");
+    app.gone(&format!("react-{post}"));
+    app.action("win.about");
+    app.get::<adw::SwitchRow>("channel-reactions").set_active(true);
+    app.shot("5-channel-page");
+    app.close();
+    app.click(&format!("react-{post}"));
+    app.gone("seek-emoji");
+    app.shot("5-channel-reactions");
+    app.click("emoji-👍");
+    until("the reader may react", || Some(newest(&friend, theirs)).filter(Message::may_react));
+    friend.react(theirs, copy, "👍").unwrap();
+    until("both", || {
+        let button = app.get::<gtk::ToggleButton>("reacted-👍");
+        (button.is_active() && button.label()? == "👍 2").then_some(())
+    });
+    app.letter(post, "pin");
+    app.see(tr("You pinned a message"));
+    until("the reader has the pin", || friend.pinned(theirs).unwrap().pop());
+    app.shot("5-channel-counts");
     app.action("win.about");
     app.enter("chat.delete");
     app.agree();
@@ -4485,6 +4565,24 @@ fn scenario() {
     app.see(tr("You read this channel"));
     app.see(tr("Only the owner of the channel can write here"));
     app.gone("entry");
+    // The other way round: we read, and the owner hears that somebody has.
+    let post = newest(&us, app.current.get().unwrap()).seq;
+    counted(post, "1");
+    until("the owner counts us", || {
+        Some(newest(&friend, theirs)).filter(|m| m.echo.is_some_and(|echo| echo.views == 1))
+    });
+    friend.set_channel_reactions(theirs, true).unwrap();
+    friend.pin_letter(theirs, newest(&friend, theirs).seq, true).unwrap();
+    app.see(&fill(tr("{name} pinned a message"), &[("name", "Погода")]));
+    app.get::<gtk::Button>("pinned");
+    app.gone("unpin");
+    app.click(&format!("react-{post}"));
+    app.click("emoji-🔥");
+    until("the owner sees only a number", || {
+        // The pin has come after it.
+        let all = friend.messages(theirs, 5).unwrap();
+        all.into_iter().find(|m| m.reactions.iter().any(|r| r.emoji == "🔥" && !r.mine))
+    });
     app.shot("5-channel");
     app.deed(app.current.get().unwrap(), "delete");
     app.agree();

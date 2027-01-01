@@ -81,6 +81,14 @@ msgid "Only the owner of the channel can write here"
 msgstr "只有频道所有者可以在这里发帖"
 
 #: channels.rs
+msgid "Let readers react"
+msgstr "允许读者发表情回应"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "谁都看不到是谁发的表情回应，你也看不到"
+
+#: channels.rs
 msgid "New channel"
 msgstr "新建频道"
 
@@ -239,6 +247,10 @@ msgstr "下载失败"
 #: chat.rs
 msgid "the sender took it back"
 msgstr "发送者已撤回"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "浏览量：{count}"
 
 #: chat.rs edit.rs files.rs stories.rs view.rs
 msgid "Photo"
@@ -631,6 +643,10 @@ msgstr "{title}：二维码"
 #: dialogs.rs emphasis.rs
 msgid "Link copied"
 msgstr "链接已复制"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "收到的浏览记录和表情回应都不带姓名。任何有链接的人都能增加浏览量和表情回应数，所以不能把这些数字当作投票结果。"
 
 #: dialogs.rs
 msgid "Link or QR code"

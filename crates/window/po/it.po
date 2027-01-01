@@ -1,0 +1,2375 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+"X-Name: Italiano\n"
+
+#: carry.rs
+msgid "Drop it here"
+msgstr "Rilascia qui"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "Potrai vedere tutto prima dell’invio"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "Negli appunti non c’è nulla che si possa incollare qui"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "Il file deve trovarsi su questo computer. Prima copialo qui"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "Prima invia o elimina la registrazione"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "Non puoi inviare questo contenuto come file"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "File: {count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "Il file è di {size}. In questa chat consigliamo di non superare {advised}. Il trasferimento prosegue finché siete entrambi online e, se si interrompe, riprende da dove si era fermato."
+
+#: carry.rs
+msgid "A big file"
+msgstr "File di grandi dimensioni"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "Invia comunque"
+
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "Nel frattempo le dimensioni del file sono aumentate e il file non è stato inviato"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "Canale"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "Lettura interrotta"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "Il tuo canale"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "Ricerca del proprietario"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "Segui questo canale"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "Nessuna connessione con il proprietario"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "La cronologia del canale non è più coerente con i post che hai già letto. Il proprietario ha ripristinato una vecchia copia oppure mostra contenuti diversi a persone diverse. I nuovi post non vengono caricati. Chiedi al proprietario cos’è successo. Per ricominciare, elimina il canale e riapri il link."
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "Solo il proprietario del canale può scrivere qui"
+
+#: channels.rs
+msgid "Let readers react"
+msgstr "Consenti le reazioni dei lettori"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "Nessuno può vedere chi ha reagito, nemmeno tu"
+
+#: channels.rs
+msgid "New channel"
+msgstr "Nuovo canale"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "Solo tu potrai scrivere e solo da questo dispositivo. Chiunque abbia il link potrà leggere il canale. È il dispositivo stesso a distribuire i post. Finché il programma è chiuso, i nuovi lettori non li riceveranno."
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "Hai disattivato il tuo servizio per i messaggi. Il programma lo manterrà attivo per il canale."
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "Titolo"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "Crea"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "Chiunque riceva questo link può leggere il canale e condividere il link con altri. Il link non può essere revocato."
+
+#: channels.rs
+msgid "Channel link"
+msgstr "Link al canale"
+
+#: chat.rs
+msgid "Profile"
+msgstr "Profilo"
+
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "Cerca nella chat"
+
+#: chat.rs
+msgid "Attach"
+msgstr "Allega"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "Emoji"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "Si può ascoltare una sola volta"
+
+#: chat.rs
+msgid "Message"
+msgstr "Messaggio"
+
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "Ascolta"
+
+#: chat.rs
+msgid "Recording"
+msgstr "Registrazione"
+
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
+msgid "Send"
+msgstr "Invia"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "Annulla risposta"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "Scegli un contatto"
+
+#: chat.rs
+msgid "Messages"
+msgstr "Messaggi"
+
+#: chat.rs
+msgid "Stop"
+msgstr "Ferma"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "Registra messaggio vocale"
+
+#: chat.rs
+msgid "Remove the files"
+msgstr "Rimuovi i file"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "Scarta registrazione"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "Foto…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "Sticker da un’immagine…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "File originale…"
+
+#: chat.rs
+msgid "List…"
+msgstr "Elenco…"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "Ora fa parte del gruppo"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "Non fa più parte del gruppo"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "Hai fissato un messaggio in alto"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "Hai rimosso un messaggio dall’alto"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "{name} ha fissato un messaggio in alto"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "{name} ha rimosso un messaggio dall’alto"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "{who} ora si fa chiamare «{name}»"
+
+#: chat.rs
+msgid "waiting"
+msgstr "in attesa di invio"
+
+#: chat.rs
+msgid "sent"
+msgstr "inviato"
+
+#: chat.rs
+msgid "delivered"
+msgstr "consegnato"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "non consegnato"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "impossibile scaricare"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "il mittente ci ha ripensato"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "Visualizzazioni: {count}"
+
+#: chat.rs edit.rs files.rs stories.rs view.rs
+msgid "Photo"
+msgstr "Foto"
+
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "Pacchetto di sticker: {name}"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "Posizione"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "Sticker"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "Elenco: {name}"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "in attesa di una risposta all’invito"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "codice non verificato"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "Messaggi effimeri"
+
+#: chat.rs
+msgid "Contact"
+msgstr "Contatto"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "Mostra messaggi precedenti"
+
+#: chat.rs lists.rs
+msgid "The message you were answering is gone"
+msgstr "Il messaggio a cui stavi rispondendo non c’è più"
+
+#: chat.rs
+msgid "Cancel sending"
+msgstr "Annulla invio"
+
+#: chat.rs
+msgid "Download"
+msgstr "Scarica"
+
+#: chat.rs
+msgid "Later"
+msgstr "Più tardi"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "In attesa che tu decida"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "Download dell’allegato in corso"
+
+#: chat.rs edit.rs gallery.rs
+msgid "Damaged photo"
+msgstr "Foto danneggiata"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "Mostra foto"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "Foto sfocata, fai clic per vederla"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "Apri foto"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "non l’hanno ricevuto: {count}"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "scomparirà: {time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "Reazione"
+
+#: chat.rs
+msgid "Translated"
+msgstr "Tradotto"
+
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
+msgid "You"
+msgstr "Tu"
+
+#: chat.rs pins.rs
+msgid "The original message is gone"
+msgstr "Il messaggio originale non c’è più"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "File salvato. Ora il file non è più crittografato"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "Cerca in tutte le chat"
+
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "Invita…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "Apri link o codice QR…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "Nuovo gruppo…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "Nuovo canale…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "Storie…"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "Nuovo contatto, gruppo o canale"
+
+#: contacts.rs
+msgid "Show only photos"
+msgstr "Mostra solo le foto"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "Mostra nomi e messaggi"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "La rete Tor è irraggiungibile. I ponti potrebbero aiutarti"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "Ponti…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "Ancora nessuno. Invita il tuo primo contatto"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "Contatti"
+
+#: contacts.rs
+msgid "Online"
+msgstr "Online"
+
+#: contacts.rs
+msgid "Offline"
+msgstr "Offline"
+
+#: contacts.rs
+msgid "Group"
+msgstr "Gruppo"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "Da leggere: {count}"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "Fissata in alto"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "Chat nascosta"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "L’invito è scaduto"
+
+#: contacts.rs stories.rs
+msgid "Waiting for a reply"
+msgstr "In attesa di risposta"
+
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "Messaggio effimero"
+
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "da visualizzare una sola volta"
+
+#: contacts.rs
+msgid "No messages yet"
+msgstr "Ancora nessun messaggio"
+
+#: contacts.rs pins.rs
+msgid "Unpin"
+msgstr "Rimuovi dall’alto"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "Fissa in alto"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "Rendi visibile"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "Nascondi…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "Elimina contatto…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "Elimina gruppo…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "Elimina canale…"
+
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "Il PIN deve avere da 4 a 7 cifre"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "I PIN non coincidono"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "Tocca il sensore di impronte digitali"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "aprire Pwnger"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "Impronta digitale non riconosciuta. Puoi anche inserire il PIN o la password"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "PIN o password errati"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "Troppi tentativi errati. Ora puoi sbloccare l’app solo con la password"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "Puoi usare da 4 a 7 cifre al posto della password finché il programma è in esecuzione. Dopo cinque errori di fila puoi usare solo la password. Quando esci dal programma, per riaprirlo serve sempre la password."
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "PIN di sblocco della finestra"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "Imposta prima il PIN normale. Il PIN da usare sotto costrizione va comunicato al suo posto"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "Se qualcuno ti costringe a sbloccare la finestra, dagli questo PIN al posto di quello vero. Funziona come la password da usare sotto costrizione. I messaggi, i contatti e l’identità di questo profilo vengono cancellati per sempre e si apre una nuova identità vuota. Da quel momento questo PIN è anche la password della nuova identità. Scegli una sequenza di cifre che non rischi di digitare per errore."
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "PIN da usare sotto costrizione"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "Password"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "Nuovo PIN"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "Ripeti il nuovo PIN"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "Salva"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "PIN impostato"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "PIN rimosso"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "Il PIN normale e il PIN da usare sotto costrizione devono essere diversi"
+
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "I messaggi, i contatti, le chiavi e i database precedenti di questo profilo verranno eliminati definitivamente dal computer. I tuoi contatti non verranno avvisati. Per loro sarai semplicemente offline. Puoi recuperare la tua identità solo con le 24 parole di recupero e le chat solo con un file di backup."
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "Elimina account"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "Elimina definitivamente"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "Attiva"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "Eliminazione…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "Sblocca con Windows Hello"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "Chiunque possa sbloccare questo computer con l’impronta digitale, il volto o il PIN può sbloccare anche la finestra"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "Sblocca con l’impronta digitale"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "Va bene qualsiasi impronta digitale registrata su questo computer. Qualcuno potrebbe anche premere il tuo dito sul sensore con la forza"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "Puoi lasciare vuoto il campo del nome. In tal caso, vedrai il nome che il contatto ha scelto per sé."
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "Copia"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "Inserisci un nome"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "Invita"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "Nome del contatto"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "Crea link"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "Se siete insieme, chiedi all’altra persona di inquadrare il codice con la fotocamera. Risulterete subito entrambi verificati. Altrimenti, invia il link solo a quella persona tramite un canale di cui ti fidi e confrontate il codice di sicurezza in un secondo momento. Il link è valido per 7 giorni e per un solo contatto."
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "Invito"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "{title}: codice QR"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "Link copiato"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "Le visualizzazioni e le reazioni arrivano senza nomi. Chiunque abbia il link può far aumentare entrambi i conteggi, quindi non si tratta di una votazione."
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "Link o codice QR"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "Puoi usare sia un invito ricevuto da una persona sia un link a un canale."
+
+#: dialogs.rs
+msgid "Link"
+msgstr "Link"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "Accetta"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "Al posto del link puoi scansionare un codice QR:"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "Fotocamera"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "File…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "Dagli appunti"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "Avvicina il codice QR finché non occupa quasi tutta l’inquadratura. I fotogrammi non vengono salvati da nessuna parte."
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "Fotogramma della fotocamera"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "Fotocamera non disponibile"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "Nell’immagine non c’è un codice valido"
+
+#: dialogs.rs
+msgid "Network"
+msgstr "Rete"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "Casella dei messaggi"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "Conserva i messaggi mentre sei offline. Il proprietario della casella vede quando arrivano, ma non chi li invia né cosa contengono. Senza la casella, i messaggi restano in attesa sul dispositivo di chi li invia."
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "Link alla casella dei messaggi"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "Solo tramite la casella dei messaggi"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "Consuma meno batteria e meno dati. Le persone ti contattano tramite la casella dei messaggi. Puoi inviare file di grandi dimensioni solo nei tuoi canali"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "Ponti Tor"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Se Tor è bloccato, l’app prova automaticamente i ponti integrati. Per usarli serve lyrebird oppure la coppia obfs4proxy e snowflake-client. L’app prova prima i tuoi ponti. Inseriscine uno per riga. Ne trovi di aggiornati su bridges.torproject.org."
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "Solo tramite ponti"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "Non connetterti mai direttamente alla rete Tor"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "Puoi scansionare un codice QR per ottenere il link alla casella dei messaggi e i ponti:"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "Paesi da evitare"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "Inserisci i codici di due lettere separati da uno spazio, ad esempio DE FR. 5eyes, 9eyes e 14eyes indicano i paesi delle alleanze Five Eyes, Nine Eyes e Fourteen Eyes. In questi paesi si trovano molti nodi Tor, quindi la connessione potrebbe richiedere più tempo. Il primo nodo Tor o il ponte vede il tuo indirizzo IP. L’app cerca un nodo o un ponte al di fuori di questi paesi, ma a volte gli elenchi degli indirizzi contengono errori. Se aggiungi tu un ponte, l’app lo usa ovunque si trovi."
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "Per l’ingresso"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "Per questi ponti serve il programma lyrebird: {bridges}"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "Senza Internet"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "Scambio con dispositivi nelle vicinanze"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "Rete locale e Bluetooth. Tutti nelle vicinanze potranno vedere che l’app è in esecuzione"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "Rete locale. Tutti nelle vicinanze potranno vedere che l’app è in esecuzione"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "Condividi la tua connessione Internet con le persone nelle vicinanze"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "I loro messaggi, le foto e i messaggi vocali passeranno in forma crittografata attraverso la tua connessione Internet, fino a 200 MB al giorno. Non potrai conoscerne il contenuto né sapere a chi sono destinati"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "Puoi anche usare un file. Salva un pacchetto di messaggi, trasferiscilo su un altro dispositivo e aprilo lì. Solo il destinatario potrà leggerlo."
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "Salva pacchetto…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "Apri pacchetto…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "Pacchetto salvato"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "Per te: {own}, da ritrasmettere: {carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24 parole"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Scrivi le parole su un foglio, nell’ordine indicato. Chiunque le conosca può spacciarsi per te. Se le perdi, nessuno potrà recuperarle."
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "Le ho annotate"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "Parole di recupero"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "Mostra"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "Cambia password"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "Vecchia password"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "Nuova password"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "Ripeti la nuova password"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "Cambia"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "Password cambiata"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "Password da usare sotto costrizione"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "Se qualcuno ti costringe ad aprire l’app, dagli questa password al posto di quella vera. I messaggi, i contatti e l’identità di questo profilo verranno eliminati definitivamente e si aprirà una nuova identità vuota, come se avessi effettuato un normale accesso. Questa password funziona ovunque l’app ti chieda la password. Gli altri profili resteranno e l’app continuerà a mostrarne la presenza. Puoi recuperare la tua identità solo con le 24 parole di recupero. Non c’è modo di recuperare i contatti e i messaggi. Scegli una password che non digiterai per errore."
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "Password vera"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "Ripeti la password da usare sotto costrizione"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "Password da usare sotto costrizione impostata"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "Password da usare sotto costrizione rimossa"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "Il contatto non ha ancora risposto"
+
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "Codice di sicurezza"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "Quando vi incontrate, inquadra il codice dell’altra persona con la fotocamera e chiedile di fare lo stesso con il tuo. Se siete lontani, confrontate le cifre a voce. Se corrispondono, non ci sono intermediari tra voi. Se non corrispondono, non scrivere nulla di importante."
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "Il codice corrisponde"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "Codice QR"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "Inquadra il codice con la fotocamera"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "Il codice corrisponde: contatto verificato"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "Il codice NON corrisponde. Potrebbe esserci un intermediario tra voi"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "Rinomina"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "Nuovo nome"
+
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
+msgid "Delete"
+msgstr "Elimina"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "Il gruppo verrà sciolto e i suoi messaggi e allegati verranno eliminati da questo dispositivo."
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "Uscirai dal gruppo e i suoi messaggi e allegati verranno eliminati da questo dispositivo."
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "Eliminare il gruppo?"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "Il canale verrà chiuso per tutti e nessuno potrà portarlo avanti. I post verranno eliminati da questo dispositivo, ma i lettori conserveranno le loro copie."
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "I post verranno eliminati da questo dispositivo. Puoi tornare nel canale con lo stesso link."
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "Eliminare il canale?"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "I messaggi e gli allegati verranno eliminati da questo dispositivo. Il tuo contatto li conserverà."
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "Resterete insieme in questi gruppi e continuerete a vedere i messaggi l’uno dell’altro: {groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "Eliminare il contatto?"
+
+#: edit.rs
+msgid "Line colour"
+msgstr "Colore del tratto"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "Più chiaro o più scuro"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "Spessore del tratto"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "Durante il ritaglio, usa le frecce per spostare il riquadro e Shift insieme alle frecce per spostare l’angolo in basso a destra"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "Invia una foto"
+
+#: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "Impossibile aprire questa immagine. Puoi inviarla come file"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "Annulla l’ultimo tratto"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "Ruota"
+
+#: edit.rs
+msgid "Crop"
+msgstr "Ritaglia"
+
+#: edit.rs
+msgid "Draw"
+msgstr "Disegna"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "Visualizza una volta"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "Le modifiche alla foto andranno perse."
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "Chiudere senza inviare?"
+
+#: edit.rs view.rs
+msgid "Close"
+msgstr "Chiudi"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "Grassetto"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "Corsivo"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "Sottolineato"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "Barrato"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "Testo nascosto"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "Fai clic per vedere tutto"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "Il browser aprirà il link direttamente, senza passare per Tor. Il sito vedrà il tuo indirizzo IP."
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "Nome del sito: {name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "Aprire il link?"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "Annulla"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "Apri"
+
+#: fading.rs
+msgid "off"
+msgstr "disattivati"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "{name}: messaggi effimeri: {time}"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "I nuovi messaggi verranno eliminati per tutti allo scadere del tempo impostato. Il conto alla rovescia parte dall’invio per i tuoi messaggi e dalla lettura per quelli che ricevi. I messaggi non ancora consegnati restano sul tuo dispositivo mentre continuiamo a provare a consegnarli. È comunque possibile fare screenshot o copiare i messaggi."
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "Il proprietario del gruppo imposta la durata per tutti"
+
+#: files.rs voice.rs
+msgid "Voice"
+msgstr "Messaggio vocale"
+
+#: files.rs
+msgid "Video"
+msgstr "Video"
+
+#: files.rs
+msgid "Video circle"
+msgstr "Videomessaggio"
+
+#: files.rs
+msgid "File"
+msgstr "File"
+
+#: files.rs
+msgid "Sticker set"
+msgstr "Pacchetto di sticker"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "Foto: JPEG, PNG, WebP"
+
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "Immagini: JPEG, PNG, WebP, GIF"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "Invia il file così com’è"
+
+#: files.rs
+msgid "Listened to"
+msgstr "Ascoltato"
+
+#: files.rs
+msgid "Viewed"
+msgstr "Visualizzato"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "da visualizzare una sola volta, questo programma non è ancora in grado di mostrarlo"
+
+#: files.rs
+msgid "opens once"
+msgstr "si apre una sola volta"
+
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "Audio non disponibile"
+
+#: files.rs
+msgid "Playing once"
+msgstr "Riproduzione singola in corso"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "Se chiudi o riduci a icona la finestra, il contenuto scomparirà per sempre"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "Precisione: ±{count} m"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "Apri sulla mappa"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "Su questo computer non è installata alcuna app di mappe. Il sito che scegli verrà a conoscenza di questa posizione."
+
+#: files.rs
+msgid "Could not open it"
+msgstr "Impossibile aprirlo"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "Il post non sarà più visibile qui. Resterà nel canale insieme all’allegato e i lettori continueranno a riceverlo da questo dispositivo."
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "Il messaggio non è ancora arrivato a tutti e questo dispositivo non lo invierà più. Le copie già in viaggio potrebbero ancora arrivare e chi ha già ricevuto il messaggio lo conserverà."
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "Il messaggio verrà eliminato solo da questo dispositivo, insieme all’allegato."
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "Eliminare il messaggio?"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "Foto"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "Video"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "Audio"
+
+#: gallery.rs
+msgid "Files"
+msgstr "File"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "Contenuti inviati qui"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "Qui non c’è ancora nulla"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "Questo programma non può ancora riprodurre i video. Fai clic su un video per salvarlo."
+
+#: gallery.rs
+msgid "Show more"
+msgstr "Mostra altro"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "Salva sul dispositivo"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "{name} ti invita nel gruppo"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "In attesa del proprietario del gruppo"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "Partecipanti: {count}"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "Non fai più parte del gruppo"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "Il gruppo è stato ripristinato da un backup. Controlla l’elenco dei partecipanti e confermalo"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "I partecipanti hanno elenchi diversi. Verifica di persona con il proprietario del gruppo chi ne fa parte"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "In attesa di un nuovo elenco dal proprietario del gruppo"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "Primo contatto in corso"
+
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "Codice verificato"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "Codice non verificato"
+
+#: groups.rs
+msgid "leader"
+msgstr "proprietario del gruppo"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "Il tuo nome nel gruppo"
+
+#: groups.rs
+msgid "New group"
+msgstr "Nuovo gruppo"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "Solo tu puoi aggiungere o rimuovere partecipanti e puoi farlo solo da questo dispositivo. Ogni partecipante vedrà i nomi e gli identificativi permanenti degli altri."
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "Invito al gruppo"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "Se accetti, i partecipanti vedranno il nome che inserirai e il tuo identificativo permanente. Sapranno anche quando sei online. Il tuo identificativo è lo stesso negli altri gruppi e anche lì ti riconosceranno grazie a questo identificativo."
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "Il proprietario del gruppo presenta i partecipanti tra loro. Solo il confronto dei codici conferma la loro vera identità."
+
+#: groups.rs
+msgid "Join"
+msgstr "Entra"
+
+#: groups.rs
+msgid "Decline"
+msgstr "Rifiuta"
+
+#: groups.rs
+msgid "Members"
+msgstr "Partecipanti"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "Sciogli il gruppo…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "Esci dal gruppo…"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "Nell’elenco ricompaiono le persone che hai rimosso dopo il backup. Rimuovile di nuovo. Finché non confermi l’elenco, nessuno lo riceverà e non potrai scrivere nel gruppo."
+
+#: groups.rs
+msgid "The list is right"
+msgstr "L’elenco è corretto"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "Scrivi in privato"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "Rimuovi dal gruppo"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "Ancora nessuna risposta"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "Revoca l’invito"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "Puoi invitare solo chi è già tra i tuoi contatti"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "Rimuovi {name} dal gruppo"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "Questa persona non riceverà nuovi messaggi, ma conserverà quelli già ricevuti."
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "Sciogliere il gruppo?"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "Nessuno potrà più scrivere nel gruppo. Non sarà possibile ripristinarlo."
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "Sciogli"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "Uscire dal gruppo?"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "I messaggi resteranno nella chat. Potrai rientrare solo con un nuovo invito."
+
+#: groups.rs
+msgid "Leave"
+msgstr "Esci"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "Rispondi"
+
+#: letter.rs
+msgid "Pin the message"
+msgstr "Fissa in alto il messaggio"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "Rimuovi il messaggio dall’alto"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "Mostra il testo nascosto"
+
+#: letter.rs
+msgid "Show the original"
+msgstr "Mostra l’originale"
+
+#: letter.rs
+msgid "Translate"
+msgstr "Traduci"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "Mostra lo sticker"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "Aggiungi ai miei sticker"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "Elimina per me"
+
+#: lib.rs
+msgid "New message"
+msgstr "Nuovo messaggio"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "Impostazioni non salvate"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "Online tramite Tor"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "Tramite persone nelle vicinanze, connessione lenta"
+
+#: link.rs
+msgid "Connecting…"
+msgstr "Connessione…"
+
+#: link.rs
+msgid "No internet"
+msgstr "Internet non disponibile"
+
+#: link.rs
+msgid "No connection"
+msgstr "Nessuna connessione"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "Connessione a Tor: {percent} %"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "In attesa che torni Internet"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "la casella dei messaggi non risponde"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "nelle vicinanze: {count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "in attesa di invio: {count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "Riconnetti"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "Ponti, casella dei messaggi e paesi…"
+
+#: link.rs
+msgid "Without internet…"
+msgstr "Senza Internet…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "Registro di Tor"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "Il registro resta solo in memoria e viene cancellato quando ti disconnetti. Non contiene indirizzi né nomi. Quando cambia la rete, l’app si riconnette automaticamente."
+
+#: lists.rs
+msgid "A former member"
+msgstr "Ex partecipante"
+
+#: lists.rs
+msgid "List"
+msgstr "Elenco di attività"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "{count} su {all}"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "Chi ha spuntato la voce"
+
+#: lists.rs
+msgid "New list"
+msgstr "Nuovo elenco di attività"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "Titolo (facoltativo)"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "Spuntata da: {names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "Voce"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "Rimuovi la voce"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "Sticker: {count}"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "Apri il pacchetto"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "Pacchetti di sticker"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "Aggiungi un pacchetto da file"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "Rimuovi il pacchetto"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "Pacchetto aggiunto ai tuoi sticker"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "Rimuovere il pacchetto?"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "Gli sticker già inviati resteranno nelle chat."
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "Invia in questa chat"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "Le cifre sono calcolate a partire dal file stesso. Se due pacchetti hanno le stesse cifre, si tratta dello stesso pacchetto."
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "Pacchetto salvato"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "Messaggio fissato in alto"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "Messaggio fissato in alto {number} di {all}"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "Nessuno in questa chat vedrà più il messaggio in alto."
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "Rimuovere il messaggio dall’alto?"
+
+#: prefs.rs
+msgid "General"
+msgstr "Generali"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "Connessione"
+
+#: prefs.rs
+msgid "Security"
+msgstr "Sicurezza"
+
+#: prefs.rs
+msgid "About"
+msgstr "Informazioni"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "Il tuo profilo"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "Storie"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "Niente"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "Solo l’arrivo di un messaggio"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "Nome"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "Nome e testo"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "Cosa mostrare nelle notifiche"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "Il nome e il testo saranno accessibili all’ambiente desktop e visibili a chiunque guardi lo schermo"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "Sfoca le foto"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "Le foto nella chat si aprono con un clic"
+
+#: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "Tieni l’app attiva a finestra chiusa"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "Continuerai a ricevere messaggi. Avvia di nuovo l’app per riaprire la finestra o premi Ctrl+Q o ⌘Q per chiudere l’app"
+
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "Traduzione"
+
+#: prefs.rs
+msgid "Never"
+msgstr "Mai"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "1 minuto"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5 minuti"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15 minuti"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "1 ora"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "Blocca l’app dopo un periodo di inattività"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "Blocca l’app quando si blocca lo schermo"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "Anche quando il computer va in sospensione"
+
+#: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "Consenti di cambiare profilo dalla finestra bloccata"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "Il pulsante è nell’angolo. Se cambi profilo, ti disconnetti da quello attuale"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "Nascondi la finestra negli screenshot"
+
+#: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "Da macOS 15.4 in poi, le app che registrano lo schermo potrebbero comunque vederla"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "La nasconde anche nelle registrazioni dello schermo e agli assistenti che lo osservano"
+
+#: prefs.rs
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "Quando la finestra è bloccata, i messaggi continuano ad arrivare e le chiavi restano in memoria. Se selezioni «Disconnetti» nella finestra bloccata, le chiavi vengono cancellate dalla memoria. Per cambiare lingua, disconnettiti per tornare alla schermata di accesso."
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "PIN di sblocco della finestra…"
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "Blocca ora"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "Cambia password…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "Password da usare sotto costrizione…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "PIN da usare sotto costrizione…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "Parole di recupero…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "Backup…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "Serve se hai dimenticato la password delle chat nascoste."
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "Elimina chat nascoste…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "Elimina account…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "Cambia profilo"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "Nuovo profilo"
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "Nascondi chat"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "Scegli una password diversa da quella che usi per aprire l’app. Inseriscila nel campo di ricerca tra tutte le chat e la chat resterà visibile finché non esci dalla finestra. I messaggi continueranno ad arrivare, ma senza notifiche. Se dimentichi la password, non potrai recuperarla. Potrai solo eliminare queste chat dalle impostazioni."
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "Password della chat"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "Nascondi"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "Lunghezza minima della password: {count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "Chat nascosta"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "Eliminare le chat nascoste?"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "Tutte le chat attualmente nascoste e i relativi contatti verranno eliminati da questo dispositivo. Uscirai dai gruppi. I gruppi e i canali di cui sei proprietario verranno chiusi per tutti."
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "Chat nascoste eliminate"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "Chat"
+
+#: shelf.rs smiles.rs stories.rs tongues.rs
+msgid "Nothing found"
+msgstr "Nessun risultato"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "Backup"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "Il file contiene chat, allegati e contatti. Sono esclusi i messaggi effimeri, gli allegati impostati su «Visualizza una volta», le registrazioni non inviate e le impostazioni di questa finestra. Puoi aprirlo solo con le tue 24 parole di recupero. Se qualcun altro modifica il file, l’app lo rifiuta."
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "Per ripristinare le chat, scegli «Ho 24 parole» sul nuovo dispositivo, inserisci le parole e seleziona questo file. Il suo contenuto sostituisce tutto. L’app si riconnette automaticamente ai tuoi contatti quando sono online."
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "Poi elimina il database sul vecchio dispositivo. Due copie della stessa identità interferiscono tra loro. I contatti e i messaggi successivi al backup non verranno ripristinati. Se gestisci un canale, fai il backup dopo aver pubblicato l’ultimo post, altrimenti i lettori smetteranno di ricevere i nuovi post."
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "Salva backup…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "Backup salvato"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "Sticker"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "Usati spesso"
+
+#: smiles.rs
+msgid "Search"
+msgstr "Cerca"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24 parole separate da spazi"
+
+#: start.rs
+msgid "Password again"
+msgstr "Ripeti la password"
+
+#: start.rs
+msgid "Language"
+msgstr "Lingua"
+
+#: start.rs
+msgid "File chosen"
+msgstr "File selezionato"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "Ho un file di backup"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "Inserisci la password"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "Il database su questo dispositivo è crittografato"
+
+#: start.rs
+msgid "Unlock"
+msgstr "Sblocca"
+
+#: start.rs
+msgid "Locked"
+msgstr "App bloccata"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "I messaggi continuano ad arrivare. Se ti disconnetti, le chiavi vengono cancellate dalla memoria e l’app si chiude"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Ti permette di leggere i messaggi su questo dispositivo. Se la dimentichi, nessuno potrà recuperarla."
+
+#: start.rs
+msgid "Recovery"
+msgstr "Recupero"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "Le parole ripristinano la tua identità. Per ripristinare le chat serve un file di backup"
+
+#: start.rs
+msgid "Restore"
+msgstr "Ripristina"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "Password dimenticata?"
+
+#: start.rs
+msgid "Log out"
+msgstr "Disconnetti"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "Crea una nuova identità"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "PIN o password"
+
+#: start.rs
+msgid "Start over?"
+msgstr "Ricominciare da capo?"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "Senza la password non puoi leggere i messaggi e la password non si può recuperare. Le 24 parole ripristinano la tua identità, ma solo un file di backup può ripristinare contatti e messaggi. Se pensi che la password possa tornarti in mente, conserva il vecchio database. Rimarrà accanto a quello nuovo."
+
+#: start.rs
+msgid "Keep the old database"
+msgstr "Conserva il vecchio database"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "Eliminare tutto definitivamente?"
+
+#: start.rs
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "Il database di questo profilo, le sue chiavi e i database precedenti verranno eliminati dal computer. Dopo l’eliminazione non potrai recuperare nulla, nemmeno con la password corretta."
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "Chat ripristinate. Elimina il database sul vecchio dispositivo"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "Servono almeno 8 caratteri"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "Le password non coincidono"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "I miei sticker"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "Sticker: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "Aggiungere lo sticker ai tuoi?"
+
+#: stickers.rs
+msgid "Add"
+msgstr "Aggiungi"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "Lo troverai nel pannello accanto al campo di scrittura, nella sezione «I miei sticker»."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "Ora è tra i tuoi sticker"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "Rimuovere lo sticker?"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "Crea un pacchetto di sticker nel browser"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "Sticker da un’immagine"
+
+#: stories.rs
+msgid "No photo"
+msgstr "Nessuna foto"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "Foto impostata il {date}"
+
+#: stories.rs
+msgid "New story"
+msgstr "Nuova storia"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "Reazione alla tua storia"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "La tua reazione alla storia"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "Risposta alla tua storia"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "La tua risposta alla storia"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "Storia precedente"
+
+#: stories.rs
+msgid "Next story"
+msgstr "Storia successiva"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "Questa storia non è più disponibile"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "Inviato nella chat"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "Al momento non è possibile caricare la storia. Non rispondono né l’autore né la sua casella dei messaggi."
+
+#: stories.rs
+msgid "Try again"
+msgstr "Riprova"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "{kind}: l’app non può mostrare questo contenuto. Salvalo per vederlo. L’autore vedrà che l’hai salvato."
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "Impossibile mostrare questa immagine"
+
+#: stories.rs
+msgid "Loading"
+msgstr "Caricamento"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "Mostra una foto per 24 ore…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "Mostra una foto per 24 ore"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "Contatti che la vedranno: {count}. Modifica…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "Le tue storie"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "Ancora niente"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "Dai tuoi contatti"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "Tutte viste: {count}"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "Nuove: {count}"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "Chi l’ha vista"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "Invio alla casella dei messaggi: {percent} %"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "Vista da {seen} su {all}"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "Elimina storia"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "Scomparirà dalla casella dei messaggi e per tutti quelli che sono online. Chi l’ha già vista potrebbe averla salvata."
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "Eliminare la storia?"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "I tuoi contatti la vedranno per 24 ore"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "Chi vede le tue storie"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "Tutti i contatti tranne quelli selezionati"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "Solo quelli selezionati"
+
+#: stories.rs
+msgid "Show to"
+msgstr "Mostra a"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "Contatti che vedranno la storia se la pubblichi ora: {count}. Per le storie già pubblicate non cambia nulla."
+
+#: stories.rs
+msgid "Your lists"
+msgstr "Le tue liste"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "Le vedi solo tu"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "Modifica lista"
+
+#: stories.rs
+msgid "New list…"
+msgstr "Nuova lista…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "Lista di contatti"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "Elimina lista"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "Scegli una foto…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "Rimuovi foto"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "Il tuo nome: {count} su {most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "Una frase su di te: {count} su {most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "I tuoi contatti vedono il tuo nome, la foto, la data in cui l’hai impostata e la frase su di te. Chi ti ha dato un altro nome continua a vedere quello che ha scelto. Chi conosci solo tramite un gruppo non vede nulla di tutto questo."
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "Scegli una foto"
+
+#: stories.rs
+msgid "Rename…"
+msgstr "Rinomina…"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "Usa il nome «{name}»"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "stessa identità di {name}"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "tramite il gruppo «{group}»"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "Codice non verificato. Premi per confrontarlo"
+
+#: tongues.rs
+msgid "Through Tor or directly"
+msgstr "Tramite Tor o direttamente"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "Scaricato"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "{part} su {all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "I messaggi in altre lingue vengono tradotti direttamente su questo computer. Nessun altro li vede. Né il messaggio né la traduzione lasciano il computer."
+
+#: tongues.rs
+msgid "Translate into"
+msgstr "Traduci in"
+
+#: tongues.rs
+msgid "Downloaded translations"
+msgstr "Traduzioni scaricate"
+
+#: tongues.rs
+msgid "Download languages"
+msgstr "Scarica lingue"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "Il download riprenderà appena sarà disponibile la connessione a Tor."
+
+#: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "Per tradurre tutti i nuovi messaggi di una chat, attiva l’opzione nella pagina del contatto. Per tradurre manualmente qualsiasi altro messaggio, fai clic con il tasto destro o tieni premuto il messaggio e scegli «Traduci». Nello stesso menu trovi «Mostra originale»."
+
+#: tongues.rs
+msgid "Choose"
+msgstr "Scegli"
+
+#: tongues.rs
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "La traduzione nella tua lingua non è ancora disponibile. Scegli un’altra lingua che capisci."
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "Ancora niente. Premi la freccia."
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "{language} e riconoscimento delle lingue · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "Pacchetto di base"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "Elimina: {name}"
+
+#: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "Senza il pacchetto di base non verrà più tradotto nulla. Le traduzioni già fatte resteranno disponibili. Puoi scaricare di nuovo il pacchetto in qualsiasi momento."
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "I file della lingua verranno eliminati. Le traduzioni già fatte resteranno disponibili. Puoi scaricare di nuovo i file in qualsiasi momento."
+
+#: tongues.rs
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "Riconosce le lingue e traduce nella tua lingua: {language}"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "Scegli prima la lingua in cui tradurre"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "Scarica: {name}"
+
+#: tongues.rs
+msgid ""
+"{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"Dalla nostra pagina su Hugging Face verranno scaricati i modelli di traduzione di Mozilla, che ha creato Firefox, per un totale di {size}.\n"
+"\n"
+"Tramite Tor, il sito vede che qualcuno sta scaricando questa lingua, ma non vede chi.\n"
+"\n"
+"Il download diretto di solito è più veloce e funziona senza Tor, ma il sito vede il tuo indirizzo IP e il tuo fornitore di servizi Internet vede che ti colleghi a questo sito."
+
+#: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "Verrà scaricato anche il pacchetto di base, necessario per tutte le lingue."
+
+#: tongues.rs
+msgid "Directly"
+msgstr "Direttamente"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "Tramite Tor"
+
+#: tongues.rs
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "Per tradurre, il programma ha prima bisogno del pacchetto di base, che riconosce le lingue e traduce nella tua."
+
+#: tongues.rs
+msgid "Download the general package?"
+msgstr "Scaricare il pacchetto di base?"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "Questi messaggi sono in un’altra lingua: {language}. Per tradurli, devi scaricare la lingua una sola volta."
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "Scaricare la lingua «{language}»?"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "Vai alle lingue"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "Traduci i nuovi messaggi"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "Pacchetto di base non scaricato"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "Lingua non ancora scaricata: {language}"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "La lingua verrà riconosciuta in base agli ultimi 5 messaggi"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "Cerca lingua"
+
+#: voice.rs
+msgid "Pause"
+msgstr "Pausa"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "La registrazione è troppo breve"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "Microfono non disponibile"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "La registrazione è stata tagliata a 5 minuti"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "Il microfono si è disattivato. Puoi ancora inviare ciò che hai registrato"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "Registrazione annullata"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "Registrazione in corso {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "Registrazione non inviata: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "Usa le frecce per andare avanti o indietro, insieme a Shift per tagliare l’inizio o a Ctrl o Alt per tagliare la fine"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "Cosa ti aspetta"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "Continua"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "Ho le 24 parole"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "Accetta e continua"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "Crea profilo"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "Non servono né numero di telefono né email. Le chiavi vengono create qui e restano qui"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "Racconta qualcosa di te"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "Solo i tuoi contatti vedono queste informazioni. Puoi lasciare vuoto qualsiasi campo e modificare tutto in seguito."
+
+#: welcome.rs
+msgid "Back"
+msgstr "Indietro"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "Passaggio {count} di {most}"

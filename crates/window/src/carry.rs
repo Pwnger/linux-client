@@ -224,21 +224,24 @@ impl App {
             if app.current.get() != id {
                 return;
             }
-            app.show_held(sized);
+            let shown = app.show_held(sized);
             // Somebody is in the middle of a word: a space or Enter meant for it must not send the files.
-            if app.chat.edits.get() != typed {
+            if shown && app.chat.edits.get() != typed {
                 app.chat.cancel.grab_focus();
             }
         });
     }
 
-    fn show_held(self: &Rc<Self>, sized: Vec<Held>) {
+    /// `false`: they were refused, and something else may stand by the field.
+    fn show_held(self: &Rc<Self>, sized: Vec<Held>) -> bool {
         if sized.is_empty() {
-            return self.toast(tr("This cannot be sent as a file"));
+            self.toast(tr("This cannot be sent as a file"));
+            return false;
         }
         // A recording may have begun meanwhile.
         if self.recorder.borrow().is_some() || self.sending.get() {
-            return self.toast(tr("Send or discard your recording first"));
+            self.toast(tr("Send or discard your recording first"));
+            return false;
         }
         self.quiet_held();
         let known = |new: &Held| self.chat.held.borrow().iter().any(|held| held.path == new.path);
@@ -261,7 +264,7 @@ impl App {
         };
         self.chat.show_held(&words, &about);
         self.chat.show_taking(Taking::File { sounds: false });
-        let Some(path) = alone else { return };
+        let Some(path) = alone else { return true };
         // A sound is shown like any other one here: it can be heard before it goes.
         let same = path.clone();
         self.background(
@@ -275,6 +278,7 @@ impl App {
                 }
             },
         );
+        true
     }
 
     /// Throws away what waits by the field.

@@ -10,9 +10,10 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use msgr_core::channels::ChannelView;
 use msgr_core::client::{ClientError, ContactView};
+use msgr_core::echoes::brief;
 use msgr_core::groups::GroupView;
 use msgr_core::media::{decode_voice, preview_photo};
-use msgr_core::model::{Body, Kind, Message, MessageStatus, Standing};
+use msgr_core::model::{Body, Echoed, Kind, Message, MessageStatus, Standing};
 use msgr_core::styled::Styled;
 use zeroize::Zeroizing;
 
@@ -133,6 +134,8 @@ pub struct Chat {
     pub(crate) photos: RefCell<VecDeque<Waiting>>,
     /// One of them is being read or waits for its place on the screen.
     pub(crate) opening: Cell<bool>,
+    /// Changes whenever the chat is left: a photo that was meant for the last visit opens nowhere.
+    pub(crate) visit: Cell<u32>,
     /// How many times the field has been changed.
     pub(crate) edits: Cell<u32>,
     /// Whether a list can be sent here.
@@ -333,6 +336,7 @@ impl Chat {
             sound: RefCell::default(),
             photos: RefCell::default(),
             opening: Cell::default(),
+            visit: Cell::default(),
             edits: Cell::default(),
             lists: Cell::new(true),
             file,
@@ -362,9 +366,15 @@ impl Chat {
         self.points.take();
         self.uncovered.take();
         self.unfolded.take();
-        self.photos.take();
         self.pins.leave();
         self.renew_panel();
+    }
+
+    /// The photos that wait here are for nobody any more. One that is being read still must not hold up those of the next chat.
+    pub(crate) fn drop_photos(&self) {
+        self.photos.take();
+        self.opening.set(false);
+        self.visit.set(self.visit.get().wrapping_add(1));
     }
 
     /// The panel is filled anew when it is opened next: the sets in it have changed or belong to somebody else.
@@ -537,14 +547,26 @@ fn state(m: &Message) -> (Option<gtk::DrawingArea>, &'static str) {
     }
 }
 
-/// Whether a letter looks the same as before. How much of its file has gone and what is ticked in it is shown without
-/// drawing it anew.
+/// Whether a letter looks the same as before. How much of its file has gone, what is ticked in it and how many have seen it
+/// is shown without drawing it anew.
 fn alike(old: &Message, new: &Message) -> bool {
     let still = |m: &Message| {
         let m = m.clone();
-        Message { progress: None, unplaced: 0, unacked: 0, ticks: Vec::new(), ..m }
+        let echo = m.echo.map(|echo| Echoed { views: 0, ..echo });
+        Message { progress: None, unplaced: 0, unacked: 0, ticks: Vec::new(), echo, ..m }
     };
     old == new || old.progress.is_some() == new.progress.is_some() && still(old) == still(new)
+}
+
+/// How many have seen a post.
+fn views(count: u32) -> gtk::Box {
+    let spoken = fill(tr("Views: {count}"), &[("count", &count.to_string())]);
+    let row = gtk::Box::builder().spacing(3).css_classes(["dim-label"]).build();
+    row.append(&signs::sign(signs::SEEN, &spoken));
+    let number = gtk::Label::builder().label(brief(count)).css_classes(["caption", "numeric"]);
+    let number = number.accessible_role(gtk::AccessibleRole::Presentation).build();
+    row.append(&number);
+    row
 }
 
 fn part((done, all): (usize, usize)) -> f64 {
@@ -695,6 +717,7 @@ impl App {
             self.discard_recording();
             self.let_go();
             self.unquote();
+            self.chat.drop_photos();
         }
         // What was being opened to be seen once belongs to the previous chat.
         self.close_once();
@@ -854,7 +877,7 @@ impl App {
         let mut before: HashMap<_, _> = before.map(|both| (both.0.seq, both)).collect();
         let newest = all.iter().map(|m| m.seq).max().unwrap_or_default();
         let newest = self.chat.newest.replace(newest);
-        let (mut touched, mut turned) = (HashSet::new(), HashSet::new());
+        let (mut touched, mut turned, mut seen) = (HashSet::new(), HashSet::new(), Vec::new());
         let mut kept = Vec::with_capacity(all.len());
         for m in &all {
             let old = before.remove(&m.seq);
@@ -863,6 +886,11 @@ impl App {
             }
             if old.as_ref().is_some_and(|(old, _)| old.translated() != m.translated()) {
                 turned.insert(m.seq);
+            }
+            if let (Some((old, _)), Some(echo)) = (&old, m.echo)
+                && old.echo != m.echo
+            {
+                seen.push((m.seq, echo.views));
             }
             kept.push(old.filter(|(old, _)| alike(old, m)).and_then(|(_, row)| row.upgrade()));
         }
@@ -959,6 +987,12 @@ impl App {
         }
         self.chat.letters.replace(all);
         self.chat.rows.replace(rows);
+        for (seq, count) in seen {
+            let place = self.part_of(&format!("views-{seq}")).and_downcast::<adw::Bin>();
+            let now = views(count);
+            now.add_css_class("comes");
+            place.iter().for_each(|place| place.set_child(Some(&now)));
+        }
         self.show_ticks();
         self.show_pins();
         for page in ["ticked", "gallery"] {
@@ -1277,7 +1311,7 @@ impl App {
             about = format!("{} · {until}", about.trim_end());
         }
         let foot = gtk::Box::builder().spacing(6).halign(gtk::Align::End).build();
-        if self.channel().is_none() {
+        if m.may_react() {
             let name = format!("react-{}", m.seq);
             let react = icon_button(&name, "face-smile-symbolic", tr("Reaction"));
             for class in ["flat", "tight", "react"] {
@@ -1286,6 +1320,10 @@ impl App {
             let (app, m) = (self.clone(), m.clone());
             react.connect_clicked(move |_| app.ask_reaction(&m));
             foot.append(&react);
+        }
+        if let Some(echo) = m.echo {
+            let place = adw::Bin::builder().name(format!("views-{}", m.seq));
+            foot.append(&place.child(&views(echo.views)).build());
         }
         // In a narrow window the words go to the next line.
         let label = gtk::Label::builder().label(about.trim_end()).wrap(true).xalign(1.0);
@@ -1489,7 +1527,10 @@ impl App {
     /// Whether nothing lies over it: keys meant for that must not press the buttons of what opens by itself.
     pub(crate) fn bare(&self) -> bool {
         let main = self.pages.visible_child_name().is_some_and(|name| name == "main");
-        main && self.top_dialog().is_none()
+        // The keys go to a menu or to the panel with the emoji, or to the window where a file is being chosen.
+        let inside = gtk::prelude::GtkWindowExt::focus(&self.window)
+            .is_some_and(|w| w.ancestor(gtk::Popover::static_type()).is_some());
+        main && self.top_dialog().is_none() && !inside && self.choosing.get().is_none()
     }
 
     /// In a narrow window the chat leaves the screen by Back, and no other one is opened.
@@ -1497,7 +1538,7 @@ impl App {
         if self.current.get().is_none() || !self.chat_open() {
             self.discard_recording();
             self.close_once();
-            self.chat.photos.take();
+            self.chat.drop_photos();
         }
         self.attend();
         self.saw();

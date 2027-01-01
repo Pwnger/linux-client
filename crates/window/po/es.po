@@ -81,6 +81,14 @@ msgid "Only the owner of the channel can write here"
 msgstr "Solo el propietario del canal puede escribir aquí"
 
 #: channels.rs
+msgid "Let readers react"
+msgstr "Permitir reacciones de los lectores"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "Nadie puede ver quién reaccionó, ni siquiera tú"
+
+#: channels.rs
 msgid "New channel"
 msgstr "Nuevo canal"
 
@@ -239,6 +247,10 @@ msgstr "no se pudo descargar"
 #: chat.rs
 msgid "the sender took it back"
 msgstr "el remitente cambió de opinión"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "Visualizaciones: {count}"
 
 #: chat.rs edit.rs files.rs stories.rs view.rs
 msgid "Photo"
@@ -631,6 +643,10 @@ msgstr "{title}: código QR"
 #: dialogs.rs emphasis.rs
 msgid "Link copied"
 msgstr "Enlace copiado"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "Las visualizaciones y las reacciones llegan sin nombres. Cualquiera que tenga el enlace puede aumentar ambas cifras, así que no equivalen a una votación."
 
 #: dialogs.rs
 msgid "Link or QR code"

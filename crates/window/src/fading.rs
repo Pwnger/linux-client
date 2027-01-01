@@ -3,6 +3,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use msgr_core::echoes::brief;
 use msgr_core::fading::USUAL;
 use msgr_core::model::{Message, Reacted, Standing};
 
@@ -24,7 +25,7 @@ pub(crate) fn event(m: &Message, seconds: u32, other: &str) -> String {
 }
 
 /// How many reactions stand under a letter.
-const SEEN: usize = 4;
+const MOST: usize = 4;
 
 impl App {
     pub(crate) fn ask_timer(self: &Rc<Self>) {
@@ -103,15 +104,20 @@ impl App {
         let (dialog, body) = dialog("reaction", tr("Reaction"));
         let mine: Vec<_> = m.reactions.iter().filter(|r| r.mine).map(|r| r.emoji.clone()).collect();
         let (app, window, seq, ours) = (self.clone(), dialog.downgrade(), m.seq, mine.clone());
-        let grid = self.board(mine, move |emoji| {
+        let choose = move |emoji: &str| {
             let again = ours.iter().any(|own| own == emoji);
             if app.react(seq, emoji, again)
                 && let Some(window) = window.upgrade()
             {
                 window.close();
             }
-        });
-        body.append(&grid);
+        };
+        // Under a post of a channel stand only these: with a free choice one could write to its readers.
+        if m.post == 0 {
+            body.append(&self.board(mine, choose));
+        } else {
+            body.append(&self.few(&mine, choose));
+        }
         dialog.present(Some(&self.window));
     }
 
@@ -123,26 +129,35 @@ impl App {
         let mut all = m.reactions.clone();
         let said = |r: &Reacted| match r.count {
             1 => r.emoji.clone(),
-            count => format!("{} {count}", r.emoji),
+            count => format!("{} {}", r.emoji, brief(u32::try_from(count).unwrap_or(u32::MAX))),
         };
+        let wide = all.iter().any(|r| r.count > 99);
+        let (most, each) = if wide { (MOST - 1, 76) } else { (MOST, 46) };
         // More would not fit into a narrow window: the rest is behind one button. Ours is always seen.
-        if all.len() > SEEN {
+        if all.len() > most {
             all.sort_by_key(|r| !r.mine);
-            let rest = all.split_off(SEEN - 1);
+            let rest = all.split_off(most - 1);
             let words = rest.iter().map(said).collect::<Vec<_>>().join("  ");
             let more = gtk::Button::builder().name(format!("more-{}", m.seq)).tooltip_text(&words);
             let more = more.label(format!("+{}", rest.len())).css_classes(["reacted"]).build();
             more.update_property(&[gtk::accessible::Property::Label(&words)]);
             let (app, m) = (self.clone(), m.clone());
-            more.connect_clicked(move |_| app.ask_reaction(&m));
+            more.connect_clicked(move |_| {
+                if m.may_react() {
+                    app.ask_reaction(&m);
+                }
+            });
             row.append(&more);
         }
-        let width = 46 * i32::try_from(m.reactions.len().min(SEEN)).unwrap_or_default();
+        let width = each * i32::try_from(m.reactions.len().min(most)).unwrap_or_default();
         for r in all.into_iter().rev() {
             let label = said(&r);
             let Reacted { emoji, mine, .. } = r;
             let button = gtk::ToggleButton::builder().name(format!("reacted-{emoji}"));
             let button = button.label(label).active(mine).css_classes(["reacted"]).build();
+            // An old post of a channel keeps its numbers, and nobody counts any longer.
+            button.set_can_target(m.may_react());
+            button.set_focusable(m.may_react());
             let (app, seq) = (self.clone(), m.seq);
             button.connect_clicked(move |button| {
                 if !app.react(seq, &emoji, mine) {

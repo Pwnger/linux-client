@@ -189,16 +189,17 @@ impl App {
         if self.channel().is_none() {
             let reply: Run = Box::new(|app, m| app.quote_letter(m));
             add("reply", "mail-reply-sender-symbolic", tr("Reply"), reply);
-            if finger {
-                let react: Run = Box::new(|app, m| app.ask_reaction(m));
-                add("react", "face-smile-symbolic", tr("Reaction"), react);
-            }
-            if self.chat.may_write() {
-                let on = !self.chat.pins.has(m.seq);
-                let pin: Run = Box::new(move |app, m| app.pin_letter(m.seq, on));
-                let label = if on { tr("Pin the message") } else { tr("Unpin the message") };
-                add("pin", "view-pin-symbolic", label, pin);
-            }
+        }
+        if finger && m.may_react() {
+            let react: Run = Box::new(|app, m| app.ask_reaction(m));
+            add("react", "face-smile-symbolic", tr("Reaction"), react);
+        }
+        // In a channel only its owner writes, and only the owner pins.
+        if self.chat.may_write() {
+            let on = !self.chat.pins.has(m.seq);
+            let pin: Run = Box::new(move |app, m| app.pin_letter(m.seq, on));
+            let label = if on { tr("Pin the message") } else { tr("Unpin the message") };
+            add("pin", "view-pin-symbolic", label, pin);
         }
         if self.part_of(&format!("veil-{}", m.seq)).is_some() {
             let show: Run = Box::new(|app, m| app.reveal(m.seq));

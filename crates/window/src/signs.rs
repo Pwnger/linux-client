@@ -16,6 +16,8 @@ pub const FAILED: &str = "M8,2.5A5.5,5.5 0 1 1 7.99,2.5ZM8,5V8.6M8,10.8V10.9";
 /// Letters that disappear: a clock whose last quarter is falling apart.
 pub const FADING: &str =
     "M8,2.2A5.8,5.8 0 1 1 2.2,8M2.98,5.1V5.11M5.1,2.98V2.99M8,4.8V8.2L10.3,9.7";
+/// How many have seen a post.
+pub const SEEN: &str = "M1.2,8Q8,-0.4 14.8,8Q8,16.4 1.2,8ZM8,5.9A2.1,2.1 0 1 1 7.99,5.9Z";
 /// The theme has none.
 pub const CROP: &str = "M4.5,1V11.5H15M1,4.5H11.5V15";
 

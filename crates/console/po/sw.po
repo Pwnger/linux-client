@@ -1,0 +1,961 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sw\n"
+"X-Name: Kiswahili\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "orodha"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "wewe"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "hakuna kilichopatikana"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "kibandiko kipo kati ya vibandiko vyako: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "vyako"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "Unda kifurushi cha vibandiko kwenye kivinjari:"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "kifurushi cha vibandiko kimeongezwa: {name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "vibambo {count}, upeo ni {most}"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "Andika ndiyo ili kukubali na kuendelea, terms ili kusoma masharti au privacy ili kusoma sera ya faragha:"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "ndiyo"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "Utambulisho mpya. Ili kurejesha utambulisho wa zamani, weka maneno yake 24. Vinginevyo, bonyeza Enter:"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "Maneno 24 ya kurejesha utambulisho wa zamani:"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "Faili la nakala rudufu ikiwa unalo, vinginevyo bonyeza Enter:"
+
+#: first.rs
+msgid "New password: "
+msgstr "Nenosiri jipya: "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "Angalau vibambo 8 vinahitajika"
+
+#: first.rs
+msgid "Once more: "
+msgstr "Rudia: "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "Manenosiri hayalingani"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Andika maneno haya kwenye karatasi kwa mpangilio wake. Yeyote anayeyajua anaweza kujifanya wewe. Yakipotea, hakuna anayeweza kuyarejesha."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "Ukishayaandika maneno hayo, bonyeza Enter:"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "Huhitaji nambari ya simu wala anwani ya barua pepe. Funguo huundwa hapa na hubaki hapa."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "Yanayokusubiri"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "Jitambulishe"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "Ni wawasiliani wako pekee wanaoona taarifa hizi. Unaweza kuacha sehemu yoyote wazi na kubadilisha kila kitu baadaye: /name, /about na /face kwa picha."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "Jina lako, hadi vibambo 16:"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "Maelezo mafupi kukuhusu kwa mstari mmoja, hadi vibambo 64:"
+
+#: first.rs
+msgid "New password"
+msgstr "Nenosiri jipya"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Nenosiri hili hufungua ujumbe kwenye kifaa hiki. Ukilisahau, hakuna anayeweza kulirejesha."
+
+#: first.rs
+msgid "24 words"
+msgstr "Maneno 24"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite huunda kiungo cha mwaliko kwa mwasiliani wako wa kwanza, /help huonyesha amri zote."
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "hakuna kilichotumwa: terminali hupitisha baiti 4095 za kwanza tu za kila mstari. Tuma ujumbe kwa sehemu au kama faili"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "mnafahamiana: {name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "Imefutwa. Hakuna chochote cha akaunti kilichobaki hapa."
+
+#: main.rs
+msgid "Database password: "
+msgstr "Nenosiri la hifadhidata: "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "Sasa futa hifadhidata kwenye kifaa cha zamani. Nakala mbili za utambulisho mmoja huingiliana. Chochote kilichoongezwa baada ya kutengeneza nakala rudufu hakipo hapa."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "Imekamilika. /words huonyesha maneno ya kurejesha utambulisho."
+
+#: main.rs
+msgid "the network is off"
+msgstr "mtandao umezimwa"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "inaunganisha kwenye Tor: {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "mtandaoni kupitia Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "hakuna intaneti, tunasubiri ipatikane"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "hatuwezi kufikia mtandao wa Tor, tunajaribu tena. Madaraja yanaweza kusaidia: /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "hapana"
+
+#: main.rs
+msgid "works"
+msgstr "kinafanya kazi"
+
+#: main.rs
+msgid "does not answer"
+msgstr "hakijibu"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "kisanduku cha ujumbe: {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "ujumbe unaosubiri kutumwa: {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "kubadilishana ujumbe na walio karibu: {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "vifaa vilivyo karibu: {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "kupitia watu walio karibu: {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "kushiriki muunganisho wa intaneti: {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} anakualika ujiunge na kikundi: /accept {number} <jina lako>. Wanachama wataona jina hilo na kitambulishi chako cha kudumu, ambacho ni kilekile katika vikundi vyote. Pia watajua unapokuwa mtandaoni."
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "tunamsubiri mmiliki wa kikundi"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "wewe ni mmiliki wa kikundi"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "uko kwenye kikundi"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "huko tena kwenye kikundi"
+
+#: main.rs
+msgid "channel"
+msgstr "chaneli"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "kumbukumbu ya chaneli haiendelei pale ulipoishia kusoma: mmiliki amerejesha nakala ya zamani au anaonyesha watu tofauti maudhui tofauti. Tumeacha kusoma. Ili kuanza upya, futa chaneli na ufungue kiungo tena"
+
+#: main.rs
+msgid "your channel"
+msgstr "chaneli yako"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "tunamtafuta mmiliki"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "unasoma chaneli hii"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "angalia nambari kwanza: /open {group}, kisha /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "bado hamjafahamiana"
+
+#: main.rs
+msgid "verified"
+msgstr "msimbo umethibitishwa"
+
+#: main.rs
+msgid "leader"
+msgstr "mmiliki wa kikundi"
+
+#: main.rs
+msgid "invited"
+msgstr "tunasubiri jibu"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "kikundi kimerejeshwa kutoka kwenye nakala rudufu, na wanachama uliowaondoa baada ya kutengeneza nakala hiyo wamerudi kwenye orodha. Waondoe tena, kisha andika {command}. Hadi ufanye hivyo, orodha haitatumwa kwa yeyote na huwezi kutuma ujumbe kwenye kikundi"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "wanachama wana orodha tofauti: linganisha orodha za wanachama na mmiliki wa kikundi ana kwa ana"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "kuna orodha mpya zaidi, tunasubiri mmiliki wa kikundi aitume"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "hakuna gumzo lililofunguliwa: /open <nambari>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "mpya: {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "muda wa mwaliko umeisha"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "tunasubiri jibu"
+
+#: main.rs
+msgid "online"
+msgstr "yuko mtandaoni"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "kupitia kikundi “{group}”"
+
+#: main.rs
+msgid ", a new story"
+msgstr ", stori mpya"
+
+#: main.rs
+msgid "hidden"
+msgstr "imefichwa"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "programu inaendelea kuendesha huduma ya chaneli ingawa huduma hiyo imezimwa kwa ujumbe"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "itaisha kwa kila mtu na hutaweza kutengua hatua hii. Ikiwa una uhakika: {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "ujumbe umefutwa, lakini mtaendelea kuwa na muunganisho maadamu mko pamoja kwenye vikundi hivi: {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "magumzo yaliyofichwa yataonekana hadi utumie /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "nakala rudufu imehifadhiwa bila ujumbe unaotoweka, viambatisho vinavyoweza kufunguliwa mara moja tu na rekodi ambazo hazijatumwa. Ikiwa unamiliki chaneli, tengeneza nakala rudufu upya baada ya chapisho lako la mwisho. Vinginevyo, ukirejesha nakala hiyo, wasomaji wa chaneli hawatapokea tena machapisho mapya"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "Linganisha msimbo huu na wa mwasiliani wako: {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "mwasiliani bado hajajibu"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "ujumbe uliopokelewa kwa ajili yako: {own}, uliopokelewa ili upitishwe kwa wengine: {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "nenosiri la kutumia ukilazimishwa limewekwa"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "madaraja: {bridges}; kupitia madaraja hayo pekee: {only}; hatuingii kupitia: {entry}; kisanduku cha ujumbe: {mailbox}; huduma yako mwenyewe: {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "programu ya lyrebird ya madaraja {bridges} haijasakinishwa"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "faili kubwa: {size}, tunapendekeza hadi {advised}. Wasomaji wanaweza kulipakua ukiwa mtandaoni. /delete hulifuta hapa tu"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "faili kubwa: {size}, tunapendekeza hadi {advised}. Linatumwa wakati nyote wawili mko mtandaoni. /delete husimamisha utumaji, lakini faili bado linaweza kufika"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "mahali {place}, ±{count} m"
+
+#: main.rs
+msgid "photo"
+msgstr "picha"
+
+#: main.rs
+msgid "voice"
+msgstr "ujumbe wa sauti"
+
+#: main.rs
+msgid "video"
+msgstr "video"
+
+#: main.rs
+msgid "video circle"
+msgstr "ujumbe wa video"
+
+#: main.rs
+msgid "file"
+msgstr "faili"
+
+#: main.rs
+msgid "location"
+msgstr "mahali"
+
+#: main.rs
+msgid "sticker"
+msgstr "kibandiko"
+
+#: main.rs
+msgid "sticker set"
+msgstr "kifurushi cha vibandiko"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} (fungua mara moja tu)"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} (fungua mara moja tu), unaweza kufungua kwenye simu pekee"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} (fungua mara moja tu). Hufunguliwa kwenye programu yenye dirisha"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "vibandiko: {count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "sek {count}"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "ujumbe unaotoweka umezimwa"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "ujumbe unaotoweka: {time}"
+
+#: main.rs
+msgid "place"
+msgstr "mahali"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "faili kubwa ({size}) linasubiri idhini yako: /open {chat}, kisha /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "faili linapokelewa kwenye gumzo {chat}: {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "tayari umefutwa"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "sasa yuko kwenye kikundi: {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "hayuko tena kwenye kikundi: {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} sasa anajiita “{name}”. Tumia /open {chat}, kisha /rename kubadilisha jina unaloliona"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "ujumbe asili haupo tena"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "ujumbe umebandikwa: {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "ujumbe umebanduliwa: {text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "hakuna hisia"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(hisia kuhusu stori) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(kuhusu stori) {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "hawakupokea ujumbe: {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "haukuwasilishwa"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "mtumaji ameghairi"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "faili halikufika"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <faili la hifadhidata>  utaombwa nenosiri au litasomwa kutoka MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [jina]           onyesha kiungo cha mwaliko. Usipoweka jina, mwasiliani ataitwa anavyojiita mwenyewe"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <kiungo> [jina]    kubali mwaliko"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <nambari>   wawasiliani. Chagua mmoja na uanze kuandika"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <faili>, /file <faili> tuma picha au faili lolote bila kulibadilisha"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <faili>      picha inayoweza kutazamwa mara moja tu"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <nambari> <faili>  hifadhi kiambatisho"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <faili>, /voice-once <faili> ujumbe wa sauti: sampuli za biti 16 bila kichwa, mono, 16 kHz"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     pokea faili kubwa au sitisha upokeaji. Utaendelea baadaye"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              futa kwako ujumbe wa N kuanzia mwisho na uuondoe kwenye foleni.\n"
+"                           Ikiwa uwasilishaji umeanza, ujumbe bado unaweza kufika. Chapisho la chaneli hubaki kwenye chaneli"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <maandishi>   jibu ujumbe wa N kuanzia mwisho"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <emoji>|off [N]   onyesha hisia kwa ujumbe wa mwisho uliopokea au wa N kuanzia mwisho"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   ujumbe mpya hutoweka baada ya muda huu. Muda huanza unapotuma ujumbe wako au\n"
+"                           unapoonyeshwa wa wengine. Yaliyoonyeshwa tayari kwenye terminali hayatatoweka"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  msimbo wa usalama na alama inayoonyesha kuwa ulilingana"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <maneno>           tafuta katika magumzo yote"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                onyesha maandishi yaliyofichwa katika ujumbe wa N kuanzia mwisho au nani alitia tiki kazi gani\n"
+"                           kwenye orodha. `**maneno**` katika ujumbe wako hufichwa vivyo hivyo"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   picha, ujumbe wa sauti, video na faili za gumzo ulilofungua, kuanzia vya zamani zaidi"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <kichwa>: <kazi>; <kazi>   orodha ya kazi ambayo kila mtu kwenye gumzo anaweza kutia tiki. Hadi kazi 32,\n"
+"                           kila moja ikiwa na hadi vibambo 100"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <kazi> [N], /untick <kazi> [N]     tia au ondoa tiki kwenye orodha ya mwisho au katika ujumbe wa N kuanzia mwisho"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <nambari>  bandika ujumbe kwa wote kwenye gumzo, ona ujumbe\n"
+"                           uliobandikwa au bandua mmoja"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              bandika gumzo ulilofungua juu kabisa ya orodha"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         ficha gumzo ulilofungua kwa nenosiri lake maalumu. Ukitumia /find na nenosiri hilo,\n"
+"                           gumzo litaonekana hadi utumie /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         futa kila kitu kilichofichwa ikiwa umesahau nenosiri"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <jina>, /remove <nambari>  badilisha jina au futa mwasiliani au kikundi pamoja na ujumbe wake"
+
+#: main.rs
+msgid "Groups"
+msgstr "Vikundi"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <jina lako> <jina>        unda kikundi kipya ambacho wewe ndiye mmiliki wake"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <nambari ya mwasiliani>, /members  mwalike kwenye kikundi ulichofungua au ona washiriki wake"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <nambari kwenye orodha>    ondoa mshiriki au batilisha mwaliko"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         thibitisha kuwa orodha ya washiriki wa kikundi kilichorejeshwa kutoka kwenye nakala rudufu ni sahihi"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <nambari ya kikundi> <jina lako>   kubali mwaliko. Washiriki wataona jina hili"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   ondoka au kataa mwaliko. Ukiwa mmiliki wa kikundi, amri hii hukivunja"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <nambari kwenye orodha>   mwandikie mshiriki kwa faragha"
+
+#: main.rs
+msgid "Stickers"
+msgstr "Vibandiko"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [emoji]        vifurushi vyako vya vibandiko au vibandiko vinavyolingana na emoji"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <kifurushi> <nambari>, /sticker <faili la picha>   tuma kibandiko kutoka kwenye kifurushi au tengeneza kimoja kutokana na picha"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        ongeza kibandiko cha ujumbe wa N kuanzia mwisho kwenye vibandiko vyako.\n"
+"                           Vibandiko vya programu yenyewe vinapatikana kila wakati"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <nambari>, /sticker drop <nambari> tuma kimoja kati ya vibandiko vyako au ukiondoe"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <faili>|<N>     ongeza kifurushi cha vibandiko kutoka kwenye faili au ujumbe wa N kuanzia mwisho"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <kifurushi>, /set save <kifurushi> <faili>   sambaza, ondoa au hifadhi kifurushi cha vibandiko ulichoongeza"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "Tafsiri, kwenye kompyuta hii tu"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               lugha yako, lugha ulizopakua na unazoweza kupakua"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <msimbo>, /language drop <msimbo>  pakua lugha wanayoandikia wengine kupitia Tor au\n"
+"                           moja kwa moja, au uiondoe. en ni kifurushi cha msingi kinachohitajika kwa kila lugha"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <msimbo>    lugha ya kupokea tafsiri. Lugha ya mfumo hutumika ikiwa inapatikana"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        tafsiri ujumbe 20 wa mwisho na kila ujumbe mpya kwenye gumzo ulilofungua"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           tafsiri ujumbe wa N kuanzia mwisho"
+
+#: main.rs
+msgid "Channels"
+msgstr "Chaneli"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <jina>          unda chaneli mpya. Wewe pekee unaweza kuandika na kila mwenye kiungo anaweza kusoma"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <kiungo>, /link  soma chaneli au ona kiungo cha chaneli uliyofungua"
+
+#: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   ona ni watu wangapi waliotazama machapisho ya hivi karibuni kwenye chaneli uliyofungua na hisia walizoonyesha kuhusu machapisho hayo"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        ruhusu wasomaji wa chaneli yako kuonyesha hisia kuhusu machapisho yake. Hakuna anayeweza kuona ni nani aliyeonyesha hisia"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "Stori na wasifu"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 stori zako na za wawasiliani wako. Kila moja hudumu kwa saa 24"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <nambari> <faili> pakua stori na uihifadhi kwenye faili. Aliyeichapisha ataona nani aliipakua na lini"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <nambari> <maandishi>  jibu stori kwenye gumzo. Emoji moja pekee huhesabiwa kama hisia"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <faili la picha>, /unstory <nambari>   chapisha picha kwa saa 24 au futa stori"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [nambari]   onyesha stori zako kwa wote isipokuwa wawasiliani hawa na walio kwenye orodha hizi, au kwao tu"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <nambari,zilizotenganishwa,kwa,koma> <orodha>, /people off <orodha>   orodha zako za wawasiliani, kwa jina au nambari.\n"
+"                           Ni wewe pekee unayeweza kuziona"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <jina>|off         jina lako watakaloona wawasiliani wako, hadi vibambo 16"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <maandishi>|off   mstari mmoja kukuhusu, hadi vibambo 64. Usipoweka maandishi, utaona yaliyopo sasa"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <faili>|off        picha yako"
+
+#: main.rs
+msgid "Network"
+msgstr "Mtandao"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  muunganisho wa Tor, kisanduku cha ujumbe, foleni"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         kumbukumbu ya muunganisho wa Tor au unganisha tena kuanzia mwanzo"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <faili>|off     madaraja yako ya Tor, moja kwa kila mstari. Programu hujaribu madaraja yake kiotomatiki"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     usiwasiliane kamwe na mtandao wa Tor moja kwa moja"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         nchi za kuepuka unapoingia kwenye Tor.\n"
+"                           5eyes, 9eyes, 14eyes hujumuisha nchi zote za 5 Eyes, 9 Eyes na 14 Eyes kwa mtiririko huo.\n"
+"                           Daraja lako mwenyewe hutumika popote lilipo"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <kiungo>|off    kisanduku cha ujumbe huhifadhi ujumbe usipokuwa mtandaoni"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           chagua kama huduma yako iendelee kufanya kazi. Ukiweka off, kisanduku cha ujumbe pekee kitatumika"
+
+#: main.rs
+msgid "Without internet"
+msgstr "Bila intaneti"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <faili>, /import <faili> badilishana ujumbe kwa kutumia kifurushi"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             badilishana ujumbe na vifaa vilivyo karibu"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            ruhusu watu walio karibu kutumia muunganisho wako wa intaneti"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   maneno 24 ya kurejesha utambulisho"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <faili>          hifadhi magumzo yote kwenye faili moja. Ni maneno 24 pekee yanayoweza kulifungua.\n"
+"                           Unapounda hifadhidata mpya, utaombwa faili hilo baada ya kuingiza maneno hayo"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     nenosiri la kutumia ukilazimishwa. Badala ya kukuingiza kwenye akaunti, hufuta kila kitu kabisa\n"
+"                           na kufungua utambulisho mpya. Ni maneno 24 pekee yanayoweza kurejesha utambulisho wako wa awali"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      futa kabisa ujumbe, wawasiliani, funguo na hifadhidata za awali kwenye kifaa hiki na ufunge programu.\n"
+"                           Wawasiliani wako hawataarifiwa"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         masharti ya matumizi na sera ya faragha"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[picha {number}, iliwekwa tarehe {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "stori mpya, tazama /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "stori haipatikani kwa sasa, jaribu tena baadaye"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "stori haipo tena"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "stori imehifadhiwa: {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "imetazamwa na {seen} kati ya {all}"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "inatumwa kwenye kisanduku cha ujumbe: {percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "faili linapakuliwa: {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "imetazamwa"
+
+#: stories.rs
+msgid "new"
+msgstr "mpya"
+
+#: stories.rs
+msgid "no stories"
+msgstr "hakuna stori"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "wawasiliani wako wote wanaweza kuona stori zako, kwa sasa ni {count}"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "wawasiliani wako wote (kwa sasa ni {count}) wanaweza kuona stori zako isipokuwa: {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "stori zako huonyeshwa kwa {count} pekee: {names}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "chagua lugha ya kutafsiria ujumbe: /language my <msimbo>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "labda unaelewa mojawapo ya lugha hizi: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "ujumbe unatafsiriwa kwa lugha hii: {language}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "kifurushi cha msingi"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "lugha: {languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}, {size}: modeli za tafsiri za Mozilla, watengenezaji wa Firefox, zitapakuliwa kutoka kwenye ukurasa wetu wa Hugging Face.\n"
+"  {tor}   kupitia Tor: tovuti huona kwamba kuna mtu anayepakua lugha hii, lakini haijui ni nani\n"
+"  {direct}   moja kwa moja: kwa kawaida ni haraka zaidi na hufanya kazi bila Tor, lakini tovuti huona anwani yako ya intaneti na mtoa huduma wako wa intaneti huona kwamba unatembelea tovuti hii"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "bado haijapakuliwa: {language}. Pakua: /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "ujumbe wa gumzo hili hutafsiriwa tu ukitumia amri hii: /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "ujumbe 20 wa hivi karibuni na ujumbe wote mpya hutafsiriwa kiotomatiki kutoka lugha hii: {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "ujumbe 20 wa hivi karibuni na ujumbe wote mpya hutafsiriwa kiotomatiki"

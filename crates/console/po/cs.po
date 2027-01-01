@@ -1,0 +1,961 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: cs\n"
+"X-Name: Čeština\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "seznam"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "vy"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "nic se nenašlo"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "samolepku najdete mezi svými samolepkami: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "vaše vlastní"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "Vytvořit balíček v prohlížeči:"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "balíček přidán: {name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "počet znaků: {count}, maximum: {most}"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "Zadejte „ano“ pro přijetí a pokračování, „terms“ pro přečtení podmínek používání nebo „privacy“ pro přečtení zásad ochrany osobních údajů:"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "ano"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "Nová identita. Pokud chcete obnovit původní identitu, zadejte jejích 24 slov. Jinak stiskněte Enter:"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "24 slov pro obnovení původní identity:"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "Pokud máte zálohu, zadejte cestu k souboru se zálohou. Jinak stiskněte Enter:"
+
+#: first.rs
+msgid "New password: "
+msgstr "Nové heslo: "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "Heslo musí mít alespoň 8 znaků"
+
+#: first.rs
+msgid "Once more: "
+msgstr "Ještě jednou: "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "Hesla se neshodují"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "Zapište si slova na papír v uvedeném pořadí. Kdo je zná, může se za vás vydávat. Ztracená slova nedokáže nikdo obnovit."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "Až si je zapíšete, stiskněte Enter:"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "Bez telefonního čísla a e-mailu. Klíče se vytvářejí tady a tady také zůstávají."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "Co vás čeká"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "Napište něco o sobě"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "Tyto údaje vidí jen vaše kontakty. Kterékoli pole můžete nechat prázdné a vše můžete později změnit příkazy /name a /about, fotku pak příkazem /face."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "Vaše jméno, nejvýš 16 znaků:"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "Pár slov o sobě, nejvýš 64 znaků:"
+
+#: first.rs
+msgid "New password"
+msgstr "Nové heslo"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "Tímto heslem odemknete zprávy na tomto zařízení. Pokud ho zapomenete, nikdo ho nedokáže obnovit."
+
+#: first.rs
+msgid "24 words"
+msgstr "24 slov"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "/invite vytvoří odkaz pro váš první kontakt, /help zobrazí všechny příkazy."
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "nic se neodeslalo: terminál předá jen prvních 4095 bajtů řádku. Odešlete zprávu po částech nebo jako soubor"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "už se znáte: {name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "Smazáno. Z účtu tu nic nezbylo."
+
+#: main.rs
+msgid "Database password: "
+msgstr "Heslo k databázi: "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "Teď smažte databázi na starém zařízení. Dvě kopie stejné identity si navzájem překážejí. Nic z toho, co přibylo po vytvoření zálohy, tu není."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "Hotovo. Příkaz /words zobrazí slova pro obnovení."
+
+#: main.rs
+msgid "the network is off"
+msgstr "síť je vypnutá"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "připojování k síti Tor: {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "online přes Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "bez internetu, čekáme na připojení"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "k síti Tor se nelze připojit, zkoušíme to znovu. Mohou pomoct mosty: /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "ne"
+
+#: main.rs
+msgid "works"
+msgstr "funguje"
+
+#: main.rs
+msgid "does not answer"
+msgstr "neodpovídá"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "schránka zpráv: {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "čeká na odeslání: {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "výměna zpráv v okolí: {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "zařízení v okolí: {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "přes lidi v okolí: {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "sdílení připojení k internetu: {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent identifier, the same in all groups, and when you are online"
+msgstr "{name} vás zve do skupiny: /accept {number} <vaše jméno>. Členové uvidí toto jméno a váš trvalý identifikátor, který je ve všech skupinách stejný. Také uvidí, kdy jste online."
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "čekáme na vlastníka skupiny"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "jste vlastníkem skupiny"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "jste ve skupině"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "už nejste ve skupině"
+
+#: main.rs
+msgid "channel"
+msgstr "kanál"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "nové záznamy nenavazují na to, co jste už četli. Vlastník obnovil starou kopii nebo různým lidem ukazuje různý obsah. Čtení se zastavilo. Pokud chcete začít znovu, smažte kanál a znovu otevřete odkaz"
+
+#: main.rs
+msgid "your channel"
+msgstr "váš kanál"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "hledáme vlastníka"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "čtete tento kanál"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "nejdřív si zobrazte čísla: /open {group}, pak /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "navazuje se kontakt"
+
+#: main.rs
+msgid "verified"
+msgstr "kód ověřen"
+
+#: main.rs
+msgid "leader"
+msgstr "vlastník skupiny"
+
+#: main.rs
+msgid "invited"
+msgstr "čekáme na odpověď"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "skupina byla obnovena ze zálohy. Na seznamu jsou znovu i členové, které jste po vytvoření zálohy odebrali. Odeberte je ještě jednou a zadejte {command}. Do té doby se seznam nikomu neodešle a do skupiny nemůžete psát"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "členové mají různé seznamy. Osobně si s vlastníkem skupiny ověřte, kdo do skupiny patří"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "existuje novější seznam, čekáme, až ho vlastník skupiny pošle"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "není otevřený žádný chat: /open <číslo>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "nových: {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "platnost pozvánky vypršela"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "čekáme na odpověď"
+
+#: main.rs
+msgid "online"
+msgstr "online"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "přes skupinu „{group}“"
+
+#: main.rs
+msgid ", a new story"
+msgstr ", nový příběh"
+
+#: main.rs
+msgid "hidden"
+msgstr "skrytý"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "program nechává službu pro kanál spuštěnou, i když je pro zprávy vypnutá"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "skončí to pro všechny a nepůjde to vrátit zpět. Pokud jste si jistí, zadejte {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "zprávy byly smazány, ale zůstanete ve spojení, dokud budete společně ve skupinách: {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "skryté chaty jsou viditelné, dokud nezadáte /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "záloha uložena. Neobsahuje mizející zprávy, přílohy k jednorázovému zobrazení ani neodeslané nahrávky. Pokud vedete kanál, vytvořte zálohu znovu po posledním příspěvku. Jinak po obnovení přestanou čtenáři kanálu dostávat nové příspěvky"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "Porovnejte si s kontaktem bezpečnostní kód: {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "kontakt zatím neodpověděl"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "přijato pro vás: {own}, převzato k předání: {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "heslo pro případ nátlaku je nastavené"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "mosty: {bridges}; jen přes ně: {only}; při vstupu vynechat: {entry}; schránka zpráv: {mailbox}; vlastní služba: {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "pro mosty {bridges} není nainstalovaný program lyrebird"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "velký soubor: {size}, doporučujeme nejvýš {advised}. Čtenáři si ho mohou stáhnout, dokud jste online. Příkaz /delete ho smaže jen tady"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "velký soubor: {size}, doporučujeme nejvýš {advised}. Přenáší se, dokud jste oba online. Příkaz /delete zastaví odesílání, ale soubor může i tak dorazit"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "poloha {place}, ±{count} m"
+
+#: main.rs
+msgid "photo"
+msgstr "fotka"
+
+#: main.rs
+msgid "voice"
+msgstr "hlasová zpráva"
+
+#: main.rs
+msgid "video"
+msgstr "video"
+
+#: main.rs
+msgid "video circle"
+msgstr "videozpráva"
+
+#: main.rs
+msgid "file"
+msgstr "soubor"
+
+#: main.rs
+msgid "location"
+msgstr "poloha"
+
+#: main.rs
+msgid "sticker"
+msgstr "samolepka"
+
+#: main.rs
+msgid "sticker set"
+msgstr "balíček samolepek"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} (jednorázové zobrazení)"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} (jednorázové zobrazení) – lze otevřít jen na telefonu"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} (jednorázové zobrazení) – lze otevřít v grafické verzi programu"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "počet samolepek: {count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} s"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "mizející zprávy jsou vypnuté"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "mizející zprávy: {time}"
+
+#: main.rs
+msgid "place"
+msgstr "poloha"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "velký soubor ({size}) čeká na váš souhlas se stažením – zadejte /open {chat} a pak /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "do chatu {chat} se stahuje soubor: {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "už smazáno"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "nově ve skupině: {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "už není ve skupině: {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} si teď říká „{name}“. Jméno, které se vám zobrazuje, změníte zadáním /open {chat} a pak /rename"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "původní zpráva už není k dispozici"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "zpráva připnuta: {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "zpráva odepnuta: {text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "žádné reakce"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(reakce na příběh) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(o příběhu) {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "zprávu nedostali: {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "nedoručeno"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "odesílatel si to rozmyslel"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "soubor nedorazil"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <soubor DB>      program vás vyzve k zadání hesla nebo ho načte z MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [jméno]          vypsat odkaz s pozvánkou. Bez zadání jména se použije jméno, které si kontakt zvolil"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <odkaz> [jméno]    přijmout pozvánku"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <číslo>     zobrazit kontakty, vybrat si jeden a začít psát"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <soubor>, /file <soubor>   odeslat fotku nebo libovolný soubor v původní podobě"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <soubor>     fotka k jednorázovému zobrazení"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <číslo> <soubor>   uložit přílohu"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <soubor>, /voice-once <soubor>   hlasová zpráva – 16bitové vzorky bez hlavičky, mono, 16 kHz"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     zahájit nebo pozastavit příjem velkého souboru. Příjem bude později pokračovat"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              smazat u sebe N-tou zprávu od konce a odebrat ji z fronty. Pokud už doručování\n"
+"                           začalo, zpráva může přesto dorazit. Příspěvek v kanálu zůstane"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <text>        odpovědět na N-tou zprávu od konce"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <emoji>|off [N]   reagovat na poslední přijatou zprávu nebo na N-tou zprávu od konce"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   nastavit, za jak dlouho nové zprávy zmizí. U vašich se čas počítá od odeslání,\n"
+"                           u přijatých od zobrazení. Co už se vypsalo v terminálu, tam zůstane"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  zobrazit bezpečnostní kód a označit, zda se shoduje"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <slova>            hledat ve všech chatech"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                zobrazit skrytý text N-té zprávy od konce nebo kdo co zaškrtl v seznamu úkolů.\n"
+"                           Stejně se skryjí i `**slova**` ve vaší zprávě"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   fotky, hlasové zprávy, videa a soubory z otevřeného chatu od nejstarších"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <název>: <úkol>; <úkol>    seznam úkolů, ve kterém může úkoly zaškrtávat každý v chatu.\n"
+"                           Nejvýše 32 úkolů, každý až 100 znaků"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <úkol> [N], /untick <úkol> [N]     zaškrtnout úkol nebo zrušit zaškrtnutí v posledním seznamu úkolů nebo v N-té zprávě od konce"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <číslo>    připnout zprávu pro všechny v chatu,\n"
+"                           zobrazit připnuté zprávy, odepnout zprávu"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              připnout otevřený chat na první místo v seznamu"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         skrýt otevřený chat a chránit ho samostatným heslem. Příkaz /find s tímto heslem\n"
+"                           chat zobrazí, dokud nezadáte /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         smazat vše skryté, pokud jste zapomněli heslo"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <jméno>, /remove <číslo>   přejmenovat kontakt nebo skupinu, případně je smazat včetně zpráv"
+
+#: main.rs
+msgid "Groups"
+msgstr "Skupiny"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <vaše jméno> <název>      vytvořit skupinu, jejímž vlastníkem budete vy"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <číslo kontaktu>, /members  pozvat kontakt do otevřené skupiny, zobrazit její členy"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <číslo v seznamu>          odebrat člena nebo odvolat pozvánku"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         potvrdit, že seznam členů skupiny obnovené ze zálohy je správný"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <číslo skupiny> <vaše jméno>   přijmout pozvánku. Členové skupiny uvidí toto jméno"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   opustit skupinu nebo odmítnout pozvánku. Vlastník tím skupinu rozpustí"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <číslo v seznamu>         napsat členovi soukromou zprávu"
+
+#: main.rs
+msgid "Stickers"
+msgstr "Samolepky"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [emoji]        vaše balíčky samolepek nebo samolepky odpovídající danému emoji"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <balíček> <číslo>, /sticker <soubor obrázku>   odeslat samolepku z balíčku nebo ji vytvořit z obrázku"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        uložit si samolepku z N-té zprávy od konce mezi své samolepky.\n"
+"                           Vestavěné samolepky jsou k dispozici vždy"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <číslo>, /sticker drop <číslo>     odeslat jednu ze svých samolepek nebo ji odebrat"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <soubor>|<N>    přidat balíček samolepek ze souboru nebo z N-té zprávy od konce"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <balíček>, /set save <balíček> <soubor>   přeposlat, odebrat nebo uložit přidaný balíček samolepek"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "Překlad pouze na tomto počítači"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               váš jazyk, stažené jazyky a jazyky dostupné ke stažení"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <kód>, /language drop <kód>     stáhnout přes Tor nebo přímo jazyk, ve kterém píšou ostatní,\n"
+"                           nebo ho odebrat. en je základní balíček potřebný pro všechny jazyky"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <kód>       jazyk, do kterého se má překládat (výchozí je jazyk systému, pokud je k dispozici)"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        překládat posledních 20 zpráv v otevřeném chatu a všechny nové zprávy"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           přeložit N-tou zprávu od konce"
+
+#: main.rs
+msgid "Channels"
+msgstr "Kanály"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <název>         vytvořit kanál, do kterého můžete psát jen vy. Číst ho může každý, kdo má odkaz"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <odkaz>, /link   sledovat kanál, zobrazit odkaz na otevřený kanál"
+
+#: main.rs
+msgid "  /views                   how many have seen the latest posts of the open channel, and their reactions"
+msgstr "  /views                   zobrazit, kolik lidí vidělo nejnovější příspěvky v otevřeném kanálu a jaké reakce tyto příspěvky získaly"
+
+#: main.rs
+msgid "  /reactions on|off        let the readers of your channel react to its posts; nobody sees who did"
+msgstr "  /reactions on|off        povolit čtenářům vašeho kanálu reagovat na příspěvky. Nikdo nevidí, kdo reagoval"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "Příběhy a profil"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 vaše příběhy a příběhy vašich kontaktů. Každý je viditelný 24 hodin"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <číslo> <soubor>  stáhnout příběh do souboru. Autor uvidí, kdo si ho stáhl a kdy"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <číslo> <text>   odpovědět na příběh v chatu. Samotné emoji se počítá jako reakce"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <soubor s fotkou>, /unstory <číslo>   zveřejnit fotku na 24 hodin, smazat příběh"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [čísla]     ukazovat příběhy všem kromě uvedených kontaktů a seznamů, nebo jen jim"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <čísla,oddělená,čárkami> <seznam>, /people off <seznam>   vaše seznamy kontaktů podle názvu nebo čísla.\n"
+"                           Vidíte je jen vy"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <jméno>|off        jméno, které uvidí vaše kontakty (až 16 znaků)"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <text>|off        jeden řádek o vás (až 64 znaků). Bez zadání textu se zobrazí aktuální popis"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <soubor>|off       vaše fotka"
+
+#: main.rs
+msgid "Network"
+msgstr "Síť"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  stav připojení k síti Tor, schránky zpráv a fronty"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         zobrazit protokol připojení k síti Tor, připojit se znovu"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <soubor>|off    vlastní mosty sítě Tor, každý na samostatném řádku. Vestavěné mosty program zkouší automaticky"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     nikdy se nepřipojovat přímo k síti Tor"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         země, kterým se vyhnout při vstupu do sítě Tor.\n"
+"                           5eyes, 9eyes a 14eyes označují všechny země příslušných aliancí Five Eyes, Nine Eyes a Fourteen Eyes.\n"
+"                           Vlastní most se použije bez ohledu na to, kde se nachází"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <odkaz>|off     schránka zpráv uchovává zprávy, dokud jste offline"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           provozovat vlastní službu. Při volbě off probíhá komunikace jen přes schránku zpráv"
+
+#: main.rs
+msgid "Without internet"
+msgstr "Bez internetu"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <soubor>, /import <soubor>   vyměňovat si zprávy v balíčku"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             vyměňovat si zprávy se zařízeními v okolí"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            sdílet připojení k internetu s lidmi v okolí"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   24 slov pro obnovení"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <soubor>         uložit všechny chaty do jednoho souboru. Otevřete ho jen pomocí 24 slov pro obnovení.\n"
+"                           Při vytváření nové databáze se vás program na soubor zeptá po zadání těchto slov"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     heslo pro případ nátlaku místo přihlášení vše nenávratně smaže a otevře novou identitu.\n"
+"                           Původní identitu získáte zpět jedině pomocí 24 slov pro obnovení"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      na tomto zařízení trvale smazat zprávy, kontakty, klíče i dřívější databáze a ukončit program.\n"
+"                           Vaše kontakty se o tom nedozvědí"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         podmínky používání a zásady ochrany osobních údajů"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[fotka {number}, nastavena {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "nový příběh, viz /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "příběh teď nelze najít, zkuste to později"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "příběh už není k dispozici"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "příběh uložen: {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "vidělo: {seen} z {all}"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "odesílání do schránky zpráv: {percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "stahování souboru: {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "zhlédnuto"
+
+#: stories.rs
+msgid "new"
+msgstr "nový"
+
+#: stories.rs
+msgid "no stories"
+msgstr "žádné příběhy"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "příběhy vidí všechny kontakty (nyní {count})"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "příběhy vidí všechny kontakty (nyní {count}) kromě těchto: {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "příběhy vidí jen tyto kontakty ({count}): {names}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "vyberte jazyk, do kterého se má překládat: /language my <kód>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "možná rozumíte některému z těchto jazyků: {languages}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "cílový jazyk překladu zpráv: {language}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "základní balíček"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "jazyky: {languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}, {size}: z naší stránky na Hugging Face se stáhnou překladové modely od Mozilly, tvůrce prohlížeče Firefox.\n"
+"  {tor}   přes Tor: web vidí, že si někdo stahuje tento jazyk, ale nevidí kdo\n"
+"  {direct}   přímo: obvykle rychlejší a funguje i bez sítě Tor, ale web vidí vaši internetovou adresu a váš poskytovatel internetu vidí, že se k tomuto webu připojujete"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "zatím není staženo: {language}. Stáhnout: /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "zprávy v tomto chatu se překládají jen ručně: /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "automaticky se překládá posledních 20 zpráv a všechny nové zprávy z jazyka: {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "automaticky se překládá posledních 20 zpráv a všechny nové zprávy"

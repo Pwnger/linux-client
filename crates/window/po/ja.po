@@ -1,0 +1,2375 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+"X-Name: 日本語\n"
+
+#: carry.rs
+msgid "Drop it here"
+msgstr "ここにドロップ"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "送信前に内容をすべて確認できます"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "クリップボードに貼り付けられるものがありません"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "このパソコン上のファイルのみ使用できます。先にファイルをこのパソコンにコピーしてください"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "先に録音を送信するか、破棄してください"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "これはファイルとして送信できません"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "ファイル数：{count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "ファイルのサイズは{size}です。このチャットでは{advised}以下をおすすめします。転送はあなたと相手がともにオンラインの間に進み、中断しても続きから再開されます。"
+
+#: carry.rs
+msgid "A big file"
+msgstr "大きなファイル"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "このまま送信"
+
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "その間にファイルのサイズが大きくなったため、送信されませんでした"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "チャンネル"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "読み込みを停止しました"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "自分のチャンネル"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "オーナーを探しています"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "このチャンネルを購読中"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "オーナーに接続できません"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "このチャンネルの投稿履歴が、これまでに読んだ内容と一致しません。オーナーが古いバックアップを復元したか、人によって異なる内容を見せています。新しい投稿は読み込まれません。何があったのかオーナーに確認してください。最初からやり直すには、チャンネルを削除して、もう一度リンクを開いてください。"
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "ここに投稿できるのはチャンネルのオーナーだけです"
+
+#: channels.rs
+msgid "Let readers react"
+msgstr "読者のリアクションを許可"
+
+#: channels.rs
+msgid "Nobody sees who it was, not even you"
+msgstr "誰がリアクションしたかは、あなたを含め誰にもわかりません"
+
+#: channels.rs
+msgid "New channel"
+msgstr "新しいチャンネル"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "投稿できるのはあなただけで、投稿に使えるのはこの端末だけです。リンクを持っている人は誰でも読むことができます。この端末が直接投稿を配信するため、アプリを閉じている間は、新しい読者には投稿が1件も届きません。"
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "メッセージ用の自分のサービスはオフに設定されています。チャンネル用にはこのサービスを稼働させておきます。"
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "タイトル"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "作成"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "このリンクを受け取った人は誰でもチャンネルを読んだり、他の人にリンクを渡したりできます。このリンクは無効にできません。"
+
+#: channels.rs
+msgid "Channel link"
+msgstr "チャンネルのリンク"
+
+#: chat.rs
+msgid "Profile"
+msgstr "プロフィール"
+
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "このチャット内を検索"
+
+#: chat.rs
+msgid "Attach"
+msgstr "添付"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "絵文字"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "1回だけ再生できます"
+
+#: chat.rs
+msgid "Message"
+msgstr "メッセージ"
+
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "再生"
+
+#: chat.rs
+msgid "Recording"
+msgstr "録音"
+
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
+msgid "Send"
+msgstr "送信"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "返信をキャンセル"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "連絡先を選択してください"
+
+#: chat.rs
+msgid "Messages"
+msgstr "メッセージ"
+
+#: chat.rs
+msgid "Stop"
+msgstr "停止"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "音声を録音"
+
+#: chat.rs
+msgid "Remove the files"
+msgstr "ファイルの添付を解除"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "録音を破棄"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "写真…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "画像からスタンプを作成…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "ファイルをそのまま添付…"
+
+#: chat.rs
+msgid "List…"
+msgstr "チェックリスト…"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "グループに参加しました"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "グループのメンバーではなくなりました"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "あなたがメッセージをピン留めしました"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "あなたがメッセージのピン留めを解除しました"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "{name}さんがメッセージをピン留めしました"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "{name}さんがメッセージのピン留めを解除しました"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "{who}さんが名前を「{name}」に変更しました"
+
+#: chat.rs
+msgid "waiting"
+msgstr "送信待ち"
+
+#: chat.rs
+msgid "sent"
+msgstr "送信済み"
+
+#: chat.rs
+msgid "delivered"
+msgstr "配信済み"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "配信されませんでした"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "ダウンロードできませんでした"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "送信者が送信を取り消しました"
+
+#: chat.rs
+msgid "Views: {count}"
+msgstr "閲覧数：{count}"
+
+#: chat.rs edit.rs files.rs stories.rs view.rs
+msgid "Photo"
+msgstr "写真"
+
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "スタンプパック「{name}」"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "位置情報"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "スタンプ"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "チェックリスト「{name}」"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "招待への返信待ち"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "コード未確認"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "消えるメッセージ"
+
+#: chat.rs
+msgid "Contact"
+msgstr "連絡先"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "以前のメッセージを表示"
+
+#: chat.rs lists.rs
+msgid "The message you were answering is gone"
+msgstr "返信しようとしていたメッセージはもうありません"
+
+#: chat.rs
+msgid "Cancel sending"
+msgstr "送信をキャンセル"
+
+#: chat.rs
+msgid "Download"
+msgstr "ダウンロード"
+
+#: chat.rs
+msgid "Later"
+msgstr "後で"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "あなたの選択を待っています"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "添付ファイルを読み込んでいます"
+
+#: chat.rs edit.rs gallery.rs
+msgid "Damaged photo"
+msgstr "写真が破損しています"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "写真を表示"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "写真にぼかしがかかっています。クリックすると表示されます。"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "写真を開く"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "{count}人に届きませんでした"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "消える時間：{time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "リアクション"
+
+#: chat.rs
+msgid "Translated"
+msgstr "翻訳済み"
+
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
+msgid "You"
+msgstr "あなた"
+
+#: chat.rs pins.rs
+msgid "The original message is gone"
+msgstr "元のメッセージはもうありません"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "保存しました。保存したファイルは暗号化されていません。"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "すべてのチャットを検索"
+
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "設定"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "招待…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "リンクまたはQRコードを開く…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "グループを作成…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "チャンネルを作成…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "ストーリー…"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "連絡先・グループ・チャンネルを追加"
+
+#: contacts.rs
+msgid "Show only photos"
+msgstr "写真のみ表示"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "名前とメッセージを表示"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "Torネットワークに接続できません。ブリッジを使うと接続できる場合があります。"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "ブリッジ…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "まだ連絡先がありません。最初の相手を招待しましょう。"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "連絡先"
+
+#: contacts.rs
+msgid "Online"
+msgstr "オンライン"
+
+#: contacts.rs
+msgid "Offline"
+msgstr "オフライン"
+
+#: contacts.rs
+msgid "Group"
+msgstr "グループ"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "未読：{count}件"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "ピン留め済み"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "非表示のチャット"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "招待の有効期限が切れました"
+
+#: contacts.rs stories.rs
+msgid "Waiting for a reply"
+msgstr "返信待ち"
+
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "消えるメッセージ"
+
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "1回のみ表示"
+
+#: contacts.rs
+msgid "No messages yet"
+msgstr "まだメッセージはありません"
+
+#: contacts.rs pins.rs
+msgid "Unpin"
+msgstr "ピン留めを解除"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "ピン留め"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "非表示を解除"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "非表示…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "連絡先を削除…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "グループを削除…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "チャンネルを削除…"
+
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "PINは4～7桁の数字です"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "PINが一致しません"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "指紋センサーに触れてください"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "Pwngerを開く"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "指紋を認識できませんでした。PINまたはパスワードでもロックを解除できます。"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "PINまたはパスワードが正しくありません"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "入力を間違えた回数が多すぎます。これ以降はパスワードでのみロックを解除できます。"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "アプリの起動中は、パスワードの代わりに4～7桁の数字を使えます。5回連続で間違えると、パスワードでしかロックを解除できなくなります。アプリを終了した後は、必ずパスワードが必要です。"
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "ウィンドウのロック解除用PIN"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "先に通常のPINを設定してください。強要時のPINは、通常のPINの代わりに相手に伝えるものです。"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "ウィンドウのロックを解除するよう強要された場合は、本来のPINの代わりにこのPINを相手に伝えてください。強要時のパスワードと同じように、このプロフィールのメッセージ、連絡先、IDが永久に消去され、新しいIDで空のプロフィールが開きます。以後、このPINは新しいIDのパスワードも兼ねます。誤って入力することのない数字の組み合わせを選んでください。"
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "強要時のPIN"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "パスワード"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "新しいPIN"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "新しいPINを再入力"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "保存"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "PINを設定しました"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "PINを削除しました"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "通常のPINと強要時のPINには異なる番号を設定してください。"
+
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
+msgid "Remove"
+msgstr "削除"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "このプロフィールのメッセージ、連絡先、暗号鍵、過去のデータベースは、このパソコンから完全に削除されます。連絡先の相手には通知されず、あなたがオフラインに見えるだけです。元のIDを取り戻すには復元用の24単語が、チャット履歴を復元するにはバックアップファイルが必ず必要です。"
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "アカウントを削除"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "完全に削除"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "オンにする"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "削除中…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "Windows Helloでロックを解除"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "指紋、顔認証、またはこのパソコンのPINを使います。パソコンのロックを解除できる人なら誰でも、このウィンドウのロックも解除できます。"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "指紋でロックを解除"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "このパソコンに登録されている指紋ならどれでも使えます。あなたの指を無理やりセンサーに押し当てられることもあります。"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "名前は空欄でも構いません。その場合、連絡先には相手が自分で設定した名前が表示されます。"
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "コピー"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "名前を入力してください"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "招待"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "連絡先の名前"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "リンクを作成"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "相手が近くにいる場合は、コードにカメラを向けてもらってください。すぐにお互いが確認済みになります。離れている場合は、信頼できる通信手段で相手だけにリンクを送り、後でセキュリティコードを照合してください。リンクの有効期間は7日間で、使えるのは連絡先1件だけです。"
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "招待"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "{title}のQRコード"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "リンクをコピーしました"
+
+#: dialogs.rs
+msgid "Views and reactions come without names. Whoever has the link can add to them, so they are not votes."
+msgstr "閲覧やリアクションの情報に名前は含まれません。リンクを持っている人なら誰でも閲覧数やリアクション数を増やせるため、これらの数字を投票結果とはみなせません。"
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "リンクまたはQRコード"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "個人からの招待とチャンネルへのリンクのどちらも使えます。"
+
+#: dialogs.rs
+msgid "Link"
+msgstr "リンク"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "承諾"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "リンクの代わりにQRコードを読み取ることもできます。"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "カメラ"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "ファイル…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "クリップボードから"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "QRコードがほぼ画面いっぱいに映るようにかざしてください。カメラの映像はどこにも保存されません。"
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "カメラの映像"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "カメラを利用できません"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "画像内に利用できるコードが見つかりません"
+
+#: dialogs.rs
+msgid "Network"
+msgstr "ネットワーク"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "メッセージボックス"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "オフラインの間、メッセージを保管します。メッセージボックスの所有者には、メッセージが届いた時刻はわかりますが、送信者や内容はわかりません。メッセージボックスを使わない場合、メッセージは送信者の端末で待機します。"
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "メッセージボックスのリンク"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "メッセージボックス経由のみ"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "相手からの接続をメッセージボックス経由で受けるため、バッテリーとデータ通信量を節約できます。大きなファイルは自分のチャンネルにのみ送信できます。"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "Torブリッジ"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "Torがブロックされている場合は、組み込みのブリッジを自動で試します。これらのブリッジには、lyrebird、またはobfs4proxyとsnowflake-clientの両方が必要です。自分で指定したブリッジがあれば、そちらを先に試します。1行に1つずつ入力してください。最新のブリッジはbridges.torproject.orgで入手できます。"
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "ブリッジ経由のみ"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "Torネットワークには一切直接接続しません。"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "メッセージボックスのリンクやブリッジはQRコードからも読み取れます。"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "経由しない国"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "「DE FR」のように、英字2文字の国コードをスペースで区切って入力してください。「5eyes」「9eyes」「14eyes」はそれぞれ、5 Eyes、9 Eyes、14 Eyesの参加国を指します。これらの国にはTorの中継ノードが多いため、接続に時間がかかることがあります。Torの入口ノードまたはブリッジからは、あなたのIPアドレスが見えます。指定した国以外にある入口ノードやブリッジを探しますが、アドレスの一覧に誤りがあることもあります。自分で追加したブリッジは、どの国にあっても使用されます。"
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "入口ノード用"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "次のブリッジにはlyrebirdが必要です（{bridges}）"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "インターネットなし"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "近くの端末と通信"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "ローカルネットワークとBluetoothを使います。アプリを起動していることが周囲の人全員にわかります。"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "ローカルネットワークを使います。アプリを起動していることが周囲の人全員にわかります。"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "近くの人とインターネット接続を共有"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "近くの人の暗号化されたメッセージ、写真、音声が、あなたのインターネット回線を経由します。通信量は1日あたり最大200 MBです。あなたには内容も宛先もわかりません。"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "ファイルでもやり取りできます。メッセージをまとめてバンドルとして保存し、別の端末に移して開いてください。内容を読めるのは宛先の本人だけです。"
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "バンドルを保存…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "バンドルを開く…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "バンドルを保存しました"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "自分宛て：{own}、中継用：{carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24単語"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "単語を順番どおりに紙に書き留めてください。この単語を知っている人は誰でもあなたになりすませます。単語を紛失すると、誰にも復元できません。"
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "書き留めました"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "復元用の単語"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "表示"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "パスワードを変更"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "現在のパスワード"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "新しいパスワード"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "新しいパスワード（再入力）"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "変更"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "パスワードを変更しました"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "強要時のパスワード"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "アプリを開くよう強要されたら、本当のパスワードの代わりにこのパスワードを伝えてください。このプロフィールのメッセージ、連絡先、IDが完全に削除され、通常どおりログインしたように見える状態で、何も入っていない新しいIDの画面が開きます。アプリでパスワードを求められる場面なら、どこでも機能します。他のプロフィールは残り、その存在もアプリに表示されます。元のIDを取り戻せるのは復元用の24単語がある場合だけです。連絡先とメッセージは一切復元できません。誤って入力することのないパスワードを選んでください。"
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "本当のパスワード"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "強要時のパスワード（再入力）"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "強要時のパスワードを設定しました"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "強要時のパスワードを削除しました"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "連絡先からまだ返信がありません"
+
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "セキュリティコード"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "直接会ったときは、お互いのコードをカメラで読み取ってください。離れているときは、数字を声に出して照合してください。一致すれば、2人の通信に第三者は介入していません。一致しない場合は、大切なことは何も書かないでください。"
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "コードが一致しています"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "QRコード"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "カメラでコードを読み取る"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "コードが一致しています。連絡先は確認済みです。"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "コードが一致しません。2人の通信に第三者が介入している可能性があります。"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "名前を変更"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "新しい名前"
+
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
+msgid "Delete"
+msgstr "削除"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "グループが解散し、この端末からグループのメッセージと添付ファイルが削除されます。"
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "グループを退会し、この端末からグループのメッセージと添付ファイルが削除されます。"
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "グループを削除しますか？"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "このチャンネルは全員にとってこれで終了し、誰も配信を続けられません。投稿はこの端末から削除されますが、読者の端末には残ります。"
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "投稿はこの端末から削除されます。同じリンクからチャンネルに戻れます。"
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "チャンネルを削除しますか？"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "メッセージと添付ファイルはこの端末から削除されますが、相手の端末には残ります。"
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "次のグループには引き続き2人とも参加し、お互いのメッセージを見ることができます：{groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "連絡先を削除しますか？"
+
+#: edit.rs
+msgid "Line colour"
+msgstr "線の色"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "色の明るさ"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "線の太さ"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "切り抜き中は矢印キーで枠全体を、Shiftキーを押しながら矢印キーで枠の右下の角を移動できます。"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "写真を送信"
+
+#: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "この画像は開けません。ファイルとして送信できます。"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "最後に描いた線を消す"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "回転"
+
+#: edit.rs
+msgid "Crop"
+msgstr "切り抜き"
+
+#: edit.rs
+msgid "Draw"
+msgstr "手描き"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "1回のみ表示"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "写真の編集内容は失われます。"
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "送信せずに閉じますか？"
+
+#: edit.rs view.rs
+msgid "Close"
+msgstr "閉じる"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "太字"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "斜体"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "下線"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "取り消し線"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "非表示のテキスト"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "クリックして全文を表示"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "ブラウザはTorを経由せずに直接リンクを開くため、サイトにあなたのIPアドレスが伝わります。"
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "サイト名：{name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "リンクを開きますか？"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "開く"
+
+#: fading.rs
+msgid "off"
+msgstr "オフ"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "{name}：消えるメッセージ：{time}"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "新しいメッセージは全員の端末から削除されます。自分のメッセージは送信してから、他の人のメッセージは読んでから、設定した時間が経つと削除されます。まだ届いていないメッセージは、送信を試みている間は自分の端末に残ります。スクリーンショットやコピーは防げません。"
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "グループのオーナーが全員共通の削除までの時間を設定します。"
+
+#: files.rs voice.rs
+msgid "Voice"
+msgstr "ボイスメッセージ"
+
+#: files.rs
+msgid "Video"
+msgstr "動画"
+
+#: files.rs
+msgid "Video circle"
+msgstr "ビデオメッセージ"
+
+#: files.rs
+msgid "File"
+msgstr "ファイル"
+
+#: files.rs
+msgid "Sticker set"
+msgstr "スタンプパック"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "写真：JPEG、PNG、WebP"
+
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "画像：JPEG、PNG、WebP、GIF"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "ファイルをそのまま送信"
+
+#: files.rs
+msgid "Listened to"
+msgstr "再生済み"
+
+#: files.rs
+msgid "Viewed"
+msgstr "閲覧済み"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "1回のみ表示ですが、このアプリではまだ表示できません。"
+
+#: files.rs
+msgid "opens once"
+msgstr "1回だけ開けます。"
+
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "音声を利用できません。"
+
+#: files.rs
+msgid "Playing once"
+msgstr "再生中（1回のみ）"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "閉じるか最小化すると、完全に消えて元に戻せません。"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "精度：±{count} m"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "地図で開く"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "このパソコンには地図アプリがありません。選択したサイトにこの位置情報が伝わります。"
+
+#: files.rs
+msgid "Could not open it"
+msgstr "開けませんでした。"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "この投稿はここに表示されなくなります。チャンネルには添付ファイルと一緒に残り、引き続きこの端末から読者に配信されます。"
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "まだ全員には届いていませんが、この端末からの送信は終了します。すでに送信中のコピーは今後届く可能性があります。受け取った人の端末には残ります。"
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "この端末からのみ、添付ファイルと一緒に削除されます。"
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "メッセージを削除しますか？"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "写真"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "動画"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "音声"
+
+#: gallery.rs
+msgid "Files"
+msgstr "ファイル"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "ここで送信されたもの"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "ここにはまだ何もありません。"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "このアプリではまだ動画を再生できません。動画をクリックすると保存されます。"
+
+#: gallery.rs
+msgid "Show more"
+msgstr "もっと見る"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "端末に保存"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "{name}さんからグループへの招待が届きました。"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "グループのオーナーを待っています。"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "メンバー：{count}人"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "現在、このグループのメンバーではありません。"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "グループがバックアップから復元されました。メンバーを確認し、リストを確定してください。"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "メンバーによってリストの内容が異なります。グループのオーナーと直接会って、誰が参加しているかを確認してください。"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "グループのオーナーから新しいリストが届くのを待っています。"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "まだ接続されていません。"
+
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "コード確認済み"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "コード未確認"
+
+#: groups.rs
+msgid "leader"
+msgstr "グループのオーナー"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "グループ内での自分の名前"
+
+#: groups.rs
+msgid "New group"
+msgstr "新しいグループ"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent identifiers."
+msgstr "メンバーを追加・削除できるのはあなただけです。この操作はこの端末でのみ行えます。メンバーにはお互いの名前と固定IDが表示されます。"
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "グループへの招待"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent identifier and when you are online. It is the same in other groups, and people recognise you by it there too."
+msgstr "同意すると、入力した名前とあなたの固定IDがメンバーに表示されます。あなたがいつオンラインかもメンバーにわかります。ほかのグループでも同じIDが使われるため、そこでもIDを見ればあなただとわかります。"
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "グループのオーナーがメンバー同士を紹介します。相手が本人かどうかは、コードを照合して初めて確認できます。"
+
+#: groups.rs
+msgid "Join"
+msgstr "参加"
+
+#: groups.rs
+msgid "Decline"
+msgstr "辞退"
+
+#: groups.rs
+msgid "Members"
+msgstr "メンバー"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "グループを解散…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "グループを退会…"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "バックアップの作成後に削除したメンバーがリストに戻っています。もう一度削除してください。リストを確定するまでは、リストは誰にも送信されず、グループにメッセージを送ることもできません。"
+
+#: groups.rs
+msgid "The list is right"
+msgstr "このリストで確定"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "個別にメッセージを送信"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "グループから削除"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "返信待ち"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "招待を取り消す"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "招待できるのは連絡先に登録されている人だけです"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "{name}をグループから削除"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "この人には新しいメッセージが届かなくなります。すでに届いたメッセージは相手の手元に残ります。"
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "グループを解散しますか？"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "このグループには誰もメッセージを送れなくなります。解散したグループは元に戻せません。"
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "解散"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "グループを退会しますか？"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "これまでのメッセージは残ります。再び参加するには新たな招待が必要です。"
+
+#: groups.rs
+msgid "Leave"
+msgstr "退会"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "返信"
+
+#: letter.rs
+msgid "Pin the message"
+msgstr "メッセージをピン留め"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "メッセージのピン留めを解除"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "非表示のテキストを表示"
+
+#: letter.rs
+msgid "Show the original"
+msgstr "原文を表示"
+
+#: letter.rs
+msgid "Translate"
+msgstr "翻訳"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "スタンプを表示"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "マイスタンプに追加"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "自分の画面から削除"
+
+#: lib.rs
+msgid "New message"
+msgstr "新着メッセージ"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "設定を保存できませんでした"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "Tor経由でオンライン"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "近くの人を経由（低速）"
+
+#: link.rs
+msgid "Connecting…"
+msgstr "接続中…"
+
+#: link.rs
+msgid "No internet"
+msgstr "インターネット未接続"
+
+#: link.rs
+msgid "No connection"
+msgstr "未接続"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "Torに接続中…（{percent} %）"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "インターネットに接続されていません。接続を待っています"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "メッセージボックスが応答しません"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "近く：{count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "送信待ち：{count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "再接続"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "ブリッジ、メッセージボックス、国…"
+
+#: link.rs
+msgid "Without internet…"
+msgstr "インターネットなし…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "Torログ"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "ログはメモリ上にのみ保存され、ログアウトすると消えます。アドレスや名前は含まれません。ネットワークが切り替わると、アプリが自動的に再接続します。"
+
+#: lists.rs
+msgid "A former member"
+msgstr "元メンバー"
+
+#: lists.rs
+msgid "List"
+msgstr "チェックリスト"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "{all}件中{count}件"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "チェックした人"
+
+#: lists.rs
+msgid "New list"
+msgstr "新しいチェックリスト"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "タイトル（任意）"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "チェックした人：{names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "項目"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "項目を削除"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "スタンプ：{count}個"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "スタンプパックを開く"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "スタンプパック"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "ファイルからスタンプパックを追加"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "スタンプパックを削除"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "スタンプパックをマイスタンプに追加しました"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "スタンプパックを削除しますか？"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "送信済みのスタンプはチャットに残ります。"
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "このチャットに送信"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "この数字はファイルの内容から算出されます。数字が一致するスタンプパックは同じものです。"
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "スタンプパックを保存しました"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "ピン留めしたメッセージ"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "ピン留めしたメッセージ（{all}件中{number}件目）"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "このチャットの参加者全員の画面で、上部にこのメッセージが表示されなくなります。"
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "メッセージのピン留めを解除しますか？"
+
+#: prefs.rs
+msgid "General"
+msgstr "一般"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "接続"
+
+#: prefs.rs
+msgid "Security"
+msgstr "セキュリティ"
+
+#: prefs.rs
+msgid "About"
+msgstr "アプリ情報"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "自分のプロフィール"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "ストーリー"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "何も表示しない"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "メッセージの受信のみ"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "名前"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "名前と本文"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "通知に表示する内容"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "名前と本文はデスクトップ環境にも伝わり、画面を見ている人なら誰でも読めます"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "写真をぼかす"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "チャット内の写真はクリックすると開きます"
+
+#: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "ウィンドウを閉じても動作を続ける"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "メッセージは引き続き届きます。アプリをもう一度起動するとウィンドウが再表示されます。Ctrl+Qまたは⌘Qでアプリを終了できます"
+
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "翻訳"
+
+#: prefs.rs
+msgid "Never"
+msgstr "しない"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "1分"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5分"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15分"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "1時間"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "一定時間操作しないとロック"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "画面ロックと同時にアプリをロック"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "パソコンのスリープ時もロック"
+
+#: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "ロック中のウィンドウからプロフィールを切り替える"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "切り替えボタンはウィンドウの隅にあります。切り替えると、現在のプロフィールからログアウトします。"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "スクリーンショットにウィンドウを映さない"
+
+#: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "macOS 15.4以降では、この設定をオンにしても画面録画アプリにウィンドウが映ることがあります。"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "画面録画や画面を読み取るアシスタントからもウィンドウを隠します。"
+
+#: prefs.rs
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "ウィンドウのロック中もメッセージは届き、暗号鍵はメモリに残ります。ロック中のウィンドウで「ログアウト」を押すと、暗号鍵が消去されます。言語を変更するには、ログアウトしてログイン画面に移動してください。"
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "ウィンドウのロック解除用PIN…"
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "今すぐロック"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "パスワードを変更…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "強要時のパスワード…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "強要時のPIN…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "復元用の単語…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "バックアップ…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "非表示のチャットのパスワードを忘れた場合に使います。"
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "非表示のチャットを削除…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "アカウントを削除…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "プロフィールを切り替え"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "新しいプロフィール"
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "チャットを非表示"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "アプリを開くときとは別のパスワードを設定してください。すべてのチャットを検索する欄にそのパスワードを入力すると、このウィンドウを離れるまでチャットが表示されます。メッセージは引き続き届きますが、通知はありません。忘れたパスワードは復元できません。その場合、非表示のチャットは設定から削除することしかできません。"
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "チャットのパスワード"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "非表示"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "パスワードの最小文字数：{count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "チャットを非表示にしました"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "非表示のチャットを削除しますか？"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "現在非表示のチャットはすべて、連絡先とともにこの端末から削除されます。グループからは退出します。自分がオーナーのグループとチャンネルは終了し、全員が利用できなくなります。"
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "非表示のチャットを削除しました"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "チャット"
+
+#: shelf.rs smiles.rs stories.rs tongues.rs
+msgid "Nothing found"
+msgstr "何も見つかりませんでした"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "バックアップ"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "このファイルにはチャット、添付ファイル、連絡先が保存されます。消えるメッセージ、「1回のみ表示」の添付ファイル、未送信の録音・録画、このウィンドウの設定は含まれません。ファイルを開くには、あなたの復元用の24単語が必要です。他の人が変更したファイルはアプリが受け付けません。"
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "チャットを復元するには、新しい端末で「24単語を持っている」を選び、24単語を入力してからこのファイルを選択してください。すべてのデータがこのファイルの内容に置き換わります。連絡先の相手がオンラインになると、アプリが自動的に再接続します。"
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "その後、古い端末のデータベースを消去してください。同じIDのコピーが2つあると、互いに干渉します。バックアップ後に追加された連絡先やメッセージは復元されません。チャンネルを運営している場合は、最後の投稿を終えてからバックアップを作成してください。そうしないと、読者に新しい投稿が届かなくなります。"
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "バックアップを保存…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "バックアップを保存しました"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "スタンプ"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "よく使う"
+
+#: smiles.rs
+msgid "Search"
+msgstr "検索"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24単語をスペースで区切って入力"
+
+#: start.rs
+msgid "Password again"
+msgstr "パスワードを再入力"
+
+#: start.rs
+msgid "Language"
+msgstr "言語"
+
+#: start.rs
+msgid "File chosen"
+msgstr "ファイル選択済み"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "バックアップファイルを持っている"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "パスワードを入力してください"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "この端末のデータベースは暗号化されています。"
+
+#: start.rs
+msgid "Unlock"
+msgstr "ロック解除"
+
+#: start.rs
+msgid "Locked"
+msgstr "ロック中"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "メッセージは引き続き届きます。ログアウトすると、メモリから暗号鍵が消去され、アプリが終了します。"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "この端末でメッセージを開くためのパスワードです。忘れた場合、誰にも復元できません。"
+
+#: start.rs
+msgid "Recovery"
+msgstr "復元"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "復元用の単語で自分のIDを復元できます。チャットの復元にはバックアップファイルが必要です。"
+
+#: start.rs
+msgid "Restore"
+msgstr "復元"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "パスワードをお忘れですか？"
+
+#: start.rs
+msgid "Log out"
+msgstr "ログアウト"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "新しいIDを作成"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "PINまたはパスワード"
+
+#: start.rs
+msgid "Start over?"
+msgstr "最初からやり直しますか？"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "パスワードがないとメッセージを開けません。パスワードは復元できません。復元用の24単語で自分のIDを復元できますが、連絡先やメッセージの復元にはバックアップファイルが必要です。パスワードを思い出す可能性がある場合は、古いデータベースを残してください。新しいデータベースと同じ場所に保存されます。"
+
+#: start.rs
+msgid "Keep the old database"
+msgstr "古いデータベースを残す"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "すべてを完全に削除しますか？"
+
+#: start.rs
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "このプロフィールのデータベースとその暗号鍵、以前のデータベースがパソコンから消去されます。消去後は正しいパスワードを入力しても何も復元できません。"
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "チャットを復元しました。古い端末のデータベースを消去してください。"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "8文字以上必要です"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "パスワードが一致しません"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "マイスタンプ"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "スタンプ：{name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "マイスタンプに追加しますか？"
+
+#: stickers.rs
+msgid "Add"
+msgstr "追加"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "入力欄の横にあるパネルの「マイスタンプ」に表示されます。"
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "マイスタンプに追加済みです"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "スタンプを削除しますか？"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "ブラウザでスタンプパックを作成"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "画像からスタンプを作成"
+
+#: stories.rs
+msgid "No photo"
+msgstr "写真なし"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "{date}に設定した写真です"
+
+#: stories.rs
+msgid "New story"
+msgstr "新しいストーリー"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "あなたのストーリーへのリアクション"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "ストーリーに送ったリアクション"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "あなたのストーリーへの返信"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "ストーリーに送った返信"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "前のストーリー"
+
+#: stories.rs
+msgid "Next story"
+msgstr "次のストーリー"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "このストーリーはもうありません"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "チャットに送信しました"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "投稿者のメッセージボックスからも投稿者本人からも応答がないため、現在このストーリーを読み込めません。"
+
+#: stories.rs
+msgid "Try again"
+msgstr "再試行"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "{kind}：このアプリでは表示できません。保存してからご覧ください。あなたが保存したことは投稿者に伝わります。"
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "この画像は表示できません"
+
+#: stories.rs
+msgid "Loading"
+msgstr "読み込み中"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "写真を24時間公開…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "写真を24時間公開"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "連絡先の{count}人に公開。変更…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "自分のストーリー"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "まだ何もありません"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "連絡先のストーリー"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "全{count}件を閲覧済み"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "新着：{count}件"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "閲覧した人"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "メッセージボックスに送信中：{percent}%"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "{all}人中{seen}人が閲覧済み"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "ストーリーを削除"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "ストーリーはメッセージボックスとオンラインの全員の端末から消えます。すでに閲覧した人は保存している可能性があります。"
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "ストーリーを削除しますか？"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "連絡先の人は24時間閲覧できます"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "ストーリーの公開範囲"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "選択した人を除くすべての連絡先"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "選択した人のみ"
+
+#: stories.rs
+msgid "Show to"
+msgstr "公開先"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "今ストーリーを公開すると、{count}人が閲覧できます。公開済みのストーリーの公開範囲は変わりません。"
+
+#: stories.rs
+msgid "Your lists"
+msgstr "自分のリスト"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "リストは自分だけに表示されます"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "リストを編集"
+
+#: stories.rs
+msgid "New list…"
+msgstr "新しいリスト…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "連絡先リスト"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "リストを削除"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "写真を選択…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "写真を外す"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "名前：{count}/{most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "自己紹介：{count}/{most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "連絡先の人には、名前、写真、写真を設定した日、自己紹介が表示されます。あなたの名前を独自に設定した人には、その名前が引き続き表示されます。グループだけでつながっている人には、これらの情報は一切表示されません。"
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "写真を選択"
+
+#: stories.rs
+msgid "Rename…"
+msgstr "名前を変更…"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "本人が設定した名前は「{name}」です"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "{name}と同一人物"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "グループ「{group}」経由"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "コードは未確認です。クリックして照合します"
+
+#: tongues.rs
+msgid "Through Tor or directly"
+msgstr "Tor経由または直接接続"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "ダウンロード済み"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "{part}/{all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "他の言語のメッセージは、このコンピューター上で翻訳されます。メッセージも翻訳文も外部に送信されず、他の人に見られることはありません。"
+
+#: tongues.rs
+msgid "Translate into"
+msgstr "翻訳先の言語"
+
+#: tongues.rs
+msgid "Downloaded translations"
+msgstr "ダウンロード済みの翻訳データ"
+
+#: tongues.rs
+msgid "Download languages"
+msgstr "言語をダウンロード"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "Torに接続でき次第、再開します。"
+
+#: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "チャットの新しいメッセージをすべて翻訳するには、連絡先のページで「新しいメッセージを翻訳」をオンにしてください。それ以外のメッセージは手動で翻訳できます。メッセージを右クリックまたは長押しして、「翻訳」を選択してください。「原文を表示」も同じメニューにあります。"
+
+#: tongues.rs
+msgid "Choose"
+msgstr "選択してください"
+
+#: tongues.rs
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "お使いの言語への翻訳にはまだ対応していません。他にわかる言語を選んでください。"
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "まだ何もありません。矢印を押してください。"
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "{language}への翻訳と言語の判定 · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "基本パッケージ"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "{name}を削除"
+
+#: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "基本パッケージがないと、何も翻訳できなくなります。すでに翻訳したメッセージの翻訳文は残ります。基本パッケージはいつでも再ダウンロードできます。"
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "この言語のファイルが削除されます。すでに翻訳したメッセージの翻訳文は残ります。ファイルはいつでも再ダウンロードできます。"
+
+#: tongues.rs
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "言語を判定し、お使いの言語（{language}）に翻訳します"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "まず翻訳先の言語を選択してください"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "{name}をダウンロード"
+
+#: tongues.rs
+msgid ""
+"{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"Hugging Faceにある私たちのページから、Firefoxの開発元であるMozillaの翻訳モデル（{size}）をダウンロードします。\n"
+"\n"
+"Tor経由では、サイト側に誰かがこの言語をダウンロードしていることはわかりますが、それが誰なのかはわかりません。\n"
+"\n"
+"直接接続のほうが通常は速く、Torなしで利用できます。ただし、サイト側にはあなたのIPアドレスがわかり、プロバイダーにはあなたがこのサイトにアクセスしていることがわかります。"
+
+#: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "どの言語にも必要な基本パッケージも一緒にダウンロードされます。"
+
+#: tongues.rs
+msgid "Directly"
+msgstr "直接接続"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "Tor経由"
+
+#: tongues.rs
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "翻訳するには、まず基本パッケージが必要です。基本パッケージは言語を判定し、お使いの言語に翻訳します。"
+
+#: tongues.rs
+msgid "Download the general package?"
+msgstr "基本パッケージをダウンロードしますか？"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "これらのメッセージは別の言語（{language}）で書かれています。翻訳するには、この言語のデータを1回ダウンロードする必要があります。"
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "{language}をダウンロードしますか？"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "言語一覧へ"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "新しいメッセージを翻訳"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "基本パッケージがダウンロードされていません"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "{language}はまだダウンロードされていません"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "直近の5件のメッセージから言語を判定します"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "言語を検索"
+
+#: voice.rs
+msgid "Pause"
+msgstr "一時停止"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "録音が短すぎます"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "マイクを使用できません"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "録音を5分にトリミングしました"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "マイクが切れました。録音済みの音声はまだ送信できます"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "録音を破棄しました"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "録音中 {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "録音済み・未送信：{time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "矢印キーで再生位置を移動できます。Shiftを押しながら矢印キーを押すと先頭を、CtrlまたはAltを押しながら矢印キーを押すと末尾をトリミングできます"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "ご利用にあたって"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "続行"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "復元用の24単語を持っている"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "同意して続行"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "プロフィールを作成"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "電話番号もメールアドレスも不要です。鍵はこの端末で作成され、この端末だけに保存されます"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "プロフィールの入力"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "この情報は連絡先の人だけに表示されます。どの項目も空欄のままで構いません。すべて後から変更できます。"
+
+#: welcome.rs
+msgid "Back"
+msgstr "戻る"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "ステップ {count}/{most}"
