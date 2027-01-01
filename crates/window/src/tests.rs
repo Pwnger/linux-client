@@ -337,7 +337,9 @@ impl App {
     fn close(&self) {
         let dialog = self.window.visible_dialog().unwrap();
         put_away(&dialog);
-        until("closed", || (self.window.visible_dialog().as_ref() != Some(&dialog)).then_some(()));
+        // While it fades it still takes the presses.
+        let gone = || self.window.visible_dialog().as_ref() != Some(&dialog) && !dialog.is_mapped();
+        until("closed", || gone().then_some(()));
     }
 
     /// Libadwaita 1.5 calls a dialog visible until it has closed to the end.
