@@ -80,12 +80,17 @@ impl App {
         open: impl FnOnce(&Client) -> Result<Pack, ClientError> + Send + 'static,
     ) {
         let Some(client) = self.client() else { return };
+        let chat = self.current.get();
         let work = move || {
             let pack = open(&client)?;
             let kept = client.sets()?.into_iter().find(|kept| kept.full == pack.full);
             Ok((pack, kept.map(|kept| kept.id)))
         };
         self.background(work, move |app, done| {
+            // It offers to send the set to the chat behind it: another one may be open by now.
+            if app.current.get() != chat {
+                return;
+            }
             if let Some((pack, kept)) = app.check(done) {
                 let window = app.pack_page(Arc::new(pack), kept);
                 if let Some(seq) = seq {
