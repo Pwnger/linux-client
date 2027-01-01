@@ -211,11 +211,11 @@ impl App {
         stays
     }
 
-    /// Whether another start of the program would bring a hidden window back: not with a database of its own, and on Linux
-    /// not without D-Bus.
+    /// Whether another start of the program would bring a hidden window back: not with a database of its own, and not without
+    /// D-Bus. Only macOS does it by itself.
     pub(crate) fn is_found(&self) -> bool {
         let bus = self.window.application().and_then(|app| app.dbus_connection());
-        self.config.single && (bus.is_some() || !cfg!(target_os = "linux"))
+        self.config.single && (bus.is_some() || cfg!(target_os = "macos"))
     }
 
     pub(crate) fn ask_pin(self: &Rc<Self>) {
