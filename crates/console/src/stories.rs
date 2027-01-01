@@ -10,7 +10,7 @@ use msgr_core::model::{Face, List};
 use msgr_core::stories::Loaded;
 use msgr_words::{fill, tr};
 
-use crate::{BoxError, in_place, name, plain, sort};
+use crate::{BoxError, name, plain, save, sort};
 
 /// What stood under a number when `/stories` was printed last.
 enum Listed {
@@ -110,7 +110,7 @@ impl Stories {
                 }
             };
             let Some(blob) = blob else { continue };
-            match in_place(&path, |path| client.save_file(blob, path)) {
+            match save(client, &path, |path| client.save_file(blob, path)) {
                 Ok(()) => {
                     // It may have ended this very moment: the file is here all the same.
                     if let Err(e) = client.watch_story(contact, &id)

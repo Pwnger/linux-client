@@ -6,9 +6,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib, pango};
-use msgr_core::styled::{
-    BOLD, HIDDEN, ITALIC, Link, Run, STRIKE, Style, Styled, UNDERLINE, links, runs,
-};
+use msgr_core::model::Message;
+use msgr_core::styled::{BOLD, HIDDEN, ITALIC, Link, Run, STRIKE, Style, Styled, UNDERLINE, runs};
 
 use crate::App;
 use crate::dialogs::outlive_layout;
@@ -160,9 +159,10 @@ pub(crate) fn markup(plain: &str, links: &[Link]) -> String {
 impl App {
     /// The words of a letter: the beginning of a long one, and what is hidden under sand until it is pressed. Somebody
     /// else's text must not draw anything but itself.
-    pub(crate) fn words(self: &Rc<Self>, whole: &Styled, seq: u64) -> gtk::Widget {
+    pub(crate) fn words(self: &Rc<Self>, m: &Message, text: &Styled) -> gtk::Widget {
+        let (whole, seq) = (m.translated().unwrap_or(text), m.seq);
         let head = if self.chat.unfolded.borrow().contains(&seq) { None } else { whole.head() };
-        let (text, plain) = (head.as_ref().unwrap_or(whole), whole.plain());
+        let text = head.as_ref().unwrap_or(whole);
         let runs = text.runs();
         let covered = !self.chat.uncovered.borrow().contains(&seq);
         let hides = |link: &Link| {
@@ -170,7 +170,7 @@ impl App {
             covered && runs.iter().filter(over).any(|run| run.style & HIDDEN != 0)
         };
         // Found in the whole text: cut in two, an address would lead elsewhere.
-        let (mut links, seen) = (links(&plain), text.plain());
+        let (mut links, seen) = (m.links(), text.plain());
         links.retain(|link| link.end <= seen.len() && !hides(link));
         let label = gtk::Label::builder().name(format!("text-{seq}")).wrap(true).selectable(true);
         let label = label.wrap_mode(pango::WrapMode::WordChar).max_width_chars(60).xalign(0.0);
@@ -217,6 +217,7 @@ impl App {
             }
         });
         veil.add_controller(click);
+        self.chat.veils.borrow_mut().push(veil.downgrade());
         veil
     }
 
@@ -283,6 +284,8 @@ impl App {
 
 #[cfg(test)]
 mod tests {
+    use msgr_core::styled::links;
+
     use super::*;
 
     #[test]

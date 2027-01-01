@@ -45,13 +45,16 @@ impl App {
         }
         self.hush();
         self.picker.borrow().cancel();
-        // An open dialog may still show what was found in a hidden chat.
-        self.close_dialogs();
-        // While they are closing, none of them may say a word about what they have shown.
+        // While they are closing, none of the dialogs may say a word about what they have shown.
         self.renew.take();
         if self.current.get().is_some_and(|id| self.name_of(id).is_none()) {
+            // Without a word: nothing tells that somebody was recording here.
+            self.stop_recording();
+            self.listed.take();
             self.select(None);
         }
+        // An open dialog may still show what was found in a hidden chat.
+        self.close_dialogs();
         // Even if the database cannot be read now.
         self.contacts.clear();
         self.show_contacts();
@@ -92,7 +95,7 @@ impl App {
                 return app.toast(&fill(short, &[("count", &MIN_HIDDEN.to_string())]));
             }
             // A chat that is hidden takes no draft any more.
-            if app.check(app.keep_draft()).is_none() {
+            if app.check(app.keep_draft().and_then(|()| app.save_again())).is_none() {
                 return;
             }
             let window = window.clone();
@@ -222,8 +225,10 @@ impl App {
             let (entry, list) = (entry.clone(), list.clone());
             let (window, places) = (window.clone(), places.clone());
             let work = move || {
-                let opened = chat.is_none() && client.reveal_since(&typed, veils)?;
-                Ok((opened, client.search(&typed, chat)?))
+                if chat.is_none() && client.reveal_since(&typed, veils)? {
+                    return Ok((true, Vec::new()));
+                }
+                Ok((false, client.search(&typed, chat)?))
             };
             app.background(work, move |app, result| {
                 // The person left while the password was being checked: nothing may stay on display.
@@ -342,7 +347,7 @@ impl App {
     pub(crate) fn save_backup(self: &Rc<Self>, file: &gio::File) {
         let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
         // Drafts are in the copy too, and what is being typed is not in the database yet.
-        if self.check(self.keep_draft()).is_none() {
+        if self.check(self.keep_draft().and_then(|()| self.save_again())).is_none() {
             return;
         }
         self.background(

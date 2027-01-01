@@ -84,9 +84,11 @@ impl Board {
     }
 
     /// Where a point of the area lies in the photo.
-    fn place(&self, (x, y): Place) -> Option<Place> {
+    fn place(&self, point: Place) -> Option<Place> {
         let area = self.area.upgrade()?;
-        let (at, side) = self.field(area.width().into(), area.height().into());
+        let size = (f64::from(area.width()), f64::from(area.height()));
+        let (x, y) = unturned(point, size, self.spin.get());
+        let (at, side) = self.field(size.0, size.1);
         let part = self.shown.get();
         Some((
             part.left + (x - at.0) / side.0 * part.width(),
@@ -95,9 +97,11 @@ impl Board {
     }
 
     /// The corner of the cut under the hand: whether it is a left one, and whether an upper one.
-    fn corner(&self, (x, y): Place) -> Option<(bool, bool)> {
+    fn corner(&self, point: Place) -> Option<(bool, bool)> {
         let area = self.area.upgrade()?;
-        let (at, side) = self.field(area.width().into(), area.height().into());
+        let size = (f64::from(area.width()), f64::from(area.height()));
+        let (x, y) = unturned(point, size, self.spin.get());
+        let (at, side) = self.field(size.0, size.1);
         let crop = self.sketch.borrow().crop;
         let far = |(cx, cy): Place| (at.0 + cx * side.0 - x).hypot(at.1 + cy * side.1 - y);
         let corners = [
@@ -141,6 +145,12 @@ impl Board {
         let spring = adw::SpringParams::new(0.7, 1.0, 300.0);
         adw::SpringAnimation::new(&area, -FRAC_PI_2, 0.0, spring, target).play();
     }
+}
+
+/// Where a point of an area lay before the turn around its middle that is still going on.
+fn unturned((x, y): Place, (width, height): (f64, f64), spin: f64) -> Place {
+    let (dx, dy, (sin, cos)) = (x - width / 2.0, y - height / 2.0, spin.sin_cos());
+    (width / 2.0 + dx * cos + dy * sin, height / 2.0 + dy * cos - dx * sin)
 }
 
 /// The edges of the cut: what falls away is dark, a corner is pulled, the middle moves all of it.
@@ -348,6 +358,10 @@ impl App {
             draft_photo(&raw).map(|photo| (raw, photo))
         };
         self.background(work, move |app, read| {
+            // Another chat is open by now, and the keyboard belongs to it.
+            if !app.looks_at(id) {
+                return app.next_photo();
+            }
             match read.map(|(raw, photo)| Some((raw, Sketch::new(photo)?))) {
                 Ok(Some((raw, sketch))) => app.edit_photo(Arc::new(raw), sketch, id, to),
                 // Damaged, or of a kind that we cannot read: a drawing, a photo of iPhone, a raw one.
@@ -451,10 +465,12 @@ impl App {
             own.turn();
             told();
         });
-        let (own, told) = (board.clone(), changed);
+        let (own, told) = (board.clone(), changed.clone());
         let back = move || {
-            // The line that is being drawn is not over yet.
-            if own.hand.upgrade().is_some_and(|hand| hand.is_active()) {
+            // The line that is being drawn is not over yet, or all of it is on its way already.
+            if own.hand.upgrade().is_some_and(|hand| hand.is_active())
+                || own.area.upgrade().is_some_and(|area| !area.is_sensitive())
+            {
                 return;
             }
             own.sketch.borrow_mut().lines.pop();
@@ -474,34 +490,42 @@ impl App {
         keys.add_shortcut(gtk::Shortcut::new(trigger, Some(act)));
         window.add_controller(keys);
 
-        let app = Rc::downgrade(self);
+        let (app, whole) = (Rc::downgrade(self), view.downgrade());
         window.connect_close_attempt(move |window| {
+            // On its way already: it is too late to close without sending.
+            if whole.upgrade().is_some_and(|whole| !whole.is_sensitive()) {
+                return;
+            }
             let (Some(app), window) = (app.upgrade(), window.downgrade()) else { return };
             let text = tr("The changes to the photo will be lost.");
             app.sure(tr("Close without sending?"), text, tr("Close"), move |_, _| {
                 window.upgrade().iter().for_each(AdwDialogExt::force_close);
             });
         });
-        let (app, page) = (Rc::downgrade(self), window.downgrade());
-        send.connect_clicked(move |send| {
+        let (app, page, whole) = (Rc::downgrade(self), window.downgrade(), view.downgrade());
+        send.connect_clicked(move |_| {
             let (Some(app), Some(page)) = (app.upgrade(), page.upgrade()) else { return };
+            let Some(whole) = whole.upgrade() else { return };
             let Some(client) = app.client() else { return };
             // The file itself keeps more of its quality than what was drawn anew.
             let touched = board.sketch.borrow().touched();
-            let changed = touched.then(|| board.sketch.borrow().render());
-            if changed.as_ref().is_some_and(Option::is_none) {
+            let drawn = touched.then(|| board.sketch.borrow().render());
+            if drawn.as_ref().is_some_and(Option::is_none) {
                 return app.toast(tr("Damaged photo"));
             }
             let (raw, once) = (raw.clone(), once.is_active());
             let work = move || {
-                let (photo, kind) = match changed.flatten() {
+                let (photo, kind) = match drawn.flatten() {
                     Some(photo) => prepare_picture(photo)?,
                     None => prepare_photo(&raw)?,
                 };
                 client.answer_media(id, to, photo, kind, once)
             };
             // Nothing is lost if it cannot go: the page stays and says why.
-            app.background_by(send, work, move |app, done| {
+            page.set_can_close(false);
+            let told = changed.clone();
+            app.background_by(&whole, work, move |app, done| {
+                told();
                 if done.is_ok() {
                     page.force_close();
                 }
@@ -513,5 +537,18 @@ impl App {
         window.set_default_widget(Some(&send));
         window.set_focus(Some(&send));
         window.present(Some(&self.window));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_press_goes_along_with_the_turn() {
+        // A quarter clockwise: what is seen on the right was above.
+        let (x, y) = unturned((70.0, 50.0), (100.0, 100.0), FRAC_PI_2);
+        assert!((x - 50.0).abs() < 1e-9 && (y - 30.0).abs() < 1e-9, "{x} {y}");
+        assert_eq!(unturned((7.0, 9.0), (100.0, 40.0), 0.0), (7.0, 9.0));
     }
 }

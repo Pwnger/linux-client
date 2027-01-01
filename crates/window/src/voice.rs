@@ -100,6 +100,12 @@ impl App {
             Some(bars) => voice.wave.set_bars(bars.unwrap_or_default(), false),
             None => self.load_wave(blob),
         }
+        // The page of everything sent lies over the chat, and a letter drawn anew under it must not take the sound from it.
+        let over = |old: &Voice| old.button.ancestor(adw::Dialog::static_type()).is_some();
+        let over = self.voices.borrow().get(&blob).is_some_and(over);
+        if over && self.listed.borrow().contains(&blob) {
+            return row.upcast();
+        }
         self.voices.borrow_mut().insert(blob, voice);
         if playing {
             self.follow(blob);
@@ -460,18 +466,14 @@ impl App {
         self.sending.set(true);
         self.background(work, move |app, result| {
             app.sending.set(false);
-            let failed = result.as_ref().err().copied();
+            let failed = result.is_err();
             app.answered(result, id, to);
             // It has not gone: the person decides whether to try again.
-            if let Some(why) = failed
+            if failed
                 && app.current.get() == Some(id)
                 && app.recorder.borrow().is_none()
                 && app.chat.may_write()
             {
-                // The letter being answered has disappeared meanwhile.
-                if why == ClientError::NotFound {
-                    app.unquote();
-                }
                 app.recorder.replace(Some(recorder));
                 app.show_recorded(Some(part));
                 app.chat.once.set_active(once);

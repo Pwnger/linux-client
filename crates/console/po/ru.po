@@ -121,6 +121,10 @@ msgid "/invite makes a link for your first contact, /help shows all the commands
 msgstr "/invite сделает ссылку для первого контакта, /help покажет все команды."
 
 #: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "ничего не отправлено: терминал отдаёт только первые 4095 байт строки. Отправьте по частям или файлом"
+
+#: main.rs
 msgid "connected: {name}"
 msgstr "знакомы: {name}"
 
@@ -237,8 +241,8 @@ msgid "you read this channel"
 msgstr "вы читаете канал"
 
 #: main.rs
-msgid "first look at the numbers: /members"
-msgstr "сначала посмотрите номера: /members"
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "сначала посмотрите номера: /open {group}, затем /members"
 
 #: main.rs
 msgid "not connected yet"
@@ -267,6 +271,10 @@ msgstr "у участников разные списки: сверьте сос
 #: main.rs
 msgid "there is a newer list, waiting for it from the leader"
 msgstr "есть список новее, ждём его от ведущего"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "чат не открыт: /open <номер>"
 
 #: main.rs
 msgid "new: {count}"
@@ -424,9 +432,9 @@ msgstr "место"
 msgid "a big file ({size}) waits for you: /open {chat}, then /get"
 msgstr "большой файл ({size}) ждёт вашего согласия: /open {chat}, затем /get"
 
-#: main.rs stories.rs
-msgid "a file is arriving: {percent} %"
-msgstr "файл загружается: {percent} %"
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "файл загружается в чат {chat}: {percent} %"
 
 #: main.rs
 msgid "already deleted"
@@ -538,11 +546,11 @@ msgstr "  /react <эмодзи>|off [N]  реакция на последнее 
 
 #: main.rs
 msgid ""
-"  /timer 5m|1h|1d|1w|off   how long after reading new messages disappear;\n"
-"                           what is already printed in the terminal stays there"
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
 msgstr ""
-"  /timer 5m|1h|1d|1w|off   через сколько после прочтения исчезают новые сообщения;\n"
-"                           то, что уже напечатано в терминале, не исчезнет"
+"  /timer 5m|1h|1d|1w|off   через сколько исчезают новые сообщения: ваши после отправки, чужие после\n"
+"                           показа; то, что уже напечатано в терминале, не исчезнет"
 
 #: main.rs
 msgid "  /code, /verified on|off  security code and the mark that it matched"
@@ -565,8 +573,12 @@ msgid "  /media                   photos, voices, videos and files of the open c
 msgstr "  /media                   фото, голосовые, видео и файлы открытого чата, сначала самые ранние"
 
 #: main.rs
-msgid "  /todo <title>: <point>; <point>   a list that everybody in the chat can tick"
-msgstr "  /todo <название>: <пункт>; <пункт>   список, в котором отмечать может каждый в чате"
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <название>: <пункт>; <пункт>   список, в котором отмечать может каждый в чате: до 32 пунктов,\n"
+"                           каждый до 100 знаков"
 
 #: main.rs
 msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
@@ -645,8 +657,12 @@ msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or
 msgstr "  /sticker <набор> <номер>, /sticker <файл картинки>   отправить стикер из набора или сделать из картинки"
 
 #: main.rs
-msgid "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours"
-msgstr "  /sticker keep <N>        оставить себе стикер из N-го сообщения с конца"
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        оставить себе стикер из N-го сообщения с конца;\n"
+"                           стикеры самой программы есть всегда"
 
 #: main.rs
 msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
@@ -659,6 +675,30 @@ msgstr "  /set add <файл>|<N>      добавить набор из файл
 #: main.rs
 msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
 msgstr "  /set send|remove <набор>, /set save <набор> <файл>   переслать, убрать или сохранить добавленный набор"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "Перевод, только на этом компьютере"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               ваш язык, скачанные языки и те, что можно скачать"
+
+#: main.rs
+msgid ""
+"  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n"
+"                           others write in, and remove it; downloaded through Tor from a site of Mozilla"
+msgstr ""
+"  /language my <код>|off, /language add <код>, /language drop <код>   ваш язык, язык собеседников\n"
+"                           и удаление языка; скачивается через Tor с сайта Mozilla"
+
+#: main.rs
+msgid "  /translate <code>|off    translate the last 20 messages of the open chat and all new ones from this language"
+msgstr "  /translate <код>|off     переводить с этого языка последние 20 сообщений открытого чата и все новые"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           перевести N-е сообщение с конца"
 
 #: main.rs
 msgid "Channels"
@@ -835,6 +875,10 @@ msgid "on its way to the mailbox: {percent} %"
 msgstr "едет в ящик: {percent} %"
 
 #: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "файл загружается: {percent} %"
+
+#: stories.rs
 msgid "seen"
 msgstr "просмотрена"
 
@@ -857,3 +901,27 @@ msgstr "истории видят все контакты, сейчас {count},
 #: stories.rs
 msgid "stories are shown to {count}, only to: {names}"
 msgstr "истории видят {count}, только: {names}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "сообщения переводятся на язык: {language}"
+
+#: tongues.rs
+msgid "choose your language: /language my <code>"
+msgstr "выберите свой язык: /language my <код>"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "языки: {languages}"
+
+#: tongues.rs
+msgid "{language}, {size}, will be downloaded through Tor from a site of Mozilla, the makers of Firefox. The site sees that somebody in the Tor network takes this language, and not who. If you agree: {command}"
+msgstr "{language}, {size}: файлы будут скачаны через Tor с сайта Mozilla, создателей Firefox. Сайт увидит, что кто-то в сети Tor берёт этот язык, но не кто именно. Если вы согласны: {command}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "переводятся сами: последние 20 сообщений и все новые, с языка: {language}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "сообщения этого чата переводятся только вручную: /translate <N>"

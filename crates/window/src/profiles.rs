@@ -98,6 +98,12 @@ impl App {
         }
         let lines: Vec<Choice> = lines.iter().map(|(a, i, w)| (&**a, *i, w.as_str())).collect();
         offer(&menu, &lines);
+        // There may be more of them than the screen is high.
+        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never);
+        let scroll = scroll.propagate_natural_height(true).propagate_natural_width(true);
+        let (scroll, column) = (scroll.max_content_height(300).build(), menu.child());
+        menu.set_child(Some(&scroll));
+        scroll.set_child(column.as_ref());
         button.insert_action_group("profile", Some(&actions));
     }
 

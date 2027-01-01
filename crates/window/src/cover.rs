@@ -192,15 +192,30 @@ impl App {
     /// Closing the window only puts it out of sight if the person wants letters to go on arriving.
     pub(crate) fn step_out(&self) -> bool {
         let stays = self.settings.borrow().background;
-        // Another start of a program with a database of its own would not find this one.
-        let stays = stays && self.config.single && self.resident().is_some();
+        let stays = stays && self.is_found() && self.resident().is_some();
         if stays {
             self.aside();
             self.stop_recording();
             self.stop_sound();
+            if self.covered.get() {
+                // Nobody sees what would open. Whoever comes back is asked anew.
+                self.unask_finger();
+                self.asked.set(false);
+                // Not while it is being looked at.
+                if self.start.password.is_sensitive() {
+                    self.start.password.set_text("");
+                }
+            }
             self.window.set_visible(false);
         }
         stays
+    }
+
+    /// Whether another start of the program would bring a hidden window back: not with a database of its own, and on Linux
+    /// not without D-Bus.
+    pub(crate) fn is_found(&self) -> bool {
+        let bus = self.window.application().and_then(|app| app.dbus_connection());
+        self.config.single && (bus.is_some() || !cfg!(target_os = "linux"))
     }
 
     pub(crate) fn ask_pin(self: &Rc<Self>) {

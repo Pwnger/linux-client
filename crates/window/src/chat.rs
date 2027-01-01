@@ -25,6 +25,7 @@ use crate::menu::{Choice, choices, choices_button, offer};
 use crate::pins::Pins;
 use crate::stickers::Stage;
 use crate::tr::{fill, tr};
+use crate::veil::Veil;
 use crate::wave::Wave;
 use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, signs};
 
@@ -36,6 +37,8 @@ const AGAIN: Duration = Duration::from_millis(500);
 const PHOTOS: usize = 100;
 /// Twice the side they are shown with, for sharp screens.
 const PREVIEW: u32 = 1024;
+/// While the chat is being scrolled we look at it once in so many frames: each look may write to the database.
+const GLANCE: u8 = 15;
 
 /// Photos are decoded in the background while the window shows the chat.
 #[derive(Clone)]
@@ -99,9 +102,15 @@ pub struct Chat {
     /// The last letter that is drawn: what comes after it comes before the eyes.
     newest: Cell<u64>,
     /// The last to come of the letters that have been on the screen since the chat was opened.
-    seen: Cell<u64>,
+    pub(crate) seen: Cell<u64>,
     /// In so many frames we look what is on the screen.
     looking: Cell<u8>,
+    /// Since that was decided the letters have moved on.
+    moved: Cell<bool>,
+    /// So many times we are on the way to a letter.
+    jumps: Cell<u8>,
+    /// The sand over hidden words: it drifts only where it is seen.
+    pub(crate) veils: RefCell<Vec<glib::WeakRef<Veil>>>,
     pub(crate) pins: Pins,
     composer: gtk::Box,
     /// Stickers that go with the emoji in the field.
@@ -140,7 +149,7 @@ pub struct Chat {
     pub(crate) wave: Wave,
     pub(crate) recording: gtk::Label,
     record: gtk::Button,
-    cancel: gtk::Button,
+    pub(crate) cancel: gtk::Button,
     send: gtk::Button,
 }
 
@@ -254,6 +263,8 @@ impl Chat {
         talk.append(&quote);
         let hints = gtk::Revealer::builder().name("hints");
         let hints = hints.transition_type(gtk::RevealerTransitionType::SlideUp).build();
+        // Where nobody may write, nothing is offered either.
+        composer.bind_property("sensitive", &hints, "sensitive").sync_create().build();
         talk.append(&hints);
         talk.append(&composer);
         let reader = gtk::Label::builder().name("reader").wrap(true).css_classes(["dim-label"]);
@@ -300,6 +311,9 @@ impl Chat {
             newest: Cell::new(u64::MAX),
             seen: Cell::default(),
             looking: Cell::default(),
+            moved: Cell::default(),
+            jumps: Cell::default(),
+            veils: RefCell::default(),
             pins,
             composer,
             hints,
@@ -350,6 +364,9 @@ impl Chat {
     /// The panel is filled anew when it is opened next: the sets in it have changed or belong to somebody else.
     pub(crate) fn renew_panel(&self) {
         self.smiles.popover().iter().for_each(|panel| panel.set_child(gtk::Widget::NONE));
+        self.hints.set_reveal_child(false);
+        self.hints.set_can_target(false);
+        self.hints.set_child(gtk::Widget::NONE);
     }
 
     /// Something is held over the chat.
@@ -407,6 +424,7 @@ impl Chat {
         let here = before != now && self.composer.focus_child().is_some();
         self.cancel.set_visible(on);
         self.field.set_visible(!on);
+        self.hints.set_visible(!on);
         self.voice.set_visible(on);
         self.dot.set_visible(now == Taking::Live);
         self.file.set_visible(files);
@@ -659,9 +677,12 @@ impl App {
                 // The words are still in the field, and nothing has taken their place yet.
                 let next = kept.and_then(|()| client.draft(id));
                 let Some(draft) = self.check(next) else { return self.show_contacts() };
-                draft.text
+                self.unsaved.borrow_mut().remove(&id).unwrap_or(draft.text)
             }
-            _ => Styled::default(),
+            _ => {
+                self.check(kept.inspect_err(|_| self.put_by()));
+                Styled::default()
+            }
         };
         // Opened again, the same chat keeps what was recorded for it, and what it answers.
         if self.current.get() != id {
@@ -695,6 +716,8 @@ impl App {
         client.set_active(id);
         // The name first: quotes and events in the chat repeat it.
         self.show_contacts();
+        // The draft has come before it was known whether one may write here.
+        self.offer_stickers();
         self.show_messages();
     }
 
@@ -708,8 +731,36 @@ impl App {
         }
     }
 
+    /// The disk has refused the words, and the field is about to be emptied: they wait in memory.
+    pub(crate) fn put_by(&self) {
+        if let Some(id) = self.current.get() {
+            let words = self.chat.emphasis.read(&self.chat.entry);
+            self.unsaved.borrow_mut().insert(id, words);
+        }
+    }
+
+    /// Another try with what the disk has refused.
+    pub(crate) fn save_again(&self) -> Result<(), ClientError> {
+        let Some(client) = self.resident() else { return Ok(()) };
+        let mut wrong = Ok(());
+        let mut refused = |done| match done {
+            // The chat has been deleted: nobody needs it.
+            Ok(()) | Err(ClientError::NotFound) => false,
+            Err(e) => {
+                wrong = Err(e);
+                true
+            }
+        };
+        let (mut words, mut lists) = (self.unsaved.borrow_mut(), self.unlisted.borrow_mut());
+        words.retain(|id, words| refused(client.set_draft(*id, words.clone())));
+        lists.retain(|id, list| refused(client.draft_list(*id, Some(list.clone()))));
+        wrong
+    }
+
     /// The chat is no more, and what was typed there must not come back with it.
     pub(crate) fn chat_gone(self: &Rc<Self>, id: u32) {
+        self.unsaved.borrow_mut().remove(&id);
+        self.unlisted.borrow_mut().remove(&id);
         if self.current.get() == Some(id) {
             self.current.set(None);
             self.select(None);
@@ -797,12 +848,15 @@ impl App {
         let mut before: HashMap<_, _> = before.map(|both| (both.0.seq, both)).collect();
         let newest = all.iter().map(|m| m.seq).max().unwrap_or_default();
         let newest = self.chat.newest.replace(newest);
-        let mut touched = HashSet::new();
+        let (mut touched, mut turned) = (HashSet::new(), HashSet::new());
         let mut kept = Vec::with_capacity(all.len());
         for m in &all {
             let old = before.remove(&m.seq);
             if old.as_ref().is_some_and(|(old, _)| old.reactions != m.reactions) {
                 touched.insert(m.seq);
+            }
+            if old.as_ref().is_some_and(|(old, _)| old.translated() != m.translated()) {
+                turned.insert(m.seq);
             }
             kept.push(old.filter(|(old, _)| alike(old, m)).and_then(|(_, row)| row.upgrade()));
         }
@@ -877,6 +931,9 @@ impl App {
             }
             if touched.contains(&m.seq) {
                 row.add_css_class("touched");
+            }
+            if turned.contains(&m.seq) {
+                row.add_css_class("turned");
             }
             row
         };
@@ -972,21 +1029,36 @@ impl App {
         if self.chat.looking.replace(3) > 0 {
             return;
         }
-        let app = Rc::downgrade(self);
+        let (app, waited) = (Rc::downgrade(self), Cell::new(0));
         self.chat.list.add_tick_callback(move |_, _| {
             let Some(app) = app.upgrade() else { return glib::ControlFlow::Break };
             app.chat.looking.set(app.chat.looking.get() - 1);
-            if app.chat.looking.get() > 0 {
+            waited.set(waited.get() + 1);
+            // While a file goes, the changes do not end.
+            if app.chat.looking.get() > 0 && waited.get() < GLANCE {
                 return glib::ControlFlow::Continue;
             }
+            waited.set(0);
             app.look();
             app.play_stickers();
-            glib::ControlFlow::Break
+            app.chat.veils.borrow_mut().retain(|veil| veil.upgrade().map(|v| v.drift()).is_some());
+            // Put off to the end of a long way, the look would miss everything that passes by.
+            if app.chat.moved.take() && app.chat.looking.get() == 0 {
+                app.chat.looking.set(GLANCE);
+            }
+            match app.chat.looking.get() {
+                0 => glib::ControlFlow::Break,
+                _ => glib::ControlFlow::Continue,
+            }
         });
     }
 
     fn look(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        // On the way to a letter others stand in the window that nobody has read.
+        if self.chat.jumps.get() > 0 {
+            return;
+        }
         // Behind a dialog or a photo over the whole window nothing is seen.
         let covered = self.window.visible_dialog().is_some() || !self.chat.list.is_mapped();
         if !self.window.is_active() || !self.chat_open() || covered {
@@ -1011,7 +1083,11 @@ impl App {
     /// Whoever looks at the end of the chat keeps seeing it however the list grows.
     fn watch(self: &Rc<Self>, a: &gtk::Adjustment) {
         self.chat.follow.set(a.value() + a.page_size() >= a.upper() - 40.0);
-        self.saw();
+        if self.chat.looking.get() > 0 {
+            self.chat.moved.set(true);
+        } else {
+            self.saw();
+        }
     }
 
     /// How much of every file has gone. The letters stay as they are.
@@ -1043,7 +1119,7 @@ impl App {
             if outgoing {
                 // Wiping a big file takes a while.
                 app.background(
-                    move || client.remove_message(id, seq),
+                    move || client.cancel_sending(id, seq),
                     |app, done| {
                         app.check(done);
                     },
@@ -1099,7 +1175,7 @@ impl App {
 
     pub(crate) fn bubble(self: &Rc<Self>, m: &Message, other: &str) -> gtk::Overlay {
         let content: gtk::Widget = match &m.body {
-            Body::Text(text) => self.words(text, m.seq),
+            Body::Text(text) => self.words(m, text),
             Body::List(list) => self.points(m, list),
             Body::Media { ready: false, .. } => self.coming(m),
             Body::Media { once: true, kind, blob, .. } => self.sealed(m, *kind, *blob),
@@ -1208,6 +1284,9 @@ impl App {
         let label = gtk::Label::builder().label(about.trim_end()).wrap(true).xalign(1.0);
         let label = label.natural_wrap_mode(gtk::NaturalWrapMode::None);
         foot.append(&label.css_classes(["caption", "dim-label"]).build());
+        if m.translated().is_some() {
+            foot.append(&signs::sign(crate::tongues::SIGN, tr("Translated")));
+        }
         sign.iter().for_each(|sign| foot.append(sign));
         let side = if m.outgoing { gtk::Align::End } else { gtk::Align::Start };
         let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
@@ -1294,16 +1373,30 @@ impl App {
         // What was looked for may stand at the end of a long one.
         self.chat.unfolded.borrow_mut().insert(seq);
         self.renew_letters(|m| m.seq == seq);
-        let (app, frames) = (Rc::downgrade(self), Cell::new(0));
+        self.chat.jumps.set(self.chat.jumps.get() + 1);
+        let (app, frames, place) = (Rc::downgrade(self), Cell::new(0), Cell::new(f64::NAN));
         // The place of a message is known only after the layout, that is from the second frame on.
         self.chat.list.add_tick_callback(move |list, _| {
-            if frames.replace(frames.get() + 1) < 2 {
+            let frame = frames.replace(frames.get() + 1);
+            let Some(app) = app.upgrade() else { return glib::ControlFlow::Break };
+            if frame < 2 {
                 return glib::ControlFlow::Continue;
+            }
+            if frame > 2 {
+                // The way there is over when the list stands still. A person may also turn it all the time.
+                let now = app.chat.scroll.vadjustment().value();
+                let moves = place.replace(now) != now;
+                if frame < 6 || moves && frame < 60 {
+                    return glib::ControlFlow::Continue;
+                }
+                app.chat.jumps.set(app.chat.jumps.get() - 1);
+                app.saw();
+                return glib::ControlFlow::Break;
             }
             let name = format!("letter-{seq}");
             let all = std::iter::successors(list.first_child(), WidgetExt::next_sibling);
             let found = all.into_iter().find(|w| w.widget_name() == name);
-            if let (Some(app), Some(letter)) = (app.upgrade(), found) {
+            if let Some(letter) = found {
                 if let Some(view) = app.chat.scroll.child().and_downcast::<gtk::Viewport>() {
                     view.scroll_to(&letter, None);
                 }
@@ -1312,7 +1405,7 @@ impl App {
                     letter.remove_css_class("aimed");
                 });
             }
-            glib::ControlFlow::Break
+            glib::ControlFlow::Continue
         });
     }
 
@@ -1366,33 +1459,47 @@ impl App {
             Some(gdk::MemoryTexture::new(w, h, format, &bytes, p.width as usize * 4).upcast())
         };
         self.background(work, move |app, texture| {
-            if let Some(place) = app.pictures.borrow_mut().get_mut(&blob) {
-                *place = texture.map_or(Photo::Damaged, Photo::Ready);
+            let ready = texture.map_or(Photo::Damaged, Photo::Ready);
+            let place = app.pictures.borrow_mut().get_mut(&blob).map(|place| *place = ready);
+            // Nobody waits for it once the chat is left.
+            if place.is_some() {
+                app.renew_photo(blob);
             }
-            app.renew_photo(blob);
         });
         Photo::Loading
     }
 
     /// Whether the chat is on the screen: a narrow window has room either for it or for the list.
-    fn chat_open(&self) -> bool {
+    pub(crate) fn chat_open(&self) -> bool {
         !self.split.is_collapsed() || self.split.shows_content()
+    }
+
+    /// Whether this very chat is on the screen still: what comes late is not for the one that has taken its place.
+    pub(crate) fn looks_at(&self, id: u32) -> bool {
+        self.current.get() == Some(id) && self.chat_open()
     }
 
     /// In a narrow window the chat leaves the screen by Back, and no other one is opened.
     fn turned(self: &Rc<Self>) {
-        let now = self.current.get().filter(|_| self.chat_open());
-        if now.is_none() {
+        if self.current.get().is_none() || !self.chat_open() {
             self.discard_recording();
             self.close_once();
+            self.chat.photos.take();
         }
+        self.attend();
+        self.saw();
+    }
+
+    /// Tells the core which chat is on the screen: it looks for its people first, and into a channel far more often.
+    pub(crate) fn attend(&self) {
+        let seen = self.window.is_visible() && !self.window.is_suspended() && self.chat_open();
+        let now = self.current.get().filter(|_| seen);
         // A change of the width alone is not a new visit: it must not renew what comes by itself.
         if self.active.replace(now) != now
             && let Some(client) = self.client()
         {
             client.set_active(now);
         }
-        self.saw();
     }
 
     pub(crate) fn connect_chat(self: &Rc<Self>) {

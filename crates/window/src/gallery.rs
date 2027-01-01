@@ -105,8 +105,13 @@ impl App {
 
     fn ask_gallery(self: &Rc<Self>, id: u32, first: usize) {
         let Some(client) = self.client() else { return };
+        let veils = client.veils();
         let work = move || client.gallery(id).map(sorted);
         self.background(work, move |app, all| {
+            // It may name people who have been hidden since.
+            if app.client().is_some_and(|client| client.veils() != veils) {
+                return;
+            }
             let Some(all) = app.check(all) else { return };
             if app.current.get() == Some(id) && !app.holds("gallery") {
                 app.show_gallery(id, all, first);
@@ -122,7 +127,7 @@ impl App {
         self.listed.replace(sounds.collect());
         let (stack, shown) = (adw::ViewStack::new(), Shown::default());
         for ((name, icon, title), letters) in shelves().into_iter().zip(all) {
-            let page = self.shelf(name, letters, &shown);
+            let page = self.shelf(name, id, letters, &shown);
             stack.add_titled_with_icon(&page, Some(name), title, icon);
         }
         if let Some((name, ..)) = shelves().get(first) {
@@ -159,7 +164,13 @@ impl App {
     }
 
     /// One page: the first of them, and more when asked.
-    fn shelf(self: &Rc<Self>, name: &str, letters: Vec<Message>, shown: &Shown) -> gtk::Widget {
+    fn shelf(
+        self: &Rc<Self>,
+        name: &str,
+        id: u32,
+        letters: Vec<Message>,
+        shown: &Shown,
+    ) -> gtk::Widget {
         let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12);
         let column = column.margin_top(12).margin_bottom(12).margin_start(18).margin_end(18);
         let column = column.build();
@@ -176,7 +187,7 @@ impl App {
         }
         let tiles = ["photos", "videos"].contains(&name);
         let grid = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None);
-        let grid = grid.min_children_per_line(3).max_children_per_line(5).homogeneous(true);
+        let grid = grid.min_children_per_line(2).max_children_per_line(5).homogeneous(true);
         let grid = grid.column_spacing(6).row_spacing(6).build();
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None);
         let list = list.css_classes(["boxed-list"]).build();
@@ -188,8 +199,12 @@ impl App {
         let next = move |more: &gtk::Button| {
             let Some(app) = app.upgrade() else { return };
             let from = done.replace(done.get() + STEP);
-            let queue = Queue::default();
-            for m in letters.iter().skip(from).take(STEP) {
+            let (queue, client) = (Queue::default(), app.client());
+            // Some may have gone since the page was opened.
+            let here = |m: &&Message| {
+                client.as_ref().is_some_and(|client| client.is_here(id, m.seq) != Ok(false))
+            };
+            for m in letters.iter().skip(from).take(STEP).filter(here) {
                 let away: Box<dyn Fn()> = if tiles {
                     let child = gtk::FlowBoxChild::builder().focusable(false).build();
                     child.set_child(Some(&app.tile(m, &queue)));

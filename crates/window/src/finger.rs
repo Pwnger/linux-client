@@ -81,13 +81,16 @@ mod linux {
             }
         });
         let device = taken.await.ok()?;
-        let (tell, mut told) = mpsc::unbounded_channel();
+        let (tell, mut told) = mpsc::unbounded_channel::<String>();
+        let gone = tell.clone();
         device.0.connect_g_signal(move |_, _, signal, with| {
             if signal == "VerifyStatus" {
                 let result = with.try_child_value(0).and_then(|result| result.get::<String>());
                 let _ = tell.send(result.unwrap_or_default());
             }
         });
+        // The service has stopped or started anew, and knows nothing of our question.
+        device.0.connect_g_name_owner_notify(move |_| _ = gone.send("verify-disconnected".into()));
         for _ in 0..TRIES {
             call(&device.0, "VerifyStart", Some("any")).await?;
             loop {

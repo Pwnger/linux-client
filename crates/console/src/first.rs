@@ -239,7 +239,7 @@ pub fn show_words(words: &str) -> Result<(), BoxError> {
     ask(tr("Press Enter when they are written down:")).map(drop)
 }
 
-pub fn start(path: &Path) -> Result<(Client, Zeroizing<String>), BoxError> {
+pub fn start(path: &Path) -> Result<Client, BoxError> {
     // Better now than after all the questions.
     if let Some(dir) = path.parent().filter(|dir| !dir.as_os_str().is_empty()) {
         std::fs::metadata(dir)?;
@@ -311,7 +311,7 @@ pub fn start(path: &Path) -> Result<(Client, Zeroizing<String>), BoxError> {
         "{}",
         tr("/invite makes a link for your first contact, /help shows all the commands.")
     );
-    Ok((client, password))
+    Ok(client)
 }
 
 #[cfg(test)]

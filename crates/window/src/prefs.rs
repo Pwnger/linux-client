@@ -10,10 +10,8 @@ use crate::App;
 use crate::cover::finger_words;
 use crate::dialogs::outlive_layout;
 use crate::profiles;
+use crate::settings::MINUTES;
 use crate::tr::tr;
-
-/// Minutes without a touch before the window locks.
-const MINUTES: [i32; 5] = [0, 1, 5, 15, 60];
 
 /// A row that opens something.
 pub fn leads(action: &str, icon: &str, title: &str) -> adw::ActionRow {
@@ -141,8 +139,7 @@ impl App {
             .title(tr("Keep running when the window is closed"))
             .subtitle(tr("Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"))
             .active(now.background)
-            // With a database of its own another start would not find the hidden window.
-            .visible(self.config.single)
+            .visible(self.is_found())
             .build();
         let app = Rc::downgrade(self);
         background.connect_active_notify(move |s| {
@@ -153,6 +150,8 @@ impl App {
         group.add(&notify);
         group.add(&blur);
         group.add(&background);
+        let icon = "preferences-desktop-locale-symbolic";
+        group.add(&leads("win.tongues", icon, tr("Translation")));
         page.add(&group);
         (profile, avatar)
     }
@@ -267,7 +266,10 @@ impl App {
             let Some(client) = app.client() else { return };
             let on = client.takes_finger().unwrap_or(false);
             if on && !row.is_active() {
-                app.check(client.set_finger(None));
+                // Not written: it still opens the window, and the switch must not deny that.
+                if app.check(client.set_finger(None)).is_none() {
+                    row.set_active(true);
+                }
             } else if !on && row.is_active() {
                 // It comes on after the password.
                 row.set_active(false);

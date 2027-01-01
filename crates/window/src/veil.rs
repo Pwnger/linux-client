@@ -2,6 +2,7 @@
 //! drifts where they would stand.
 
 use std::cell::{Cell, OnceCell, RefCell};
+use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
@@ -50,11 +51,6 @@ mod imp {
     }
 
     impl WidgetImpl for Veil {
-        fn map(&self) {
-            self.parent_map();
-            self.obj().drift();
-        }
-
         fn unmap(&self) {
             if let Some(ticking) = self.ticking.take() {
                 ticking.remove();
@@ -172,22 +168,33 @@ impl Veil {
         }
     }
 
-    fn drift(&self) {
+    /// Whether somebody can see it now.
+    fn seen(&self) -> bool {
+        let window = self.root().and_downcast::<gtk::Window>();
+        let frame = self.ancestor(gtk::ScrolledWindow::static_type());
+        self.is_mapped()
+            && window.is_some_and(|window| window.is_active())
+            && frame.is_none_or(|frame| within(self, &frame))
+    }
+
+    /// Lets the sand go while it is seen. The chat says when that may have begun anew.
+    pub fn drift(&self) {
         // Where animations are switched off the sand lies still.
-        if self.imp().ticking.borrow().is_some() || !adw::is_animations_enabled(self) {
+        if self.imp().ticking.borrow().is_some()
+            || !adw::is_animations_enabled(self)
+            || !self.seen()
+        {
             return;
         }
         let veil = self.downgrade();
         let ticking = glib::timeout_add_local(STEP, move || {
             let Some(veil) = veil.upgrade() else { return glib::ControlFlow::Break };
-            let window = veil.root().and_downcast::<gtk::Window>();
-            let frame = veil.ancestor(gtk::ScrolledWindow::static_type());
-            if window.is_some_and(|window| window.is_active())
-                && frame.is_none_or(|frame| within(&veil, &frame))
-            {
-                veil.imp().time.set(veil.imp().time.get() + STEP.as_secs_f32());
-                veil.queue_draw();
+            if !veil.seen() {
+                veil.imp().ticking.take();
+                return glib::ControlFlow::Break;
             }
+            veil.imp().time.set(veil.imp().time.get() + STEP.as_secs_f32());
+            veil.queue_draw();
             glib::ControlFlow::Continue
         });
         self.imp().ticking.replace(Some(ticking));
@@ -202,7 +209,12 @@ impl Veil {
             veil.queue_draw();
         });
         let way = adw::TimedAnimation::new(self, 1.0, 0.0, 420, target);
-        way.connect_done(move |_| done());
+        // Not at once: it ends as well when the letter is being taken off the window, and nothing may be drawn anew then.
+        let done = Rc::new(done);
+        way.connect_done(move |_| {
+            let done = done.clone();
+            glib::idle_add_local_once(move || done());
+        });
         way.play();
     }
 }

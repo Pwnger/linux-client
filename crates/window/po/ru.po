@@ -44,6 +44,10 @@ msgstr "Большой файл"
 msgid "Send anyway"
 msgstr "Всё равно отправить"
 
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "За это время файл вырос и не отправлен"
+
 #: channels.rs chat.rs contacts.rs
 msgid "Channel"
 msgstr "Канал"
@@ -276,7 +280,7 @@ msgstr "Собеседник"
 msgid "Show earlier messages"
 msgstr "Показать более ранние"
 
-#: chat.rs
+#: chat.rs lists.rs
 msgid "The message you were answering is gone"
 msgstr "Сообщения, на которое вы отвечали, больше нет"
 
@@ -284,7 +288,7 @@ msgstr "Сообщения, на которое вы отвечали, боль�
 msgid "Cancel sending"
 msgstr "Отменить отправку"
 
-#: chat.rs
+#: chat.rs tongues.rs
 msgid "Download"
 msgstr "Загрузить"
 
@@ -327,6 +331,10 @@ msgstr "исчезнет: {time}"
 #: chat.rs fading.rs letter.rs
 msgid "Reaction"
 msgstr "Реакция"
+
+#: chat.rs
+msgid "Translated"
+msgstr "Переведено"
 
 #: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
 msgid "You"
@@ -884,7 +892,7 @@ msgstr "Переименовать"
 msgid "New name"
 msgstr "Новое имя"
 
-#: dialogs.rs files.rs shelf.rs stories.rs
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1341,6 +1349,14 @@ msgid "Show the hidden text"
 msgstr "Показать скрытый текст"
 
 #: letter.rs
+msgid "Show the original"
+msgstr "Показать оригинал"
+
+#: letter.rs
+msgid "Translate"
+msgstr "Перевести"
+
+#: letter.rs
 msgid "Show the sticker"
 msgstr "Показать стикер"
 
@@ -1417,8 +1433,8 @@ msgid "Tor log"
 msgstr "Журнал Tor"
 
 #: link.rs
-msgid "The log lives in memory only and is gone once you lock the app. It holds no addresses or names. When the network changes, the app reconnects by itself."
-msgstr "Журнал живёт только в памяти и пропадает при блокировке. Адресов и имён в нём нет. Когда сеть меняется, программа переподключается сама."
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "Журнал живёт только в памяти и пропадает при выходе. Адресов и имён в нём нет. Когда сеть меняется, программа переподключается сама."
 
 #: lists.rs
 msgid "A former member"
@@ -1580,6 +1596,10 @@ msgstr "Работать, когда окно закрыто"
 msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
 msgstr "Сообщения продолжают приходить. Повторный запуск программы вернёт окно, а Ctrl+Q или ⌘Q завершит её"
 
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "Перевод"
+
 #: prefs.rs
 msgid "Never"
 msgstr "Никогда"
@@ -1724,7 +1744,7 @@ msgstr "Скрытые чаты удалены"
 msgid "Chat"
 msgstr "Чат"
 
-#: shelf.rs smiles.rs stories.rs
+#: shelf.rs smiles.rs stories.rs tongues.rs
 msgid "Nothing found"
 msgstr "Ничего не нашлось"
 
@@ -2115,6 +2135,66 @@ msgstr "через группу «{group}»"
 #: stories.rs
 msgid "Code not verified. Press to compare it"
 msgstr "Код не сверен. Нажмите, чтобы сверить"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "{part} из {all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "Сообщения на других языках переводятся прямо на этом компьютере. Ни письмо, ни перевод с него не уходят."
+
+#: tongues.rs
+msgid "Your language"
+msgstr "Ваш язык"
+
+#: tongues.rs
+msgid "Languages of others"
+msgstr "Языки собеседников"
+
+#: tongues.rs
+msgid "Then choose the language of a chat on the page of the contact: its last 20 letters and all new ones will be translated as you read them. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "Затем укажите язык чата на странице контакта: последние 20 сообщений и все новые будут переводиться, как только вы их видите. Любое другое можно перевести вручную: нажмите на него правой кнопкой или удерживайте и выберите «Перевести». В том же меню есть «Показать оригинал»."
+
+#: tongues.rs
+msgid "Add a language"
+msgstr "Добавить язык"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "Продолжится, как только будет связь с Tor."
+
+#: tongues.rs
+msgid "Choose"
+msgstr "Выберите"
+
+#: tongues.rs
+msgid "Files of the language"
+msgstr "Файлы языка"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "Удалить: {name}"
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "Файлы языка удалятся. Уже переведённое останется. Скачать их снова можно в любой момент."
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "Найти язык"
+
+#: tongues.rs
+msgid "{size} will be downloaded through Tor from a site of Mozilla, the makers of Firefox. The site sees that somebody in the Tor network takes this language, and not who. This is the only time the program turns to a site."
+msgstr "Через Tor с сайта Mozilla, создателей Firefox, будет скачано {size}. Сайт увидит, что кто-то из сети Tor берёт этот язык, но не узнает кто. Это единственный случай, когда программа обращается к сайту."
+
+#: tongues.rs
+msgid "Off"
+msgstr "Выключено"
+
+#: tongues.rs
+msgid "Translate letters from"
+msgstr "Переводить сообщения с языка"
 
 #: voice.rs
 msgid "Pause"

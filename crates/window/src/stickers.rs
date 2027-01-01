@@ -113,14 +113,14 @@ impl Stage {
         was
     }
 
-    /// Drawn once, not moving.
-    pub(crate) async fn draw(&self, side: i32) {
+    /// Drawn once, not moving. `false`: it could not be read.
+    pub(crate) async fn draw(&self, side: i32) -> bool {
         let (open, side) = (self.open.clone(), u32::try_from(side).unwrap_or(64));
         let still = gio::spawn_blocking(move || open()?.still(side)).await;
-        if let Ok(Some(frame)) = still {
-            self.now.replace(texture(frame));
-            self.paint();
-        }
+        let Ok(Some(frame)) = still else { return false };
+        self.now.replace(texture(frame));
+        self.paint();
+        true
     }
 
     /// Moves while the pointer is on `what`.
@@ -153,8 +153,16 @@ impl Stage {
         let mut moving = gio::spawn_blocking(move || open()).await.ok()??;
         loop {
             let picture = self.picture.upgrade()?;
+            // Minimised, a window keeps everything mapped, and nobody tells the picture.
+            let window = picture.root().and_downcast::<gtk::Window>();
+            if self.rounds.get() > 0 && window.is_some_and(|window| window.is_suspended()) {
+                drop(picture);
+                glib::timeout_future_seconds(1).await;
+                continue;
+            }
             let side = u32::try_from(self.side * picture.scale_factor()).ok()?;
-            let go = self.rounds.get() > 0 && seen(&picture);
+            let moves = adw::is_animations_enabled(&picture);
+            let go = self.rounds.get() > 0 && moves && seen(&picture);
             drop(picture);
             let begun = Instant::now();
             // The frames are drawn on demand: all of them would take tens of megabytes.
@@ -174,7 +182,8 @@ impl Stage {
             let stays = Duration::from_millis(frame.ms.into());
             self.now.replace(Some(texture(frame)?));
             self.paint();
-            if !go {
+            // The only frame has no time of its own: there is nothing to wait for.
+            if !go || stays.is_zero() {
                 return Some(());
             }
             glib::timeout_future(stays.saturating_sub(begun.elapsed())).await;
@@ -187,6 +196,77 @@ fn texture(frame: Frame) -> Option<gdk::Texture> {
     let (bytes, format) =
         (glib::Bytes::from_owned(frame.rgba), gdk::MemoryFormat::R8g8b8a8Premultiplied);
     Some(gdk::MemoryTexture::new(width, height, format, &bytes, frame.width as usize * 4).upcast())
+}
+
+/// Draws them one after another as long as somebody looks at `page`, and if it scrolls, only those that are in sight.
+pub(crate) fn draw_while_seen(page: &impl IsA<gtk::Widget>, stages: Vec<Rc<Stage>>) {
+    let left = Rc::new(RefCell::new(stages));
+    let (busy, moved) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
+    let weak = page.upcast_ref::<gtk::Widget>().downgrade();
+    let draw = move || {
+        moved.set(true);
+        // Closed and opened again: what was begun goes on.
+        if busy.replace(true) {
+            return;
+        }
+        let (page, left) = (weak.clone(), left.clone());
+        let (busy, moved) = (busy.clone(), moved.clone());
+        glib::spawn_future_local(async move {
+            while moved.replace(false) {
+                laid_out(&page).await;
+                let mut unread = Vec::new();
+                while let Some((stage, side)) =
+                    page.upgrade().and_then(|page| next_of(&page, &left))
+                {
+                    if !stage.draw(side).await {
+                        unread.push(stage);
+                    }
+                }
+                // The disk may have refused only this time: the next look tries again.
+                left.borrow_mut().append(&mut unread);
+            }
+            busy.set(false);
+        });
+    };
+    if let Some(scroll) = page.upcast_ref::<gtk::Widget>().downcast_ref::<gtk::ScrolledWindow>() {
+        let (scrolled, grown) = (draw.clone(), draw.clone());
+        scroll.vadjustment().connect_value_changed(move |_| scrolled());
+        scroll.vadjustment().connect_changed(move |_| grown());
+    }
+    page.connect_map(move |_| draw());
+}
+
+/// What has just been scrolled gets its new place with a frame, and the second call of this comes after the first frame.
+async fn laid_out(page: &glib::WeakRef<gtk::Widget>) {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    {
+        // Without the page nobody would answer.
+        let Some(page) = page.upgrade() else { return };
+        let (tx, seen) = (Cell::new(Some(tx)), Cell::new(false));
+        page.add_tick_callback(move |_, _| {
+            if !seen.replace(true) {
+                return glib::ControlFlow::Continue;
+            }
+            tx.take().map(|tx| tx.send(()));
+            glib::ControlFlow::Break
+        });
+    }
+    let _ = rx.await;
+}
+
+/// Takes the next one that is to be drawn, with the size it has on this screen.
+fn next_of(page: &gtk::Widget, left: &RefCell<Vec<Rc<Stage>>>) -> Option<(Rc<Stage>, i32)> {
+    let scrolls = page.is::<gtk::ScrolledWindow>();
+    let near = |p: gtk::Picture| {
+        // A tab lies outside, and it is always there. Before the first layout nothing has a place.
+        !scrolls || !p.is_ancestor(page) || p.height() > 0 && within(&p, page)
+    };
+    let mut left = left.borrow_mut();
+    let at = left.iter().position(|stage| stage.picture.upgrade().is_some_and(near));
+    let at = at.filter(|_| page.is_mapped())?;
+    let stage = left.remove(at);
+    let side = stage.side * page.scale_factor();
+    Some((stage, side))
 }
 
 /// Whether there is anybody to play for. A letter that has just been built anew has no place yet.
@@ -260,7 +340,7 @@ impl App {
             stage
         });
         // A picture from somebody may show anything. One's own and those of the program are known.
-        let strange = matches!(m.body, Body::Media { .. }) && !m.outgoing;
+        let strange = matches!(m.body, Body::Media { .. }) && self.strange(m);
         stage.veil(strange && self.settings.borrow().blur);
         let place = stage.place(size, &label, &format!("sticker-{}", m.seq));
         // One of the program and one's own are only looked at.
@@ -292,6 +372,17 @@ impl App {
         place.upcast()
     }
 
+    /// Somebody else has sent it. The posts of one's own channel do not count as sent by us.
+    pub(crate) fn strange(&self, m: &Message) -> bool {
+        !m.outgoing && self.channel().is_none_or(|channel| !channel.mine)
+    }
+
+    /// The sets or one's own stickers are not what they were: the panel and the row over the field are filled anew.
+    pub(crate) fn sets_changed(self: &Rc<Self>) {
+        self.chat.renew_panel();
+        self.offer_stickers();
+    }
+
     /// Asks whether to keep somebody's sticker. Of one that is kept already nothing is asked.
     fn offer_to_keep(self: &Rc<Self>, seq: u64) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
@@ -314,7 +405,7 @@ impl App {
             move || client.add_sticker(id, seq),
             |app, added| {
                 if app.check(added).is_some() {
-                    app.chat.renew_panel();
+                    app.sets_changed();
                     app.toast(tr("The sticker is among yours"));
                 }
             },
@@ -336,7 +427,7 @@ impl App {
                 (tr("Remove the sticker?"), tr("Stickers sent earlier stay in the chats."));
             app.sure(title, text, tr("Remove"), move |app, client| {
                 app.check(client.remove_my_sticker(id));
-                app.chat.renew_panel();
+                app.sets_changed();
             });
         });
         let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
@@ -426,16 +517,7 @@ impl App {
         }
         // Drawn when they are looked at for the first time, one after another, the tabs before the rest.
         stages.sort_by_key(|stage| stage.side);
-        scroll.connect_map(move |page| {
-            let stages: Vec<_> =
-                stages.iter().filter(|s| s.now.borrow().is_none()).cloned().collect();
-            let scale = page.scale_factor();
-            glib::spawn_future_local(async move {
-                for stage in stages {
-                    stage.draw(stage.side * scale).await;
-                }
-            });
-        });
+        draw_while_seen(&scroll, stages);
         let tabs = gtk::ScrolledWindow::builder().child(&tabs).hexpand(true);
         let tabs = tabs.vscrollbar_policy(gtk::PolicyType::Never).build();
         let foot = gtk::Box::builder().spacing(4).css_classes(["sets"]).build();
@@ -542,8 +624,12 @@ impl App {
             let Some(app) = app.upgrade() else { return };
             let (Some(client), Some(id)) = (app.client(), app.current.get()) else { return };
             let to = app.quoted.get();
-            sent();
-            app.answered(msgr_stickers::send(&client, id, to, source, number), id, to);
+            let done = msgr_stickers::send(&client, id, to, source, number);
+            // The emoji it stands for stays in the field if it has not gone.
+            if done.is_ok() {
+                sent();
+            }
+            app.answered(done, id, to);
         });
         (button, stage)
     }
@@ -625,8 +711,10 @@ impl App {
             let moves = shape.ms > 0 && adw::is_animations_enabled(&place);
             stage.run(if moves { u32::MAX } else { 0 });
             let (app, window) = (Rc::downgrade(app), window.downgrade());
-            send.connect_clicked(move |_| {
+            send.connect_clicked(move |send| {
                 let Some(app) = app.upgrade() else { return };
+                // A dialog that is going away still takes presses.
+                send.set_sensitive(false);
                 window.upgrade().iter().for_each(put_away);
                 let Some(client) = app.client() else { return };
                 let file = file.clone();

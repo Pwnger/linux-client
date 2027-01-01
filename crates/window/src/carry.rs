@@ -31,7 +31,8 @@ const LONGEST_SECS: usize = 15 * 60;
 
 /// A file that waits to be sent.
 pub(crate) struct Held {
-    path: PathBuf,
+    /// Taken away and put here again, the same file is another one: it is told by the pointer.
+    pub(crate) path: Arc<Path>,
     size: u64,
 }
 
@@ -177,7 +178,7 @@ impl App {
         self.background(work, move |app, (photos, others)| {
             let (Some(id), to) = aim else { return };
             // The chat it was dropped on is not open any more.
-            if app.current.get() != Some(id) {
+            if !app.looks_at(id) {
                 return;
             }
             if !others.is_empty() {
@@ -192,7 +193,7 @@ impl App {
     /// Opens the next photo that waits to be looked over.
     pub(crate) fn next_photo(self: &Rc<Self>) {
         let Some(id) = self.current.get() else { return };
-        if self.window.visible_dialog().is_some_and(|d| d.widget_name() == "photo") {
+        if self.top_dialog().is_some_and(|d| d.widget_name() == "photo") {
             return;
         }
         let next = self.chat.photos.borrow_mut().pop_front();
@@ -206,24 +207,35 @@ impl App {
         if self.recorder.borrow().is_some() || self.sending.get() {
             return self.toast(tr("Send or discard your recording first"));
         }
-        let known = |path: &PathBuf| self.chat.held.borrow().iter().any(|held| held.path == *path);
+        let known =
+            |path: &PathBuf| self.chat.held.borrow().iter().any(|held| *held.path == **path);
         let fresh: Vec<_> = paths.into_iter().filter(|path| !known(path)).collect();
         // All of them wait already.
         if fresh.is_empty() {
             return;
         }
+        self.hold_by(fresh, self.chat.entry.text());
+    }
+
+    /// `typed`: what stood in the field when the files were meant to go there.
+    fn hold_by(self: &Rc<Self>, fresh: Vec<PathBuf>, typed: glib::GString) {
         let id = self.current.get();
         // The disk may be slow or far away.
         let work = move || {
             let sized = fresh.into_iter().filter_map(|path| {
                 let what = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file)?;
-                Some(Held { path, size: what.len() })
+                Some(Held { path: path.into(), size: what.len() })
             });
             sized.collect::<Vec<_>>()
         };
         self.background(work, move |app, sized| {
-            if app.current.get() == id {
-                app.show_held(sized);
+            if app.current.get() != id {
+                return;
+            }
+            app.show_held(sized);
+            // Somebody is in the middle of a word: a space or Enter meant for it must not send the files.
+            if app.chat.entry.text() != typed {
+                app.chat.cancel.grab_focus();
             }
         });
     }
@@ -264,7 +276,7 @@ impl App {
             move || sound(&path),
             move |app, sound| {
                 let held = app.chat.held.borrow();
-                let still = matches!(held.as_slice(), [one] if one.path == same);
+                let still = matches!(held.as_slice(), [one] if Arc::ptr_eq(&one.path, &same));
                 drop(held);
                 if let Some(sound) = sound.filter(|_| still) {
                     app.show_sound(sound);
@@ -284,51 +296,103 @@ impl App {
     /// A heavy file goes only if the person says so.
     pub(crate) fn send_held(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        let Some(advised) = self.check(client.advised(id)) else { return };
-        let most = self.chat.held.borrow().iter().map(|held| held.size).max().unwrap_or(0);
-        if most <= u64::from(advised) {
-            return self.send_files(id);
-        }
-        let text = tr(
-            "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are \
-             online and goes on from the same place after a break.",
-        );
-        let (size, advised) = (weight(most), weight(advised.into()));
-        let text = fill(text, &[("size", &size), ("advised", &advised)]);
-        self.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| app.send_files(id));
+        // What comes to them after this press waits for another one.
+        let asked: Vec<_> = self.chat.held.borrow().iter().map(|held| held.path.clone()).collect();
+        // The answer chosen after it is for the next letter.
+        let (paths, to) = (asked.clone(), self.quoted.get());
+        // They may have grown while they waited. The disk may be slow or far away.
+        let work = move || {
+            let size = |path: &Arc<Path>| std::fs::metadata(path).map(|what| what.len());
+            // One that cannot be looked at now must not go without the question.
+            let sizes: Result<Vec<_>, _> = paths.iter().map(size).collect();
+            Ok((client.advised(id)?, sizes.ok().and_then(|sizes| sizes.into_iter().max())))
+        };
+        self.background(work, move |app, looked: Result<_, ClientError>| {
+            // The second press of a double one does not ask again.
+            if app.current.get() != Some(id) || app.top_dialog().is_some() {
+                return;
+            }
+            // Thrown away while they were looked at: nothing is left to ask about.
+            if !app.chat.held.borrow().iter().any(|held| meant(&asked, held)) {
+                return;
+            }
+            let Some((advised, most)) = app.check(looked) else { return };
+            let Some(most) = most else {
+                return app.toast(tr("This cannot be sent as a file"));
+            };
+            if most <= u64::from(advised) {
+                return app.send_files(id, to, &asked, Some(advised.into()));
+            }
+            let text = tr(
+                "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are \
+                 online and goes on from the same place after a break.",
+            );
+            let (size, advised) = (weight(most), weight(advised.into()));
+            let text = fill(text, &[("size", &size), ("advised", &advised)]);
+            app.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| {
+                app.send_files(id, to, &asked, None);
+            });
+        });
     }
 
-    fn send_files(self: &Rc<Self>, id: u32) {
+    /// Sends those of the waiting files that were there when it was `asked`. One that has become larger than `most` meanwhile
+    /// waits with the rest for another press, which will ask.
+    pub(crate) fn send_files(
+        self: &Rc<Self>,
+        id: u32,
+        to: Option<u64>,
+        asked: &[Arc<Path>],
+        most: Option<u64>,
+    ) {
         // Another chat may have been opened under the question.
         let Some(client) = self.client().filter(|_| self.current.get() == Some(id)) else { return };
-        let (held, to) = (self.chat.held.take(), self.quoted.get());
+        let (held, later): (Vec<_>, Vec<_>) =
+            self.chat.held.take().into_iter().partition(|held| meant(asked, held));
+        if held.is_empty() {
+            self.chat.held.replace(later);
+            return;
+        }
+        let typed = self.chat.entry.text();
         // The second press of a double one would send the words that are still being written.
         self.chat.sent.set(Some(Instant::now()));
         self.quiet_held();
-        self.chat.show_taking(Taking::No);
+        if later.is_empty() {
+            self.chat.show_taking(Taking::No);
+        } else {
+            self.show_held(later);
+        }
         let work = move || {
             let mut left = held.into_iter();
             while let Some(file) = left.next() {
-                if let Err(why) = client.send_path(id, to, &file.path) {
+                let size = || std::fs::metadata(&file.path).map_or(0, |what| what.len());
+                let sent = match most {
+                    Some(most) if size() > most => Err(None),
+                    _ => client.send_path(id, to, &file.path).map_err(Some),
+                };
+                if let Err(why) = sent {
                     // Those that have gone must not go again.
                     let left = std::iter::once(file).chain(left);
-                    return Err((why, left.map(|held| held.path).collect::<Vec<_>>()));
+                    return Err((
+                        why,
+                        left.map(|held| held.path.to_path_buf()).collect::<Vec<_>>(),
+                    ));
                 }
             }
             Ok(())
         };
         self.background(work, move |app, done| {
-            let (done, left) = match done {
-                Ok(()) => (Ok(()), Vec::new()),
-                Err((why, left)) => (Err(why), left),
+            let (why, left) = match done {
+                Ok(()) => return app.answered(Ok(()), id, to),
+                Err(left) => left,
             };
-            // One of the files has been taken away, or the letter that is answered.
-            if done == Err(ClientError::NotFound) && app.current.get() == Some(id) {
-                app.unquote();
+            let here = app.current.get() == Some(id);
+            match why {
+                Some(why) => app.answered(Err(why), id, to),
+                // The letter it answers stays chosen. In another chat there is nowhere to wait.
+                None => app.toast(tr("The file has grown meanwhile and was not sent")),
             }
-            app.answered(done, id, to);
-            if !left.is_empty() && app.current.get() == Some(id) {
-                app.hold(left);
+            if here {
+                app.hold_by(left, typed);
             }
         });
     }
@@ -339,6 +403,11 @@ impl App {
             self.forget_own();
         }
     }
+}
+
+/// The same file chosen anew is another one.
+fn meant(asked: &[Arc<Path>], held: &Held) -> bool {
+    asked.iter().any(|path| Arc::ptr_eq(path, &held.path))
 }
 
 /// Reads a sound of any usual kind as a voice, to show it and to let it be heard. `None`: it is not one we can read.

@@ -13,6 +13,7 @@ use crate::chat::gist;
 use crate::contacts::point;
 use crate::files::saved_name;
 use crate::menu::offer;
+use crate::tongues::may_translate;
 use crate::tr::tr;
 
 /// Once pulled this far, letting go means a reply.
@@ -201,6 +202,15 @@ impl App {
             let show: Run = Box::new(|app, m| app.reveal(m.seq));
             add("uncover", "view-reveal-symbolic", tr("Show the hidden text"), show);
         }
+        if may_translate(&m) {
+            let icon = "preferences-desktop-locale-symbolic";
+            if m.translated().is_some() {
+                let back: Run = Box::new(|app, m| app.show_original(m));
+                add("original", icon, tr("Show the original"), back);
+            } else {
+                add("translate", icon, tr("Translate"), Box::new(|app, m| app.translate(m)));
+            }
+        }
         if let Body::List(_) = m.body {
             let copy = |app: &Rc<App>, m: &Message| {
                 let Body::List(list) = &m.body else { return };
@@ -215,7 +225,10 @@ impl App {
             let chosen = chosen.and_then(|label| label.selection_bounds());
             let copy = move |app: &Rc<App>, m: &Message| {
                 let Body::Text(text) = &m.body else { return };
-                let all = Zeroizing::new(text.plain());
+                let text = m.translated().unwrap_or(text);
+                // What is still under the sand is not given to the clipboard either.
+                let seen = app.chat.uncovered.borrow().contains(&m.seq);
+                let all = Zeroizing::new(if seen { text.plain() } else { text.veiled() });
                 let (from, to) = chosen.unwrap_or((0, i32::MAX));
                 let some = all.chars().skip(from as usize).take((to - from) as usize);
                 let some = Zeroizing::new(some.collect::<String>());

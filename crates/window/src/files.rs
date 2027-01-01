@@ -269,6 +269,9 @@ impl App {
     /// The window is no longer on the screen. An invitation opened from a letter waits, a name may be typed there already, and so does an
     /// ordinary photo.
     pub(crate) fn aside(&self) {
+        // The camera would go on looking at the room.
+        let open: Vec<_> = self.window.dialogs().iter::<adw::Dialog>().flatten().collect();
+        open.iter().filter(|d| d.widget_name() == "camera").for_each(put_away);
         if self.shown().is_some_and(|d| ["join", "view"].contains(&d.widget_name().as_str())) {
             self.unwanted();
         } else {

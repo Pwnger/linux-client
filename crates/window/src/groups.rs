@@ -9,7 +9,7 @@ use msgr_core::model::Standing;
 
 use crate::dialogs::{dialog, main_button, note, outlive_layout, rows};
 use crate::tr::{fill, tr};
-use crate::{App, icon_button, put_away};
+use crate::{App, GOING, icon_button, put_away};
 
 /// The open member list and what it shows: it is not redrawn without changes, otherwise the keyboard
 /// would lose its place.
@@ -157,6 +157,9 @@ impl App {
         let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
         page.append(&body);
         page.append(&self.media_row(g.id));
+        let group = adw::PreferencesGroup::new();
+        group.add(&self.tongue_choice(g.id));
+        page.append(&group);
         page.append(&deeds);
         self.members.replace(Some(Members { group: g.id, body, deeds, shown: None }));
         self.show_members();
@@ -290,7 +293,7 @@ impl App {
     fn write_to(self: &Rc<Self>, contact: u32) {
         let Some(client) = self.client() else { return };
         if self.check(client.show_contact(contact)).is_some() {
-            if let Some(dialog) = self.window.visible_dialog() {
+            if let Some(dialog) = self.top_dialog() {
                 dialog.close();
             }
             self.select(Some(contact));
@@ -378,6 +381,7 @@ impl App {
         dialog.set_response_appearance("yes", look);
         dialog.set_close_response("cancel");
         outlive_layout(&dialog);
+        dialog.connect_closed(|d| d.add_css_class(GOING));
         let app = self.clone();
         dialog.connect_response(Some("yes"), move |_, _| then(&app));
         dialog.present(Some(&self.window));

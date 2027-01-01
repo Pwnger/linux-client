@@ -108,29 +108,36 @@ fn capture(_: &mpsc::Sender<Frame>) -> std::io::Result<()> {
 #[cfg(target_os = "linux")]
 fn capture(send: &mpsc::Sender<Frame>) -> std::io::Result<()> {
     use v4l::buffer::Type;
+    use v4l::io::mmap::Stream;
     use v4l::io::traits::CaptureStream;
     use v4l::video::Capture;
     use v4l::{Device, Format, FourCC};
 
     let yuyv = FourCC::new(b"YUYV");
+    let read =
+        |raw: &[u8], f: &Format| luma(raw, f.width as usize, f.height as usize, f.stride as usize);
     let mut nodes = v4l::context::enum_devices();
     nodes.sort_by_key(v4l::context::Node::index);
-    let found = nodes.iter().find_map(|node| {
+    // One that takes the format may still give no frames.
+    let found = nodes.iter().take_while(|_| !send.is_closed()).find_map(|node| {
         let device = Device::with_path(node.path()).ok()?;
         let format = device.set_format(&Format::new(1280, 720, yuyv)).ok()?;
-        (format.fourcc == yuyv).then_some((device, format))
+        if format.fourcc != yuyv {
+            return None;
+        }
+        let mut stream = Stream::with_buffers(&device, Type::VideoCapture, 4).ok()?;
+        stream.set_timeout(std::time::Duration::from_secs(5));
+        let first = read(stream.next().ok()?.0, &format);
+        Some((stream, format, first))
     });
-    let (device, format) = found.ok_or(std::io::ErrorKind::NotFound)?;
+    let (mut stream, format, mut grey) = found.ok_or(std::io::ErrorKind::NotFound)?;
     let (width, height) = (format.width as usize, format.height as usize);
-    let mut stream = v4l::io::mmap::Stream::with_buffers(&device, Type::VideoCapture, 4)?;
-    stream.set_timeout(std::time::Duration::from_secs(5));
     loop {
-        let (raw, _) = stream.next()?;
-        let grey = luma(raw, width, height, format.stride as usize);
         let link = find(width, height, &grey);
         if send.blocking_send(Frame { width, height, grey, link }).is_err() {
             return Ok(());
         }
+        grey = read(stream.next()?.0, &format);
     }
 }
 

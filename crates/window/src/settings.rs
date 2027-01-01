@@ -11,6 +11,9 @@ use crate::tr;
 
 const GROUP: &str = "window";
 
+/// Minutes without a touch before the window locks.
+pub(crate) const MINUTES: [i32; 5] = [0, 1, 5, 15, 60];
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
     /// One of `tr::languages()`: the one of the system until another is chosen.
@@ -47,7 +50,7 @@ impl Settings {
             lock_after: file
                 .integer(GROUP, "lock-after-minutes")
                 .ok()
-                .filter(|m| *m >= 0)
+                .filter(|m| MINUTES.contains(m))
                 .unwrap_or(15),
             lock_with_screen: on("lock-with-screen"),
             notify: file.integer(GROUP, "notify").ok().filter(|n| (0..4).contains(n)).unwrap_or(1),
@@ -116,7 +119,11 @@ mod tests {
         };
         own.save(&path).unwrap();
         assert_eq!(Settings::load(&path), own);
-        for bad in ["[window]\nlanguage=xx\nlock-after-minutes=-5\nnotify=9\n", "\0\u{1}[["] {
+        for bad in [
+            "[window]\nlanguage=xx\nlock-after-minutes=-5\nnotify=9\n",
+            "[window]\nlock-after-minutes=2\n",
+            "\0\u{1}[[",
+        ] {
             std::fs::write(&path, bad).unwrap();
             assert_eq!(Settings::load(&path), first);
         }

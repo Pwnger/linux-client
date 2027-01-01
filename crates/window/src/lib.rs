@@ -5,12 +5,14 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, Once, Weak};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use msgr_core::client::{Client, ClientError, Event, Options};
 use msgr_core::db::DbError;
+use msgr_core::model::Checklist;
+use msgr_core::styled::Styled;
 use tokio::task::JoinHandle;
 
 mod audio;
@@ -50,6 +52,7 @@ mod stickers;
 mod stories;
 #[cfg(test)]
 mod tests;
+mod tongues;
 mod tr;
 mod veil;
 mod view;
@@ -125,6 +128,9 @@ struct App {
     doubles: Cell<u32>,
     /// Blurred attachments that have been opened already.
     opened: RefCell<HashSet<u64>>,
+    /// Words and lists that the disk has refused to keep, by their chats.
+    unsaved: RefCell<HashMap<u32, Styled>>,
+    unlisted: RefCell<HashMap<u32, Checklist>>,
     /// The open chat.
     current: Cell<Option<u32>>,
     /// The same while it is on the screen.
@@ -183,7 +189,6 @@ const STYLE: &str = "
 .smiles { background: none; }
 .others { background: @popover_bg_color; border-radius: 12px; margin: 6px 2px 2px;
           box-shadow: 0 1px 6px alpha(black, 0.3); }
-.others > flowboxchild { padding: 0; }
 .smiles > child, .smiles > child:hover { padding: 0; background: none; }
 /* The field and the buttons in it are one. */
 .field { border-radius: 18px; background: alpha(@window_fg_color, 0.08); transition: box-shadow 150ms; }
@@ -199,6 +204,8 @@ const STYLE: &str = "
 .reacted:checked { background: mix(@popover_bg_color, @accent_bg_color, 0.45); }
 @keyframes pop { from { transform: scale(0.2); } }
 .touched .reacted { animation: pop 420ms cubic-bezier(0.2, 1.7, 0.4, 1); }
+@keyframes turned { from { opacity: 0; } }
+.turned label { animation: turned 450ms ease-out; }
 @keyframes fresh { from { opacity: 0; transform: translateY(18px); } }
 .fresh { animation: fresh 300ms cubic-bezier(0.2, 1, 0.4, 1); }
 .picture { padding: 0; border-radius: 8px; }
@@ -370,12 +377,16 @@ impl App {
             screen.set_gtk_xft_dpi(96 * 1024);
         }
         gtk::Window::set_default_icon_name("com.pwnall.pwnger");
-        let css = gtk::CssProvider::new();
-        css.load_from_string(&(STYLE.to_owned() + &welcome::delays()));
-        if let Some(display) = gdk::Display::default() {
-            let priority = gtk::STYLE_PROVIDER_PRIORITY_APPLICATION;
-            gtk::style_context_add_provider_for_display(&display, &css, priority);
-        }
+        // Another profile or language opens another window in the same program.
+        static STYLED: Once = Once::new();
+        STYLED.call_once(|| {
+            let css = gtk::CssProvider::new();
+            css.load_from_string(&(STYLE.to_owned() + &welcome::delays()));
+            if let Some(display) = gdk::Display::default() {
+                let priority = gtk::STYLE_PROVIDER_PRIORITY_APPLICATION;
+                gtk::style_context_add_provider_for_display(&display, &css, priority);
+            }
+        });
         let pages = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade);
         let pages = pages.hhomogeneous(false);
         let pages = pages.build();
@@ -460,6 +471,8 @@ impl App {
             quoted: Cell::default(),
             doubles: Cell::default(),
             opened: RefCell::default(),
+            unsaved: RefCell::default(),
+            unlisted: RefCell::default(),
             current: Cell::default(),
             active: Cell::default(),
             recorder: RefCell::default(),
@@ -570,10 +583,11 @@ impl App {
         // A new notification replaces the previous one: from a queue it would pop up on the wrong screen.
         self.hush();
         // Forms have their own place for words: a popup would cover the buttons.
-        let form = self.window.visible_dialog().and_then(|d| d.child()?.last_child());
+        let top = self.top_dialog();
+        let form = top.as_ref().and_then(|d| d.child()?.last_child());
         let start = self.pages.visible_child_name().is_some_and(|n| n == "start");
         let notice = form.and_downcast::<gtk::Label>();
-        let prefs = self.window.visible_dialog().and_downcast::<adw::PreferencesDialog>();
+        let prefs = top.and_downcast::<adw::PreferencesDialog>();
         let login = || self.start.place().cloned().filter(|_| start);
         if let Some(notice) = notice.or_else(login) {
             return notice.set_label(text);
@@ -663,11 +677,11 @@ impl App {
                 let event = events.recv().await;
                 let Some(app) = app.upgrade() else { return };
                 match &event {
-                    Ok(Event::Status) => {}
+                    Ok(Event::Status | Event::Languages) => {}
                     Ok(Event::Messages(id)) => app.contacts.forget(Some(*id)),
                     _ => app.contacts.forget(None),
                 }
-                if !matches!(event, Ok(Event::Status) | Err(RecvError::Closed)) {
+                if !matches!(event, Ok(Event::Status | Event::Languages) | Err(RecvError::Closed)) {
                     // How many letters wait to be sent. They go with a chat that is removed or hidden, too.
                     app.show_status();
                     if let Some(prune) = &*app.finding.borrow() {
@@ -682,6 +696,11 @@ impl App {
                         app.show_contacts();
                     }
                     Ok(Event::Status) => app.show_status(),
+                    Ok(Event::Languages) => {
+                        // Outside the borrow, as with all of them.
+                        let draw = app.renew.borrow().get("tongues").cloned();
+                        draw.iter().for_each(|draw| draw());
+                    }
                     Ok(_) => {
                         // Read before the header is drawn: a name that comes in between is noticed the next time.
                         let names = app.known();
@@ -721,6 +740,7 @@ impl App {
         self.show_status();
         self.select(None);
         self.pages.set_visible_child_name("main");
+        self.check(self.save_again());
     }
 
     /// About a new message while the window is out of sight. The name and the text only if the person decided so.
@@ -790,7 +810,12 @@ impl App {
         }
     }
 
-    /// Not "while one is visible": libadwaita 1.5 calls one so that is closing already.
+    /// The one that stays on top: libadwaita 1.5 also calls a dialog visible that is closing already.
+    pub(crate) fn top_dialog(&self) -> Option<adw::Dialog> {
+        let all = self.window.dialogs();
+        all.iter::<adw::Dialog>().flatten().filter(|d| !d.has_css_class(GOING)).last()
+    }
+
     fn close_dialogs(&self) {
         let open: Vec<_> = self.window.dialogs().iter::<adw::Dialog>().flatten().collect();
         open.iter().rev().for_each(put_away);
@@ -799,10 +824,12 @@ impl App {
     /// Nothing of the chats stays on the screen or in the caches.
     fn clear_away(&self) {
         self.hush();
+        // A dialog that closes draws the chat under it anew and brings up the next photo: for nobody any more.
+        self.listed.take();
+        self.chat.photos.take();
         self.close_dialogs();
         self.shut();
         self.renew.take();
-        self.facing.set(false);
         self.turns.set(self.turns.get().wrapping_add(1));
         self.choosing.set(None);
         // It names the file, and nobody waits for the answer any more.
@@ -815,13 +842,16 @@ impl App {
         self.voices.take();
         self.waves.take();
         self.pictures.take();
-        self.listed.take();
         self.faces.take();
         self.opened.take();
-        // The keys go now whatever happens.
-        let _ = self.keep_draft();
+        // The window is covered now whatever happens.
+        if self.keep_draft().is_err() {
+            self.put_by();
+        }
         self.current.set(None);
-        self.active.set(None);
+        if let Some(client) = self.resident().filter(|_| self.active.take().is_some()) {
+            client.set_active(None);
+        }
         self.chat.clear();
         self.contacts.clear();
         self.forget_copied();
@@ -835,6 +865,11 @@ impl App {
         self.clear_away();
         self.unask_finger();
         self.covered.set(false);
+        self.facing.set(false);
+        // The last chance: there is nowhere to keep it after that.
+        let _ = self.save_again();
+        self.unsaved.take();
+        self.unlisted.take();
         if let Some(Session { client, task }) = self.session.take() {
             task.abort();
             self.closing.replace(Arc::downgrade(&client));
@@ -844,9 +879,13 @@ impl App {
     }
 }
 
+/// A dialog that is closing already.
+pub(crate) const GOING: &str = "going";
+
 /// Closes a dialog without asking. Libadwaita forgets that for one that has not opened yet, two frames after `present`,
 /// and it would come up over whatever stands there by then, the locked screen included.
 pub(crate) fn put_away(dialog: &adw::Dialog) {
+    dialog.add_css_class(GOING);
     match dialog.child() {
         Some(child) if dialog.root().is_some() && !child.is_mapped() => {
             let dialog = dialog.downgrade();

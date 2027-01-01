@@ -12,7 +12,7 @@ use zeroize::Zeroizing;
 
 use crate::tr::{fill, tr};
 use crate::welcome::{PASSWORD, progress};
-use crate::{App, icon_button, qr};
+use crate::{App, GOING, icon_button, put_away, qr};
 
 /// Where goes what was read from the camera, a picture or the clipboard, and whether our camera saw it.
 /// `false` means this does not belong here.
@@ -62,6 +62,7 @@ pub(crate) fn shell(name: &str, title: &str, view: &adw::ToolbarView) -> adw::Di
             d.set_content_width(room);
         }
     });
+    dialog.connect_closed(|d| d.add_css_class(GOING));
     // Buttons own the dialog and it owns them: a closed one would never leave memory.
     dialog.connect_unmap(|d| {
         let d = d.clone();
@@ -241,7 +242,7 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 32] = [
+        let actions: [(&str, Action); 33] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
             ("leave", App::ask_leave),
@@ -268,6 +269,7 @@ impl App {
             ("erase", App::ask_farewell),
             ("code", App::show_code),
             ("timer", App::ask_timer),
+            ("tongues", App::ask_tongues),
             ("rename", App::ask_rename),
             ("about", App::show_about),
             ("drop-hidden", App::ask_drop_hidden),
@@ -355,11 +357,16 @@ impl App {
             body.append(&picture);
             if contact.is_some() {
                 // The mark in the code changes every half a minute, so we draw more often.
+                let fresh = Rc::new(fresh);
+                let again = fresh.clone();
+                // The window may have been out of sight for long.
+                picture.connect_map(move |picture| picture.set_paintable(again().as_ref()));
+                let picture = picture.downgrade();
                 glib::timeout_add_seconds_local(10, move || {
-                    if !picture.is_mapped() {
-                        return glib::ControlFlow::Break;
+                    let Some(picture) = picture.upgrade() else { return glib::ControlFlow::Break };
+                    if picture.is_mapped() {
+                        picture.set_paintable(fresh().as_ref());
                     }
-                    picture.set_paintable(fresh().as_ref());
                     glib::ControlFlow::Continue
                 });
             }
@@ -374,6 +381,11 @@ impl App {
         {
             let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
             body.append(&self.media_row(id));
+            if self.channel().is_some_and(|c| !c.mine) {
+                let group = adw::PreferencesGroup::new();
+                group.add(&self.tongue_choice(id));
+                body.append(&group);
+            }
             body.append(&deeds);
             let (app, place) = (Rc::downgrade(self), deeds.downgrade());
             let draw = move || {
@@ -476,7 +488,7 @@ impl App {
         let view = view.alternative_text(tr("Camera frame")).build();
         body.append(&view);
         dialog.present(Some(&self.window));
-        let (app, mut frames) = (self.clone(), qr::camera());
+        let (app, mut frames, before) = (self.clone(), qr::camera(), self.turns.get());
         let (open, mut closed) = tokio::sync::oneshot::channel::<()>();
         let open = Cell::new(Some(open));
         dialog.connect_closed(move |_| drop(open.take()));
@@ -490,12 +502,14 @@ impl App {
                 let Some(frame) = frame else { break };
                 view.set_paintable(qr::texture(&frame).as_ref());
                 if frame.link.is_some_and(|found| put(&found, true)) {
-                    dialog.close();
-                    return;
+                    return put_away(&dialog);
                 }
             }
-            dialog.close();
-            app.toast(tr("The camera is unavailable"));
+            // Without a camera the answer comes before the dialog has opened.
+            put_away(&dialog);
+            if app.turns.get() == before {
+                app.toast(tr("The camera is unavailable"));
+            }
         });
     }
 

@@ -3,6 +3,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
+use std::sync::{Arc, Weak};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -112,8 +113,13 @@ impl App {
         let client = self.client()?;
         self.faces.borrow_mut().insert(blob, None);
         self.background(
-            move || texture(&client, blob, SMALL),
+            move || client.media(blob).map(|raw| picture(&raw?, SMALL)),
             move |app, face| {
+                let Ok(face) = face else {
+                    // The disk has failed, and not the picture: the next drawing tries again.
+                    app.faces.borrow_mut().remove(&blob);
+                    return;
+                };
                 if face.is_none() {
                     return;
                 }
@@ -121,6 +127,7 @@ impl App {
                     *place = face;
                 }
                 app.show_contacts();
+                app.show_ticks();
                 // Nobody may see it any more: drawing it anew would only read it again.
                 if app.faces.borrow().contains_key(&blob) {
                     app.stories_changed();
@@ -238,12 +245,12 @@ impl App {
 
     /// Shows the stories of one contact, the first new one before the others. Only now they are loaded.
     pub(crate) fn watch_stories(self: &Rc<Self>, contact: u32) {
-        let Some(client) = self.client() else { return };
-        let of = move |client: &Client| -> Vec<Theirs> {
-            let all = client.stories().unwrap_or_default();
-            all.into_iter().filter(|s| s.contact == contact).collect()
+        // A failed reading says nothing about the stories, and a reply may have been begun: then all stays as it is.
+        let read = move |app: &Rc<Self>| -> Option<Vec<Theirs>> {
+            let all = app.check(app.client()?.stories())?;
+            Some(all.into_iter().filter(|s| s.contact == contact).collect())
         };
-        let all = of(&client);
+        let Some(all) = read(self) else { return };
         let Some(first) = all.iter().find(|s| !s.seen).or(all.first()).map(|s| s.id) else {
             return;
         };
@@ -281,14 +288,13 @@ impl App {
         // What has been begun about the other stories.
         let begun: RefCell<HashMap<MessageId, Styled>> = RefCell::default();
         let begun = Rc::new(begun);
-        let draw: Rc<dyn Fn()> = Rc::new({
+        let show: Rc<dyn Fn(Vec<Theirs>)> = Rc::new({
             let (app, window) = (Rc::downgrade(self), dialog.downgrade());
             let (at, big, back, next) = (at.clone(), big.clone(), back.clone(), next.clone());
             let place = place.clone();
-            move || {
+            move |all| {
                 let (Some(app), Some(window)) = (app.upgrade(), window.upgrade()) else { return };
                 let Some(client) = app.client() else { return };
-                let all = of(&client);
                 // It is over, or its author has taken it back. What was being written was not about another one.
                 let Some(number) = all.iter().position(|s| s.id == at.get()) else {
                     window.close();
@@ -309,10 +315,10 @@ impl App {
                 let mut s = s.clone();
                 if s.state == Loaded::No {
                     let tried = drawn.borrow().as_ref().is_some_and(|(id, ..)| *id == s.id);
-                    if !tried && app.check(client.open_story(contact, &s.id)).is_some() {
-                        return;
-                    }
-                    s.state = Loaded::Failed;
+                    let comes = !tried && app.check(client.open_story(contact, &s.id)).is_some();
+                    // Drawn at once: the one before it must not stay under its name.
+                    s.state =
+                        if comes { Loaded::Comes { here: 0, all: 1 } } else { Loaded::Failed };
                 }
                 let s = &s;
                 let mut look = None;
@@ -354,7 +360,7 @@ impl App {
                             awaited.set(false);
                             return glib::ControlFlow::Break;
                         }
-                        let top = app.window.visible_dialog() == window.upgrade();
+                        let top = app.top_dialog() == window.upgrade();
                         let frame = picture.ancestor(gtk::ScrolledWindow::static_type());
                         // The first one comes before the frame is drawn, the next one after it. In a small window the
                         // picture may have to be scrolled to.
@@ -373,17 +379,17 @@ impl App {
             }
         });
         for (button, forward) in [(&back, false), (&next, true)] {
-            let (app, at, draw) = (Rc::downgrade(self), at.clone(), Rc::downgrade(&draw));
+            let (app, at, show) = (Rc::downgrade(self), at.clone(), Rc::downgrade(&show));
             let (entry, begun) = (entry.downgrade(), begun.clone());
             let emphasis = emphasis.clone();
             button.connect_clicked(move |_| {
-                let (Some(client), Some(draw), Some(entry)) =
-                    (app.upgrade().and_then(|app| app.client()), draw.upgrade(), entry.upgrade())
+                let (Some(app), Some(show), Some(entry)) =
+                    (app.upgrade(), show.upgrade(), entry.upgrade())
                 else {
                     return;
                 };
-                let all = of(&client);
-                // Taken back this very moment: `draw` says so.
+                let Some(all) = read(&app) else { return };
+                // Taken back this very moment: `show` says so.
                 if let Some(here) = all.iter().position(|s| s.id == at.get()) {
                     let to = if forward { here + 1 } else { here.saturating_sub(1) };
                     if let Some(s) = all.get(to) {
@@ -401,7 +407,7 @@ impl App {
                         }
                     }
                 }
-                draw();
+                show(all);
             });
         }
         let answer = {
@@ -438,7 +444,12 @@ impl App {
         let press = say.clone();
         send.connect_clicked(move |_| press());
         entry.connect_activate(move |_| say());
-        self.keep("story", &dialog, draw);
+        let app = Rc::downgrade(self);
+        let draw = move || {
+            let app = app.upgrade();
+            app.as_ref().and_then(read).into_iter().for_each(|all| show(all));
+        };
+        self.keep("story", &dialog, Rc::new(draw));
     }
 
     fn draw_story(self: &Rc<Self>, place: &gtk::Box, s: &Theirs, look: Option<Look>) {
@@ -892,7 +903,7 @@ impl App {
         // The choice under it has been drawn with the former lists.
         let done = |app: &Rc<Self>, dialog: &adw::Dialog| {
             put_away(dialog);
-            let under = app.window.visible_dialog().filter(|d| d.widget_name() == "audience");
+            let under = app.top_dialog().filter(|d| d.widget_name() == "audience");
             under.iter().for_each(put_away);
             app.ask_audience();
         };
@@ -1005,15 +1016,26 @@ impl App {
         // One after another: a big photo that is ready later must not undo what was chosen after it.
         let Some(client) = self.client().filter(|_| !self.facing.get()) else { return };
         let path = file.and_then(|file| file.path());
+        let own = Arc::downgrade(&client);
         let work = move || {
             let raw = path.map(|path| read_most(&path, MAX_PICTURE)).transpose()?;
             client.set_photo(raw.as_deref())
         };
         self.facing.set(true);
         self.stories_changed();
-        self.background(work, |app, result: Result<(), ClientError>| {
+        let (app, before) = (self.clone(), self.turns.get());
+        glib::spawn_future_local(async move {
+            let done: Result<Result<(), ClientError>, _> = gio::spawn_blocking(work).await;
+            // Not `background`: after a lock too the next photo waits for this one. Another session has its own.
+            if !app.resident().is_some_and(|now| Weak::ptr_eq(&Arc::downgrade(&now), &own)) {
+                return;
+            }
             app.facing.set(false);
-            app.check(result);
+            if let Ok(result) = done
+                && app.turns.get() == before
+            {
+                app.check(result);
+            }
             app.stories_changed();
         });
     }
@@ -1069,6 +1091,7 @@ impl App {
         let media = self.media_row(id);
         let group = adw::PreferencesGroup::new();
         [&code, &rename, &stories].iter().for_each(|row| group.add(*row));
+        group.add(&self.tongue_choice(id));
         let deeds = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let parts: [&gtk::Widget; 7] = [
             calls.upcast_ref(),

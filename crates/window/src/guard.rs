@@ -94,10 +94,14 @@ impl App {
         // Minimised or covered: a one-time photo does not wait for whoever comes back.
         let app = Rc::downgrade(self);
         self.window.connect_suspended_notify(move |window| {
-            if let Some(app) = app.upgrade().filter(|_| window.is_suspended()) {
+            let Some(app) = app.upgrade() else { return };
+            app.attend();
+            if window.is_suspended() {
                 app.aside();
             }
         });
+        let attend = self.act(|app| app.attend());
+        self.window.connect_visible_notify(move |_| attend());
 
         // Every desktop has its own interface name, but the signal is the same.
         #[cfg(target_os = "linux")]

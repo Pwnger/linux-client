@@ -4,7 +4,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
-use gtk::glib;
 use msgr_core::client::{Client, ClientError};
 use msgr_core::model::Message;
 use msgr_core::sets::Pack;
@@ -12,7 +11,7 @@ use msgr_pack::EXTENSION;
 use msgr_stickers::Moving;
 
 use crate::dialogs::{dialog, main_button, note};
-use crate::stickers::{Stage, spoken};
+use crate::stickers::{Stage, draw_while_seen, spoken};
 use crate::tr::{fill, tr};
 use crate::{App, put_away};
 
@@ -25,21 +24,27 @@ fn how_many(count: usize) -> String {
 }
 
 impl App {
-    /// A set in a letter: its first sticker, its name and how many there are. A press opens it.
+    /// A set in a letter: its first sticker if it is ours, its name and how many there are. A press opens it.
     pub(crate) fn pack_letter(self: &Rc<Self>, m: &Message, name: &str, count: u16) -> gtk::Widget {
-        let (client, chat, seq) = (self.weak(), self.current.get(), m.seq);
-        let known = self.chat.stickers.borrow().get(&seq).cloned();
-        let stage = known.unwrap_or_else(|| {
-            let first = move || {
-                let set = client.upgrade()?.set_in(chat?, seq).ok()?;
-                set.sticker(0).map(Moving::Theirs)
-            };
-            let stage = Stage::new(FACE, first);
-            self.chat.stickers.borrow_mut().insert(seq, stage.clone());
-            stage
-        });
-        // Somebody's picture may show anything.
-        stage.veil(!m.outgoing && self.settings.borrow().blur);
+        let (chat, seq) = (self.current.get(), m.seq);
+        let face: gtk::Widget = if self.strange(m) {
+            // Somebody's picture may show anything: whatever the settings say, it waits until the set is opened.
+            let sign = gtk::Image::builder().icon_name("face-smile-symbolic").pixel_size(32);
+            sign.width_request(FACE).height_request(FACE).build().upcast()
+        } else {
+            let known = self.chat.stickers.borrow().get(&seq).cloned();
+            let stage = known.unwrap_or_else(|| {
+                let client = self.weak();
+                let first = move || {
+                    let set = client.upgrade()?.set_in(chat?, seq).ok()?;
+                    set.sticker(0).map(Moving::Theirs)
+                };
+                let stage = Stage::new(FACE, first);
+                self.chat.stickers.borrow_mut().insert(seq, stage.clone());
+                stage
+            });
+            stage.place((FACE, FACE), name, &format!("sticker-{seq}")).upcast()
+        };
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical);
         let words = words.valign(gtk::Align::Center).build();
         let line = |text: &str, class| {
@@ -49,7 +54,7 @@ impl App {
         words.append(&line(&how_many(count.into()), "caption"));
         words.append(&line(tr("Open the set"), "accent"));
         let row = gtk::Box::builder().spacing(10).build();
-        row.append(&stage.place((FACE, FACE), name, &format!("sticker-{seq}")));
+        row.append(&face);
         row.append(&words);
         let open = gtk::Button::builder().child(&row).name(format!("set-{seq}"));
         let open = open.css_classes(["flat", "seal"]).build();
@@ -87,8 +92,12 @@ impl App {
             Ok((pack, kept.map(|kept| kept.id)))
         };
         self.background(work, move |app, done| {
-            // It offers to send the set to the chat behind it: another one may be open by now.
-            if app.current.get() != chat {
+            // It offers to send the set to the chat behind it: another one may be open by now, or the list of chats.
+            if app.current.get() != chat || !app.chat_open() {
+                return;
+            }
+            // The time of its letter may have come meanwhile.
+            if chat.zip(seq).is_some_and(|letter| !app.here(letter)) {
                 return;
             }
             if let Some((pack, kept)) = app.check(done) {
@@ -124,14 +133,7 @@ impl App {
             grid.append(&child);
             stages.push(stage);
         }
-        grid.connect_map(move |grid| {
-            let (stages, scale) = (stages.clone(), grid.scale_factor());
-            glib::spawn_future_local(async move {
-                for stage in stages {
-                    stage.draw(SIDE * scale).await;
-                }
-            });
-        });
+        draw_while_seen(&grid, stages);
         body.append(&grid);
 
         let keep = gtk::Stack::builder().vhomogeneous(false).build();
@@ -153,7 +155,7 @@ impl App {
                 add,
                 move || client.add_set(&from),
                 move |app, added| {
-                    app.chat.renew_panel();
+                    app.sets_changed();
                     if app.check(added).is_some() {
                         keep.upgrade()
                             .iter()
@@ -174,7 +176,7 @@ impl App {
                 for kept in all.iter().filter(|kept| kept.full == from.full) {
                     app.check(client.remove_set(kept.id));
                 }
-                app.chat.renew_panel();
+                app.sets_changed();
                 page.upgrade().iter().for_each(put_away);
             });
         });
@@ -184,9 +186,11 @@ impl App {
             let send =
                 gtk::Button::builder().name("pack-send").label(tr("Send to this chat")).build();
             let (app, from, page) = (Rc::downgrade(self), pack.clone(), window.downgrade());
-            send.connect_clicked(move |_| {
+            send.connect_clicked(move |send| {
                 let Some(app) = app.upgrade() else { return };
                 let (Some(client), Some(id)) = (app.client(), app.current.get()) else { return };
+                // A dialog that is going away still takes presses.
+                send.set_sensitive(false);
                 let (from, to) = (from.clone(), app.quoted.get());
                 page.upgrade().iter().for_each(put_away);
                 let work = move || client.send_set(id, to, &from);

@@ -3,6 +3,7 @@
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Write};
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{Receiver, channel};
@@ -159,13 +160,27 @@ fn the_first_start_in_a_terminal() {
     assert!(text.contains(BACK));
     // The words are aside later as well, and a password without which the command came is not seen.
     assert!(me.answer("I like silence", "/words").contains("Anna"));
+    // It is asked for every time: the program does not keep it.
+    me.answer("Database password:", "somebody else's");
+    me.answer("! Wrong password", "/words");
+    me.answer("Database password:", "long enough");
     let text = me.answer("written down:", "");
     assert!(text.contains(ASIDE) && text.contains("24. "));
-    me.answer(BACK, "/duress");
+    // The terminal cuts it in the middle of a letter, and the chat stays open.
+    me.answer(BACK, "/channel News");
+    me.answer("your channel", &"я".repeat(2500));
+    me.answer("! nothing was sent", "/link");
+    me.answer("msgrch:", "/duress");
+    me.answer("Database password:", "long enough");
     me.answer("New password:", "under pressure");
     assert!(!me.answer("Once more:", "under presure").contains("under"));
-    assert!(!me.answer("do not match", "/quit").contains("under"));
-    assert!(me.process.wait().unwrap().success());
+    assert!(!me.answer("do not match", "/duress").contains("under"));
+    me.answer("Database password:", "long enough");
+    me.answer("New password:", "under pressure");
+    me.answer("Once more:", "under pressure");
+    me.input.write_all(b"/words\n").unwrap();
+    me.answer("Database password:", "under pressure");
+    assert!(!me.process.wait().unwrap().success(), "nothing is left to talk to");
 }
 
 #[test]
@@ -345,6 +360,12 @@ fn two_processes_talk_by_files() {
     let mut c = Console::start(&dir, &["c.db"]);
     c.say("/words");
     c.hear(&words);
+    // No dumps, and nobody else looks into it: what is closed belongs to root.
+    let about = PathBuf::from(format!("/proc/{}", c.process.id()));
+    let limits = std::fs::read_to_string(about.join("limits")).unwrap();
+    let dumps = limits.lines().find(|line| line.starts_with("Max core file size")).unwrap();
+    assert_eq!(dumps.split_whitespace().skip(4).take(2).collect::<Vec<_>>(), ["0", "0"]);
+    assert_eq!(std::fs::metadata(about.join("mem")).unwrap().uid(), 0);
     let id = rustix::process::Pid::from_child(&c.process);
     rustix::process::kill_process(id, rustix::process::Signal::TERM).unwrap();
     assert_eq!(c.process.wait().unwrap().code(), Some(130));
@@ -422,7 +443,7 @@ fn two_processes_talk_through_the_network() {
     b.hear("^ 1: Анна");
     b.say("/hide тихий омут");
     b.say("в никуда");
-    b.hear("! Не найдено");
+    b.hear("! чат не открыт");
     a.say("are you there?");
     a.hear("✓✓ are you there?");
     b.say("/find there");
@@ -439,7 +460,7 @@ fn two_processes_talk_through_the_network() {
     b.say("/open 1");
     b.say("/conceal");
     b.say("вслепую");
-    b.hear("! Не найдено");
+    b.hear("! чат не открыт");
     b.say("/find тихий омут");
     b.say("/open 1");
     b.say("/hide off");
@@ -495,10 +516,27 @@ fn two_processes_talk_through_the_network() {
     std::fs::write(dir.join("net/cut"), "").unwrap();
     b.seen.clear();
     b.say("/get");
-    b.hear("файл загружается: 0 %");
+    b.hear("файл загружается в чат 1: 0 %");
     b.say("/pause 1");
     b.hear("большой файл (");
     std::fs::remove_file(dir.join("net/cut")).unwrap();
+    std::fs::write(dir.join("other.bin"), vec![2; 18 << 20]).unwrap();
+    a.say("/file other.bin");
+    b.hear("большой файл (18.9 МБ)");
+    std::fs::write(dir.join("net/cut"), "").unwrap();
+    b.seen.clear();
+    // The first `/get` takes the last one. The one let go on after it is the one to put off.
+    b.say("/get");
+    b.hear("файл загружается в чат 1: 0 %");
+    b.seen.clear();
+    b.say("/get");
+    b.hear("файл загружается в чат 1: 0 %");
+    b.seen.clear();
+    b.say("/pause");
+    b.hear("большой файл (17.8 МБ)");
+    std::fs::remove_file(dir.join("net/cut")).unwrap();
+    a.say("/delete 1");
+    b.hear("✗ отправитель передумал: [файл ");
     a.say("/delete 1");
     b.hear("✗ отправитель передумал: [файл ");
     b.say("/delete 1");
@@ -582,7 +620,80 @@ fn two_processes_talk_through_the_network() {
     a.hear("1: Bob");
     a.say("/remove 1");
     a.say("nobody listens");
-    a.hear("Not found");
+    a.hear("no chat is open");
+    a.quit();
+    b.quit();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// The languages come over the test network, and letters are translated as they come or one by one.
+#[test]
+fn letters_in_another_language() {
+    let dir = place("languages", false);
+    let mut a = Console::start(&dir, &["a.db"]);
+    a.say("");
+    a.hear("Готово");
+    a.hear("на связи");
+    let mut b = Console::speak(&dir, &["b.db"], "en_US.UTF-8");
+    b.say("");
+    b.hear("Done");
+    b.hear("online through Tor");
+    a.say("/invite Jana");
+    let link = a.hear("msgr:2:");
+    b.say(&format!("/join {link} Boris"));
+    a.hear("знакомы: Jana");
+    b.hear("connected: Boris");
+    b.say("Ahoj, jak se máš?");
+    a.hear("Jana: Ahoj, jak se máš?");
+    a.say("/translate 1");
+    a.hear("!");
+
+    a.say("/languages");
+    a.hear("выберите свой язык");
+    assert!(a.hear("языки: ").contains("cs Чешский"));
+    for wrong in
+        ["/language", "/language my xx", "/language my ru no", "/language eat ru", "/language add"]
+    {
+        a.say(wrong);
+        a.hear("! ");
+    }
+    a.say("/language my ru");
+    assert!(a.hear("Если вы согласны").ends_with("/language my ru yes"));
+    a.say("/translate cs");
+    a.hear("!");
+    a.say("/language my ru yes");
+    a.say("/language add cs yes");
+    let ready = Instant::now() + Duration::from_secs(20);
+    loop {
+        a.say("/languages");
+        a.hear("переводятся на язык: Русский");
+        let (ru, cs) = (a.hear("  ru Русский:"), a.hear("  cs Чешский:"));
+        if !ru.contains('%') && !cs.contains('%') {
+            break;
+        }
+        assert!(Instant::now() < ready, "{ru} {cs}");
+        std::thread::sleep(Duration::from_millis(100));
+    }
+
+    a.say("/translate 1");
+    assert_eq!(a.hear("⇄"), "  ⇄ Привет, как дела? ← «Ahoj, jak se máš?»");
+    a.say("/translate 1");
+    a.hear("⇄ Привет, как дела?");
+    a.say("/translate");
+    a.hear("только вручную");
+    a.say("/translate cs");
+    a.hear("с языка: Чешский");
+    b.say("Uvidíme se večer");
+    a.hear("Jana: Uvidíme se večer");
+    a.hear("⇄ Увидимся вечером");
+    a.say("/translate off");
+    a.hear("только вручную");
+    a.say("/language drop cs");
+    a.say("/translate cs");
+    a.hear("!");
+    a.say("/language my off");
+    a.say("/languages");
+    a.hear("выберите свой язык");
     a.quit();
     b.quit();
     std::fs::remove_dir_all(dir).unwrap();
@@ -607,7 +718,7 @@ fn two_processes_share_lists_and_stickers() {
     a.say("встреча в **два часа** там");
     b.hear("Анна: встреча в ▒▒▒ ▒▒▒▒ там");
     b.say("/show 1");
-    b.hear("встреча в два часа там");
+    assert_eq!(b.hear("встреча в два часа там"), "  ▒ встреча в два часа там");
     a.say("/pin-message 1");
     b.hear("* Анна: сообщение закреплено: встреча в ▒▒▒ ▒▒▒▒ там");
     b.say("/pinned");
@@ -637,6 +748,15 @@ fn two_processes_share_lists_and_stickers() {
     b.say("/untick 2");
     a.say("/untick 2");
     b.hear("☐ ← [список «Покупки»]");
+    // Without a number it is the last one that is still there.
+    a.say("/todo лишний");
+    b.hear("    1. [ ] лишний");
+    b.say("/delete 1");
+    b.say("/tick 1");
+    a.hear("☑ 1×1 ← [список «Покупки»]");
+    a.say("/delete 1");
+    a.say(&format!("/todo {}", "ж".repeat(101)));
+    a.hear("! Слишком большой");
     for wrong in ["/tick 3", "/tick 0", "/todo", "/show", "/unpin-message 3", "/set add нет"] {
         a.say(wrong);
         a.hear("!");
@@ -681,9 +801,17 @@ fn two_processes_share_lists_and_stickers() {
     assert_eq!(std::fs::read(dir.join("again.pwngerStick")).unwrap(), set);
     b.say("/sticker 7 1");
     a.hear("Борис: [стикер ");
-    b.say("/set remove 7");
     b.say("/set remove 1");
     b.hear("!");
+    // A removed set does not leave its number to another one.
+    b.say("/set remove 7");
+    b.say("/set add again.pwngerStick");
+    b.hear("набор добавлен: Shades__");
+    b.say("/set remove 7");
+    b.hear("! Не найдено");
+    b.say("/stickers 🌗");
+    b.hear("8 Shades__");
+    b.say("/set remove 8");
     b.say("/stickers 🌗");
     b.hear("! Не найдено");
     a.say("/file p");
@@ -707,6 +835,12 @@ fn three_processes_talk_in_a_group() {
         })
         .into();
     let (mut v, mut b, mut a) = (all.remove(2), all.remove(1), all.remove(0));
+    // The names that the database will take for its keys are not for a copy.
+    for name in ["a.db.keys0", "a.db.keys1"] {
+        assert!(!dir.join(name).exists());
+        a.say(&format!("/backup {name}"));
+        a.hear("! Не удалось распознать");
+    }
     for (who, name) in [(&mut b, "Борис"), (&mut v, "Вера")] {
         a.say(&format!("/invite {name}"));
         let link = a.hear("msgr:2:");
@@ -763,14 +897,28 @@ fn three_processes_talk_in_a_group() {
     a.say("лично");
     v.hear("Анна: лично");
     a.say("/open 3");
+    // What was meant for one person does not go to the group when that one cannot be written to.
+    a.say("/write 99");
+    a.hear("! Не найдено");
+    a.say("только Вере");
+    a.hear("! чат не открыт: /open <номер>");
+    for line in [&b"/follow msgrch:\n"[..], b"/open \xff\n"] {
+        a.say("/open 3");
+        a.input.write_all(line).unwrap();
+        a.hear("! ");
+        a.say("только Вере");
+        a.hear("! чат не открыт: /open <номер>");
+    }
+    a.say("/open 3");
     a.say(&format!("/kick {number}"));
     v.hear("вы больше не в группе");
+    assert!(!v.seen.iter().any(|line| line.contains("только Вере")), "{:?}", v.seen);
     a.say("/remove 2");
     a.say("/remove 3");
     a.hear("/remove 3 yes");
     a.say("/remove 3 yes");
     a.say("/kick 1");
-    a.hear("! Не найдено");
+    a.hear("! чат не открыт: /open <номер>");
 
     a.say("/channel Вести");
     a.hear("Вести (4): ваш канал");

@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::accessible::{Property, State};
 use gtk::glib;
+use msgr_core::client::ClientError;
 use msgr_core::content::{MAX_POINTS, POINT};
 use msgr_core::model::{Checklist, Face, Message, Ticked};
 
@@ -211,7 +212,8 @@ impl App {
             return;
         }
         let Some(draft) = self.check(client.draft(id)) else { return };
-        let draft = draft.list.unwrap_or_default();
+        let refused = self.unlisted.borrow_mut().remove(&id);
+        let draft = refused.or(draft.list).unwrap_or_default();
         let (dialog, body) = dialog("new-list", tr("New list"));
         dialog.set_content_height(560);
         let title = field("list-title", tr("Title, if it needs one"));
@@ -237,12 +239,19 @@ impl App {
                 entry.grab_focus();
             });
         });
-        let (app, to, sent) = (Rc::downgrade(self), self.quoted.get(), Rc::new(Cell::new(false)));
+        let (app, sent) = (Rc::downgrade(self), Rc::new(Cell::new(false)));
+        let answered = Cell::new(self.quoted.get());
         let (own, window, gone) = (Rc::downgrade(&paper), dialog.downgrade(), sent.clone());
         paper.send.connect_clicked(move |_| {
             let (Some(app), Some(paper)) = (app.upgrade(), own.upgrade()) else { return };
-            let Some(client) = app.client() else { return };
+            // A dialog that is going away still takes presses.
+            let Some(client) = app.client().filter(|_| !gone.get()) else { return };
+            let to = answered.get();
             let done = client.send_list(id, to, &paper.read());
+            // Its time has come meanwhile: the next press sends the list without it.
+            if done == Err(ClientError::NotFound) && answered.take().is_some() {
+                return app.toast(tr("The message you were answering is gone"));
+            }
             if done.is_ok() {
                 gone.set(true);
                 window.upgrade().iter().for_each(put_away);
@@ -252,12 +261,18 @@ impl App {
         let app = Rc::downgrade(self);
         dialog.connect_closed(move |_| {
             // Locking closes it too, and what was written has to be there afterwards.
-            let client = app.upgrade().and_then(|app| app.resident());
-            let Some(client) = client.filter(|_| !sent.get()) else { return };
+            let Some(app) = app.upgrade().filter(|_| !sent.get()) else { return };
+            let Some(client) = app.resident() else { return };
             let list = paper.read();
             let empty = list.title.is_empty() && list.points.is_empty();
+            let done = client.draft_list(id, (!empty).then(|| list.clone()));
             // The chat may have been deleted under it.
-            let _ = client.draft_list(id, (!empty).then_some(list));
+            if let Err(why) =
+                done.or_else(|e| if e == ClientError::NotFound { Ok(()) } else { Err(e) })
+            {
+                app.unlisted.borrow_mut().insert(id, list);
+                app.toast(crate::tr::error(why));
+            }
         });
         dialog.set_focus(first.as_ref());
         dialog.present(Some(&self.window));

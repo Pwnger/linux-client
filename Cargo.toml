@@ -33,4 +33,5 @@ tor-circmgr = { path = "core/vendor/tor-circmgr" }
 tor-dirclient = { path = "core/vendor/tor-dirclient" }
 tor-dirmgr = { path = "core/vendor/tor-dirmgr" }
 tor-hsservice = { path = "core/vendor/tor-hsservice" }
+tor-memquota = { path = "core/vendor/tor-memquota" }
 tor-persist = { path = "core/vendor/tor-persist" }

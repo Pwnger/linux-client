@@ -23,7 +23,6 @@ use msgr_words::first::{Paper, consent};
 use msgr_words::{Files, choose, closest, fill, span, system, tr};
 use rustix::fs::{CWD, RenameFlags, renameat_with};
 use rustix::io::Errno;
-use rustix::process::{Resource, Rlimit, setrlimit};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::signal::unix::{Signal, SignalKind, signal};
 use tokio::sync::broadcast::error::RecvError;
@@ -35,6 +34,7 @@ const PO: Files = include!(concat!(env!("OUT_DIR"), "/po.rs"));
 mod cards;
 mod first;
 mod stories;
+mod tongues;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -53,12 +53,12 @@ fn text() -> &'static [&'static str] {
         "  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n                           a delivery already under way may succeed, a channel post stays in the channel",
         "  /reply <N> <text>        reply to the Nth message from the end",
         "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end",
-        "  /timer 5m|1h|1d|1w|off   how long after reading new messages disappear;\n                           what is already printed in the terminal stays there",
+        "  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n                           to you; what is already printed in the terminal stays there",
         "  /code, /verified on|off  security code and the mark that it matched",
         "  /find <words>            search in all chats",
         "  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n                           a list; `**words**` in your own message are hidden the same way",
         "  /media                   photos, voices, videos and files of the open chat, the earliest first",
-        "  /todo <title>: <point>; <point>   a list that everybody in the chat can tick",
+        "  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n                           100 characters",
         "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end",
         "  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n                           pinned, take one off",
         "  /pin on|off              keep the open chat first in the list",
@@ -76,10 +76,15 @@ fn text() -> &'static [&'static str] {
         "Stickers",
         "  /stickers [emoji]        your sets, or what goes with an emoji",
         "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture",
-        "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours",
+        "  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n                           those of the program itself are always there",
         "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it",
         "  /set add <file>|<N>      add a set from a file or from the Nth message from the end",
         "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added",
+        "Translation, on this computer only",
+        "  /languages               your language, those that are here and those that can be had",
+        "  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n                           others write in, and remove it; downloaded through Tor from a site of Mozilla",
+        "  /translate <code>|off    translate the last 20 messages of the open chat and all new ones from this language",
+        "  /translate <N>           translate the Nth message from the end",
         "Channels",
         "  /channel <title>         a new channel: only you write, everyone with the link reads",
         "  /follow <link>, /link    read a channel; the link to the open channel",
@@ -126,8 +131,12 @@ fn explain(e: &BoxError) -> String {
     known.map_or_else(|| e.to_string(), |e| tr(e.text()).to_owned())
 }
 
+/// Linux drops the rest of a longer line typed in a terminal, perhaps in the middle of a character, and tells nobody.
+const LINE: usize = 4095;
+
 #[tokio::main]
 async fn main() -> std::process::ExitCode {
+    msgr_guard::harden();
     choose(PO, closest(PO, &system()));
     let done = run().await;
     msgr_core::db::finish_erasing();
@@ -142,8 +151,6 @@ async fn main() -> std::process::ExitCode {
 }
 
 async fn run() -> Result<(), BoxError> {
-    // A crash must not leave a memory dump with keys on the disk.
-    setrlimit(Resource::Core, Rlimit { current: Some(0), maximum: Some(0) })?;
     let path = std::env::args_os().nth(1).map(PathBuf::from);
     if path.as_deref().is_some_and(|p| p == "--version" || p == "-V") {
         println!("pwnger-cli {}", env!("CARGO_PKG_VERSION"));
@@ -154,20 +161,18 @@ async fn run() -> Result<(), BoxError> {
         println!("{}", help());
         return Ok(());
     };
-    let (client, password) = if path.exists() || !talks() {
-        let password = password()?;
-        (open(&path, &password)?, password)
-    } else {
-        first::start(&path)?
-    };
+    let client =
+        if path.exists() || !talks() { open(&path, &password()?)? } else { first::start(&path)? };
     let client = Arc::new(client);
     let mut events = client.events();
     let running = tokio::spawn({
         let client = client.clone();
         async move { client.run().await }
     });
-    let mut lines = BufReader::new(tokio::io::stdin()).lines();
+    let mut lines = BufReader::new(tokio::io::stdin()).split(b'\n');
     let (mut current, mut listed) = (None, HashMap::new());
+    // A chat was named and did not open.
+    let mut missed = false;
     let (mut shown, mut places, mut feeds) = (Shown::default(), HashMap::new(), HashMap::new());
     // Those we wait for. Only they are news once connected: not the ones of the last time, not a hidden chat found again.
     let mut awaited: HashSet<u32> = HashSet::new();
@@ -192,15 +197,40 @@ async fn run() -> Result<(), BoxError> {
                 msgr_core::db::finish_erasing();
                 std::process::exit(130);
             }
-            line = lines.next_line() => {
+            line = lines.next_segment() => {
                 let Some(line) = line? else { return Ok(()) };
+                let long = line.len() >= LINE && std::io::stdin().is_terminal();
+                // It may have named another chat, and what is typed next was meant for that one.
+                // A long text is only cut, often in the middle of a letter.
+                let broken = !long && std::str::from_utf8(&line).is_err();
+                let slash = String::from_utf8_lossy(&line).trim_start().starts_with('/');
+                if slash && long || broken {
+                    (missed, current) = (true, None);
+                    client.set_active(None);
+                }
+                if long {
+                    println!("! {}", tr("nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"));
+                    continue;
+                }
+                let Ok(line) = String::from_utf8(line) else {
+                    println!("! {}", explain(&ClientError::BadInput.into()));
+                    continue;
+                };
                 let (line, open) = (line.trim(), current);
                 if line == "/delete-account yes" {
                     break;
                 }
-                let done = command(
-                    &client, &mut shown, line, &password, &mut current, &mut listed, &mut awaited,
-                );
+                let done =
+                    command(&client, &mut shown, line, &mut current, &mut listed, &mut awaited);
+                let opens = ["/write", "/open", "/accept", "/group", "/channel", "/follow"];
+                if line.split(' ').next().is_some_and(|word| opens.contains(&word)) {
+                    missed = done.is_err();
+                    if missed {
+                        // What is typed next was meant for that one, not for whoever was open before.
+                        current = None;
+                        client.set_active(None);
+                    }
+                }
                 match done {
                     Ok(true) => {
                         let gone = line.strip_prefix("/remove ").and_then(|rest| rest.split(' ').next());
@@ -212,6 +242,10 @@ async fn run() -> Result<(), BoxError> {
                         }
                     }
                     Ok(false) => return Ok(()),
+                    // The duress password was given: there is nothing more to show.
+                    Err(e) if e.downcast_ref() == Some(&ClientError::Db(DbError::Erased)) => {
+                        return Err(e);
+                    }
                     Err(e) => println!("! {}", explain(&e)),
                 }
                 // At once, not when the news of it comes: the next command may name the letter just sent by its place.
@@ -254,7 +288,7 @@ async fn run() -> Result<(), BoxError> {
                             let name = format!("{} ({})", c.name, c.id);
                             println!("* {}", fill(tr("connected: {name}"), &[("name", &name)]));
                             // Only the first one: every look into a chat lets more files come unasked.
-                            if current.is_none() {
+                            if current.is_none() && !missed {
                                 current = Some(c.id);
                                 client.set_active(current);
                             }
@@ -315,6 +349,7 @@ fn talks() -> bool {
     std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
 }
 
+/// Asked for every time it is needed: kept, it would lie in memory for as long as the program runs.
 fn password() -> Result<Zeroizing<String>, BoxError> {
     if let Ok(p) = std::env::var("MSGR_PASSWORD") {
         return Ok(Zeroizing::new(p));
@@ -442,7 +477,10 @@ fn member(
     number: u32,
     listed: &Listed,
 ) -> Result<MemberView, BoxError> {
-    let all = listed.get(&group).ok_or_else(|| tr("first look at the numbers: /members"))?;
+    let all = listed.get(&group).ok_or_else(|| {
+        let words = tr("first look at the numbers: /open {group}, then /members");
+        fill(words, &[("group", &group.to_string())])
+    })?;
     let at = (number as usize).checked_sub(1).ok_or(ClientError::NotFound)?;
     let peer = all.get(at).ok_or(ClientError::NotFound)?;
     let g = client.groups()?.into_iter().find(|g| g.id == group).ok_or(ClientError::NotFound)?;
@@ -491,7 +529,6 @@ fn command(
     client: &Client,
     shown: &mut Shown,
     line: &str,
-    password: &str,
     current: &mut Option<u32>,
     listed: &mut Listed,
     awaited: &mut HashSet<u32>,
@@ -500,7 +537,7 @@ fn command(
     let rest = rest.trim();
     // A hidden chat does not exist until its password is named, not even by its number.
     let chosen = || -> Result<u32, BoxError> {
-        let id = current.ok_or(ClientError::NotFound)?;
+        let id = current.ok_or_else(|| tr("no chat is open: /open <number>"))?;
         name(client, id).map(|_| id)
     };
     let number = |text: &str| text.parse::<u32>().map_err(|_| ClientError::BadInput);
@@ -679,6 +716,9 @@ fn command(
             }
             println!("{}", timer(client.timer(chosen()?)?));
         }
+        "/languages" => tongues::list(client)?,
+        "/language" => tongues::language(client, rest)?,
+        "/translate" => tongues::translate(client, shown, chosen()?, rest)?,
         "/react" => {
             let (emoji, back) = rest.split_once(' ').map_or((rest, None), |(e, n)| (e, Some(n)));
             let back = back.map(|n| n.trim().parse().map_err(|_| ClientError::BadInput));
@@ -736,7 +776,7 @@ fn command(
             client.drop_hidden(&client.veiled()?)?;
         }
         "/backup" => {
-            in_place(Path::new(rest), |path| client.export_backup(path))?;
+            save(client, Path::new(rest), |path| client.export_backup(path))?;
             let words = tr(
                 "backup saved, without disappearing messages, attachments to be seen once and unsent \
                  recordings. If you lead a channel, make it again after your last post: otherwise its \
@@ -785,9 +825,9 @@ fn command(
             if !client.shows_file(blob)? {
                 return Err(ClientError::NotFound.into());
             }
-            in_place(Path::new(path), |path| client.save_file(blob, path))?;
+            save(client, Path::new(path), |path| client.save_file(blob, path))?;
         }
-        "/export" => in_place(Path::new(rest), |path| client.export_file(path))?,
+        "/export" => save(client, Path::new(rest), |path| client.export_file(path))?,
         "/import" => {
             let sum = client.import_file(Path::new(rest))?;
             let words = tr("own received: {own}, to pass on: {carried}");
@@ -797,7 +837,7 @@ fn command(
         "/near" => client.set_offline(on?)?,
         "/share" => client.set_share(on?)?,
         "/words" => {
-            let words = client.words(password)?;
+            let words = client.words(&password()?)?;
             if talks() {
                 first::aside(|| first::show_words(&words))?;
             } else {
@@ -807,11 +847,12 @@ fn command(
         "/terms" => first::read(Paper::Terms),
         "/privacy" => first::read(Paper::Privacy),
         "/duress" => {
+            let own = password()?;
             let new = first::secret(rest)?;
             if new.is_empty() {
                 return Err(ClientError::BadInput.into());
             }
-            client.set_duress(password, (rest != "off").then_some(&new))?;
+            client.set_duress(&own, (rest != "off").then_some(&new))?;
         }
         "/status" => {
             println!("{}", status(client.status()));
@@ -881,6 +922,18 @@ fn command(
     Ok(true)
 }
 
+/// The names of the database and of its keys are its own, also of those that are not there yet.
+fn save(
+    client: &Client,
+    path: &Path,
+    write: impl FnOnce(&Path) -> Result<(), ClientError>,
+) -> Result<(), ClientError> {
+    if client.is_own(path) {
+        return Err(ClientError::BadInput);
+    }
+    in_place(path, write)
+}
+
 /// Writes a new file and never over another one. It gets its name when it is whole, until then it lies in a folder of
 /// its own beside.
 fn in_place(
@@ -909,6 +962,10 @@ fn in_place(
     });
     let _ = std::fs::remove_file(&part);
     let _ = std::fs::remove_dir(folder);
+    if made.is_ok() {
+        // Or a power cut might take the new name away. Not every disk can do it, and the file is there anyway.
+        let _ = std::fs::File::open(path.with_file_name(".")).and_then(|dir| dir.sync_all());
+    }
     made
 }
 
@@ -1014,8 +1071,14 @@ struct Shown {
     /// The letters in the order they were printed, `true` for those of others. A file is there twice: when it was named
     /// and when it has come.
     order: Vec<((u32, u64), bool)>,
+    /// The lists with ticks among them.
+    lists: Vec<(u32, u64)>,
+    /// The letters whose translation is on the screen.
+    turned: HashSet<(u32, u64)>,
     /// The pinned letters of a chat in the order `/pinned` printed them.
     pins: RefCell<HashMap<u32, Vec<u64>>>,
+    /// The sets of stickers by their numbers.
+    sets: RefCell<Vec<msgr_stickers::Source>>,
 }
 
 impl Shown {
@@ -1025,8 +1088,10 @@ impl Shown {
         self.status.retain(|key, _| keep(key));
         self.parts.retain(|key, _| keep(key));
         self.reactions.retain(|key, _| keep(key));
+        self.turned.retain(keep);
         // The numbers on the screen go on counting, however far up the letters have moved.
         self.order.drain(..self.order.len().saturating_sub(ORDER));
+        self.lists.drain(..self.lists.len().saturating_sub(ORDER));
     }
 
     /// What is still to be told about: a file that has not come and a letter that has not reached everybody.
@@ -1080,7 +1145,9 @@ impl Shown {
         self.status.retain(|(c, _), _| *c != chat);
         self.parts.retain(|(c, _), _| *c != chat);
         self.reactions.retain(|(c, _), _| *c != chat);
+        self.turned.retain(|(c, _)| *c != chat);
         self.order.retain(|((c, _), _)| *c != chat);
+        self.lists.retain(|(c, _)| *c != chat);
         self.last.remove(&chat);
     }
 }
@@ -1228,6 +1295,12 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
     let watched: HashSet<u64> =
         numbers.iter().copied().filter(|seq| shown.watched(chat, *seq, before)).collect();
     for m in all.into_iter().filter(|m| watched.contains(&m.seq)) {
+        // It comes some time after the letter, and the original stays where it is.
+        let turned = m.translated().filter(|_| shown.turned.insert((chat, m.seq)));
+        let turned = turned.map(|text| {
+            let text = painted(text, std::io::stdout().is_terminal(), false);
+            format!("  ⇄ {text} ← «{}»", gist(&m.body))
+        });
         let Message { seq, status, body, outgoing, from, missed, reactions, .. } = m;
         let ready = !matches!(body, Body::Media { ready: false, .. });
         let (is_letter, key) = (body.is_letter(), ((chat, seq), !outgoing));
@@ -1237,10 +1310,12 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             // Five quarters: it waits for the person.
             let quarter = if m.held { 5 } else { quarter };
             let before = shown.parts.insert((chat, seq), quarter);
-            if before.is_none() {
+            let news = before != Some(quarter);
+            // A question asked again is the last one on the screen, and `/get` answers the last one. So does `/pause` to one
+            // that has just been let go on.
+            if before.is_none() || news && (m.held || before == Some(5)) {
                 shown.order.push(key);
             }
-            let news = before != Some(quarter);
             if let Body::Media { size, .. } = &body
                 && m.held
             {
@@ -1251,8 +1326,10 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
                     println!("  … {}", fill(words, &[("size", &size), ("chat", &chat)]));
                 }
             } else if news {
-                let words = tr("a file is arriving: {percent} %");
-                println!("  … {}", fill(words, &[("percent", &(25 * quarter).to_string())]));
+                // It moves the numbers of that chat.
+                let words = tr("a file is arriving in chat {chat}: {percent} %");
+                let (chat, percent) = (chat.to_string(), (25 * quarter).to_string());
+                println!("  … {}", fill(words, &[("chat", &chat), ("percent", &percent)]));
             }
             continue;
         }
@@ -1266,9 +1343,10 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
         let printed = shown.status.insert((chat, seq), status);
         if printed.is_none() && is_letter {
             shown.order.push(key);
+            shown.lists.extend(short.is_some().then_some(key.0));
         }
         let same = printed == Some(status);
-        if same && old == marks {
+        if same && old == marks && turned.is_none() {
             continue;
         }
         let text = match body {
@@ -1326,6 +1404,7 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             println!("  {marks} ← {}", short.as_ref().unwrap_or(&text));
         }
         if same {
+            turned.iter().for_each(|line| println!("{line}"));
             continue;
         }
         let text = match &m.story {
@@ -1364,6 +1443,7 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             MessageStatus::Waiting if first => println!("  … {text}"),
             MessageStatus::Waiting => {}
         }
+        turned.iter().for_each(|line| println!("{line}"));
     }
     // Printed means read: disappearing messages start to age.
     let numbers =

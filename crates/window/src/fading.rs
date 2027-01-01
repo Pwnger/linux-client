@@ -63,7 +63,7 @@ impl App {
             mark.connect_toggled(move |mark| {
                 let Some(client) = app.client().filter(|_| mark.is_active()) else { return };
                 let done = client.set_timer(id, seconds);
-                let Some(dialog) = app.window.visible_dialog() else { return };
+                let Some(dialog) = app.top_dialog() else { return };
                 if done.is_ok() {
                     dialog.set_widget_name(&format!("timer {seconds}"));
                 } else {
@@ -82,7 +82,7 @@ impl App {
     /// The other side has changed the time while the choice is on the screen.
     pub(crate) fn renew_timer(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        let Some(dialog) = self.window.visible_dialog() else { return };
+        let Some(dialog) = self.top_dialog() else { return };
         let name = dialog.widget_name();
         if let Some(shown) = name.strip_prefix("timer ")
             && let Some(now) = self.check(client.timer(id))

@@ -3,13 +3,14 @@
 use std::path::Path;
 
 use msgr_core::client::{Client, ClientError};
+use msgr_core::content::POINT;
 use msgr_core::media::{MAX_PICTURE, read_most};
-use msgr_core::model::{Body, Checklist, Message, Ticked};
+use msgr_core::model::{Body, Checklist, Ticked};
 use msgr_core::sets::Pack;
 use msgr_stickers::{Shelf, Source, matching, shelves};
 use msgr_words::{fill, tr};
 
-use crate::{BoxError, Shown, attachment, gist, in_place, letter, painted, plain};
+use crate::{BoxError, Shown, attachment, gist, letter, painted, plain, save};
 
 pub const COMMANDS: [&str; 11] = [
     "/show",
@@ -63,37 +64,55 @@ pub fn ticked(ticks: &[Ticked]) -> Option<String> {
     (!points.is_empty()).then(|| format!("☑ {}", points.join(" ")))
 }
 
-fn one(client: &Client, chat: u32, seq: u64) -> Result<Message, BoxError> {
-    Ok(client.letters(chat, [seq])?.pop().ok_or(ClientError::NotFound)?)
-}
-
-/// The list that is meant: the `back`th letter from the end, or the last one that is a list.
+/// The list that is meant: the `back`th letter from the end, or the list printed last. One that came late stands last on
+/// the screen and not in the chat.
 fn which(client: &Client, shown: &Shown, chat: u32, back: &str) -> Result<u64, BoxError> {
     if !back.is_empty() {
         return letter(client, shown, chat, Some(number(back)?));
     }
-    let lists = client.messages(chat, 1000)?.into_iter().rev();
-    let last = lists.filter(|m| matches!(m.body, Body::List(_))).map(|m| m.seq).next();
-    Ok(last.ok_or(ClientError::NotFound)?)
+    for (_, seq) in shown.lists.iter().rev().filter(|(of, _)| *of == chat) {
+        if client.is_here(chat, *seq)? {
+            return Ok(*seq);
+        }
+    }
+    Err(ClientError::NotFound.into())
 }
 
 /// The single stickers are called by a word: the numbers of the sets stay the same when the first one is kept.
 const MINE: &str = "my";
 
+/// All sets. Each keeps its number while the program runs: a new one comes last, a removed one leaves its place empty.
+fn sets(client: &Client, shown: &Shown) -> Result<Vec<Shelf>, BoxError> {
+    let all = shelves(client)?;
+    let mut numbers = shown.sets.borrow_mut();
+    for shelf in all.iter().filter(|shelf| shelf.source != Source::Mine) {
+        if !numbers.contains(&shelf.source) {
+            numbers.push(shelf.source);
+        }
+    }
+    Ok(all)
+}
+
 /// The set number `text` of those that `/stickers` prints.
-fn shelf(client: &Client, text: &str) -> Result<Shelf, BoxError> {
-    let mut all = shelves(client)?.into_iter();
-    let found = if text == MINE {
-        all.find(|shelf| shelf.source == Source::Mine)
+fn shelf(client: &Client, shown: &Shown, text: &str) -> Result<Shelf, BoxError> {
+    let all = sets(client, shown)?;
+    let source = if text == MINE {
+        Some(Source::Mine)
     } else {
-        all.filter(|shelf| shelf.source != Source::Mine).nth(place(text)?)
+        shown.sets.borrow().get(place(text)?).copied()
     };
+    let found = all.into_iter().find(|shelf| Some(shelf.source) == source);
     Ok(found.ok_or(ClientError::NotFound)?)
 }
 
 /// The sticker number `text` of the set `set`.
-fn sticker(client: &Client, set: &str, text: &str) -> Result<(Source, u64), BoxError> {
-    let shelf = shelf(client, set)?;
+fn sticker(
+    client: &Client,
+    shown: &Shown,
+    set: &str,
+    text: &str,
+) -> Result<(Source, u64), BoxError> {
+    let shelf = shelf(client, shown, set)?;
     let found = if shelf.source == Source::Mine {
         // Each has a number of its own: what is left keeps it when another one is dropped.
         let own = number(text)? as u64;
@@ -105,8 +124,8 @@ fn sticker(client: &Client, set: &str, text: &str) -> Result<(Source, u64), BoxE
 }
 
 /// Only what the person has added is a file.
-fn kept(client: &Client, text: &str) -> Result<u64, BoxError> {
-    match shelf(client, text)?.source {
+fn kept(client: &Client, shown: &Shown, text: &str) -> Result<u64, BoxError> {
+    match shelf(client, shown, text)?.source {
         Source::Kept(id) => Ok(id),
         Source::Ours(_) | Source::Mine => Err(ClientError::BadInput.into()),
     }
@@ -123,9 +142,11 @@ pub fn command(
     match word {
         "/show" => {
             let chat = chosen()?;
-            let m = one(client, chat, letter(client, shown, chat, Some(number(rest)?))?)?;
+            let seq = letter(client, shown, chat, Some(number(rest)?))?;
+            let m = client.letters(chat, [seq])?.pop().ok_or(ClientError::NotFound)?;
             match &m.body {
-                Body::Text(text) => println!("{}", painted(text, false, true)),
+                // At the edge it would look like a notice of ours or like somebody else speaking.
+                Body::Text(text) => println!("  ▒ {}", painted(text, false, true)),
                 Body::List(all) => println!("{}", list(all, &m.ticks, true)),
                 _ => return Err(ClientError::BadInput.into()),
             }
@@ -146,7 +167,15 @@ pub fn command(
             let titled = rest.split_once(": ").filter(|(title, _)| !title.contains(';'));
             let (title, points) = titled.unwrap_or(("", rest));
             let points = points.split(';').map(str::to_owned).collect();
-            client.send_list(chosen()?, None, &Checklist { title: title.into(), points })?;
+            let list = Checklist { title: title.into(), points };
+            // The core would cut them short without a word.
+            let long = |text: &String| text.trim().chars().count() > POINT;
+            if long(&list.title) || list.points.iter().any(long) {
+                return Err(ClientError::TooLarge.into());
+            }
+            let chat = chosen()?;
+            // The one begun in the window is another list.
+            client.send_other_list(chat, &list)?;
         }
         "/tick" | "/untick" => {
             let chat = chosen()?;
@@ -176,22 +205,22 @@ pub fn command(
                 println!("{}. {}", at + 1, gist(&m.body));
             }
         }
-        "/stickers" => stickers(&shelves(client)?, rest)?,
+        "/stickers" => stickers(&sets(client, shown)?, &shown.sets.borrow(), rest)?,
         "/sticker" => {
-            let chat = chosen()?;
             let numbered = number(tail).is_ok();
+            if numbered && first == "drop" {
+                let (_, id) = sticker(client, shown, MINE, tail)?;
+                return Ok(client.remove_my_sticker(id)?);
+            }
+            let chat = chosen()?;
             if numbered && first == "keep" {
                 let seq = letter(client, shown, chat, Some(number(tail)?))?;
                 client.add_sticker(chat, seq)?;
                 println!("* {}", tr("the sticker is among yours: /stickers"));
                 return Ok(());
             }
-            if numbered && first == "drop" {
-                let (_, id) = sticker(client, MINE, tail)?;
-                return Ok(client.remove_my_sticker(id)?);
-            }
             if numbered && (first == MINE || number(first).is_ok()) {
-                let (source, at) = sticker(client, first, tail)?;
+                let (source, at) = sticker(client, shown, first, tail)?;
                 return Ok(msgr_stickers::send(client, chat, None, source, at)?);
             }
             let raw = read_most(Path::new(rest), MAX_PICTURE)?;
@@ -205,12 +234,11 @@ pub fn command(
 }
 
 /// All of them set by set, or those that go with an emoji. The numbers are for `/sticker`.
-fn stickers(all: &[Shelf], emoji: &str) -> Result<(), ClientError> {
+fn stickers(all: &[Shelf], numbers: &[Source], emoji: &str) -> Result<(), ClientError> {
     let found = matching(all, emoji);
     if !emoji.is_empty() && found.is_empty() {
         return Err(ClientError::NotFound);
     }
-    let mut set = 0;
     for shelf in all {
         let one = |(at, (number, sticker)): (usize, &(u64, msgr_pack::Sticker))| {
             let fits = found.iter().any(|(of, n, _)| (of, n) == (&shelf.source, number));
@@ -222,8 +250,8 @@ fn stickers(all: &[Shelf], emoji: &str) -> Result<(), ClientError> {
         let (number, name) = if shelf.source == Source::Mine {
             (MINE.to_owned(), tr("your own"))
         } else {
-            set += 1;
-            (set.to_string(), shelf.full.as_deref().unwrap_or(&shelf.name))
+            let at = numbers.iter().position(|source| *source == shelf.source).unwrap_or_default();
+            ((at + 1).to_string(), shelf.full.as_deref().unwrap_or(&shelf.name))
         };
         if !words.is_empty() {
             println!("{number} {name}: {}", words.join(", "));
@@ -255,13 +283,13 @@ fn set(
             client.add_set(&pack)?;
             println!("* {}", fill(tr("the set is added: {name}"), &[("name", &pack.full)]));
         }
-        "send" => client.send_set(chosen()?, None, &client.set(kept(client, rest)?)?)?,
+        "send" => client.send_set(chosen()?, None, &client.set(kept(client, shown, rest)?)?)?,
         "save" => {
             let (at, to) = rest.split_once(' ').ok_or(ClientError::BadInput)?;
-            let pack = client.set(kept(client, at)?)?;
-            in_place(Path::new(to), |path| client.save_made(pack.file().1, path))?;
+            let pack = client.set(kept(client, shown, at)?)?;
+            save(client, Path::new(to), |path| client.save_made(pack.file().1, path))?;
         }
-        "remove" => client.remove_set(kept(client, rest)?)?,
+        "remove" => client.remove_set(kept(client, shown, rest)?)?,
         _ => return Err(ClientError::BadInput.into()),
     }
     Ok(())

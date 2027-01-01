@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::accessible::Property;
-use gtk::glib;
+use gtk::{gdk, glib};
 use msgr_core::reactions::USUAL;
 use msgr_emoji::{Emoji, find, groups, search};
 
@@ -113,8 +113,8 @@ fn turn(panel: &gtk::Popover, page: &str) {
 const WIDE: usize = 8;
 
 type Choose = Rc<dyn Fn(&str)>;
-/// Shows the same emoji with other colours of the skin.
-type Others = Rc<dyn Fn(&'static Emoji)>;
+/// Shows the same emoji with other colours of the skin to whoever is at this button. Gives the first of them.
+type Others = Rc<dyn Fn(&'static Emoji, &gtk::Button) -> Option<gtk::Widget>>;
 
 /// Calls `choose` with every emoji that is pressed. `usual` stand first, `marked` are ours already.
 fn board(
@@ -245,11 +245,10 @@ fn cell(choose: &Choose, others: &Others) -> gtk::Button {
         move || {
             let button = button.upgrade()?;
             let emoji = find(&button.label()?).filter(|e| !e.others.is_empty())?;
-            others(emoji);
-            Some(())
+            others(emoji, &button)
         }
     };
-    let also = open.clone();
+    let (also, by_key) = (open.clone(), open.clone());
     click.connect_pressed(move |_, _, _, _| {
         also();
     });
@@ -260,6 +259,15 @@ fn cell(choose: &Choose, others: &Others) -> gtk::Button {
     });
     button.add_controller(click);
     button.add_controller(hold);
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(move |_, key, _, held| {
+        let menu = key == gdk::Key::Menu
+            || key == gdk::Key::F10 && held.contains(gdk::ModifierType::SHIFT_MASK);
+        let Some(first) = menu.then(&by_key).flatten() else { return glib::Propagation::Proceed };
+        first.grab_focus();
+        glib::Propagation::Stop
+    });
+    button.add_controller(keys);
     button
 }
 
@@ -283,23 +291,24 @@ fn show(button: &gtk::Button, emoji: &str, language: &str, marked: &[String]) {
 /// pointer when it is closed.
 fn others(strip: &gtk::Revealer, language: &'static str, choose: &Choose) -> Others {
     let (strip, choose) = (strip.downgrade(), choose.clone());
-    Rc::new(move |emoji| {
-        let Some(strip) = strip.upgrade() else { return };
-        let most = WIDE as u32;
-        let flow = gtk::FlowBox::builder().max_children_per_line(most).min_children_per_line(most);
-        let flow = flow.selection_mode(gtk::SelectionMode::None).homogeneous(true);
-        let flow = flow.css_classes(["others"]).build();
-        for text in std::iter::once(&emoji.text).chain(&emoji.others) {
+    Rc::new(move |emoji, from| {
+        let strip = strip.upgrade()?;
+        // Not a flow box: there the keyboard stops at the places and not at the buttons in them.
+        let grid = gtk::Grid::builder().column_homogeneous(true).css_classes(["others"]).build();
+        for (text, at) in std::iter::once(&emoji.text).chain(&emoji.others).zip(0..) {
             let one = gtk::Button::builder().css_classes(["flat", "emoji"]).build();
             show(&one, text, language, &[]);
-            let (strip, choose) = (strip.downgrade(), choose.clone());
+            let (strip, choose, from) = (strip.downgrade(), choose.clone(), from.downgrade());
             one.connect_clicked(move |_| {
                 strip.upgrade().iter().for_each(|strip| strip.set_reveal_child(false));
+                // The keyboard must not stay on what goes away.
+                from.upgrade().iter().for_each(|from| _ = from.grab_focus());
                 choose(text);
             });
-            flow.append(&one);
+            grid.attach(&one, at % WIDE as i32, at / WIDE as i32, 1, 1);
         }
-        strip.set_child(Some(&flow));
+        strip.set_child(Some(&grid));
         strip.set_reveal_child(true);
+        grid.child_at(0, 0)
     })
 }

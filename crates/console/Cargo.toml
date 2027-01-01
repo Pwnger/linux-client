@@ -10,15 +10,18 @@ workspace = true
 
 [dependencies]
 msgr-core = { path = "../../core/crates/core" }
+msgr-guard = { path = "../../core/crates/guard" }
 msgr-net = { path = "../../core/crates/net" }
 msgr-pack = { path = "../../core/crates/pack" }
 msgr-stickers = { path = "../../core/crates/stickers" }
 msgr-words = { path = "../../core/crates/words" }
 rpassword = "8.0.0"
-rustix = { version = "1.1.7", features = ["fs", "process"] }
+rustix = { version = "1.1.7", features = ["fs"] }
 tokio = { version = "1.55.1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "signal", "sync"] }
 zeroize = "1.9.2"
 
 [dev-dependencies]
+rustix = { version = "1.1.7", features = ["process"] }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 msgr-net = { path = "../../core/crates/net", features = ["testnet"] }
+msgr-translate = { path = "../../core/crates/translate", features = ["toy"] }

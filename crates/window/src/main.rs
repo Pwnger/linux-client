@@ -3,13 +3,44 @@
 
 use std::path::Path;
 
+use gtk::gio;
 use gtk::prelude::*;
 use msgr_core::client::Options;
-use rustix::process::{Resource, Rlimit, setrlimit};
+
+/// The portals of the desktop, which choose files for us, look into a program at its first call and then know it for as long
+/// as it is connected. Once closed to others it could not be looked into, and they would refuse it. Each of the two is a
+/// service of its own, and what they answer does not matter.
+fn introduce() {
+    let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else { return };
+    let look = ("org.freedesktop.appearance", "color-scheme").to_variant();
+    let calls = [
+        ("Desktop", "/org/freedesktop/portal/desktop", "Settings", "Read", look),
+        (
+            "Documents",
+            "/org/freedesktop/portal/documents",
+            "Documents",
+            "List",
+            ("-",).to_variant(),
+        ),
+    ];
+    for (service, path, interface, method, arguments) in calls {
+        let [service, interface] =
+            [service, interface].map(|name| format!("org.freedesktop.portal.{name}"));
+        let _ = bus.call_sync(
+            Some(&service),
+            path,
+            &interface,
+            method,
+            Some(&arguments),
+            None,
+            gio::DBusCallFlags::NONE,
+            3000,
+            gio::Cancellable::NONE,
+        );
+    }
+}
 
 fn main() -> Result<gtk::glib::ExitCode, std::io::Error> {
-    // A crash must not leave a memory dump with keys on the disk.
-    setrlimit(Resource::Core, Rlimit { current: Some(0), maximum: Some(0) })?;
     let runtime = tokio::runtime::Runtime::new()?;
     let own = msgr_gtk::given();
     let config = msgr_gtk::Config {
@@ -25,5 +56,11 @@ fn main() -> Result<gtk::glib::ExitCode, std::io::Error> {
         conceal: None,
         finger: Some(msgr_gtk::finger::FPRINTD),
     };
-    Ok(msgr_gtk::application(config).run_with_args::<&str>(&[]))
+    let app = msgr_gtk::application(config);
+    // GTK has started by then, and there is no window for a password yet.
+    app.connect_startup(|_| {
+        introduce();
+        msgr_guard::harden();
+    });
+    Ok(app.run_with_args::<&str>(&[]))
 }

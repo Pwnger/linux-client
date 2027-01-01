@@ -105,10 +105,9 @@ impl App {
         view.update_property(&[gtk::accessible::Property::Label(label)]);
         let log = gtk::ScrolledWindow::builder().child(&view).min_content_height(200);
         let log = log.css_classes(["card"]).overflow(gtk::Overflow::Hidden).build();
-        let about = tr(
-            "The log lives in memory only and is gone once you lock the app. It holds no addresses \
-             or names. When the network changes, the app reconnects by itself.",
-        );
+        let about =
+            tr("The log lives in memory only and is gone once you log out. It holds no addresses \
+             or names. When the network changes, the app reconnects by itself.");
         let group = adw::PreferencesGroup::builder().title(label).description(about).build();
         group.add(&log);
         page.add(&group);
