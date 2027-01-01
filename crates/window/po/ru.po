@@ -2137,6 +2137,14 @@ msgid "Code not verified. Press to compare it"
 msgstr "Код не сверен. Нажмите, чтобы сверить"
 
 #: tongues.rs
+msgid "Through Tor or directly"
+msgstr "Через Tor или напрямую"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "Скачан"
+
+#: tongues.rs
 msgid "{part} of {all}"
 msgstr "{part} из {all}"
 
@@ -2145,44 +2153,68 @@ msgid "Letters in other languages are translated on this computer. Nobody else s
 msgstr "Сообщения на других языках переводятся прямо на этом компьютере. Ни письмо, ни перевод с него не уходят."
 
 #: tongues.rs
-msgid "Your language"
-msgstr "Ваш язык"
+msgid "Translate into"
+msgstr "Переводить на"
 
 #: tongues.rs
-msgid "Languages of others"
-msgstr "Языки собеседников"
+msgid "Downloaded translations"
+msgstr "Загруженные переводы"
 
 #: tongues.rs
-msgid "Then choose the language of a chat on the page of the contact: its last 20 letters and all new ones will be translated as you read them. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
-msgstr "Затем укажите язык чата на странице контакта: последние 20 сообщений и все новые будут переводиться, как только вы их видите. Любое другое можно перевести вручную: нажмите на него правой кнопкой или удерживайте и выберите «Перевести». В том же меню есть «Показать оригинал»."
-
-#: tongues.rs
-msgid "Add a language"
-msgstr "Добавить язык"
+msgid "Download languages"
+msgstr "Скачать языки"
 
 #: tongues.rs
 msgid "Goes on as soon as there is a connection to Tor."
 msgstr "Продолжится, как только будет связь с Tor."
 
 #: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "Чтобы в чате переводились все новые сообщения, включите это на странице контакта. Любое другое переводится вручную: нажмите на него правой кнопкой или удержите и выберите «Перевести». «Показать оригинал» — в том же меню."
+
+#: tongues.rs
 msgid "Choose"
 msgstr "Выберите"
 
 #: tongues.rs
-msgid "Files of the language"
-msgstr "Файлы языка"
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "Перевода на ваш язык пока нет. Выберите другой, который вы понимаете."
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "Пока пусто: нажмите на стрелку."
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "{language}, и отличает языки · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "Общий пакет"
 
 #: tongues.rs
 msgid "Delete: {name}"
 msgstr "Удалить: {name}"
 
 #: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "Без общего пакета ничего больше не переводится. То, что уже переведено, останется. Его можно скачать снова в любое время."
+
+#: tongues.rs
 msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
 msgstr "Файлы языка удалятся. Уже переведённое останется. Скачать их снова можно в любой момент."
 
 #: tongues.rs
-msgid "Find a language"
-msgstr "Найти язык"
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "Отличает языки друг от друга и переводит на ваш: {language}"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "Сначала выберите язык, на который переводить"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "Скачать: {name}"
 
 #: tongues.rs
 msgid ""
@@ -2199,6 +2231,10 @@ msgstr ""
 "Напрямую обычно быстрее и работает без Tor, но сайт видит ваш адрес в интернете, а провайдер — что вы обращаетесь к этому сайту."
 
 #: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "Общий пакет придёт вместе с ним: он нужен для любого языка."
+
+#: tongues.rs
 msgid "Directly"
 msgstr "Напрямую"
 
@@ -2207,12 +2243,44 @@ msgid "Through Tor"
 msgstr "Через Tor"
 
 #: tongues.rs
-msgid "Off"
-msgstr "Выключено"
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "Чтобы переводить, программе сначала нужен общий пакет: он отличает языки друг от друга и переводит на ваш."
 
 #: tongues.rs
-msgid "Translate letters from"
-msgstr "Переводить сообщения с языка"
+msgid "Download the general package?"
+msgstr "Скачать общий пакет?"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "Эти сообщения на другом языке: {language}. Чтобы их переводить, его нужно один раз скачать."
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "Скачать язык: {language}?"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "К языкам"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "Переводить новые сообщения"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "Общий пакет не скачан"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "Ещё не скачан: {language}"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "Язык определится по последним 5 сообщениям"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "Найти язык"
 
 #: voice.rs
 msgid "Pause"

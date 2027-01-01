@@ -959,8 +959,9 @@ impl App {
             let open = self.renew.borrow().get(page).cloned();
             open.iter().for_each(|draw| draw());
         }
-        if let Some((name, from, to)) = selected
-            && let Some(label) = self.letter_text(&name)
+        // Not in a letter that has been translated meanwhile: other words stand there.
+        if let Some((name, words, from, to)) = selected
+            && let Some(label) = self.letter_text(&name).filter(|label| label.text() == words)
         {
             focus_in_place(&label);
             label.select_region(from, to);
@@ -999,10 +1000,10 @@ impl App {
     }
 
     /// The part of a letter the person has selected to copy it: the list is about to be built anew.
-    fn selected(&self) -> Option<(glib::GString, i32, i32)> {
+    fn selected(&self) -> Option<(glib::GString, glib::GString, i32, i32)> {
         let label = gtk::prelude::GtkWindowExt::focus(&self.window).and_downcast::<gtk::Label>()?;
         let (from, to) = label.selection_bounds()?;
-        label.is_ancestor(&self.chat.list).then(|| (label.widget_name(), from, to))
+        label.is_ancestor(&self.chat.list).then(|| (label.widget_name(), label.text(), from, to))
     }
 
     pub(crate) fn letter_text(&self, name: &str) -> Option<gtk::Label> {

@@ -1,0 +1,953 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+"X-Name: 中文（简体）\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "列表"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "你"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "未找到任何结果"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "这张贴纸已在你的贴纸列表中：/stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "你自己的"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "在浏览器中创建贴纸包："
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "已添加贴纸包：{name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "共 {count} 个字符，最多可输入 {most} 个"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "输入“是”表示接受并继续，输入 terms 或 privacy 可分别阅读使用条款或隐私政策："
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "是"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "创建新身份。如需恢复原来的身份，请输入该身份的 24 个助记词，否则按回车键："
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "原身份的 24 个助记词："
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "如有备份文件，请输入文件路径，否则按回车键："
+
+#: first.rs
+msgid "New password: "
+msgstr "新密码： "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "至少需要 8 个字符"
+
+#: first.rs
+msgid "Once more: "
+msgstr "再输入一次： "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "两次输入的密码不一致"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "请按顺序把助记词写在纸上。任何知道这些助记词的人都能冒充你。助记词一旦丢失，谁也无法找回。"
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "记下助记词后，请按回车键："
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "无需手机号或电子邮箱。密钥在本机生成，只保存在本机。"
+
+#: first.rs
+msgid "What awaits you"
+msgstr "使用前须知"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "介绍一下自己"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "只有你的联系人能看到这些信息。所有字段都可以留空，以后也都可以修改。用 /name 修改名字，/about 修改个人简介，/face 修改照片。"
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "你的名字，最多 16 个字符："
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "用一行文字介绍自己，最多 64 个字符："
+
+#: first.rs
+msgid "New password"
+msgstr "新密码"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "这个密码用于解锁此设备上的消息。一旦忘记，谁也无法帮你找回。"
+
+#: first.rs
+msgid "24 words"
+msgstr "24 个助记词"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "用 /invite 为你的第一位联系人生成邀请链接，用 /help 查看所有命令。"
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "未发送任何内容。终端只能传递每行的前 4095 个字节。请分段发送或作为文件发送"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "已成为联系人：{name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "已删除。本机已不再保留该账号的任何数据。"
+
+#: main.rs
+msgid "Database password: "
+msgstr "数据库密码： "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "现在请清除旧设备上的数据库。同一身份的两份副本会相互干扰。备份后新增的内容未能恢复。"
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "完成。用 /words 查看助记词。"
+
+#: main.rs
+msgid "the network is off"
+msgstr "网络已关闭"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "正在连接 Tor：{percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "在线（通过 Tor）"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "没有互联网连接，正在等待网络恢复"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "无法连接到 Tor 网络，正在重试。使用网桥或许有帮助：/bridges"
+
+#: main.rs
+msgid "no"
+msgstr "否"
+
+#: main.rs
+msgid "works"
+msgstr "运行正常"
+
+#: main.rs
+msgid "does not answer"
+msgstr "无响应"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "消息暂存箱：{value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "等待发送：{value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "附近设备间的数据交换：{value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "附近的设备：{value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "通过附近的人连接：{value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "共享网络连接：{value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
+msgstr "{name} 邀请你加入群聊：/accept {number} <你的名字>。群聊成员会知道这个名字、你在所有群聊中都相同的永久指纹，以及你何时在线"
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "正在等待群主"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "你是群主"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "你在群聊中"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "你已不在群聊中"
+
+#: main.rs
+msgid "channel"
+msgstr "频道"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "频道日志与已读内容衔接不上。频道所有者恢复了旧副本，或向不同的人展示了不同的内容。已停止读取。如需从头开始，请删除频道并重新打开链接"
+
+#: main.rs
+msgid "your channel"
+msgstr "你的频道"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "正在查找频道所有者"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "你正在阅读此频道"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "请先查看成员编号：先输入 /open {group}，再输入 /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "正在建立联系"
+
+#: main.rs
+msgid "verified"
+msgstr "已验证"
+
+#: main.rs
+msgid "leader"
+msgstr "群主"
+
+#: main.rs
+msgid "invited"
+msgstr "正在等待回复"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "群聊已从备份恢复，备份后移除的成员又出现在名单中了。请再次移除这些成员，然后输入 {command}。在此之前，名单不会发送给任何人，你也无法在群聊中发消息"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "各成员的名单不一致。请当面与群主核对群聊成员名单"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "有更新的成员名单，正在等待群主发送"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "尚未打开聊天：/open <编号>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "新增：{count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "邀请已过期"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "正在等待回复"
+
+#: main.rs
+msgid "online"
+msgstr "在线"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "通过群聊“{group}”"
+
+#: main.rs
+msgid ", a new story"
+msgstr "，有新的限时动态"
+
+#: main.rs
+msgid "hidden"
+msgstr "已隐藏"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "虽然消息服务已关闭，但程序仍在为频道运行该服务"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "结束后对所有人都生效，且无法撤销。确定要结束，请输入 {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "聊天消息已删除，但只要你们还有共同的群聊，就会保持联系。共同的群聊：{groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "隐藏聊天将一直显示，直到你输入 /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "备份已保存，不包含限时消息、仅可查看一次的附件和未发送的录制内容。如果你管理着频道，请在发布最后一条内容后重新备份，否则恢复后读者将收不到新内容"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "请与联系人核对安全码：{code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "联系人尚未回复"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "已收到发给你的消息：{own}，已接收待中继的消息：{carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "已设置胁迫密码"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "网桥数量：{bridges}；仅通过网桥连接：{only}；入口节点避开：{entry}；消息暂存箱：{mailbox}；自有服务：{direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "尚未安装网桥 {bridges} 所需的 lyrebird 程序"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "文件较大，大小为 {size}，建议不超过 {advised}。你在线时，读者可以下载此文件。/delete 只会删除本机上的文件"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "文件较大，大小为 {size}，建议不超过 {advised}。只有你们双方都在线时才会传输文件。/delete 会停止发送，但文件仍有可能送达"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "位置 {place}，±{count} 米"
+
+#: main.rs
+msgid "photo"
+msgstr "照片"
+
+#: main.rs
+msgid "voice"
+msgstr "语音消息"
+
+#: main.rs
+msgid "video"
+msgstr "视频"
+
+#: main.rs
+msgid "video circle"
+msgstr "圆形视频"
+
+#: main.rs
+msgid "file"
+msgstr "文件"
+
+#: main.rs
+msgid "location"
+msgstr "位置"
+
+#: main.rs
+msgid "sticker"
+msgstr "贴纸"
+
+#: main.rs
+msgid "sticker set"
+msgstr "贴纸包"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind}（仅可查看一次）"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind}（仅可查看一次，只能在手机上打开）"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} 仅可查看一次，请用图形界面版打开"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "贴纸数量：{count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} 秒"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "限时消息已关闭"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "限时消息：{time}"
+
+#: main.rs
+msgid "place"
+msgstr "位置"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "有个大文件（{size}）等你确认接收：先执行 /open {chat}，再执行 /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "聊天 {chat} 正在接收文件：{percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "已删除"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "已加入群聊：{name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "已不在群聊中：{name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "{who} 现在叫“{name}”。先执行 /open {chat}，再执行 /rename 即可更改你看到的名字"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "原消息已不存在"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "消息已置顶：{text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "消息已取消置顶：{text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "没有表情回应"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "（对限时动态的表情回应） {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "（关于限时动态） {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "有 {count} 人未收到"
+
+#: main.rs
+msgid "not delivered"
+msgstr "未送达"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "发送者已撤回"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "未收到文件"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <数据库文件>     程序会提示你输入密码，或从 MSGR_PASSWORD 读取密码"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [名字]           输出邀请链接。不指定名字时，使用联系人自己设置的名字"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <链接> [名字]      接受邀请"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <编号>      查看联系人，选中一人后直接输入消息即可"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <文件>, /file <文件>   发送照片或原样发送任意文件"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <文件>       发送仅可查看一次的照片"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <编号> <文件>      保存附件"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <文件>, /voice-once <文件>   发送语音消息：16 位采样，无文件头，单声道，16 kHz"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     接收大文件，或暂停接收，稍后会继续"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              在本机删除倒数第 N 条消息，并将其从发送队列中移除。\n"
+"                           已开始发送的消息仍可能送达，频道消息会保留在频道中"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <文字>        回复倒数第 N 条消息"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <表情符号>|off [N] 对收到的最后一条消息或倒数第 N 条消息添加或取消表情回应"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   设置新消息多久后消失。你发的消息从发送时开始计时，收到的消息从\n"
+"                           显示时开始计时。终端中已输出的内容不会消失"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  查看安全码，添加或取消“安全码一致”标记"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <关键词>           搜索所有聊天"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                查看倒数第 N 条消息中的隐藏文字，或查看谁勾选了任务清单中的哪些项。\n"
+"                           你发的消息中用 `**文字**` 标记的内容也会这样隐藏"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   按时间从早到晚查看当前聊天中的照片、语音消息、视频和文件"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <标题>: <事项>; <事项>      创建聊天中所有人都能勾选的任务清单，最多 32 项，\n"
+"                           每项最多 100 个字符"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <事项> [N], /untick <事项> [N]     在最新的任务清单或倒数第 N 条消息中勾选或取消勾选事项"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <编号>     为聊天中的所有人置顶消息，查看已置顶的消息，\n"
+"                           或取消置顶某条消息"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              将当前聊天置顶，始终排在列表首位"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         用单独的密码隐藏当前聊天。用 /find 加上该密码可显示此聊天，\n"
+"                           直到执行 /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         忘记密码时，删除所有隐藏内容"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <名字>, /remove <编号>     重命名联系人或群聊，或将其连同消息一起删除"
+
+#: main.rs
+msgid "Groups"
+msgstr "群聊"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <你的名字> <群名>         创建群聊，由你担任群主"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <联系人编号>, /members      邀请联系人加入当前群聊，查看群聊成员"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <列表中的编号>             移除成员或撤回邀请"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         确认从备份恢复的群聊成员列表无误"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <群聊编号> <你的名字>        接受邀请，群聊成员会看到这个名字"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   退出群聊或拒绝邀请。群主执行此命令会解散群聊"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <列表中的编号>            私下给群聊成员发消息"
+
+#: main.rs
+msgid "Stickers"
+msgstr "贴纸"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [表情符号]     查看你的贴纸包或与某个表情符号匹配的贴纸"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <贴纸包> <编号>, /sticker <图片文件>      发送贴纸包中的贴纸，或用图片制作贴纸"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        将倒数第 N 条消息中的贴纸保存到你的贴纸中。\n"
+"                           程序自带的贴纸始终可用"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <编号>, /sticker drop <编号>       发送或移除你自己的贴纸"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <文件>|<N>      从文件或倒数第 N 条消息中添加贴纸包"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <贴纸包>, /set save <贴纸包> <文件>   转发、移除或保存已添加的贴纸包"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "翻译（仅在本机进行）"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               查看你的语言、已下载的语言和可供下载的语言"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <代码>, /language drop <代码>   通过 Tor 或直连下载他人发消息所用的语言包，\n"
+"                           或将其删除。en 是所有语言都需要的通用包"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <代码>      设置翻译的目标语言，默认使用系统语言（如果有）"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        翻译当前聊天中最近的 20 条消息和所有新消息"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           翻译倒数第 N 条消息"
+
+#: main.rs
+msgid "Channels"
+msgstr "频道"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <名称>          创建频道，只有你能发布消息，所有持有链接的人都能阅读"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <链接>, /link    订阅频道，查看当前频道的链接"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "限时动态和个人资料"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 查看你和联系人的限时动态，每条保留 24 小时"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <编号> <文件>     下载限时动态并保存到文件，发布者会看到谁在何时下载了它"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <编号> <文字>    在聊天中回复限时动态。只发一个表情符号就算作表情回应"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <照片文件>, /unstory <编号>       发布一张展示 24 小时的照片，或删除限时动态"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [编号]      让除指定联系人和列表成员以外的所有人看到你的限时动态，或仅让他们看到"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <编号,编号,编号> <列表>, /people off <列表>        按名称或编号管理你的联系人列表，\n"
+"                           只有你能看到这些列表"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <名字>|off         设置联系人看到的你的名字，最多 16 个字符"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <文字>|off        设置一行个人简介，最多 64 个字符。不输入文字时显示当前简介"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <文件>|off         设置你的照片"
+
+#: main.rs
+msgid "Network"
+msgstr "网络"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  查看 Tor 连接、消息暂存箱和队列的状态"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         查看 Tor 连接日志，重新连接 Tor"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <文件>|off      设置你自己的 Tor 网桥，每行一个。程序会自动尝试内置网桥"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     绝不直接连接 Tor 网络"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         设置接入 Tor 时要避开的国家。\n"
+"                           5eyes、9eyes、14eyes 分别代表五眼联盟、九眼联盟和十四眼联盟的所有成员国。\n"
+"                           无论你自己的网桥位于哪里，都会使用它"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <链接>|off      消息暂存箱会在你离线时暂存消息"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           设置是否保持你自己的服务运行。off 表示仅通过消息暂存箱收发消息"
+
+#: main.rs
+msgid "Without internet"
+msgstr "无互联网"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <文件>, /import <文件>   通过打包文件交换消息"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             与附近的设备交换消息"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            与附近的人共享你的网络连接"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   24 个助记词"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <文件>           将所有聊天备份到一个文件中，只有用 24 个助记词才能打开。\n"
+"                           创建新数据库时，输入助记词后，程序会提示你提供此文件"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     设置胁迫密码。输入后不会登录原身份，而会永久擦除所有数据，\n"
+"                           并启用新身份。只有用 24 个助记词才能恢复原身份"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      永久擦除本机上的消息、联系人、密钥和以前的数据库，然后退出程序。\n"
+"                           不会通知联系人"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         使用条款和隐私政策"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[照片 {number}，设置于 {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "有新的限时动态，输入 /stories 查看"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "暂时找不到这条限时动态，请稍后重试"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "这条限时动态已不存在"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "限时动态已保存：{file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "共 {all} 人，已有 {seen} 人查看"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "正在上传到消息暂存箱：{percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "正在接收文件：{percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "已查看"
+
+#: stories.rs
+msgid "new"
+msgstr "新动态"
+
+#: stories.rs
+msgid "no stories"
+msgstr "暂无限时动态"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "限时动态对所有联系人可见，目前共 {count} 人"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "限时动态对所有联系人可见，目前共 {count} 人，以下联系人除外：{names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "限时动态仅对以下 {count} 人可见：{names}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "消息翻译为：{language}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "选择翻译的目标语言：/language my <语言代码>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "你或许能看懂以下某种语言：{languages}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "通用包"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "语言：{languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}，{size}。将从我们在 Hugging Face 上的页面下载 Firefox 开发者 Mozilla 的翻译模型。\n"
+"  {tor}   通过 Tor：网站能看到有人下载这个语言的模型，但不知道是谁\n"
+"  {direct}   直连：通常更快，无需 Tor 也能使用，但网站能看到你的 IP 地址，你的网络服务提供商也能看到你访问了这个网站"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "尚未下载：{language}。下载请用 /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "此聊天中的消息仅支持手动翻译：/translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "自动翻译最近 20 条消息和所有新消息，源语言：{language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "自动翻译最近 20 条消息和所有新消息"

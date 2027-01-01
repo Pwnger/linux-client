@@ -218,6 +218,11 @@ const STYLE: &str = "
 .seal { padding: 4px 8px 4px 4px; margin: -2px; }
 .over { padding: 4px 12px 4px 4px; border-radius: 99px; background: alpha(black, 0.6); color: white; }
 .wave, .beacon { color: @accent_color; }
+@keyframes calls { from { box-shadow: 0 0 0 0 alpha(@accent_bg_color, 0.6); }
+                   40% { transform: scale(1.12); }
+                   to { box-shadow: 0 0 0 14px alpha(@accent_bg_color, 0); } }
+.calls { color: @accent_color; animation: calls 1500ms ease-out infinite; }
+.sought { background: alpha(@accent_bg_color, 0.14); }
 @keyframes on-air { to { opacity: 0.25; } }
 .on-air { min-width: 12px; min-height: 12px; border-radius: 99px; background: @error_color;
           animation: on-air 700ms ease-in-out infinite alternate; }
@@ -288,6 +293,7 @@ button:hover > .tile picture { transform: scale(1.06); }
 @keyframes bobs { to { transform: translateY(10px); } }
 .landing image { animation: bobs 620ms ease-in-out infinite alternate; }
 .more { padding: 2px 8px; margin-left: -8px; min-height: 0; color: @accent_color; font-weight: normal; }
+.more:dir(rtl) { margin-left: 0; margin-right: -8px; }
 /* The pinned letters over the chat. */
 .pinned { padding: 2px 6px; border-bottom: 1px solid alpha(@window_fg_color, 0.12); }
 .pinned label { font-weight: normal; }
@@ -658,6 +664,7 @@ impl App {
     fn open_session(self: &Rc<Self>, client: Client) {
         self.hush();
         let client = Arc::new(client);
+        client.speaks(self.speaks());
         let mut events = client.events();
         let task = self.config.runtime.spawn({
             let client = client.clone();
@@ -695,12 +702,11 @@ impl App {
                         // The last letter stands in the list too.
                         app.show_contacts();
                     }
-                    Ok(Event::Status) => app.show_status(),
-                    Ok(Event::Languages) => {
-                        // Outside the borrow, as with all of them.
-                        let draw = app.renew.borrow().get("tongues").cloned();
-                        draw.iter().for_each(|draw| draw());
+                    Ok(Event::Status) => {
+                        app.show_status();
+                        app.tongues_changed();
                     }
+                    Ok(Event::Languages) => app.tongues_changed(),
                     Ok(_) => {
                         // Read before the header is drawn: a name that comes in between is noticed the next time.
                         let names = app.known();

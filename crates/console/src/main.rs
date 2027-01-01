@@ -82,8 +82,9 @@ fn text() -> &'static [&'static str] {
         "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added",
         "Translation, on this computer only",
         "  /languages               your language, those that are here and those that can be had",
-        "  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n                           others write in, and remove it; downloaded through Tor or directly",
-        "  /translate <code>|off    translate the last 20 messages of the open chat and all new ones from this language",
+        "  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n                           directly, and remove it; en is the general package that every language needs",
+        "  /language my <code>      the language to translate into: that of the system, if there is one",
+        "  /translate on|off        translate the last 20 messages of the open chat and all new ones",
         "  /translate <N>           translate the Nth message from the end",
         "Channels",
         "  /channel <title>         a new channel: only you write, everyone with the link reads",
@@ -164,6 +165,7 @@ async fn run() -> Result<(), BoxError> {
     let client =
         if path.exists() || !talks() { open(&path, &password()?)? } else { first::start(&path)? };
     let client = Arc::new(client);
+    client.speaks(vec![system()]);
     let mut events = client.events();
     let running = tokio::spawn({
         let client = client.clone();
@@ -1073,8 +1075,8 @@ struct Shown {
     order: Vec<((u32, u64), bool)>,
     /// The lists with ticks among them.
     lists: Vec<(u32, u64)>,
-    /// The letters whose translation is on the screen.
-    turned: HashSet<(u32, u64)>,
+    /// The letters whose translation is on the screen, and its language.
+    turned: HashMap<(u32, u64), String>,
     /// The pinned letters of a chat in the order `/pinned` printed them.
     pins: RefCell<HashMap<u32, Vec<u64>>>,
     /// The sets of stickers by their numbers.
@@ -1088,7 +1090,7 @@ impl Shown {
         self.status.retain(|key, _| keep(key));
         self.parts.retain(|key, _| keep(key));
         self.reactions.retain(|key, _| keep(key));
-        self.turned.retain(keep);
+        self.turned.retain(|key, _| keep(key));
         // The numbers on the screen go on counting, however far up the letters have moved.
         self.order.drain(..self.order.len().saturating_sub(ORDER));
         self.lists.drain(..self.lists.len().saturating_sub(ORDER));
@@ -1145,7 +1147,7 @@ impl Shown {
         self.status.retain(|(c, _), _| *c != chat);
         self.parts.retain(|(c, _), _| *c != chat);
         self.reactions.retain(|(c, _), _| *c != chat);
-        self.turned.retain(|(c, _)| *c != chat);
+        self.turned.retain(|(c, _), _| *c != chat);
         self.order.retain(|((c, _), _)| *c != chat);
         self.lists.retain(|(c, _)| *c != chat);
         self.last.remove(&chat);
@@ -1296,10 +1298,9 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
         numbers.iter().copied().filter(|seq| shown.watched(chat, *seq, before)).collect();
     for m in all.into_iter().filter(|m| watched.contains(&m.seq)) {
         // It comes some time after the letter, and the original stays where it is.
-        let turned = m.translated().filter(|_| shown.turned.insert((chat, m.seq)));
-        let turned = turned.map(|text| {
-            let text = painted(text, std::io::stdout().is_terminal(), false);
-            format!("  ⇄ {text} ← «{}»", gist(&m.body))
+        let turned = tongues::line(&m).filter(|_| {
+            let to = m.translation.as_ref().map(|made| made.to.clone());
+            to.is_some_and(|to| shown.turned.insert((chat, m.seq), to.clone()) != Some(to))
         });
         let Message { seq, status, body, outgoing, from, missed, reactions, .. } = m;
         let ready = !matches!(body, Body::Media { ready: false, .. });

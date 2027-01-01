@@ -1,0 +1,2359 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+"X-Name: العربية\n"
+
+#: carry.rs
+msgid "Drop it here"
+msgstr "أفلت هنا"
+
+#: carry.rs
+msgid "You will see it before it is sent"
+msgstr "سترى كل شيء قبل الإرسال"
+
+#: carry.rs dialogs.rs
+msgid "There is nothing suitable in the clipboard"
+msgstr "لا يوجد في الحافظة ما يصلح للصق"
+
+#: carry.rs shelf.rs
+msgid "Only a place on this computer will do: copy the file here first"
+msgstr "يجب أن يكون الملف على هذا الكمبيوتر. انسخه إلى هنا أولا"
+
+#: carry.rs files.rs view.rs
+msgid "Send or discard your recording first"
+msgstr "أرسل تسجيلك أو احذفه أولا"
+
+#: carry.rs
+msgid "This cannot be sent as a file"
+msgstr "لا يمكن إرسال هذا كملف"
+
+#: carry.rs
+msgid "Files: {count}"
+msgstr "الملفات: {count}"
+
+#: carry.rs
+msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
+msgstr "حجم الملف {size}، وننصح بألا يتجاوز حجم الملف في هذه الدردشة {advised}. يستمر النقل ما دمت أنت والطرف الآخر متصلين، وإذا انقطع يُستأنف من حيث توقف."
+
+#: carry.rs
+msgid "A big file"
+msgstr "ملف كبير"
+
+#: carry.rs
+msgid "Send anyway"
+msgstr "إرسال على أي حال"
+
+#: carry.rs
+msgid "The file has grown meanwhile and was not sent"
+msgstr "زاد حجم الملف في هذه الأثناء ولم يتم إرساله"
+
+#: channels.rs chat.rs contacts.rs
+msgid "Channel"
+msgstr "قناة"
+
+#: channels.rs
+msgid "Reading has stopped"
+msgstr "توقفت القراءة"
+
+#: channels.rs
+msgid "Your channel"
+msgstr "قناتك"
+
+#: channels.rs
+msgid "Looking for the owner"
+msgstr "جارٍ البحث عن المالك"
+
+#: channels.rs
+msgid "You read this channel"
+msgstr "أنت تقرأ هذه القناة"
+
+#: channels.rs
+msgid "No connection to the owner"
+msgstr "لا يوجد اتصال بالمالك"
+
+#: channels.rs
+msgid "The channel does not continue what you have already read: the owner restored an old copy or shows different things to different people. New posts are not loaded. Ask the owner what happened. To start over, delete the channel and open the link again."
+msgstr "لم يعد تسلسل منشورات القناة متصلا بما قرأته من قبل. استعاد المالك نسخة قديمة أو يعرض على بعض الأشخاص محتوى مختلفا عما يعرضه على آخرين. لا يتم تحميل المنشورات الجديدة. اسأل المالك عما حدث. للبدء من جديد، احذف القناة وافتح الرابط مرة أخرى."
+
+#: channels.rs
+msgid "Only the owner of the channel can write here"
+msgstr "لا يمكن لأحد الكتابة هنا سوى مالك القناة"
+
+#: channels.rs
+msgid "New channel"
+msgstr "قناة جديدة"
+
+#: channels.rs
+msgid "Only you can write, and only from this device; everyone with the link can read. This device hands out the posts itself: while the program is closed, new readers get nothing."
+msgstr "وحدك من يمكنه الكتابة، ومن هذا الجهاز فقط. ويمكن لكل من لديه الرابط قراءة القناة. يوزع هذا الجهاز المنشورات بنفسه، لذا لن يتلقى القراء الجدد أي منشورات ما دام البرنامج مغلقا."
+
+#: channels.rs
+msgid "You turned your own service off for letters. The program will keep one for the channel."
+msgstr "أوقفت خدمتك الخاصة للرسائل. سيبقيها البرنامج قيد التشغيل للقناة."
+
+#: channels.rs groups.rs stories.rs
+msgid "Title"
+msgstr "العنوان"
+
+#: channels.rs groups.rs start.rs
+msgid "Create"
+msgstr "إنشاء"
+
+#: channels.rs
+msgid "Whoever gets this link can read the channel and pass the link on. It cannot be revoked."
+msgstr "يمكن لكل من يحصل على هذا الرابط قراءة القناة ومشاركة الرابط مع غيره. لا يمكن إبطال الرابط."
+
+#: channels.rs
+msgid "Channel link"
+msgstr "رابط القناة"
+
+#: chat.rs
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+#: chat.rs shelf.rs
+msgid "Search this chat"
+msgstr "البحث في هذه الدردشة"
+
+#: chat.rs
+msgid "Attach"
+msgstr "إرفاق"
+
+#: chat.rs smiles.rs
+msgid "Emoji"
+msgstr "رموز تعبيرية"
+
+#: chat.rs
+msgid "Can be heard once"
+msgstr "يمكن الاستماع إليها مرة واحدة فقط"
+
+#: chat.rs
+msgid "Message"
+msgstr "رسالة"
+
+#: chat.rs voice.rs
+msgid "Play"
+msgstr "استماع"
+
+#: chat.rs
+msgid "Recording"
+msgstr "تسجيل"
+
+#: chat.rs edit.rs lists.rs stickers.rs stories.rs
+msgid "Send"
+msgstr "إرسال"
+
+#: chat.rs
+msgid "Cancel reply"
+msgstr "إلغاء الرد"
+
+#: chat.rs
+msgid "Choose a contact"
+msgstr "اختر جهة اتصال"
+
+#: chat.rs
+msgid "Messages"
+msgstr "الرسائل"
+
+#: chat.rs
+msgid "Stop"
+msgstr "إيقاف"
+
+#: chat.rs
+msgid "Record voice"
+msgstr "تسجيل رسالة صوتية"
+
+#: chat.rs
+msgid "Remove the files"
+msgstr "إزالة الملفات"
+
+#: chat.rs
+msgid "Discard the recording"
+msgstr "تجاهل التسجيل"
+
+#: chat.rs
+msgid "Photo…"
+msgstr "صورة…"
+
+#: chat.rs
+msgid "Sticker from a picture…"
+msgstr "ملصق من صورة…"
+
+#: chat.rs
+msgid "File as it is…"
+msgstr "ملف كما هو…"
+
+#: chat.rs
+msgid "List…"
+msgstr "قائمة…"
+
+#: chat.rs
+msgid "Joined the group"
+msgstr "انضم إلى المجموعة"
+
+#: chat.rs
+msgid "No longer in the group"
+msgstr "لم يعد في المجموعة"
+
+#: chat.rs
+msgid "You pinned a message"
+msgstr "قمت بتثبيت رسالة"
+
+#: chat.rs
+msgid "You unpinned a message"
+msgstr "ألغيت تثبيت رسالة"
+
+#: chat.rs
+msgid "{name} pinned a message"
+msgstr "ثبّت {name} رسالة"
+
+#: chat.rs
+msgid "{name} unpinned a message"
+msgstr "ألغى {name} تثبيت رسالة"
+
+#: chat.rs
+msgid "{who} now goes by “{name}”"
+msgstr "يستخدم {who} الآن اسم «{name}»"
+
+#: chat.rs
+msgid "waiting"
+msgstr "بانتظار الإرسال"
+
+#: chat.rs
+msgid "sent"
+msgstr "تم الإرسال"
+
+#: chat.rs
+msgid "delivered"
+msgstr "تم التسليم"
+
+#: chat.rs
+msgid "not delivered"
+msgstr "لم يتم التسليم"
+
+#: chat.rs
+msgid "could not be downloaded"
+msgstr "تعذر التنزيل"
+
+#: chat.rs
+msgid "the sender took it back"
+msgstr "تراجع المرسل عن الإرسال"
+
+#: chat.rs edit.rs files.rs stories.rs view.rs
+msgid "Photo"
+msgstr "صورة"
+
+#: chat.rs
+msgid "Sticker set: {name}"
+msgstr "حزمة ملصقات: {name}"
+
+#: chat.rs files.rs
+msgid "Location"
+msgstr "الموقع"
+
+#: chat.rs files.rs stickers.rs
+msgid "Sticker"
+msgstr "ملصق"
+
+#: chat.rs
+msgid "List: {name}"
+msgstr "قائمة: {name}"
+
+#: chat.rs
+msgid "waiting for the reply"
+msgstr "بانتظار الرد على الدعوة"
+
+#: chat.rs
+msgid "code not verified"
+msgstr "لم يتم التحقق من الرمز"
+
+#: chat.rs fading.rs
+msgid "Disappearing messages"
+msgstr "رسائل ذاتية الاختفاء"
+
+#: chat.rs
+msgid "Contact"
+msgstr "جهة اتصال"
+
+#: chat.rs
+msgid "Show earlier messages"
+msgstr "عرض الرسائل الأقدم"
+
+#: chat.rs lists.rs
+msgid "The message you were answering is gone"
+msgstr "لم تعد الرسالة التي كنت ترد عليها موجودة"
+
+#: chat.rs
+msgid "Cancel sending"
+msgstr "إلغاء الإرسال"
+
+#: chat.rs
+msgid "Download"
+msgstr "تنزيل"
+
+#: chat.rs
+msgid "Later"
+msgstr "لاحقا"
+
+#: chat.rs
+msgid "Waits for your decision"
+msgstr "بانتظار قرارك"
+
+#: chat.rs
+msgid "The attachment is loading"
+msgstr "جارٍ تحميل المرفق"
+
+#: chat.rs edit.rs gallery.rs
+msgid "Damaged photo"
+msgstr "الصورة تالفة"
+
+#: chat.rs
+msgid "Show the photo"
+msgstr "إظهار الصورة"
+
+#: chat.rs
+msgid "Blurred photo, click to reveal"
+msgstr "الصورة مموهة، انقر لإظهارها"
+
+#: chat.rs
+msgid "Open the photo"
+msgstr "فتح الصورة"
+
+#: chat.rs
+msgid "did not get it: {count}"
+msgstr "عدد من لم تصلهم الرسالة: {count}"
+
+#: chat.rs
+msgid "disappears: {time}"
+msgstr "ستختفي: {time}"
+
+#: chat.rs fading.rs letter.rs
+msgid "Reaction"
+msgstr "تفاعل"
+
+#: chat.rs
+msgid "Translated"
+msgstr "تمت الترجمة"
+
+#: chat.rs contacts.rs fading.rs gallery.rs groups.rs lists.rs shelf.rs stories.rs
+msgid "You"
+msgstr "أنت"
+
+#: chat.rs pins.rs
+msgid "The original message is gone"
+msgstr "لم تعد الرسالة الأصلية موجودة"
+
+#: chat.rs stories.rs
+msgid "Saved. This file is no longer encrypted"
+msgstr "تم الحفظ. لم يعد هذا الملف مشفرا"
+
+#: contacts.rs shelf.rs
+msgid "Search all chats"
+msgstr "البحث في كل الدردشات"
+
+#: contacts.rs prefs.rs
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: contacts.rs
+msgid "Invite…"
+msgstr "دعوة…"
+
+#: contacts.rs
+msgid "Open a link or QR code…"
+msgstr "فتح رابط أو رمز QR…"
+
+#: contacts.rs
+msgid "New group…"
+msgstr "مجموعة جديدة…"
+
+#: contacts.rs
+msgid "New channel…"
+msgstr "قناة جديدة…"
+
+#: contacts.rs
+msgid "Stories…"
+msgstr "القصص…"
+
+#: contacts.rs
+msgid "New contact, group or channel"
+msgstr "جهة اتصال أو مجموعة أو قناة جديدة"
+
+#: contacts.rs
+msgid "Show only photos"
+msgstr "عرض الصور فقط"
+
+#: contacts.rs
+msgid "Show names and messages"
+msgstr "عرض الأسماء والرسائل"
+
+#: contacts.rs
+msgid "The Tor network cannot be reached. Bridges may help"
+msgstr "تعذر الوصول إلى شبكة Tor. قد تساعد الجسور"
+
+#: contacts.rs
+msgid "Bridges…"
+msgstr "الجسور…"
+
+#: contacts.rs
+msgid "Nobody yet. Invite your first contact"
+msgstr "لا توجد جهات اتصال بعد. ادعُ أول جهة اتصال لك"
+
+#: contacts.rs stories.rs
+msgid "Contacts"
+msgstr "جهات الاتصال"
+
+#: contacts.rs
+msgid "Online"
+msgstr "متصل"
+
+#: contacts.rs
+msgid "Offline"
+msgstr "غير متصل"
+
+#: contacts.rs
+msgid "Group"
+msgstr "مجموعة"
+
+#: contacts.rs
+msgid "Unread: {count}"
+msgstr "غير المقروءة: {count}"
+
+#: contacts.rs
+msgid "Pinned"
+msgstr "تم التثبيت"
+
+#: contacts.rs
+msgid "Hidden chat"
+msgstr "دردشة مخفية"
+
+#: contacts.rs
+msgid "The invitation has expired"
+msgstr "انتهت صلاحية الدعوة"
+
+#: contacts.rs stories.rs
+msgid "Waiting for a reply"
+msgstr "بانتظار الرد"
+
+#: contacts.rs
+msgid "Disappearing message"
+msgstr "رسالة ذاتية الاختفاء"
+
+#: contacts.rs files.rs
+msgid "to be seen once"
+msgstr "للعرض لمرة واحدة"
+
+#: contacts.rs
+msgid "No messages yet"
+msgstr "لا توجد رسائل بعد"
+
+#: contacts.rs pins.rs
+msgid "Unpin"
+msgstr "إلغاء التثبيت"
+
+#: contacts.rs
+msgid "Pin"
+msgstr "تثبيت"
+
+#: contacts.rs
+msgid "Stop hiding"
+msgstr "إلغاء الإخفاء"
+
+#: contacts.rs
+msgid "Hide…"
+msgstr "إخفاء…"
+
+#: contacts.rs
+msgid "Delete contact…"
+msgstr "حذف جهة الاتصال…"
+
+#: contacts.rs
+msgid "Delete group…"
+msgstr "حذف المجموعة…"
+
+#: contacts.rs
+msgid "Delete channel…"
+msgstr "حذف القناة…"
+
+#: cover.rs
+msgid "A PIN is 4 to 7 digits"
+msgstr "يتكون رمز PIN من 4 إلى 7 أرقام"
+
+#: cover.rs
+msgid "The PINs do not match"
+msgstr "رمزا PIN غير متطابقين"
+
+#: cover.rs
+msgid "Touch the fingerprint reader"
+msgstr "المس قارئ بصمة الإصبع"
+
+#: cover.rs
+msgid "open Pwnger"
+msgstr "فتح Pwnger"
+
+#: cover.rs
+msgid "Not recognised. The PIN or the password opens it too"
+msgstr "تعذر التعرف على بصمة الإصبع. يمكنك إدخال رمز PIN أو كلمة المرور"
+
+#: cover.rs
+msgid "Wrong PIN or password"
+msgstr "خطأ في رمز PIN أو كلمة المرور"
+
+#: cover.rs
+msgid "Too many mistakes. Only the password opens it now"
+msgstr "محاولات خاطئة كثيرة. لا يمكن فتح القفل الآن إلا بكلمة المرور"
+
+#: cover.rs
+msgid "4 to 7 digits instead of the password while the program is running. After five mistakes in a row only the password helps. After leaving the program it is always the password."
+msgstr "استخدم من 4 إلى 7 أرقام بدلا من كلمة المرور ما دام البرنامج قيد التشغيل. بعد 5 محاولات خاطئة متتالية، لا يمكن فتح القفل إلا بكلمة المرور. بعد الخروج من البرنامج، ستحتاج دائما إلى كلمة المرور."
+
+#: cover.rs
+msgid "PIN of the locked window"
+msgstr "رمز PIN للنافذة المقفلة"
+
+#: cover.rs
+msgid "Set a PIN first: the duress PIN is given instead of it"
+msgstr "عيّن رمز PIN العادي أولا، فستعطي رمز PIN للإكراه بدلا منه"
+
+#: cover.rs
+msgid "If someone forces you to open the locked window, give this PIN instead of the real one. It does what the duress password does: the messages, contacts and identity of this profile are erased for good, and a new empty identity opens. From then on this PIN is also its password. Choose digits you will not type by mistake."
+msgstr "إذا أجبرك أحد على فتح قفل النافذة، فأعطه رمز PIN هذا بدلا من الرمز الحقيقي. يعمل هذا الرمز مثل كلمة مرور الإكراه، إذ يمحو نهائيا رسائل هذا الملف الشخصي وجهات اتصاله وهويته، ويفتح هوية جديدة فارغة. ومن تلك اللحظة، يصبح رمز PIN هذا أيضا كلمة مرور الهوية الجديدة. اختر أرقاما لن تدخلها عن طريق الخطأ."
+
+#: cover.rs
+msgid "Duress PIN"
+msgstr "رمز PIN للإكراه"
+
+#: cover.rs dialogs.rs start.rs
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: cover.rs
+msgid "New PIN"
+msgstr "رمز PIN الجديد"
+
+#: cover.rs
+msgid "New PIN again"
+msgstr "رمز PIN الجديد مرة أخرى"
+
+#: cover.rs dialogs.rs stories.rs
+msgid "Save"
+msgstr "حفظ"
+
+#: cover.rs
+msgid "The PIN is set"
+msgstr "تم تعيين رمز PIN"
+
+#: cover.rs
+msgid "The PIN is removed"
+msgstr "تمت إزالة رمز PIN"
+
+#: cover.rs
+msgid "The PIN and the duress PIN must differ"
+msgstr "يجب أن يختلف رمز PIN العادي عن رمز PIN للإكراه"
+
+#: cover.rs dialogs.rs groups.rs packs.rs stickers.rs
+msgid "Remove"
+msgstr "إزالة"
+
+#: cover.rs
+msgid "The messages, contacts, keys and earlier databases of this profile are erased from the computer for good. Contacts are not told: for them you are just offline. Only the 24 words bring the identity back, and only a backup file brings back the chats."
+msgstr "ستُمحى من الكمبيوتر نهائيا الرسائل وجهات الاتصال والمفاتيح وقواعد البيانات السابقة الخاصة بهذا الملف الشخصي. لن تُبلّغ جهات اتصالك بذلك، وستظهر لها فقط على أنك غير متصل. لا يمكنك استرداد هويتك إلا بكلمات الاسترداد الـ24، ولا استعادة دردشاتك إلا بملف نسخة احتياطية."
+
+#: cover.rs
+msgid "Delete the account"
+msgstr "حذف الحساب"
+
+#: cover.rs start.rs
+msgid "Delete for good"
+msgstr "حذف نهائي"
+
+#: cover.rs
+msgid "Turn on"
+msgstr "تفعيل"
+
+#: cover.rs
+msgid "Deleting…"
+msgstr "جارٍ الحذف…"
+
+#: cover.rs
+msgid "Unlock with Windows Hello"
+msgstr "فتح القفل باستخدام Windows Hello"
+
+#: cover.rs
+msgid "A finger, a face or the PIN of this computer: whoever opens the computer opens the window too"
+msgstr "ببصمة الإصبع أو بالتعرف على الوجه أو برمز PIN لهذا الكمبيوتر. كل من يستطيع فتح قفل الكمبيوتر يستطيع فتح النافذة أيضا"
+
+#: cover.rs
+msgid "Unlock with a fingerprint"
+msgstr "فتح القفل ببصمة الإصبع"
+
+#: cover.rs
+msgid "Any finger that this computer knows. Somebody can also press yours to it by force"
+msgstr "تصلح أي بصمة إصبع مسجلة على هذا الكمبيوتر. ويمكن لشخص ما أن يضع إصبعك على قارئ البصمة بالقوة"
+
+#: dialogs.rs
+msgid "The name may stay empty: then the contact is shown the way they call themselves."
+msgstr "يمكنك ترك الاسم فارغا، وعندها ستظهر جهة الاتصال بالاسم الذي اختارته لنفسها."
+
+#: dialogs.rs emphasis.rs letter.rs
+msgid "Copy"
+msgstr "نسخ"
+
+#: dialogs.rs
+msgid "Enter a name"
+msgstr "أدخل اسما"
+
+#: dialogs.rs groups.rs
+msgid "Invite"
+msgstr "دعوة"
+
+#: dialogs.rs
+msgid "Name for the contact"
+msgstr "اسم جهة الاتصال"
+
+#: dialogs.rs
+msgid "Create a link"
+msgstr "إنشاء رابط"
+
+#: dialogs.rs
+msgid "If you are together, let the person point a camera at the code: both of you are verified at once. If not, give the link only to them, over a channel you trust, and compare the security code later. The link works for 7 days and for one contact."
+msgstr "إذا كان الشخص بالقرب منك، فاطلب منه توجيه الكاميرا نحو الرمز ليتم التحقق منكما فورا. وإلا فأرسل الرابط إليه وحده عبر قناة تثق بها، وقارن معه رمز الأمان لاحقا. يسري الرابط لمدة 7 أيام ولجهة اتصال واحدة فقط."
+
+#: dialogs.rs
+msgid "Invitation"
+msgstr "دعوة"
+
+#: dialogs.rs
+msgid "{title}: QR code"
+msgstr "‏{title}: رمز QR"
+
+#: dialogs.rs emphasis.rs
+msgid "Link copied"
+msgstr "تم نسخ الرابط"
+
+#: dialogs.rs
+msgid "Link or QR code"
+msgstr "رابط أو رمز QR"
+
+#: dialogs.rs
+msgid "Both an invitation from a person and a link to a channel will do."
+msgstr "يمكنك استخدام دعوة من شخص أو رابط إلى قناة."
+
+#: dialogs.rs
+msgid "Link"
+msgstr "رابط"
+
+#: dialogs.rs
+msgid "Accept"
+msgstr "قبول"
+
+#: dialogs.rs
+msgid "You can scan a QR code instead of the link:"
+msgstr "يمكنك مسح رمز QR ضوئيا بدلا من استخدام الرابط:"
+
+#: dialogs.rs
+msgid "Camera"
+msgstr "الكاميرا"
+
+#: dialogs.rs
+msgid "File…"
+msgstr "ملف…"
+
+#: dialogs.rs
+msgid "Clipboard"
+msgstr "من الحافظة"
+
+#: dialogs.rs
+msgid "Hold the QR code so that it fills most of the frame. Frames are not saved anywhere."
+msgstr "قرّب رمز QR من الكاميرا حتى يملأ معظم الإطار. لا تُحفظ الإطارات في أي مكان."
+
+#: dialogs.rs
+msgid "Camera frame"
+msgstr "إطار الكاميرا"
+
+#: dialogs.rs
+msgid "The camera is unavailable"
+msgstr "الكاميرا غير متاحة"
+
+#: dialogs.rs
+msgid "There is no suitable code in the picture"
+msgstr "لا يوجد رمز مناسب في الصورة"
+
+#: dialogs.rs
+msgid "Network"
+msgstr "الشبكة"
+
+#: dialogs.rs
+msgid "Mailbox"
+msgstr "صندوق الرسائل"
+
+#: dialogs.rs
+msgid "Keeps letters while you are away. Its owner sees when they arrive, but not who they are from or what they say. Without it letters wait on the sender's device."
+msgstr "يحتفظ بالرسائل ما دمت غير متصل. يرى مالك الصندوق وقت وصولها، لكنه لا يرى من أرسلها ولا محتواها. وبدون الصندوق تبقى الرسائل على جهاز المرسل بانتظار اتصالك."
+
+#: dialogs.rs
+msgid "Mailbox link"
+msgstr "رابط صندوق الرسائل"
+
+#: dialogs.rs
+msgid "Through the mailbox only"
+msgstr "عبر صندوق الرسائل فقط"
+
+#: dialogs.rs
+msgid "Uses less battery and traffic: people reach you through the mailbox. Big files can be sent only to your channels"
+msgstr "يقل استهلاك البطارية والبيانات لأن الآخرين يصلون إليك عبر صندوق الرسائل. لا يمكنك إرسال الملفات الكبيرة إلا إلى قنواتك"
+
+#: dialogs.rs
+msgid "Tor bridges"
+msgstr "جسور Tor"
+
+#: dialogs.rs
+msgid "If Tor is blocked, the program tries built-in bridges by itself. For them it needs a helper: lyrebird, or obfs4proxy and snowflake-client. Your own are tried first: one per line, get fresh ones at bridges.torproject.org."
+msgstr "إذا كان Tor محظورا، يجرب البرنامج الجسور المدمجة تلقائيا. وتتطلب هذه الجسور برنامجا مساعدا، إما lyrebird أو كلا من obfs4proxy وsnowflake-client. يجرب البرنامج جسورك الخاصة أولا. أدخل كل جسر في سطر منفصل، ويمكنك الحصول على جسور جديدة من bridges.torproject.org."
+
+#: dialogs.rs
+msgid "Through bridges only"
+msgstr "عبر الجسور فقط"
+
+#: dialogs.rs
+msgid "Never contact the Tor network directly"
+msgstr "عدم الاتصال بشبكة Tor مباشرةً أبدا"
+
+#: dialogs.rs
+msgid "The mailbox link and bridges can come from a QR code:"
+msgstr "يمكنك قراءة رابط صندوق الرسائل والجسور من رمز QR:"
+
+#: dialogs.rs
+msgid "Countries to avoid"
+msgstr "بلدان يجب تجنبها"
+
+#: dialogs.rs
+msgid "Two-letter codes with spaces: DE FR. 5eyes, 9eyes and 14eyes mean the 5, 9 and 14 Eyes countries: many Tor relays are there, so connecting may take longer. The first Tor relay or a bridge sees your internet address. The program looks for one outside these countries, but the lists of addresses are sometimes wrong. A bridge you have added yourself is used wherever it is."
+msgstr "أدخل رموز البلدان المكونة من حرفين وافصل بينها بمسافة، مثل DE FR. تشير الرموز 5eyes و9eyes و14eyes إلى بلدان تحالفات العيون الـ5 والـ9 والـ14 على الترتيب. تضم هذه البلدان الكثير من عقد Tor، لذا قد يستغرق الاتصال وقتا أطول. ترى عقدة Tor الأولى أو الجسر عنوانك على الإنترنت. يبحث البرنامج عن عقدة أو جسر خارج هذه البلدان، لكن قوائم العناوين تخطئ أحيانا. أما الجسر الذي تضيفه بنفسك فيُستخدم أينما كان."
+
+#: dialogs.rs
+msgid "For the entry"
+msgstr "للدخول"
+
+#: dialogs.rs
+msgid "These bridges need the program lyrebird: {bridges}"
+msgstr "تتطلب هذه الجسور برنامج lyrebird: {bridges}"
+
+#: dialogs.rs
+msgid "Without internet"
+msgstr "بدون إنترنت"
+
+#: dialogs.rs
+msgid "Exchange with devices nearby"
+msgstr "تبادل البيانات مع الأجهزة القريبة منك"
+
+#: dialogs.rs
+msgid "Local network and Bluetooth. Everyone around can see that the program is running"
+msgstr "عبر الشبكة المحلية وBluetooth. سيرى كل من حولك أن البرنامج قيد التشغيل"
+
+#: dialogs.rs
+msgid "Local network. Everyone around can see that the program is running"
+msgstr "عبر الشبكة المحلية. سيرى كل من حولك أن البرنامج قيد التشغيل"
+
+#: dialogs.rs
+msgid "Share internet with people nearby"
+msgstr "مشاركة اتصال الإنترنت مع الأشخاص القريبين"
+
+#: dialogs.rs
+msgid "Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. You cannot read them or see who they are for"
+msgstr "ستمر رسائلهم وصورهم ورسائلهم الصوتية المشفرة عبر اتصالك بالإنترنت، بحد أقصى 200 ميغابايت يوميا. لن تتمكن من الاطلاع على محتواها أو معرفة من أُرسلت إليه"
+
+#: dialogs.rs
+msgid "A file works too: save a bundle, carry it to another device and open it there. Only the addressee can read it."
+msgstr "يمكنك أيضا استخدام ملف. احفظ حزمة رسائل وانقلها إلى جهاز آخر وافتحها هناك. لن يتمكن من قراءتها إلا المرسل إليه."
+
+#: dialogs.rs
+msgid "Save a bundle…"
+msgstr "حفظ حزمة رسائل…"
+
+#: dialogs.rs
+msgid "Open a bundle…"
+msgstr "فتح حزمة رسائل…"
+
+#: dialogs.rs
+msgid "Bundle saved"
+msgstr "تم حفظ حزمة الرسائل"
+
+#: dialogs.rs
+msgid "For you: {own}, to pass on: {carried}"
+msgstr "لك: {own}، للتمرير: {carried}"
+
+#: dialogs.rs
+msgid "24 words"
+msgstr "24 كلمة"
+
+#: dialogs.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "دوّن الكلمات على ورقة بالترتيب. يمكن لكل من يعرفها انتحال هويتك. لا أحد يستطيع استرداد الكلمات إذا فقدتها."
+
+#: dialogs.rs
+msgid "I wrote them down"
+msgstr "دوّنت الكلمات"
+
+#: dialogs.rs
+msgid "Recovery words"
+msgstr "كلمات الاسترداد"
+
+#: dialogs.rs
+msgid "Show"
+msgstr "عرض"
+
+#: dialogs.rs
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+#: dialogs.rs
+msgid "Old password"
+msgstr "كلمة المرور القديمة"
+
+#: dialogs.rs start.rs
+msgid "New password"
+msgstr "كلمة المرور الجديدة"
+
+#: dialogs.rs
+msgid "New password again"
+msgstr "تأكيد كلمة المرور الجديدة"
+
+#: dialogs.rs
+msgid "Change"
+msgstr "تغيير"
+
+#: dialogs.rs
+msgid "Password changed"
+msgstr "تم تغيير كلمة المرور"
+
+#: dialogs.rs
+msgid "Duress password"
+msgstr "كلمة مرور الإكراه"
+
+#: dialogs.rs
+msgid "If someone forces you to open the program, give this password instead of the real one. The messages, contacts and identity of this profile are erased for good, and a new empty identity opens as if you had simply logged in. It works wherever the program asks for the password. Other profiles stay, and the program shows that they are there. Only the 24 words bring the identity back; contacts and messages cannot be recovered. Choose a password you will not type by mistake."
+msgstr "إذا أجبرك شخص على فتح البرنامج، فأعطه كلمة المرور هذه بدلا من كلمة المرور الحقيقية. ستُمحى نهائيا الرسائل وجهات الاتصال والهوية الخاصة بهذا الملف الشخصي، وسيفتح البرنامج بهوية جديدة فارغة كما لو أنك سجلت الدخول كالمعتاد. تعمل كلمة مرور الإكراه في كل موضع يطلب فيه البرنامج كلمة المرور. ستبقى الملفات الشخصية الأخرى، وسيُظهر البرنامج وجودها. لا يمكنك استرداد هويتك إلا بكلمات الاسترداد الـ24، ولا يمكن استعادة جهات الاتصال والرسائل بأي وسيلة. اختر كلمة مرور لن تكتبها عن طريق الخطأ."
+
+#: dialogs.rs
+msgid "Real password"
+msgstr "كلمة المرور الحقيقية"
+
+#: dialogs.rs
+msgid "Duress password again"
+msgstr "تأكيد كلمة مرور الإكراه"
+
+#: dialogs.rs
+msgid "The duress password is set"
+msgstr "تم تعيين كلمة مرور الإكراه"
+
+#: dialogs.rs
+msgid "The duress password is removed"
+msgstr "تمت إزالة كلمة مرور الإكراه"
+
+#: dialogs.rs
+msgid "The contact has not replied yet"
+msgstr "لم ترد جهة الاتصال بعد"
+
+#: dialogs.rs stories.rs
+msgid "Security code"
+msgstr "رمز الأمان"
+
+#: dialogs.rs
+msgid "When you meet, point your camera at the other person's code and let them scan yours. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "عندما تلتقي بالشخص الآخر، وجّه الكاميرا نحو رمزه واطلب منه مسح رمزك ضوئيا. وإذا كنتما متباعدين، فقارن الأرقام معه صوتيا. إذا تطابقت الأرقام فلا وسيط بينكما. وإذا لم تتطابق، فلا تكتب شيئا مهما."
+
+#: dialogs.rs
+msgid "The code matches"
+msgstr "الرمز متطابق"
+
+#: dialogs.rs
+msgid "QR code"
+msgstr "رمز QR"
+
+#: dialogs.rs
+msgid "Scan the code with a camera"
+msgstr "مسح الرمز بالكاميرا"
+
+#: dialogs.rs
+msgid "The code matches: contact verified"
+msgstr "الرمز متطابق، تم التحقق من جهة الاتصال"
+
+#: dialogs.rs
+msgid "The code does NOT match. Someone may be standing between you"
+msgstr "الرمز غير متطابق. قد يكون هناك وسيط بينكما"
+
+#: dialogs.rs
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+#: dialogs.rs
+msgid "New name"
+msgstr "الاسم الجديد"
+
+#: dialogs.rs files.rs shelf.rs stories.rs tongues.rs
+msgid "Delete"
+msgstr "حذف"
+
+#: dialogs.rs
+msgid "The group will be dissolved, and its messages and attachments will be erased on this device."
+msgstr "سيتم حل المجموعة ومحو رسائلها ومرفقاتها من هذا الجهاز."
+
+#: dialogs.rs
+msgid "You will leave the group, and its messages and attachments will be erased on this device."
+msgstr "ستغادر المجموعة وستُمحى رسائلها ومرفقاتها من هذا الجهاز."
+
+#: dialogs.rs
+msgid "Delete the group?"
+msgstr "حذف المجموعة؟"
+
+#: dialogs.rs
+msgid "The channel will end for everyone: nobody can continue it. The posts will be erased on this device; readers keep theirs."
+msgstr "ستنتهي القناة للجميع، ولن يتمكن أحد من مواصلة النشر فيها. ستُحذف المنشورات من هذا الجهاز وستبقى لدى القراء."
+
+#: dialogs.rs
+msgid "The posts will be erased on this device. You can return with the same link."
+msgstr "ستُحذف المنشورات من هذا الجهاز. يمكنك العودة عبر الرابط نفسه."
+
+#: dialogs.rs
+msgid "Delete the channel?"
+msgstr "حذف القناة؟"
+
+#: dialogs.rs
+msgid "Messages and attachments will be erased on this device. Your contact keeps theirs."
+msgstr "ستُحذف الرسائل والمرفقات من هذا الجهاز وستبقى لدى جهة الاتصال."
+
+#: dialogs.rs
+msgid "You will stay together in groups and see each other's messages there: {groups}"
+msgstr "ستظلان معا في المجموعات التالية، وسيرى كل منكما رسائل الآخر فيها: {groups}"
+
+#: dialogs.rs
+msgid "Delete the contact?"
+msgstr "حذف جهة الاتصال؟"
+
+#: edit.rs
+msgid "Line colour"
+msgstr "لون الخط"
+
+#: edit.rs
+msgid "Lighter or darker"
+msgstr "أفتح أو أغمق"
+
+#: edit.rs
+msgid "Line thickness"
+msgstr "سُمك الخط"
+
+#: edit.rs
+msgid "While cropping, arrows move the frame, with Shift they move its lower right corner"
+msgstr "أثناء الاقتصاص، تحرك مفاتيح الأسهم الإطار، ومع الضغط على Shift تحرك زاويته اليمنى السفلية"
+
+#: edit.rs
+msgid "Send a photo"
+msgstr "إرسال صورة"
+
+#: edit.rs
+msgid "This picture cannot be opened. It can be sent as a file"
+msgstr "يتعذر فتح هذه الصورة. يمكنك إرسالها كملف"
+
+#: edit.rs
+msgid "Undo the last line"
+msgstr "إزالة آخر خط"
+
+#: edit.rs
+msgid "Rotate"
+msgstr "تدوير"
+
+#: edit.rs
+msgid "Crop"
+msgstr "اقتصاص"
+
+#: edit.rs
+msgid "Draw"
+msgstr "رسم"
+
+#: edit.rs files.rs
+msgid "View once"
+msgstr "عرض لمرة واحدة"
+
+#: edit.rs
+msgid "The changes to the photo will be lost."
+msgstr "ستفقد التعديلات التي أجريتها على الصورة."
+
+#: edit.rs
+msgid "Close without sending?"
+msgstr "الإغلاق بدون إرسال؟"
+
+#: edit.rs view.rs
+msgid "Close"
+msgstr "إغلاق"
+
+#: emphasis.rs
+msgid "Bold"
+msgstr "عريض"
+
+#: emphasis.rs
+msgid "Italic"
+msgstr "مائل"
+
+#: emphasis.rs
+msgid "Underline"
+msgstr "تحته خط"
+
+#: emphasis.rs
+msgid "Strikethrough"
+msgstr "يتوسطه خط"
+
+#: emphasis.rs
+msgid "Hidden"
+msgstr "نص مخفي"
+
+#: emphasis.rs
+msgid "Click to see it in full"
+msgstr "انقر لعرض النص بالكامل"
+
+#: emphasis.rs
+msgid "The browser opens it directly, not through Tor: the site will see your IP address."
+msgstr "سيفتح المتصفح الرابط مباشرةً بدون Tor، وسيرى الموقع عنوان IP الخاص بك."
+
+#: emphasis.rs
+msgid "The name of the site: {name}"
+msgstr "اسم الموقع: {name}"
+
+#: emphasis.rs
+msgid "Open the link?"
+msgstr "فتح الرابط؟"
+
+#: emphasis.rs groups.rs start.rs
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: emphasis.rs
+msgid "Open"
+msgstr "فتح"
+
+#: fading.rs
+msgid "off"
+msgstr "معطلة"
+
+#: fading.rs
+msgid "{name}: disappearing messages: {time}"
+msgstr "‏{name}: الرسائل ذاتية الاختفاء: {time}"
+
+#: fading.rs
+msgid "New messages will be erased for everyone: your own after this time since sending, others after reading. A message that has not been delivered yet stays with you while we keep trying. This does not stop a screenshot or a copy."
+msgstr "ستُحذف الرسائل الجديدة لدى الجميع بعد انقضاء المدة المحددة. يبدأ مؤقت الحذف عند إرسال رسائلك، وعند قراءة رسائل الآخرين. تبقى الرسالة التي لم تُسلّم بعد لديك ما دمنا نحاول تسليمها. لا يمنع ذلك أخذ لقطة شاشة أو نسخ الرسالة."
+
+#: fading.rs
+msgid "The leader sets the time for everyone"
+msgstr "يحدد مالك المجموعة المدة للجميع"
+
+#: files.rs voice.rs
+msgid "Voice"
+msgstr "رسالة صوتية"
+
+#: files.rs
+msgid "Video"
+msgstr "فيديو"
+
+#: files.rs
+msgid "Video circle"
+msgstr "رسالة فيديو"
+
+#: files.rs
+msgid "File"
+msgstr "ملف"
+
+#: files.rs
+msgid "Sticker set"
+msgstr "حزمة ملصقات"
+
+#: files.rs
+msgid "{size} KB"
+msgstr "‏{size} كيلوبايت"
+
+#: files.rs
+msgid "{size} MB"
+msgstr "‏{size} ميغابايت"
+
+#: files.rs
+msgid "Photos: JPEG, PNG, WebP"
+msgstr "الصور الفوتوغرافية: JPEG، PNG، WebP"
+
+#: files.rs
+msgid "Pictures: JPEG, PNG, WebP, GIF"
+msgstr "الصور: JPEG، PNG، WebP، GIF"
+
+#: files.rs
+msgid "Send a file as it is"
+msgstr "إرسال ملف كما هو"
+
+#: files.rs
+msgid "Listened to"
+msgstr "تم الاستماع"
+
+#: files.rs
+msgid "Viewed"
+msgstr "تمت المشاهدة"
+
+#: files.rs
+msgid "to be seen once, this program cannot show it yet"
+msgstr "للعرض مرة واحدة، ولا يستطيع هذا البرنامج عرضه بعد"
+
+#: files.rs
+msgid "opens once"
+msgstr "يُفتح مرة واحدة"
+
+#: files.rs voice.rs
+msgid "Sound is unavailable"
+msgstr "الصوت غير متاح"
+
+#: files.rs
+msgid "Playing once"
+msgstr "جارٍ التشغيل لمرة واحدة"
+
+#: files.rs
+msgid "Close or minimise it, and it is gone for good"
+msgstr "سيختفي نهائيا إذا أغلقته أو صغّرت نافذته"
+
+#: files.rs
+msgid "Accuracy: ±{count} m"
+msgstr "الدقة: ±{count} م"
+
+#: files.rs
+msgid "Open on a map"
+msgstr "فتح على الخريطة"
+
+#: files.rs
+msgid "There is no map program on this computer. The site you choose will learn this place."
+msgstr "لا يوجد تطبيق خرائط على هذا الكمبيوتر. سيعرف موقع الويب الذي تختاره هذا الموقع الجغرافي."
+
+#: files.rs
+msgid "Could not open it"
+msgstr "تعذر الفتح"
+
+#: files.rs
+msgid "The post will no longer be shown here. It stays in the channel with its attachment, and readers still get it from this device."
+msgstr "لن يظهر المنشور هنا بعد الآن. سيبقى في القناة مع مرفقه، وسيستمر القراء في تلقيه من هذا الجهاز."
+
+#: files.rs
+msgid "It has not reached everyone yet, and this device will send it no more. Copies already on their way may still arrive, and those who have it keep it."
+msgstr "لم تصل الرسالة إلى الجميع بعد، ولن يرسلها هذا الجهاز مجددا. قد تصل النسخ التي في طريقها بالفعل، وستبقى الرسالة لدى من تلقاها."
+
+#: files.rs
+msgid "It will be erased on this device only, together with its attachment."
+msgstr "ستُحذف الرسالة مع مرفقها من هذا الجهاز فقط."
+
+#: files.rs
+msgid "Delete the message?"
+msgstr "حذف الرسالة؟"
+
+#: gallery.rs
+msgid "Photos"
+msgstr "الصور"
+
+#: gallery.rs
+msgid "Videos"
+msgstr "مقاطع الفيديو"
+
+#: gallery.rs
+msgid "Audio"
+msgstr "الصوت"
+
+#: gallery.rs
+msgid "Files"
+msgstr "الملفات"
+
+#: gallery.rs
+msgid "What has been sent here"
+msgstr "ما أُرسل هنا"
+
+#: gallery.rs
+msgid "There is nothing here yet"
+msgstr "لا يوجد شيء هنا بعد"
+
+#: gallery.rs
+msgid "This program cannot play videos yet: a press saves one."
+msgstr "لا يدعم هذا البرنامج تشغيل مقاطع الفيديو بعد. يؤدي النقر على الفيديو إلى حفظه."
+
+#: gallery.rs
+msgid "Show more"
+msgstr "عرض المزيد"
+
+#: gallery.rs letter.rs packs.rs stories.rs view.rs
+msgid "Save to the device"
+msgstr "حفظ على الجهاز"
+
+#: groups.rs
+msgid "{name} invites you to the group"
+msgstr "يدعوك {name} للانضمام إلى المجموعة"
+
+#: groups.rs
+msgid "Waiting for the leader"
+msgstr "بانتظار مالك المجموعة"
+
+#: groups.rs
+msgid "Members: {count}"
+msgstr "عدد الأعضاء: {count}"
+
+#: groups.rs
+msgid "You are no longer in the group"
+msgstr "لم تعد عضوا في المجموعة"
+
+#: groups.rs
+msgid "The group came back from a backup: look through its members and confirm the list"
+msgstr "تمت استعادة المجموعة من نسخة احتياطية. راجع قائمة الأعضاء وأكدها"
+
+#: groups.rs
+msgid "Members have different lists. Check with the leader in person who is in the group"
+msgstr "تختلف قوائم الأعضاء لدى المشاركين. تحقق من أعضاء المجموعة مع مالكها وجها لوجه"
+
+#: groups.rs
+msgid "Waiting for a new list from the leader"
+msgstr "بانتظار قائمة جديدة من مالك المجموعة"
+
+#: groups.rs
+msgid "Not connected yet"
+msgstr "جارٍ التعارف"
+
+#: groups.rs stories.rs
+msgid "Code verified"
+msgstr "تم التحقق من الرمز"
+
+#: groups.rs
+msgid "Code not verified"
+msgstr "لم يتم التحقق من الرمز"
+
+#: groups.rs
+msgid "leader"
+msgstr "مالك المجموعة"
+
+#: groups.rs
+msgid "Your name in the group"
+msgstr "اسمك في المجموعة"
+
+#: groups.rs
+msgid "New group"
+msgstr "مجموعة جديدة"
+
+#: groups.rs
+msgid "Only you can change the members, and only from this device. Members learn each other's names and permanent fingerprints."
+msgstr "أنت وحدك من يمكنه تعديل قائمة الأعضاء، ومن هذا الجهاز فقط. سيعرف الأعضاء أسماء بعضهم البعض وبصمات أصابعهم الدائمة."
+
+#: groups.rs
+msgid "Group invitation"
+msgstr "دعوة للانضمام إلى مجموعة"
+
+#: groups.rs
+msgid "If you agree, the members will learn the name you enter, your permanent fingerprint and when you are online. The fingerprint identifies you in other groups too."
+msgstr "إذا قبلت الدعوة، فسيعرف الأعضاء الاسم الذي تدخله وبصمة إصبعك الدائمة ومتى تكون متصلا. وسيتعرفون عليك من بصمة إصبعك في مجموعات أخرى أيضا."
+
+#: groups.rs
+msgid "The leader introduces the members. Only comparing codes proves who they really are."
+msgstr "يعرّف مالك المجموعة الأعضاء بعضهم ببعض. ولا يمكن التأكد من هوياتهم إلا بمقارنة الرموز."
+
+#: groups.rs
+msgid "Join"
+msgstr "انضمام"
+
+#: groups.rs
+msgid "Decline"
+msgstr "رفض"
+
+#: groups.rs
+msgid "Members"
+msgstr "الأعضاء"
+
+#: groups.rs
+msgid "Dissolve the group…"
+msgstr "حل المجموعة…"
+
+#: groups.rs
+msgid "Leave the group…"
+msgstr "مغادرة المجموعة…"
+
+#: groups.rs
+msgid "Whoever you removed after the backup was made is in the list again: remove them once more. Until you confirm the list, nobody gets it, and you cannot write to the group."
+msgstr "عاد إلى القائمة من أزلتهم بعد إنشاء النسخة الاحتياطية. أزلهم مرة أخرى. ما لم تؤكد صحة القائمة، لن يتلقاها أحد ولن تتمكن من مراسلة المجموعة."
+
+#: groups.rs
+msgid "The list is right"
+msgstr "القائمة صحيحة"
+
+#: groups.rs
+msgid "Write privately"
+msgstr "إرسال رسالة خاصة"
+
+#: groups.rs
+msgid "Remove from the group"
+msgstr "إزالة من المجموعة"
+
+#: groups.rs
+msgid "Not answered yet"
+msgstr "لم يصل رد بعد"
+
+#: groups.rs
+msgid "Withdraw"
+msgstr "سحب الدعوة"
+
+#: groups.rs
+msgid "You can invite only people from your contacts"
+msgstr "لا يمكنك دعوة إلا من هم ضمن جهات اتصالك"
+
+#: groups.rs
+msgid "Remove from the group: {name}"
+msgstr "إزالة {name} من المجموعة"
+
+#: groups.rs
+msgid "This person will not get new messages, but keeps those already received."
+msgstr "لن يتلقى هذا الشخص رسائل جديدة، لكن الرسائل التي تلقاها ستبقى لديه."
+
+#: groups.rs
+msgid "Dissolve the group?"
+msgstr "حل المجموعة؟"
+
+#: groups.rs
+msgid "Nobody will be able to write to it. This cannot be undone."
+msgstr "لن يتمكن أحد من مراسلة المجموعة بعد الآن. لا يمكن استعادة المجموعة."
+
+#: groups.rs
+msgid "Dissolve"
+msgstr "حل المجموعة"
+
+#: groups.rs
+msgid "Leave the group?"
+msgstr "مغادرة المجموعة؟"
+
+#: groups.rs
+msgid "The messages will stay. You can return only with a new invitation."
+msgstr "ستبقى الرسائل. لا يمكنك العودة إلا بدعوة جديدة."
+
+#: groups.rs
+msgid "Leave"
+msgstr "مغادرة"
+
+#: letter.rs stories.rs
+msgid "Reply"
+msgstr "رد"
+
+#: letter.rs
+msgid "Pin the message"
+msgstr "تثبيت الرسالة"
+
+#: letter.rs
+msgid "Unpin the message"
+msgstr "إلغاء تثبيت الرسالة"
+
+#: letter.rs
+msgid "Show the hidden text"
+msgstr "إظهار النص المخفي"
+
+#: letter.rs
+msgid "Show the original"
+msgstr "عرض النص الأصلي"
+
+#: letter.rs
+msgid "Translate"
+msgstr "ترجمة"
+
+#: letter.rs
+msgid "Show the sticker"
+msgstr "عرض الملصق"
+
+#: letter.rs packs.rs
+msgid "Add to my stickers"
+msgstr "إضافة إلى ملصقاتي"
+
+#: letter.rs
+msgid "Delete here"
+msgstr "حذف لديّ"
+
+#: lib.rs
+msgid "New message"
+msgstr "رسالة جديدة"
+
+#: lib.rs
+msgid "The settings were not saved"
+msgstr "لم يتم حفظ الإعدادات"
+
+#: link.rs
+msgid "Online through Tor"
+msgstr "متصل عبر Tor"
+
+#: link.rs
+msgid "Through people nearby, slow"
+msgstr "عبر أشخاص بالقرب منك، ببطء"
+
+#: link.rs
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
+#: link.rs
+msgid "No internet"
+msgstr "لا يوجد اتصال بالإنترنت"
+
+#: link.rs
+msgid "No connection"
+msgstr "لا يوجد اتصال"
+
+#: link.rs
+msgid "Connecting to Tor: {percent} %"
+msgstr "جارٍ الاتصال بـ Tor: {percent} %"
+
+#: link.rs
+msgid "No internet, waiting for it"
+msgstr "لا يوجد اتصال بالإنترنت، في انتظار عودته"
+
+#: link.rs
+msgid "the mailbox does not answer"
+msgstr "صندوق الرسائل لا يستجيب"
+
+#: link.rs
+msgid "nearby: {count}"
+msgstr "بالقرب منك: {count}"
+
+#: link.rs
+msgid "waiting to send: {count}"
+msgstr "في انتظار الإرسال: {count}"
+
+#: link.rs
+msgid "Reconnect"
+msgstr "إعادة الاتصال"
+
+#: link.rs
+msgid "Bridges, mailbox and countries…"
+msgstr "الجسور وصندوق الرسائل والبلدان…"
+
+#: link.rs
+msgid "Without internet…"
+msgstr "بدون إنترنت…"
+
+#: link.rs
+msgid "Tor log"
+msgstr "سجل Tor"
+
+#: link.rs
+msgid "The log lives in memory only and is gone once you log out. It holds no addresses or names. When the network changes, the app reconnects by itself."
+msgstr "يُحفظ السجل في الذاكرة فقط ويُمحى بمجرد تسجيل الخروج. لا يحتوي على أي عناوين أو أسماء. عند تغير الشبكة، يعيد التطبيق الاتصال تلقائيا."
+
+#: lists.rs
+msgid "A former member"
+msgstr "عضو سابق"
+
+#: lists.rs
+msgid "List"
+msgstr "قائمة مهام"
+
+#: lists.rs
+msgid "{count} of {all}"
+msgstr "‏{count} من {all}"
+
+#: lists.rs
+msgid "Who has ticked it"
+msgstr "من وضع علامة صح؟"
+
+#: lists.rs
+msgid "New list"
+msgstr "قائمة مهام جديدة"
+
+#: lists.rs
+msgid "Title, if it needs one"
+msgstr "العنوان (اختياري)"
+
+#: lists.rs
+msgid "Ticked by: {names}"
+msgstr "وضع علامة صح: {names}"
+
+#: lists.rs
+msgid "Point"
+msgstr "بند"
+
+#: lists.rs
+msgid "Remove the point"
+msgstr "إزالة البند"
+
+#: packs.rs
+msgid "Stickers: {count}"
+msgstr "الملصقات: {count}"
+
+#: packs.rs stickers.rs
+msgid "Open the set"
+msgstr "فتح الحزمة"
+
+#: packs.rs
+msgid "Sticker sets"
+msgstr "حزم الملصقات"
+
+#: packs.rs stickers.rs
+msgid "Add a set from a file"
+msgstr "إضافة حزمة من ملف"
+
+#: packs.rs
+msgid "Remove the set"
+msgstr "إزالة الحزمة"
+
+#: packs.rs
+msgid "The set is among your stickers"
+msgstr "تمت إضافة الحزمة إلى ملصقاتك"
+
+#: packs.rs
+msgid "Remove the set?"
+msgstr "إزالة الحزمة؟"
+
+#: packs.rs stickers.rs
+msgid "Stickers sent earlier stay in the chats."
+msgstr "ستبقى الملصقات المرسلة سابقا في الدردشات."
+
+#: packs.rs
+msgid "Send to this chat"
+msgstr "إرسال إلى هذه الدردشة"
+
+#: packs.rs
+msgid "The digits are counted from the file itself: two sets with the same digits are the same."
+msgstr "تُحسب الأرقام من محتوى الملف نفسه. إذا تطابقت أرقام حزمتين فهما الحزمة نفسها."
+
+#: packs.rs
+msgid "The set is saved"
+msgstr "تم حفظ الحزمة"
+
+#: pins.rs
+msgid "Pinned message"
+msgstr "رسالة مثبتة"
+
+#: pins.rs
+msgid "Pinned message {number} of {all}"
+msgstr "الرسالة المثبتة {number} من {all}"
+
+#: pins.rs
+msgid "It will leave the top of the chat for everyone."
+msgstr "ستختفي الرسالة من أعلى الدردشة لدى الجميع."
+
+#: pins.rs
+msgid "Unpin the message?"
+msgstr "إلغاء تثبيت الرسالة؟"
+
+#: prefs.rs
+msgid "General"
+msgstr "عام"
+
+#: prefs.rs
+msgid "Connection"
+msgstr "الاتصال"
+
+#: prefs.rs
+msgid "Security"
+msgstr "الأمان"
+
+#: prefs.rs
+msgid "About"
+msgstr "حول"
+
+#: prefs.rs stories.rs
+msgid "Your profile"
+msgstr "ملفك الشخصي"
+
+#: prefs.rs stories.rs
+msgid "Stories"
+msgstr "القصص"
+
+#: prefs.rs
+msgid "Nothing"
+msgstr "لا شيء"
+
+#: prefs.rs
+msgid "Just that a message arrived"
+msgstr "وصول رسالة فقط"
+
+#: prefs.rs stories.rs
+msgid "Name"
+msgstr "الاسم"
+
+#: prefs.rs
+msgid "Name and text"
+msgstr "الاسم والنص"
+
+#: prefs.rs
+msgid "What notifications show"
+msgstr "ما يظهر في الإشعارات"
+
+#: prefs.rs
+msgid "The desktop, and anyone looking at the screen, can see the name and the text"
+msgstr "يمكن لبيئة سطح المكتب ولكل من ينظر إلى الشاشة الاطلاع على الاسم والنص"
+
+#: prefs.rs
+msgid "Blur photos"
+msgstr "تمويه الصور"
+
+#: prefs.rs
+msgid "A photo in a chat opens when you click it"
+msgstr "تُفتح الصورة في الدردشة عند النقر عليها"
+
+#: prefs.rs
+msgid "Keep running when the window is closed"
+msgstr "مواصلة التشغيل عند إغلاق النافذة"
+
+#: prefs.rs
+msgid "Messages keep arriving. Starting the program again brings the window back, and Ctrl+Q or ⌘Q ends it"
+msgstr "يستمر وصول الرسائل. تظهر النافذة مجددا عند تشغيل التطبيق مرة أخرى، وينتهي تشغيله بالضغط على Ctrl+Q أو ⌘Q"
+
+#: prefs.rs tongues.rs
+msgid "Translation"
+msgstr "الترجمة"
+
+#: prefs.rs
+msgid "Never"
+msgstr "أبدا"
+
+#: prefs.rs
+msgid "1 minute"
+msgstr "دقيقة واحدة"
+
+#: prefs.rs
+msgid "5 minutes"
+msgstr "5 دقائق"
+
+#: prefs.rs
+msgid "15 minutes"
+msgstr "15 دقيقة"
+
+#: prefs.rs
+msgid "1 hour"
+msgstr "ساعة واحدة"
+
+#: prefs.rs
+msgid "Lock when idle"
+msgstr "قفل التطبيق عند عدم النشاط"
+
+#: prefs.rs
+msgid "Lock when the screen locks"
+msgstr "قفل النافذة عند قفل الشاشة"
+
+#: prefs.rs
+msgid "And when the computer goes to sleep"
+msgstr "وعند دخول الكمبيوتر في وضع السكون"
+
+#: prefs.rs
+msgid "Switch the profile from the locked window"
+msgstr "تبديل الملف الشخصي من النافذة المقفلة"
+
+#: prefs.rs
+msgid "Its button is in the corner. Switching logs out of this profile"
+msgstr "زر التبديل في الزاوية. عند التبديل، يتم تسجيل الخروج من هذا الملف الشخصي"
+
+#: prefs.rs
+msgid "Hide the window from screenshots"
+msgstr "إخفاء النافذة من لقطات الشاشة"
+
+#: prefs.rs
+msgid "Since macOS 15.4 programs that record the screen may see it all the same"
+msgstr "بدءا من macOS 15.4، قد تظل النافذة ظاهرة لبرامج تسجيل الشاشة"
+
+#: prefs.rs
+msgid "And from recordings of the screen and assistants that look at it"
+msgstr "ومن تسجيلات الشاشة وعن المساعدين الذين يطلعون على محتواها"
+
+#: prefs.rs
+msgid "While the window is locked, messages keep arriving and the keys stay in memory. Logging out on the locked window erases them. The language is changed on the sign-in screen: log out to get there."
+msgstr "ما دامت النافذة مقفلة، تستمر الرسائل في الوصول وتبقى المفاتيح في الذاكرة. يمسح زر «تسجيل الخروج» في النافذة المقفلة المفاتيح من الذاكرة. يمكنك تغيير اللغة من شاشة تسجيل الدخول. سجّل الخروج للوصول إليها."
+
+#: prefs.rs
+msgid "PIN of the locked window…"
+msgstr "رمز PIN للنافذة المقفلة…"
+
+#: prefs.rs
+msgid "Lock now"
+msgstr "القفل الآن"
+
+#: prefs.rs
+msgid "Change password…"
+msgstr "تغيير كلمة المرور…"
+
+#: prefs.rs
+msgid "Duress password…"
+msgstr "كلمة مرور الإكراه…"
+
+#: prefs.rs
+msgid "Duress PIN…"
+msgstr "رمز PIN للإكراه…"
+
+#: prefs.rs
+msgid "Recovery words…"
+msgstr "كلمات الاسترداد…"
+
+#: prefs.rs
+msgid "Backup…"
+msgstr "نسخة احتياطية…"
+
+#: prefs.rs
+msgid "For when you forgot the password of hidden chats."
+msgstr "ستحتاج إلى هذا الخيار إذا نسيت كلمة مرور الدردشات المخفية."
+
+#: prefs.rs
+msgid "Delete hidden chats…"
+msgstr "حذف الدردشات المخفية…"
+
+#: prefs.rs
+msgid "Delete the account…"
+msgstr "حذف الحساب…"
+
+#: profiles.rs
+msgid "Switch the profile"
+msgstr "تبديل الملف الشخصي"
+
+#: profiles.rs
+msgid "New profile"
+msgstr "ملف شخصي جديد"
+
+#: shelf.rs
+msgid "Hide chat"
+msgstr "إخفاء الدردشة"
+
+#: shelf.rs
+msgid "Choose a separate password, not the one that opens the program. Type it into the search across all chats and the chat appears until you leave the window. Messages keep arriving, but without notifications. A forgotten password cannot be recovered: such chats can only be deleted in settings."
+msgstr "اختر كلمة مرور منفصلة تختلف عن كلمة مرور فتح التطبيق. أدخلها في حقل البحث في جميع الدردشات، وستظهر الدردشة إلى أن تغادر النافذة. ستستمر الرسائل في الوصول بدون إشعارات. إذا نسيت كلمة المرور، فلن تتمكن من استردادها، ولن يكون بإمكانك سوى حذف هذه الدردشات من الإعدادات."
+
+#: shelf.rs
+msgid "Chat password"
+msgstr "كلمة مرور الدردشة"
+
+#: shelf.rs
+msgid "Hide"
+msgstr "إخفاء"
+
+#: shelf.rs
+msgid "Minimum password length: {count}"
+msgstr "الحد الأدنى لطول كلمة المرور: {count}"
+
+#: shelf.rs
+msgid "Chat hidden"
+msgstr "تم إخفاء الدردشة"
+
+#: shelf.rs
+msgid "Delete hidden chats?"
+msgstr "حذف الدردشات المخفية؟"
+
+#: shelf.rs
+msgid "Every chat that is hidden right now will be erased on this device together with its contact. You will leave the groups; groups and channels you own will end for everyone."
+msgstr "ستُحذف من هذا الجهاز جميع الدردشات المخفية حاليا مع جهات الاتصال المرتبطة بها. ستغادر المجموعات، وستنتهي المجموعات والقنوات التي تملكها بالنسبة إلى الجميع."
+
+#: shelf.rs
+msgid "Hidden chats deleted"
+msgstr "تم حذف الدردشات المخفية"
+
+#: shelf.rs
+msgid "Chat"
+msgstr "دردشة"
+
+#: shelf.rs smiles.rs stories.rs tongues.rs
+msgid "Nothing found"
+msgstr "لا توجد نتائج"
+
+#: shelf.rs
+msgid "Backup"
+msgstr "نسخة احتياطية"
+
+#: shelf.rs
+msgid "The file holds chats, attachments and contacts. It does not hold disappearing messages, attachments to be seen once, unsent recordings and the settings of this window. Only your 24 words open it, and a file changed by somebody else is refused."
+msgstr "يحتوي الملف على الدردشات والمرفقات وجهات الاتصال. ولا يشمل الرسائل ذاتية الاختفاء والمرفقات المخصصة للعرض لمرة واحدة والتسجيلات غير المرسلة وإعدادات هذه النافذة. لا يمكن فتحه إلا بكلمات الاسترداد الـ24 الخاصة بك، وسيرفض التطبيق الملف إذا عدّله شخص آخر."
+
+#: shelf.rs
+msgid "To get your chats back, choose “I have 24 words” on the new device, enter them and pick this file. It replaces everything. The program reconnects with your contacts by itself when they are online."
+msgstr "لاستعادة دردشاتك، اختر «لدي 24 كلمة» على الجهاز الجديد، ثم أدخل الكلمات واختر هذا الملف. سيحل محتوى الملف محل كل شيء. سيعيد التطبيق الاتصال بجهات اتصالك تلقائيا عندما تصبح متصلة بالإنترنت."
+
+#: shelf.rs
+msgid "Then erase the database on the old device: two copies of one identity get in each other's way. Contacts and messages that appeared after the backup will not come back. If you lead a channel, make the backup after your last post: otherwise its readers stop receiving new ones."
+msgstr "بعد ذلك، امسح قاعدة البيانات من الجهاز القديم، لأن وجود نسختين من الهوية نفسها يعيق عمل كل منهما. لن تستعيد جهات الاتصال والرسائل التي ظهرت بعد إنشاء النسخة الاحتياطية. إذا كنت تدير قناة، فأنشئ النسخة الاحتياطية بعد آخر منشور فيها، وإلا فسيتوقف قراء القناة عن تلقي المنشورات الجديدة."
+
+#: shelf.rs
+msgid "Save backup…"
+msgstr "حفظ نسخة احتياطية…"
+
+#: shelf.rs
+msgid "Backup saved"
+msgstr "تم حفظ النسخة الاحتياطية"
+
+#: smiles.rs
+msgid "Stickers"
+msgstr "الملصقات"
+
+#: smiles.rs
+msgid "Often used"
+msgstr "الأكثر استخداما"
+
+#: smiles.rs
+msgid "Search"
+msgstr "بحث"
+
+#: start.rs
+msgid "24 words separated by spaces"
+msgstr "24 كلمة تفصل بينها مسافات"
+
+#: start.rs
+msgid "Password again"
+msgstr "تأكيد كلمة المرور"
+
+#: start.rs
+msgid "Language"
+msgstr "اللغة"
+
+#: start.rs
+msgid "File chosen"
+msgstr "تم اختيار الملف"
+
+#: start.rs
+msgid "I have a backup file"
+msgstr "لدي ملف نسخة احتياطية"
+
+#: start.rs
+msgid "Enter the password"
+msgstr "أدخل كلمة المرور"
+
+#: start.rs
+msgid "The database on this device is encrypted"
+msgstr "قاعدة البيانات على هذا الجهاز مشفرة"
+
+#: start.rs
+msgid "Unlock"
+msgstr "فتح القفل"
+
+#: start.rs
+msgid "Locked"
+msgstr "مقفل"
+
+#: start.rs
+msgid "Messages keep arriving. Logging out erases the keys from memory and closes the program"
+msgstr "تستمر الرسائل في الوصول. سيؤدي تسجيل الخروج إلى مسح المفاتيح من الذاكرة وإغلاق التطبيق"
+
+#: start.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "تتيح لك كلمة المرور فتح الرسائل على هذا الجهاز. إذا نسيتها، فلن يتمكن أحد من استردادها."
+
+#: start.rs
+msgid "Recovery"
+msgstr "الاسترداد"
+
+#: start.rs
+msgid "The words bring back your identity. Only a backup file brings back the chats"
+msgstr "تسترد هويتك بالكلمات، ولا يمكنك استعادة الدردشات إلا بملف نسخة احتياطية"
+
+#: start.rs
+msgid "Restore"
+msgstr "استعادة"
+
+#: start.rs
+msgid "Forgot the password?"
+msgstr "هل نسيت كلمة المرور؟"
+
+#: start.rs
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+#: start.rs
+msgid "Create a new identity"
+msgstr "إنشاء هوية جديدة"
+
+#: start.rs
+msgid "PIN or password"
+msgstr "رمز PIN أو كلمة المرور"
+
+#: start.rs
+msgid "Start over?"
+msgstr "البدء من جديد؟"
+
+#: start.rs
+msgid "Messages cannot be opened without the password, and it cannot be recovered. The 24 words bring back the identity; only a backup file brings back contacts and messages. Keep the old database if the password may yet come to mind: it stays next to the new one."
+msgstr "لا يمكن فتح الرسائل بدون كلمة المرور، ولا يمكن استرداد كلمة المرور. تسترد هويتك بكلمات الاسترداد الـ24، ولا يمكنك استعادة جهات الاتصال والرسائل إلا بملف نسخة احتياطية. إذا كنت تظن أنك قد تتذكر كلمة المرور، فاحتفظ بقاعدة البيانات القديمة. ستبقى إلى جانب الجديدة."
+
+#: start.rs
+msgid "Keep the old database"
+msgstr "الاحتفاظ بقاعدة البيانات القديمة"
+
+#: start.rs
+msgid "Delete everything for good?"
+msgstr "حذف كل شيء نهائيا؟"
+
+#: start.rs
+msgid "The database of this profile, its keys and the earlier databases are erased from the computer. After that even the right password brings nothing back."
+msgstr "ستُمسح من الكمبيوتر قاعدة بيانات هذا الملف الشخصي ومفاتيحها وقواعد البيانات السابقة. بعد ذلك، لن تتمكن من استعادة أي شيء حتى بكلمة المرور الصحيحة."
+
+#: start.rs
+msgid "Your chats are back. Erase the database on the old device"
+msgstr "تمت استعادة دردشاتك. امسح قاعدة البيانات من الجهاز القديم"
+
+#: start.rs
+msgid "At least 8 characters are needed"
+msgstr "يجب إدخال 8 أحرف على الأقل"
+
+#: start.rs
+msgid "Passwords do not match"
+msgstr "كلمتا المرور غير متطابقتين"
+
+#: stickers.rs
+msgid "My stickers"
+msgstr "ملصقاتي"
+
+#: stickers.rs
+msgid "Sticker: {name}"
+msgstr "ملصق: {name}"
+
+#: stickers.rs
+msgid "Add the sticker to yours?"
+msgstr "إضافة الملصق إلى ملصقاتك؟"
+
+#: stickers.rs
+msgid "Add"
+msgstr "إضافة"
+
+#: stickers.rs
+msgid "It will be in the panel by the field, under “My stickers”."
+msgstr "سيظهر في قسم «ملصقاتي» في اللوحة بجانب حقل الكتابة."
+
+#: stickers.rs
+msgid "The sticker is among yours"
+msgstr "الملصق الآن ضمن ملصقاتك"
+
+#: stickers.rs
+msgid "Remove the sticker?"
+msgstr "إزالة الملصق؟"
+
+#: stickers.rs
+msgid "Create a set in the browser"
+msgstr "إنشاء حزمة ملصقات في المتصفح"
+
+#: stickers.rs
+msgid "Sticker from a picture"
+msgstr "ملصق من صورة"
+
+#: stories.rs
+msgid "No photo"
+msgstr "لا توجد صورة"
+
+#: stories.rs
+msgid "The photo was set on {date}"
+msgstr "تم تعيين الصورة بتاريخ {date}"
+
+#: stories.rs
+msgid "New story"
+msgstr "قصة جديدة"
+
+#: stories.rs
+msgid "A reaction to your story"
+msgstr "تفاعل مع قصتك"
+
+#: stories.rs
+msgid "Your reaction to the story"
+msgstr "تفاعلك مع القصة"
+
+#: stories.rs
+msgid "A reply to your story"
+msgstr "رد على قصتك"
+
+#: stories.rs
+msgid "Your reply to the story"
+msgstr "ردك على القصة"
+
+#: stories.rs
+msgid "Previous story"
+msgstr "القصة السابقة"
+
+#: stories.rs
+msgid "Next story"
+msgstr "القصة التالية"
+
+#: stories.rs
+msgid "The story is gone"
+msgstr "لم تعد هذه القصة متاحة"
+
+#: stories.rs
+msgid "Sent to the chat"
+msgstr "تم الإرسال إلى الدردشة"
+
+#: stories.rs
+msgid "It cannot be loaded now: neither the mailbox of the author nor the author answers."
+msgstr "يتعذر تحميل القصة الآن لأن صاحبها وصندوق رسائله لا يستجيبان."
+
+#: stories.rs
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+#: stories.rs
+msgid "{kind}: this program cannot show it. Save it to watch; the author will see that you did."
+msgstr "‏{kind}: لا يدعم التطبيق عرض هذا النوع. احفظه لمشاهدته، وسيعرف صاحب القصة أنك حفظته."
+
+#: stories.rs
+msgid "This picture cannot be shown"
+msgstr "يتعذر عرض هذه الصورة"
+
+#: stories.rs
+msgid "Loading"
+msgstr "جارٍ التحميل"
+
+#: stories.rs
+msgid "Show a photo for 24 hours…"
+msgstr "عرض صورة لمدة 24 ساعة…"
+
+#: stories.rs
+msgid "Show a photo for 24 hours"
+msgstr "عرض صورة لمدة 24 ساعة"
+
+#: stories.rs
+msgid "Shown to contacts: {count}. Change…"
+msgstr "ستظهر لـ{count} من جهات اتصالك. تغيير…"
+
+#: stories.rs
+msgid "Yours"
+msgstr "قصصك"
+
+#: stories.rs
+msgid "Nothing yet"
+msgstr "لا شيء بعد"
+
+#: stories.rs
+msgid "From your contacts"
+msgstr "من جهات اتصالك"
+
+#: stories.rs
+msgid "All seen: {count}"
+msgstr "شاهدتها كلها: {count}"
+
+#: stories.rs
+msgid "New: {count}"
+msgstr "الجديدة: {count}"
+
+#: stories.rs
+msgid "Who has seen it"
+msgstr "من شاهدها"
+
+#: stories.rs
+msgid "On its way to the mailbox: {percent} %"
+msgstr "جارٍ الإرسال إلى صندوق الرسائل: {percent} %"
+
+#: stories.rs
+msgid "Seen by {seen} of {all}"
+msgstr "شاهدها {seen} من أصل {all}"
+
+#: stories.rs
+msgid "Delete the story"
+msgstr "حذف القصة"
+
+#: stories.rs
+msgid "It disappears from the mailbox and from everybody who is online. Those who have already seen it may have kept it."
+msgstr "ستختفي من صندوق الرسائل ومن أجهزة جميع المتصلين. قد يكون من شاهدوها قد حفظوها."
+
+#: stories.rs
+msgid "Delete the story?"
+msgstr "حذف القصة؟"
+
+#: stories.rs
+msgid "Your contacts will see it for 24 hours"
+msgstr "ستظهر لجهات اتصالك لمدة 24 ساعة"
+
+#: stories.rs
+msgid "Who sees your stories"
+msgstr "من يرى قصصك"
+
+#: stories.rs
+msgid "All contacts except those marked"
+msgstr "كل جهات الاتصال عدا المحددة"
+
+#: stories.rs
+msgid "Only those marked"
+msgstr "المحددة فقط"
+
+#: stories.rs
+msgid "Show to"
+msgstr "عرض على"
+
+#: stories.rs
+msgid "A story published now will be seen by: {count}. Those already published do not change."
+msgstr "إذا نشرت قصة الآن، فسيراها {count} من جهات اتصالك. لن يتغير جمهور القصص المنشورة من قبل."
+
+#: stories.rs
+msgid "Your lists"
+msgstr "قوائمك"
+
+#: stories.rs
+msgid "Only you see them"
+msgstr "لا يراها سواك"
+
+#: stories.rs
+msgid "Change the list"
+msgstr "تعديل القائمة"
+
+#: stories.rs
+msgid "New list…"
+msgstr "قائمة جديدة…"
+
+#: stories.rs
+msgid "A list of contacts"
+msgstr "قائمة جهات اتصال"
+
+#: stories.rs
+msgid "Delete the list"
+msgstr "حذف القائمة"
+
+#: stories.rs
+msgid "Choose a photo…"
+msgstr "اختيار صورة…"
+
+#: stories.rs welcome.rs
+msgid "Remove the photo"
+msgstr "إزالة الصورة"
+
+#: stories.rs welcome.rs
+msgid "Your name: {count} of {most}"
+msgstr "اسمك: {count} من {most}"
+
+#: stories.rs welcome.rs
+msgid "A line about yourself: {count} of {most}"
+msgstr "نبذة عنك: {count} من {most}"
+
+#: stories.rs
+msgid "Your contacts see the name, the photo, the day you set it and the line about yourself. Whoever has named you themselves keeps that name. People you know only through a group see none of this."
+msgstr "ترى جهات اتصالك اسمك وصورتك وتاريخ تعيينها والنبذة التي كتبتها عن نفسك. ومن اختار لك اسما خاصا به سيظل يرى ذلك الاسم. أما من تعرفهم من خلال مجموعة فقط فلا يرون شيئا من هذا."
+
+#: stories.rs welcome.rs
+msgid "Choose a photo"
+msgstr "اختيار صورة"
+
+#: stories.rs
+msgid "Rename…"
+msgstr "إعادة التسمية…"
+
+#: stories.rs
+msgid "Goes by “{name}”"
+msgstr "يسمي نفسه «{name}»"
+
+#: stories.rs
+msgid "same identity as {name}"
+msgstr "له هوية {name} نفسها"
+
+#: stories.rs
+msgid "through the group “{group}”"
+msgstr "عبر مجموعة «{group}»"
+
+#: stories.rs
+msgid "Code not verified. Press to compare it"
+msgstr "لم يتم التحقق من الرمز. اضغط لمقارنته"
+
+#: tongues.rs
+msgid "Through Tor or directly"
+msgstr "عبر Tor أو مباشرةً"
+
+#: tongues.rs
+msgid "Downloaded"
+msgstr "تم التنزيل"
+
+#: tongues.rs
+msgid "{part} of {all}"
+msgstr "‏{part} من {all}"
+
+#: tongues.rs
+msgid "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter nor the translation leaves it."
+msgstr "تُترجم الرسائل المكتوبة بلغات أخرى على هذا الكمبيوتر نفسه. لا يطلع عليها أحد غيرك، فلا الرسالة ولا ترجمتها تغادران الكمبيوتر."
+
+#: tongues.rs
+msgid "Translate into"
+msgstr "الترجمة إلى"
+
+#: tongues.rs
+msgid "Downloaded translations"
+msgstr "الترجمات المنزلة"
+
+#: tongues.rs
+msgid "Download languages"
+msgstr "تنزيل اللغات"
+
+#: tongues.rs
+msgid "Goes on as soon as there is a connection to Tor."
+msgstr "سيُستأنف التنزيل فور الاتصال بشبكة Tor."
+
+#: tongues.rs
+msgid "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is in the same menu."
+msgstr "لترجمة كل الرسائل الجديدة في دردشة، فعّل الترجمة في صفحة جهة الاتصال. ولترجمة أي رسالة أخرى يدويا، انقر عليها بزر الفأرة الأيمن أو اضغط عليها مطولا واختر «ترجمة». ستجد «عرض النص الأصلي» في القائمة نفسها."
+
+#: tongues.rs
+msgid "Choose"
+msgstr "اختر"
+
+#: tongues.rs
+msgid "There is no translation into your language yet. Choose another one that you understand."
+msgstr "الترجمة إلى لغتك غير متاحة بعد. اختر لغة أخرى تفهمها."
+
+#: tongues.rs
+msgid "Nothing yet: press the arrow."
+msgstr "لا شيء هنا بعد. اضغط على السهم."
+
+#: tongues.rs
+msgid "{language}, and telling languages apart · {size}"
+msgstr "الترجمة إلى {language} والتعرف على اللغات · {size}"
+
+#: tongues.rs
+msgid "General package"
+msgstr "الحزمة العامة"
+
+#: tongues.rs
+msgid "Delete: {name}"
+msgstr "حذف: {name}"
+
+#: tongues.rs
+msgid "Without the general package nothing is translated any more. What has been translated stays. You can download it again at any time."
+msgstr "ستتوقف الترجمة تماما بدون الحزمة العامة. ستبقى الترجمات السابقة. يمكنك تنزيل الحزمة من جديد في أي وقت."
+
+#: tongues.rs
+msgid "The files of the language will be deleted. What has been translated stays. You can download them again at any time."
+msgstr "ستُحذف ملفات اللغة. ستبقى الترجمات السابقة. يمكنك تنزيل الملفات من جديد في أي وقت."
+
+#: tongues.rs
+msgid "Tells languages apart and translates into your language: {language}"
+msgstr "تتعرف على اللغات وتترجم إلى لغتك: {language}"
+
+#: tongues.rs
+msgid "First choose the language to translate into"
+msgstr "اختر أولا اللغة التي تريد الترجمة إليها"
+
+#: tongues.rs
+msgid "Download: {name}"
+msgstr "تنزيل: {name}"
+
+#: tongues.rs
+msgid ""
+"{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"سيتم تنزيل نماذج الترجمة التي طورتها Mozilla، مطورة Firefox، من صفحتنا على Hugging Face. حجم التنزيل {size}.\n"
+"\n"
+"عبر Tor، يعرف الموقع أن شخصا ما ينزل هذه اللغة، لكنه لا يعرف من هو.\n"
+"\n"
+"التنزيل المباشر أسرع عادة ويعمل بدون Tor، لكن الموقع يرى عنوانك على الإنترنت، ويعرف مزود خدمة الإنترنت أنك تتصل بهذا الموقع."
+
+#: tongues.rs
+msgid "The general package comes along: it is needed for every language."
+msgstr "سيتم تنزيل الحزمة العامة معها، فهي ضرورية لكل اللغات."
+
+#: tongues.rs
+msgid "Directly"
+msgstr "مباشرةً"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "عبر Tor"
+
+#: tongues.rs
+msgid "To translate, the program first needs the general package: it tells languages apart and translates into your language."
+msgstr "يحتاج البرنامج أولا إلى الحزمة العامة للترجمة. فهي تتعرف على اللغات وتترجم إلى لغتك."
+
+#: tongues.rs
+msgid "Download the general package?"
+msgstr "تنزيل الحزمة العامة؟"
+
+#: tongues.rs
+msgid "These letters are in another language: {language}. To translate them, it has to be downloaded once."
+msgstr "هذه الرسائل بلغة أخرى: {language}. لترجمتها، عليك تنزيل هذه اللغة مرة واحدة."
+
+#: tongues.rs
+msgid "Download a language: {language}?"
+msgstr "تنزيل لغة {language}؟"
+
+#: tongues.rs
+msgid "To the languages"
+msgstr "الانتقال إلى اللغات"
+
+#: tongues.rs
+msgid "Translate new letters"
+msgstr "ترجمة الرسائل الجديدة"
+
+#: tongues.rs
+msgid "The general package is not downloaded"
+msgstr "لم يتم تنزيل الحزمة العامة"
+
+#: tongues.rs
+msgid "Not downloaded yet: {language}"
+msgstr "لم يتم تنزيل هذه اللغة بعد: {language}"
+
+#: tongues.rs
+msgid "The language is found by the last 5 letters"
+msgstr "ستُحدد اللغة من آخر 5 رسائل"
+
+#: tongues.rs
+msgid "Find a language"
+msgstr "البحث عن لغة"
+
+#: voice.rs
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+#: voice.rs
+msgid "The recording is too short"
+msgstr "مدة التسجيل أقصر من اللازم"
+
+#: voice.rs
+msgid "The microphone is unavailable"
+msgstr "الميكروفون غير متاح"
+
+#: voice.rs
+msgid "The recording was cut to 5 minutes"
+msgstr "تم اقتطاع التسجيل لتصبح مدته 5 دقائق"
+
+#: voice.rs
+msgid "The microphone has stopped. What was recorded can still be sent"
+msgstr "توقف الميكروفون عن العمل. لا يزال بإمكانك إرسال ما تم تسجيله"
+
+#: voice.rs
+msgid "Recording discarded"
+msgstr "تم إلغاء التسجيل"
+
+#: voice.rs
+msgid "Recording {time}"
+msgstr "جارٍ التسجيل {time}"
+
+#: voice.rs
+msgid "Recorded, not sent: {time}"
+msgstr "تم التسجيل ولم يتم الإرسال: {time}"
+
+#: wave.rs
+msgid "Arrows move through it, with Shift they cut the beginning, with Ctrl or Alt the end"
+msgstr "استخدم الأسهم للتنقل في التسجيل، ومع Shift لاقتطاع البداية، ومع Ctrl أو Alt لاقتطاع النهاية"
+
+#: welcome.rs
+msgid "What awaits you"
+msgstr "ما ينتظرك"
+
+#: welcome.rs
+msgid "Continue"
+msgstr "متابعة"
+
+#: welcome.rs
+msgid "I have 24 words"
+msgstr "لدي 24 كلمة"
+
+#: welcome.rs
+msgid "Accept and continue"
+msgstr "الموافقة والمتابعة"
+
+#: welcome.rs
+msgid "Create the profile"
+msgstr "إنشاء الملف الشخصي"
+
+#: welcome.rs
+msgid "No phone, no e-mail. Keys are created here and stay here"
+msgstr "لا حاجة إلى رقم هاتف أو بريد إلكتروني. تُنشأ المفاتيح على هذا الجهاز وتبقى عليه"
+
+#: welcome.rs
+msgid "Tell about yourself"
+msgstr "عرّف بنفسك"
+
+#: welcome.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later."
+msgstr "لا يرى هذه المعلومات إلا جهات اتصالك. يمكنك ترك أي حقل فارغا وتغيير كل شيء لاحقا."
+
+#: welcome.rs
+msgid "Back"
+msgstr "رجوع"
+
+#: welcome.rs
+msgid "Step {count} of {most}"
+msgstr "الخطوة {count} من {most}"

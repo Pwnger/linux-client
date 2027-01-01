@@ -201,10 +201,9 @@ impl App {
                 // Nobody sees what would open. Whoever comes back is asked anew.
                 self.unask_finger();
                 self.asked.set(false);
-                // Not while it is being looked at.
-                if self.start.password.is_sensitive() {
-                    self.start.password.set_text("");
-                }
+                self.start.password.set_text("");
+                // One that is being looked at would open the chats behind a closed window.
+                self.start.left.set(self.start.is_busy());
             }
             self.window.set_visible(false);
         }

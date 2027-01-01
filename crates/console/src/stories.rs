@@ -243,7 +243,10 @@ impl Stories {
                     if first == "off" {
                         client.drop_list(old.ok_or(ClientError::NotFound)?.id)?;
                     } else {
-                        let people = numbers(first)?;
+                        // `1, 3 Work` must not become a list `3 Work`, nor a lone comma empty one.
+                        let all = first.split(',').map(str::parse);
+                        let people: Vec<u32> =
+                            all.collect::<Result<_, _>>().map_err(|_| ClientError::BadInput)?;
                         contacts(client, &people)?;
                         let name = old.as_ref().map_or(tail, |l| &l.name);
                         client.put_list(old.as_ref().map(|l| l.id), name, &people)?;

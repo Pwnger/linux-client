@@ -1,14 +1,23 @@
 //! Letters in other languages are translated on this computer.
 
+use std::io::IsTerminal;
+
 use msgr_core::client::{Client, ClientError};
+use msgr_core::model::Message;
+use msgr_core::tongues::MIDDLE;
 use msgr_words::{fill, tongues::tongue, tr};
 
-use crate::{BoxError, Shown, letter, megabytes};
+use crate::{BoxError, Shown, gist, letter, megabytes, painted};
 
 /// The name in the language of the program, or the English one.
 fn called(code: &str, name: &str) -> String {
     let known = tongue(code);
     if known.is_empty() { name.into() } else { known.into() }
+}
+
+fn named(client: &Client, code: &str) -> String {
+    let all = client.languages();
+    called(code, all.iter().find(|one| one.code == code).map_or(code, |one| &one.name))
 }
 
 /// What is here and what can be had.
@@ -17,23 +26,38 @@ pub fn list(client: &Client) -> Result<(), BoxError> {
     match &own {
         Some(own) => {
             let words = tr("messages are translated into: {language}");
-            println!("{}", fill(words, &[("language", &called(own, own))]));
+            println!("{}", fill(words, &[("language", &named(client, own))]));
         }
-        None => println!("{}", tr("choose your language: /language my <code>")),
+        None => {
+            println!("{}", tr("choose the language to translate into: /language my <code>"));
+            let near: Vec<_> = client.near_tongues();
+            let near = near.iter().map(|code| format!("{code} {}", named(client, code)));
+            let near = near.collect::<Vec<_>>().join(", ");
+            println!(
+                "{}",
+                fill(
+                    tr("perhaps you understand one of these: {languages}"),
+                    &[("languages", &near)]
+                )
+            );
+        }
     }
     for one in &here {
         let (size, got) =
             (megabytes(one.size.into()), 100 * u64::from(one.got) / u64::from(one.size.max(1)));
         let state = if one.ready { size } else { format!("{got} %, {size}") };
-        println!("  {} {}: {state}", one.code, called(&one.code, &one.name));
+        let name = called(&one.code, &one.name);
+        if one.own {
+            println!("  {MIDDLE} {} ({name}): {state}", tr("general package"));
+        } else {
+            println!("  {} {name}: {state}", one.code);
+        }
     }
     if let Some(trouble) = client.tongue_trouble() {
         println!("! {}", tr(trouble.text()));
     }
-    let all = client
-        .languages()
-        .into_iter()
-        .map(|one| format!("{} {}", one.code, called(&one.code, &one.name)));
+    let all = client.languages().into_iter().filter(|one| one.code != MIDDLE);
+    let all = all.map(|one| format!("{} {}", one.code, called(&one.code, &one.name)));
     println!(
         "{}",
         fill(tr("languages: {languages}"), &[("languages", &all.collect::<Vec<_>>().join(", "))])
@@ -41,7 +65,7 @@ pub fn list(client: &Client) -> Result<(), BoxError> {
     Ok(())
 }
 
-/// `my <code>|off`, `add <code>`, `drop <code>`; whatever has to be downloaded is asked about first.
+/// `my <code>`, `add <code>`, `drop <code>`; whatever has to be downloaded is asked about first.
 pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
     let mut words = rest.split_whitespace();
     let (Some(what), Some(code), agreed, None) =
@@ -54,43 +78,84 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
     }
     let direct = agreed == Some("direct");
     let offers = client.languages();
-    let offer = || offers.iter().find(|one| one.code == code).ok_or(ClientError::NotFound);
+    let offer = |code: &str| offers.iter().find(|one| one.code == code);
+    let asked = offer(code).ok_or(ClientError::NotFound)?;
+    let (own, here) = client.tongues()?;
+    let general = here.iter().any(|one| one.own);
+    let into = |code: &str| offer(code).and_then(|one| one.own).ok_or(ClientError::NotFound);
     // `true` when it has to be agreed to first.
-    let asks = |size: Option<u32>, here: bool| -> Result<bool, ClientError> {
-        let name = called(code, &offer()?.name);
-        let size = size.ok_or(ClientError::NotFound)?;
-        if size == 0 || here || agreed.is_some() {
-            return Ok(false);
+    let asks = |name: &str, size: u32| {
+        if agreed.is_some() {
+            return false;
         }
         let words = tr(
             "{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n  {tor}   through Tor: the site sees that somebody takes this language, and not who\n  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site",
         );
         let command = |way: &str| format!("/language {what} {code} {way}");
         let (size, tor, direct) = (megabytes(size.into()), command("tor"), command("direct"));
-        let about = [("language", &*name), ("size", &size), ("tor", &tor), ("direct", &direct)];
+        let about = [("language", name), ("size", &size), ("tor", &tor), ("direct", &direct)];
         println!("{}", fill(words, &about));
-        Ok(true)
+        true
     };
-    let (own, here) = client.tongues()?;
+    let name = called(code, &asked.name);
     match what {
-        "my" if code == "off" => client.set_tongue(None, false)?,
+        "my" if own.as_deref() == Some(code) && agreed.is_none() => {}
         "my" => {
-            if !asks(offer()?.own, own.as_deref() == Some(code))? {
-                client.set_tongue(Some(code), direct)?;
+            let size = into(code)?;
+            // Whoever had the general package wants the one into the new language too.
+            if !general {
+                client.set_tongue(code)?;
+            } else if !asks(&name, size) {
+                client.set_tongue(code)?;
+                client.take_tongue(MIDDLE, direct)?;
             }
         }
+        // It is here or comes already, and goes on the way that was chosen.
+        "add"
+            if agreed.is_none()
+                && here.iter().any(|one| {
+                    if code == MIDDLE { one.own } else { !one.own && one.code == code }
+                }) => {}
         "add" => {
-            if !asks(offer()?.read, here.iter().any(|one| !one.own && one.code == code))? {
-                client.add_tongue(code, direct)?;
+            let own = own.ok_or(ClientError::NoLanguage)?;
+            let package = if general && code != MIDDLE { 0 } else { into(&own)? };
+            let along = tr("general package");
+            let name = match (code, package) {
+                (MIDDLE, _) => along.to_owned(),
+                (_, 0) => name,
+                _ => format!("{name} + {along}"),
+            };
+            if !asks(&name, asked.read.unwrap_or_default() + package) {
+                client.take_tongue(code, direct)?;
             }
         }
-        "drop" => client.remove_tongue(code)?,
+        "drop"
+            if here
+                .iter()
+                .any(|one| if code == MIDDLE { one.own } else { !one.own && one.code == code }) =>
+        {
+            client.remove_tongue(code)?;
+        }
+        "drop" => return Err(ClientError::NotFound.into()),
         _ => return Err(ClientError::BadInput.into()),
     }
     Ok(())
 }
 
-/// The language of the open chat, or one letter by hand.
+/// A language that is missing, and the command that brings it.
+fn lacks(client: &Client, code: &str) {
+    let name = if code == MIDDLE { tr("general package").to_owned() } else { named(client, code) };
+    let words = tr("not downloaded yet: {language}. Get it: /language add {code}");
+    println!("{}", fill(words, &[("language", &name), ("code", code)]));
+}
+
+/// The translation under the gist of what it is made of.
+pub fn line(m: &Message) -> Option<String> {
+    let text = painted(m.translated()?, std::io::stdout().is_terminal(), false);
+    Some(format!("  ⇄ {text} ← «{}»", gist(&m.body)))
+}
+
+/// Of the open chat all that comes, or one letter by hand.
 pub fn translate(
     client: &Client,
     shown: &mut Shown,
@@ -99,28 +164,35 @@ pub fn translate(
 ) -> Result<(), BoxError> {
     if let Ok(back) = rest.parse() {
         let seq = letter(client, shown, chat, Some(back))?;
-        // Asked for, it is printed once more.
-        shown.turned.remove(&(chat, seq));
-        return Ok(client.translate(chat, seq)?);
+        if let Some(missing) = client.translate(chat, seq)? {
+            lacks(client, &missing);
+        }
+        // Here, and not when the news comes: it may stand further up than the chat is read then.
+        for m in client.letters(chat, [seq])? {
+            if let (Some(line), Some(made)) = (line(&m), &m.translation) {
+                shown.turned.insert((chat, seq), made.to.clone());
+                println!("{line}");
+            }
+        }
+        return Ok(());
     }
     match rest {
         "" => {}
-        "off" => client.set_chat_tongue(chat, None)?,
-        code if client.readable()?.iter().any(|one| one.code == code) => {
-            client.set_chat_tongue(chat, Some(code))?
-        }
-        _ => return Err(ClientError::NoLanguage.into()),
+        "on" | "off" => client.set_chat_tongue(chat, rest == "on")?,
+        _ => return Err(ClientError::BadInput.into()),
     }
-    match client.chat_tongue(chat)? {
-        Some(code) => {
-            let words = tr(
-                "translated by themselves: the last 20 messages and all new ones, from: {language}",
-            );
-            println!("{}", fill(words, &[("language", &called(&code, &code))]));
-        }
-        None => {
-            println!("{}", tr("messages of this chat are translated only by hand: /translate <N>"))
-        }
-    }
+    let Some(heard) = client.chat_tongue(chat)? else {
+        println!("{}", tr("messages of this chat are translated only by hand: /translate <N>"));
+        return Ok(());
+    };
+    let words = match heard.language {
+        Some(code) => fill(
+            tr("translated by themselves: the last 20 messages and all new ones, from: {language}"),
+            &[("language", &named(client, &code))],
+        ),
+        None => tr("translated by themselves: the last 20 messages and all new ones").into(),
+    };
+    println!("{words}");
+    heard.missing.iter().for_each(|code| lacks(client, code));
     Ok(())
 }

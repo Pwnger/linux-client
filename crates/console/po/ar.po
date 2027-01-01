@@ -1,0 +1,953 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+"X-Name: العربية\n"
+
+#: cards.rs main.rs
+msgid "list"
+msgstr "قائمة"
+
+#: cards.rs main.rs stories.rs
+msgid "you"
+msgstr "أنت"
+
+#: cards.rs main.rs
+msgid "nothing found"
+msgstr "لا توجد نتائج"
+
+#: cards.rs
+msgid "the sticker is among yours: /stickers"
+msgstr "الملصق ضمن ملصقاتك: /stickers"
+
+#: cards.rs
+msgid "your own"
+msgstr "الخاصة بك"
+
+#: cards.rs
+msgid "Create a set in the browser:"
+msgstr "إنشاء حزمة ملصقات في المتصفح:"
+
+#: cards.rs
+msgid "the set is added: {name}"
+msgstr "تمت إضافة الحزمة: {name}"
+
+#: first.rs
+msgid "{count} characters, the most is {most}"
+msgstr "عدد الأحرف: {count}، والحد الأقصى {most}"
+
+#: first.rs
+msgid "Type yes to accept and go on, terms or privacy to read them:"
+msgstr "اكتب «نعم» للموافقة والمتابعة، أو «terms» لقراءة الشروط أو «privacy» لقراءة سياسة الخصوصية:"
+
+#: first.rs main.rs
+msgid "yes"
+msgstr "نعم"
+
+#: first.rs main.rs
+msgid "A new identity. To restore an old one enter its 24 words, otherwise press Enter:"
+msgstr "هوية جديدة. لاسترداد هوية سابقة، أدخل كلمات الاسترداد الـ24 الخاصة بها، وإلا فاضغط على Enter:"
+
+#: first.rs
+msgid "The 24 words of the old identity:"
+msgstr "كلمات الاسترداد الـ24 للهوية السابقة:"
+
+#: first.rs main.rs
+msgid "The backup file if you have one, otherwise press Enter:"
+msgstr "ملف النسخة الاحتياطية إن كان لديك، وإلا فاضغط على Enter:"
+
+#: first.rs
+msgid "New password: "
+msgstr "كلمة المرور الجديدة: "
+
+#: first.rs
+msgid "At least 8 characters are needed"
+msgstr "يجب إدخال 8 أحرف على الأقل"
+
+#: first.rs
+msgid "Once more: "
+msgstr "مرة أخرى: "
+
+#: first.rs
+msgid "Passwords do not match"
+msgstr "كلمتا المرور غير متطابقتين"
+
+#: first.rs
+msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
+msgstr "دوّن الكلمات على ورقة بالترتيب. يمكن لكل من يعرفها انتحال هويتك. لا أحد يستطيع استرداد الكلمات إذا فقدتها."
+
+#: first.rs
+msgid "Press Enter when they are written down:"
+msgstr "اضغط على Enter بعد تدوين الكلمات:"
+
+#: first.rs
+msgid "No phone, no e-mail. Keys are created here and stay here."
+msgstr "لا حاجة إلى رقم هاتف أو بريد إلكتروني. تُنشأ المفاتيح هنا وتبقى هنا."
+
+#: first.rs
+msgid "What awaits you"
+msgstr "ما ينتظرك"
+
+#: first.rs
+msgid "Tell about yourself"
+msgstr "عرّف بنفسك"
+
+#: first.rs
+msgid "Only your contacts see this. Every field may stay empty, and all of it can be changed later: /name, /about, and /face for a photo."
+msgstr "لا يرى هذه المعلومات سوى جهات اتصالك. يمكنك ترك أي حقل فارغا وتغيير كل شيء لاحقا باستخدام /name للاسم، أو /about للنبذة، أو /face للصورة."
+
+#: first.rs
+msgid "Your name, up to 16 characters:"
+msgstr "اسمك، بحد أقصى 16 حرفا:"
+
+#: first.rs
+msgid "A line about yourself, up to 64 characters:"
+msgstr "سطر عن نفسك، بحد أقصى 64 حرفا:"
+
+#: first.rs
+msgid "New password"
+msgstr "كلمة المرور الجديدة"
+
+#: first.rs
+msgid "It opens the messages on this device. If you forget it, nobody can bring it back."
+msgstr "تتيح لك كلمة المرور فتح الرسائل على هذا الجهاز. إذا نسيتها، فلن يتمكن أحد من استردادها."
+
+#: first.rs
+msgid "24 words"
+msgstr "24 كلمة"
+
+#: first.rs
+msgid "/invite makes a link for your first contact, /help shows all the commands."
+msgstr "ينشئ /invite رابطا لأول جهة اتصال لك، ويعرض /help جميع الأوامر."
+
+#: main.rs
+msgid "nothing was sent: a terminal gives only the first 4095 bytes of a line. Send it in parts or as a file"
+msgstr "لم يتم إرسال شيء: لا تمرر الطرفية سوى أول 4095 بايت من السطر. أرسله على أجزاء أو في ملف"
+
+#: main.rs
+msgid "connected: {name}"
+msgstr "من جهات اتصالك: {name}"
+
+#: main.rs
+msgid "Deleted. Nothing of the account is left here."
+msgstr "تم الحذف. لم يبق هنا شيء من الحساب."
+
+#: main.rs
+msgid "Database password: "
+msgstr "كلمة مرور قاعدة البيانات: "
+
+#: main.rs
+msgid "Now erase the database on the old device: two copies of one identity get in each other's way. What appeared after the backup has not come back."
+msgstr "امسح الآن قاعدة البيانات من الجهاز القديم، فوجود نسختين من الهوية نفسها يعيق عمل كل منهما. لم تتم استعادة ما استجد بعد إنشاء النسخة الاحتياطية."
+
+#: main.rs
+msgid "Done. /words shows the recovery words."
+msgstr "تم. يعرض /words كلمات الاسترداد."
+
+#: main.rs
+msgid "the network is off"
+msgstr "الشبكة معطلة"
+
+#: main.rs
+msgid "connecting to Tor: {percent} %"
+msgstr "جارٍ الاتصال بشبكة Tor: {percent} %"
+
+#: main.rs
+msgid "online through Tor"
+msgstr "متصل عبر Tor"
+
+#: main.rs
+msgid "there is no internet, waiting for it"
+msgstr "لا يوجد اتصال بالإنترنت، بانتظار عودته"
+
+#: main.rs
+msgid "the Tor network cannot be reached, trying again; bridges may help: /bridges"
+msgstr "تعذر الوصول إلى شبكة Tor، نحاول مجددا. قد تساعد الجسور: /bridges"
+
+#: main.rs
+msgid "no"
+msgstr "لا"
+
+#: main.rs
+msgid "works"
+msgstr "يعمل"
+
+#: main.rs
+msgid "does not answer"
+msgstr "لا يستجيب"
+
+#: main.rs
+msgid "mailbox: {value}"
+msgstr "صندوق الرسائل: {value}"
+
+#: main.rs
+msgid "waiting to be sent: {value}"
+msgstr "بانتظار الإرسال: {value}"
+
+#: main.rs
+msgid "nearby exchange: {value}"
+msgstr "التبادل مع الأجهزة القريبة: {value}"
+
+#: main.rs
+msgid "devices nearby: {value}"
+msgstr "الأجهزة بالقرب منك: {value}"
+
+#: main.rs
+msgid "through people nearby: {value}"
+msgstr "عبر الأشخاص القريبين منك: {value}"
+
+#: main.rs
+msgid "sharing internet: {value}"
+msgstr "مشاركة اتصال الإنترنت: {value}"
+
+#: main.rs
+msgid "{name} invites you to the group: /accept {number} <your name>. The members will learn that name, your permanent fingerprint, the same in all groups, and when you are online"
+msgstr "يدعوك {name} إلى المجموعة: /accept {number} <اسمك>. سيعرف الأعضاء هذا الاسم وبصمتك الدائمة، وهي نفسها في جميع المجموعات، وسيعرفون متى تكون متصلا"
+
+#: main.rs
+msgid "waiting for the leader"
+msgstr "بانتظار مالك المجموعة"
+
+#: main.rs
+msgid "you lead the group"
+msgstr "أنت مالك المجموعة"
+
+#: main.rs
+msgid "you are in the group"
+msgstr "أنت عضو في المجموعة"
+
+#: main.rs
+msgid "you are no longer in the group"
+msgstr "لم تعد عضوا في المجموعة"
+
+#: main.rs
+msgid "channel"
+msgstr "قناة"
+
+#: main.rs
+msgid "the log does not continue what you have read: the owner restored an old copy or shows different things to different people; reading has stopped. To start over, remove the channel and follow the link again"
+msgstr "سجل القناة لا يكمل ما قرأته: استعاد المالك نسخة قديمة أو يعرض محتوى مختلفا لأشخاص مختلفين. توقفت القراءة. للبدء من جديد، احذف القناة وافتح الرابط مرة أخرى"
+
+#: main.rs
+msgid "your channel"
+msgstr "قناتك"
+
+#: main.rs
+msgid "looking for the owner"
+msgstr "جارٍ البحث عن المالك"
+
+#: main.rs
+msgid "you read this channel"
+msgstr "أنت تتابع هذه القناة"
+
+#: main.rs
+msgid "first look at the numbers: /open {group}, then /members"
+msgstr "اطلع على الأرقام أولا: /open {group} ثم /members"
+
+#: main.rs
+msgid "not connected yet"
+msgstr "جارٍ التعارف"
+
+#: main.rs
+msgid "verified"
+msgstr "تم التحقق من الرمز"
+
+#: main.rs
+msgid "leader"
+msgstr "مالك المجموعة"
+
+#: main.rs
+msgid "invited"
+msgstr "بانتظار الرد"
+
+#: main.rs
+msgid "the group came back from a backup, and whoever you removed after it is in the list again. Remove them once more, then say {command}: until then nobody gets the list, and you cannot write to the group"
+msgstr "تمت استعادة المجموعة من نسخة احتياطية، فعاد إلى القائمة كل من أزلته بعد إنشاء تلك النسخة. أزلهم مرة أخرى ثم اكتب {command}. حتى ذلك الحين، لن يتلقى أحد القائمة ولن تتمكن من الكتابة في المجموعة"
+
+#: main.rs
+msgid "members have different lists: check who is in the group with the leader in person"
+msgstr "لدى الأعضاء قوائم مختلفة. راجع قائمة الأعضاء مع مالك المجموعة وجها لوجه"
+
+#: main.rs
+msgid "there is a newer list, waiting for it from the leader"
+msgstr "هناك قائمة أحدث، ننتظر أن يرسلها مالك المجموعة"
+
+#: main.rs
+msgid "no chat is open: /open <number>"
+msgstr "لا توجد دردشة مفتوحة: /open <الرقم>"
+
+#: main.rs
+msgid "new: {count}"
+msgstr "الجديد: {count}"
+
+#: main.rs
+msgid "the invitation has expired"
+msgstr "انتهت صلاحية الدعوة"
+
+#: main.rs
+msgid "waiting for a reply"
+msgstr "بانتظار الرد"
+
+#: main.rs
+msgid "online"
+msgstr "متصل"
+
+#: main.rs
+msgid "through the group “{group}”"
+msgstr "عبر مجموعة «{group}»"
+
+#: main.rs
+msgid ", a new story"
+msgstr "، قصة جديدة"
+
+#: main.rs
+msgid "hidden"
+msgstr "مخفية"
+
+#: main.rs
+msgid "the program keeps a service for the channel, although it is off for letters"
+msgstr "يبقي البرنامج الخدمة قيد التشغيل للقناة رغم تعطيلها للرسائل"
+
+#: main.rs
+msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
+msgstr "سينتهي الأمر للجميع ولا يمكن التراجع عن ذلك. إذا كنت متأكدا، فاكتب {command}"
+
+#: main.rs
+msgid "the messages are deleted, but you stay connected while you share groups: {groups}"
+msgstr "تم حذف الرسائل، لكن الاتصال بينكما سيبقى ما دمتما في مجموعات مشتركة: {groups}"
+
+#: main.rs
+msgid "hidden chats are shown until /conceal"
+msgstr "تظل الدردشات المخفية ظاهرة حتى تكتب /conceal"
+
+#: main.rs
+msgid "backup saved, without disappearing messages, attachments to be seen once and unsent recordings. If you lead a channel, make it again after your last post: otherwise its readers stop receiving new ones after a restore"
+msgstr "تم حفظ النسخة الاحتياطية دون الرسائل ذاتية الاختفاء ومرفقات العرض لمرة واحدة والتسجيلات غير المرسلة. إذا كنت تدير قناة، فأنشئ نسخة احتياطية جديدة بعد آخر منشور لك، وإلا فلن يتلقى القراء منشورات جديدة بعد الاستعادة"
+
+#: main.rs
+msgid "Compare with your contact: {code}"
+msgstr "قارن الرمز مع جهة اتصالك: {code}"
+
+#: main.rs
+msgid "the contact has not replied yet"
+msgstr "لم ترد جهة الاتصال بعد"
+
+#: main.rs
+msgid "own received: {own}, to pass on: {carried}"
+msgstr "الرسائل المستلمة لك: {own}، والمستلمة لتمريرها: {carried}"
+
+#: main.rs
+msgid "a duress password is set"
+msgstr "تم تعيين كلمة مرور الإكراه"
+
+#: main.rs
+msgid "bridges: {bridges}; only through them: {only}; entry not through: {entry}; mailbox: {mailbox}; own service: {direct}"
+msgstr "الجسور: {bridges}؛ عبرها فقط: {only}؛ تجنب الدخول عبر: {entry}؛ صندوق الرسائل: {mailbox}؛ خدمتك الخاصة: {direct}"
+
+#: main.rs
+msgid "the program lyrebird for bridges {bridges} is not installed"
+msgstr "برنامج lyrebird الخاص بالجسور {bridges} غير مثبت"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. Readers can take it while you are online; /delete removes it only here"
+msgstr "ملف كبير حجمه {size}، وننصح بألا يتجاوز {advised}. يمكن للقراء تنزيله ما دمت متصلا؛ يحذفه /delete من هنا فقط"
+
+#: main.rs
+msgid "a big file: {size}, we advise up to {advised}. It moves while both of you are online; /delete stops sending it, though it may still arrive"
+msgstr "ملف كبير حجمه {size}، وننصح بألا يتجاوز {advised}. يستمر نقله ما دمتما متصلين؛ يوقف /delete إرساله، لكن الملف قد يصل رغم ذلك"
+
+#: main.rs
+msgid "{size} MB"
+msgstr "{size} ميغابايت"
+
+#: main.rs
+msgid "place {place}, ±{count} m"
+msgstr "الموقع {place}، ±{count} م"
+
+#: main.rs
+msgid "photo"
+msgstr "صورة"
+
+#: main.rs
+msgid "voice"
+msgstr "رسالة صوتية"
+
+#: main.rs
+msgid "video"
+msgstr "فيديو"
+
+#: main.rs
+msgid "video circle"
+msgstr "رسالة فيديو"
+
+#: main.rs
+msgid "file"
+msgstr "ملف"
+
+#: main.rs
+msgid "location"
+msgstr "الموقع"
+
+#: main.rs
+msgid "sticker"
+msgstr "ملصق"
+
+#: main.rs
+msgid "sticker set"
+msgstr "حزمة ملصقات"
+
+#: main.rs
+msgid "{kind} to be seen once"
+msgstr "{kind} للعرض لمرة واحدة"
+
+#: main.rs
+msgid "{kind} to be seen once; only the phone opens it"
+msgstr "{kind} للعرض لمرة واحدة؛ لا يمكن فتح المحتوى إلا على الهاتف"
+
+#: main.rs
+msgid "{kind} to be seen once; the program with a window opens it"
+msgstr "{kind} للعرض مرة واحدة؛ يفتحه البرنامج ذو الواجهة الرسومية"
+
+#: main.rs
+msgid "stickers: {count}"
+msgstr "عدد الملصقات: {count}"
+
+#: main.rs
+msgid "{count} s"
+msgstr "{count} ث"
+
+#: main.rs
+msgid "disappearing messages are off"
+msgstr "الرسائل ذاتية الاختفاء معطلة"
+
+#: main.rs
+msgid "disappearing messages: {time}"
+msgstr "الرسائل ذاتية الاختفاء: {time}"
+
+#: main.rs
+msgid "place"
+msgstr "الموقع"
+
+#: main.rs
+msgid "a big file ({size}) waits for you: /open {chat}, then /get"
+msgstr "ملف كبير ({size}) بانتظار موافقتك: /open {chat} ثم /get"
+
+#: main.rs
+msgid "a file is arriving in chat {chat}: {percent} %"
+msgstr "جارٍ تلقي ملف في الدردشة {chat}: {percent} %"
+
+#: main.rs
+msgid "already deleted"
+msgstr "تم الحذف من قبل"
+
+#: main.rs
+msgid "joined the group: {name}"
+msgstr "انضم إلى المجموعة: {name}"
+
+#: main.rs
+msgid "no longer in the group: {name}"
+msgstr "لم يعد في المجموعة: {name}"
+
+#: main.rs
+msgid "{who} now goes by “{name}”; /open {chat}, then /rename changes the name you see"
+msgstr "يستخدم {who} الآن اسم «{name}»؛ لتغيير الاسم الذي يظهر لك، استخدم /open {chat} ثم /rename"
+
+#: main.rs
+msgid "the original is gone"
+msgstr "الرسالة الأصلية لم تعد موجودة"
+
+#: main.rs
+msgid "message pinned: {text}"
+msgstr "تم تثبيت الرسالة: {text}"
+
+#: main.rs
+msgid "message unpinned: {text}"
+msgstr "تم إلغاء تثبيت الرسالة: {text}"
+
+#: main.rs
+msgid "no reactions"
+msgstr "لا توجد تفاعلات"
+
+#: main.rs
+msgid "(a reaction to the story) {text}"
+msgstr "(تفاعل مع القصة) {text}"
+
+#: main.rs
+msgid "(about the story) {text}"
+msgstr "(حول القصة) {text}"
+
+#: main.rs
+msgid "did not get it: {count}"
+msgstr "عدد من لم تصلهم الرسالة: {count}"
+
+#: main.rs
+msgid "not delivered"
+msgstr "لم يتم التسليم"
+
+#: main.rs
+msgid "the sender took it back"
+msgstr "تراجع المرسل عن الإرسال"
+
+#: main.rs
+msgid "the file did not arrive"
+msgstr "لم يصل الملف"
+
+#: main.rs
+msgid "pwnger-cli <database file>  the password is asked for or taken from MSGR_PASSWORD"
+msgstr "pwnger-cli <ملف قاعدة البيانات>  يطلب البرنامج كلمة المرور أو يأخذها من MSGR_PASSWORD"
+
+#: main.rs
+msgid "  /invite [name]           invite: prints a link; without a name the contact is called as they call themselves"
+msgstr "  /invite [اسم]            عرض رابط دعوة؛ إذا لم تحدد اسما، يظهر الاسم الذي اختارته جهة الاتصال لنفسها"
+
+#: main.rs
+msgid "  /join <link> [name]      accept an invitation"
+msgstr "  /join <رابط> [اسم]       قبول دعوة"
+
+#: main.rs
+msgid "  /list, /open <number>    contacts; pick one and just type"
+msgstr "  /list, /open <رقم>       عرض جهات الاتصال؛ اختر جهة اتصال وابدأ الكتابة"
+
+#: main.rs
+msgid "  /photo <file>, /file <file>   send a photo or any file as it is"
+msgstr "  /photo <ملف>, /file <ملف>     إرسال صورة أو أي ملف كما هو"
+
+#: main.rs
+msgid "  /photo-once <file>       a photo that can be viewed once"
+msgstr "  /photo-once <ملف>        صورة للعرض مرة واحدة"
+
+#: main.rs
+msgid "  /save <number> <file>    save an attachment"
+msgstr "  /save <رقم> <ملف>        حفظ مرفق"
+
+#: main.rs
+msgid "  /voice <file>, /voice-once <file>   a voice message: 16-bit samples without a header, mono, 16 kHz"
+msgstr "  /voice <ملف>, /voice-once <ملف>     رسالة صوتية: عينات بدقة 16 بت بلا ترويسة، قناة واحدة، 16 كيلوهرتز"
+
+#: main.rs
+msgid "  /get [N], /pause [N]     receive a big file; stop, it will go on later"
+msgstr "  /get [N], /pause [N]     تلقي ملف كبير أو إيقاف تلقيه مؤقتا؛ سيستأنف التلقي لاحقا"
+
+#: main.rs
+msgid ""
+"  /delete <N>              delete the Nth message from the end here and take it out of the queue;\n"
+"                           a delivery already under way may succeed, a channel post stays in the channel"
+msgstr ""
+"  /delete <N>              حذف الرسالة رقم N من النهاية لديك وإزالتها من قائمة الانتظار؛\n"
+"                           قد ينجح التسليم إذا كان قد بدأ بالفعل، ويبقى منشور القناة في القناة"
+
+#: main.rs
+msgid "  /reply <N> <text>        reply to the Nth message from the end"
+msgstr "  /reply <N> <نص>          رد على الرسالة رقم N من النهاية"
+
+#: main.rs
+msgid "  /react <emoji>|off [N]   react to the last message you received or to the Nth from the end"
+msgstr "  /react <رمز تعبيري>|off [N]  التفاعل مع آخر رسالة تلقيتها أو مع الرسالة رقم N من النهاية"
+
+#: main.rs
+msgid ""
+"  /timer 5m|1h|1d|1w|off   new messages disappear this long after you have sent them or they were shown\n"
+"                           to you; what is already printed in the terminal stays there"
+msgstr ""
+"  /timer 5m|1h|1d|1w|off   تختفي الرسائل الجديدة بعد هذه المدة، وتحسب من وقت إرسال رسائلك أو عرض رسائل الآخرين\n"
+"                           عليك؛ لن يختفي ما سبق عرضه في الطرفية"
+
+#: main.rs
+msgid "  /code, /verified on|off  security code and the mark that it matched"
+msgstr "  /code, /verified on|off  رمز الأمان وعلامة تدل على أن الرمز متطابق"
+
+#: main.rs
+msgid "  /find <words>            search in all chats"
+msgstr "  /find <كلمات>            البحث في كل الدردشات"
+
+#: main.rs
+msgid ""
+"  /show <N>                the hidden words of the Nth message from the end, or who has ticked what in\n"
+"                           a list; `**words**` in your own message are hidden the same way"
+msgstr ""
+"  /show <N>                عرض النص المخفي في الرسالة رقم N من النهاية أو من وضع علامة على كل بند في قائمة المهام؛\n"
+"                           تُخفى `**الكلمات**` في رسالتك بالطريقة نفسها"
+
+#: main.rs
+msgid "  /media                   photos, voices, videos and files of the open chat, the earliest first"
+msgstr "  /media                   صور الدردشة المفتوحة ورسائلها الصوتية وفيديوهاتها وملفاتها، بدءا بالأقدم"
+
+#: main.rs
+msgid ""
+"  /todo <title>: <point>; <point>   a list that everybody in the chat can tick: up to 32 points, each up to\n"
+"                           100 characters"
+msgstr ""
+"  /todo <عنوان>: <بند>; <بند>       قائمة مهام يمكن لكل من في الدردشة وضع علامات على بنودها، بحد أقصى 32 بندا،\n"
+"                           و100 حرف لكل بند"
+
+#: main.rs
+msgid "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end"
+msgstr "  /tick <بند> [N], /untick <بند> [N]       وضع علامة على بند أو إزالتها في آخر قائمة مهام أو في الرسالة رقم N من النهاية"
+
+#: main.rs
+msgid ""
+"  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n"
+"                           pinned, take one off"
+msgstr ""
+"  /pin-message <N>, /pinned, /unpin-message <رقم>      تثبيت رسالة لجميع من في الدردشة، وعرض الرسائل\n"
+"                           المثبتة، وإلغاء تثبيت إحداها"
+
+#: main.rs
+msgid "  /pin on|off              keep the open chat first in the list"
+msgstr "  /pin on|off              تثبيت الدردشة المفتوحة في أول القائمة"
+
+#: main.rs
+msgid ""
+"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
+"                           the chat until /conceal"
+msgstr ""
+"  /hide, /hide off         إخفاء الدردشة المفتوحة بكلمة مرور خاصة بها؛ استخدم /find مع كلمة المرور لإظهار\n"
+"                           الدردشة إلى أن تستخدم /conceal"
+
+#: main.rs
+msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
+msgstr "  /drop-hidden yes         حذف كل ما هو مخفي إذا نسيت كلمة المرور"
+
+#: main.rs
+msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
+msgstr "  /rename <اسم>, /remove <رقم>       تغيير الاسم أو حذف جهة اتصال أو مجموعة مع رسائلها"
+
+#: main.rs
+msgid "Groups"
+msgstr "المجموعات"
+
+#: main.rs
+msgid "  /group <your name> <title>       a new group led by you"
+msgstr "  /group <اسمك> <عنوان>            إنشاء مجموعة جديدة تكون أنت مالكها"
+
+#: main.rs
+msgid "  /add <contact number>, /members  invite into the open group, who is in it"
+msgstr "  /add <رقم جهة الاتصال>, /members دعوة جهة اتصال إلى المجموعة المفتوحة، وعرض أعضائها"
+
+#: main.rs
+msgid "  /kick <number in the list>       remove a member or withdraw an invitation"
+msgstr "  /kick <الرقم في القائمة>         إزالة عضو أو سحب دعوة"
+
+#: main.rs
+msgid "  /confirm                         the group came back from a backup and its list is right"
+msgstr "  /confirm                         تأكيد صحة قائمة أعضاء المجموعة بعد استعادتها من نسخة احتياطية"
+
+#: main.rs
+msgid "  /accept <group number> <your name>   agree; the members will see this name"
+msgstr "  /accept <رقم المجموعة> <اسمك>        قبول الدعوة؛ سيرى الأعضاء هذا الاسم"
+
+#: main.rs
+msgid "  /leave                   leave or decline; for the leader, dissolve the group"
+msgstr "  /leave                   مغادرة المجموعة أو رفض الدعوة؛ وإذا كنت مالك المجموعة، فسيتم حلها"
+
+#: main.rs
+msgid "  /write <number in the list>      write to a member privately"
+msgstr "  /write <الرقم في القائمة>        مراسلة عضو على الخاص"
+
+#: main.rs
+msgid "Stickers"
+msgstr "الملصقات"
+
+#: main.rs
+msgid "  /stickers [emoji]        your sets, or what goes with an emoji"
+msgstr "  /stickers [رمز تعبيري]   عرض حزم ملصقاتك أو الملصقات التي تناسب الرمز التعبيري"
+
+#: main.rs
+msgid "  /sticker <set> <number>, /sticker <picture file>   send one of them, or make one of a picture"
+msgstr "  /sticker <حزمة> <رقم>, /sticker <ملف صورة>         إرسال ملصق من حزمة أو إنشاء ملصق من صورة"
+
+#: main.rs
+msgid ""
+"  /sticker keep <N>        keep the sticker of the Nth message from the end among yours;\n"
+"                           those of the program itself are always there"
+msgstr ""
+"  /sticker keep <N>        إضافة ملصق الرسالة رقم N من النهاية إلى ملصقاتك؛\n"
+"                           ملصقات البرنامج متاحة دائما"
+
+#: main.rs
+msgid "  /sticker my <number>, /sticker drop <number>   send one of your own or remove it"
+msgstr "  /sticker my <رقم>, /sticker drop <رقم>         إرسال أحد ملصقاتك أو إزالته"
+
+#: main.rs
+msgid "  /set add <file>|<N>      add a set from a file or from the Nth message from the end"
+msgstr "  /set add <ملف>|<N>       إضافة حزمة ملصقات من ملف أو من الرسالة رقم N من النهاية"
+
+#: main.rs
+msgid "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added"
+msgstr "  /set send|remove <حزمة>, /set save <حزمة> <ملف>  إعادة توجيه حزمة ملصقات أضفتها أو إزالتها أو حفظها"
+
+#: main.rs
+msgid "Translation, on this computer only"
+msgstr "الترجمة على هذا الكمبيوتر فقط"
+
+#: main.rs
+msgid "  /languages               your language, those that are here and those that can be had"
+msgstr "  /languages               لغتك واللغات التي نزلتها واللغات المتاحة للتنزيل"
+
+#: main.rs
+msgid ""
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
+msgstr ""
+"  /language add <رمز>, /language drop <رمز>     تنزيل لغة يكتب بها الآخرون عبر Tor أو\n"
+"                           مباشرةً، وحذفها؛ en هي الحزمة العامة التي تحتاج إليها كل لغة"
+
+#: main.rs
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <رمز>       لغة الترجمة المطلوبة، وهي لغة النظام إن كانت متاحة"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        ترجمة آخر 20 رسالة في الدردشة المفتوحة وكل الرسائل الجديدة"
+
+#: main.rs
+msgid "  /translate <N>           translate the Nth message from the end"
+msgstr "  /translate <N>           ترجمة الرسالة رقم N من النهاية"
+
+#: main.rs
+msgid "Channels"
+msgstr "القنوات"
+
+#: main.rs
+msgid "  /channel <title>         a new channel: only you write, everyone with the link reads"
+msgstr "  /channel <اسم>           إنشاء قناة جديدة تكتب فيها أنت وحدك ويقرأها كل من لديه الرابط"
+
+#: main.rs
+msgid "  /follow <link>, /link    read a channel; the link to the open channel"
+msgstr "  /follow <رابط>, /link    قراءة قناة؛ رابط القناة المفتوحة"
+
+#: main.rs
+msgid "Stories and profile"
+msgstr "القصص والملف الشخصي"
+
+#: main.rs
+msgid "  /stories                 stories of your contacts and yours; each lives for 24 hours"
+msgstr "  /stories                 قصص جهات اتصالك وقصصك؛ تبقى كل قصة 24 ساعة"
+
+#: main.rs
+msgid "  /watch <number> <file>   load a story and save it to a file; its author will see who did and when"
+msgstr "  /watch <رقم> <ملف>       تنزيل قصة وحفظها في ملف؛ سيرى صاحب القصة من فعل ذلك ومتى"
+
+#: main.rs
+msgid "  /answer <number> <text>  reply to a story in the chat; an emoji alone is a reaction"
+msgstr "  /answer <رقم> <نص>       رد على قصة في الدردشة؛ إرسال رمز تعبيري وحده يعد تفاعلا"
+
+#: main.rs
+msgid "  /story <photo file>, /unstory <number>   publish a photo for 24 hours; take a story back"
+msgstr "  /story <ملف صورة>, /unstory <رقم>        نشر صورة لمدة 24 ساعة؛ حذف قصة"
+
+#: main.rs
+msgid "  /audience all|only [numbers]   show your stories to all but these contacts and lists, or only to them"
+msgstr "  /audience all|only [أرقام]     عرض قصصك للجميع باستثناء جهات الاتصال والقوائم المحددة، أو لها وحدها"
+
+#: main.rs
+msgid ""
+"  /people <numbers,with,commas> <list>, /people off <list>   your lists of contacts, by name or number;\n"
+"                           nobody else sees them"
+msgstr ""
+"  /people <أرقام,مفصولة,بفواصل> <قائمة>, /people off <قائمة> قوائم جهات اتصالك، بالاسم أو الرقم؛\n"
+"                           لا يراها أحد سواك"
+
+#: main.rs
+msgid "  /name <name>|off         your name for your contacts, up to 16 characters"
+msgstr "  /name <اسم>|off          اسمك الذي يظهر لجهات اتصالك، بحد أقصى 16 حرفا"
+
+#: main.rs
+msgid "  /about <text>|off        a line about yourself, up to 64 characters; without text, what is said now"
+msgstr "  /about <نص>|off          نبذة عنك في سطر واحد، بحد أقصى 64 حرفا؛ بدون نص، تظهر النبذة الحالية"
+
+#: main.rs
+msgid "  /face <file>|off         your photo"
+msgstr "  /face <ملف>|off          صورتك"
+
+#: main.rs
+msgid "Network"
+msgstr "الشبكة"
+
+#: main.rs
+msgid "  /status                  connection to Tor, mailbox, queue"
+msgstr "  /status                  الاتصال بشبكة Tor وصندوق الرسائل وقائمة الانتظار"
+
+#: main.rs
+msgid "  /log, /reconnect         the log of the Tor connection; start it over"
+msgstr "  /log, /reconnect         سجل الاتصال بشبكة Tor؛ إعادة الاتصال بها"
+
+#: main.rs
+msgid "  /bridges <file>|off      your own Tor bridges, one per line; built-in ones are tried without asking"
+msgstr "  /bridges <ملف>|off       جسور Tor الخاصة بك، جسر في كل سطر؛ يجرب البرنامج الجسور المدمجة تلقائيا"
+
+#: main.rs
+msgid "  /only-bridges on|off     never contact the Tor network directly"
+msgstr "  /only-bridges on|off     عدم الاتصال بشبكة Tor مباشرةً أبدا"
+
+#: main.rs
+msgid ""
+"  /avoid RU BY|off         countries not to enter Tor through;\n"
+"                           5eyes, 9eyes, 14eyes mean all the 5, 9 and 14 Eyes countries;\n"
+"                           a bridge of your own is used wherever it is"
+msgstr ""
+"  /avoid RU BY|off         بلدان يجب تجنبها عند الدخول إلى شبكة Tor؛\n"
+"                           تشمل 5eyes و9eyes و14eyes جميع دول تحالفات العيون الـ5 والـ9 والـ14 على الترتيب؛\n"
+"                           يُستخدم جسرك الخاص أينما كان"
+
+#: main.rs
+msgid "  /mailbox <link>|off      a mailbox keeps letters while you are away"
+msgstr "  /mailbox <رابط>|off      يحتفظ صندوق الرسائل برسائلك أثناء غيابك"
+
+#: main.rs
+msgid "  /direct on|off           keep your own service; off means the mailbox only"
+msgstr "  /direct on|off           إبقاء خدمتك الخاصة قيد التشغيل؛ الخيار off يعني استخدام صندوق الرسائل وحده"
+
+#: main.rs
+msgid "Without internet"
+msgstr "بدون إنترنت"
+
+#: main.rs
+msgid "  /export <file>, /import <file>   exchange with a bundle"
+msgstr "  /export <ملف>, /import <ملف>     تبادل الرسائل في حزمة واحدة"
+
+#: main.rs
+msgid "  /near on|off             exchange with devices nearby"
+msgstr "  /near on|off             تبادل الرسائل مع الأجهزة بالقرب منك"
+
+#: main.rs
+msgid "  /share on|off            people nearby may use your internet"
+msgstr "  /share on|off            السماح للأشخاص القريبين باستخدام اتصالك بالإنترنت"
+
+#: main.rs
+msgid "  /words                   24 recovery words"
+msgstr "  /words                   كلمات الاسترداد الـ24"
+
+#: main.rs
+msgid ""
+"  /backup <file>           all chats in one file; only the 24 words open it:\n"
+"                           a new database asks for it after the words"
+msgstr ""
+"  /backup <ملف>            كل الدردشات في ملف واحد لا يمكن فتحه إلا بكلمات الاسترداد الـ24؛\n"
+"                           عند إنشاء قاعدة بيانات جديدة، سيطلب البرنامج الملف بعد إدخال الكلمات"
+
+#: main.rs
+msgid ""
+"  /duress, /duress off     the duress password: instead of logging in it erases everything for\n"
+"                           good and opens a new identity; only the 24 words bring yours back"
+msgstr ""
+"  /duress, /duress off     كلمة مرور الإكراه تمحو كل شيء نهائيا بدلا من تسجيل دخولك،\n"
+"                           وتفتح هوية جديدة؛ لا يمكنك استعادة هويتك السابقة إلا بكلمات الاسترداد الـ24"
+
+#: main.rs
+msgid ""
+"  /delete-account yes      erase the messages, contacts, keys and earlier databases here for good and quit;\n"
+"                           contacts are not told"
+msgstr ""
+"  /delete-account yes      محو الرسائل وجهات الاتصال والمفاتيح وقواعد البيانات السابقة على هذا الجهاز نهائيا والخروج؛\n"
+"                           لن يتم إبلاغ جهات اتصالك"
+
+#: main.rs
+msgid "  /terms, /privacy         the terms of use and the privacy policy"
+msgstr "  /terms, /privacy         شروط الاستخدام وسياسة الخصوصية"
+
+#: main.rs
+msgid "  /quit"
+msgstr "  /quit"
+
+#: stories.rs
+msgid "[photo {number}, set on {date}]"
+msgstr "[صورة {number}، تم تعيينها في {date}]"
+
+#: stories.rs
+msgid "a new story, see /stories"
+msgstr "قصة جديدة، راجع /stories"
+
+#: stories.rs
+msgid "the story cannot be found now, try again later"
+msgstr "تعذر العثور على القصة الآن، حاول مجددا لاحقا"
+
+#: stories.rs
+msgid "the story is over"
+msgstr "لم تعد القصة متاحة"
+
+#: stories.rs
+msgid "the story is saved: {file}"
+msgstr "تم حفظ القصة: {file}"
+
+#: stories.rs
+msgid "seen by {seen} of {all}"
+msgstr "شاهدها {seen} من أصل {all}"
+
+#: stories.rs
+msgid "on its way to the mailbox: {percent} %"
+msgstr "جارٍ الإرسال إلى صندوق الرسائل: {percent} %"
+
+#: stories.rs
+msgid "a file is arriving: {percent} %"
+msgstr "جارٍ استلام ملف: {percent} %"
+
+#: stories.rs
+msgid "seen"
+msgstr "تمت مشاهدتها"
+
+#: stories.rs
+msgid "new"
+msgstr "جديدة"
+
+#: stories.rs
+msgid "no stories"
+msgstr "لا توجد قصص"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}"
+msgstr "تظهر القصص لجميع جهات الاتصال، وعددها الآن {count}"
+
+#: stories.rs
+msgid "stories are shown to all contacts, now {count}, but not to: {names}"
+msgstr "تظهر القصص لجميع جهات الاتصال، وعددها الآن {count}، باستثناء: {names}"
+
+#: stories.rs
+msgid "stories are shown to {count}, only to: {names}"
+msgstr "تظهر القصص لهؤلاء فقط (عددهم {count}): {names}"
+
+#: tongues.rs
+msgid "messages are translated into: {language}"
+msgstr "تُترجم الرسائل إلى: {language}"
+
+#: tongues.rs
+msgid "choose the language to translate into: /language my <code>"
+msgstr "اختر اللغة التي تريد الترجمة إليها: /language my <رمز اللغة>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "ربما تفهم إحدى هذه اللغات: {languages}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "الحزمة العامة"
+
+#: tongues.rs
+msgid "languages: {languages}"
+msgstr "اللغات: {languages}"
+
+#: tongues.rs
+msgid ""
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
+"  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
+"  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
+msgstr ""
+"{language}، {size}: سيتم تنزيل نماذج الترجمة من Mozilla، مطورة Firefox، من صفحتنا على Hugging Face.\n"
+"  {tor}   عبر Tor: يعرف الموقع أن أحدا ينزّل هذه اللغة، لكنه لا يعرف من هو\n"
+"  {direct}   مباشرةً: عادة ما يكون التنزيل أسرع ويعمل بدون Tor، لكن الموقع يرى عنوانك على الإنترنت، ويرى مزود خدمة الإنترنت أنك تتصل بهذا الموقع"
+
+#: tongues.rs
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "لم يتم التنزيل بعد: {language}. للتنزيل: /language add {code}"
+
+#: tongues.rs
+msgid "messages of this chat are translated only by hand: /translate <N>"
+msgstr "تُترجم رسائل هذه الدردشة يدويا فقط: /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "تُترجم آخر 20 رسالة وجميع الرسائل الجديدة تلقائيا من: {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "تُترجم آخر 20 رسالة وجميع الرسائل الجديدة تلقائيا"

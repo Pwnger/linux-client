@@ -269,6 +269,11 @@ impl Start {
     }
 
     /// The database is being opened or made. The language opens another window, and that one would not know of it.
+    /// What was typed is being looked at.
+    pub fn is_busy(&self) -> bool {
+        !self.submit.is_sensitive()
+    }
+
     pub fn busy(&self, on: bool) {
         self.submit.set_sensitive(!on);
         self.language.set_sensitive(!on);
@@ -325,7 +330,7 @@ impl App {
         self.forget_copied();
         self.choosing.set(None);
         self.picker.borrow().cancel();
-        let creating = !self.start.submit.is_sensitive();
+        let creating = self.start.is_busy();
         self.start.left.set(creating);
         if !creating {
             // A photo that is still being prepared is nobody's any more.

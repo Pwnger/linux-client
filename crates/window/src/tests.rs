@@ -134,6 +134,16 @@ fn pictures_for_the_readme() {
     on_x11("poster", "ru", 29450);
 }
 
+/// Arabic is written from the right: the whole window is turned around.
+#[test]
+fn window_in_the_other_languages() {
+    std::thread::scope(|all| {
+        for (language, port) in [("es", 29600), ("hi", 29650), ("ar", 29700), ("zh", 29750)] {
+            all.spawn(move || on_x11("poster", language, port));
+        }
+    });
+}
+
 #[test]
 fn closed_windows_leave_memory() {
     on_x11("leaks", "en", 29250);
@@ -1030,6 +1040,16 @@ fn accounts() {
     program.active_window().expect("nobody finds the window").present();
     app.see("за закрытым окном");
     until("the chat is before the eyes", || (app.active.get() == Some(id)).then_some(()));
+    // Closed while the password is being looked at, the window stays locked.
+    app.action("win.lock");
+    app.start.password.set_text(PASSWORD);
+    app.submit();
+    assert!(app.start.is_busy());
+    app.window.close();
+    until("it has been looked at", || (!app.start.is_busy()).then_some(()));
+    program.active_window().unwrap().present();
+    assert!(app.covered.get() && app.client().is_none());
+    typed(&app, PASSWORD);
 
     // Another account. The keys of this one go.
     app.action("win.settings");
@@ -1175,10 +1195,9 @@ fn poster() {
     let app = App::open(&program, lab.config("a.db"));
     app.begin();
     let client = app.client().unwrap();
-    let english = std::env::var("LANGUAGE").unwrap() == "en";
-    let [name, boris, vera, hiking, weather, there, sunset, tomorrow, six, tent, clear] = if english
-    {
-        [
+    let language = std::env::var("LANGUAGE").unwrap();
+    let words = match language.as_str() {
+        "en" => [
             "Anna",
             "Boris",
             "Vera",
@@ -1190,9 +1209,60 @@ fn poster() {
             "I have the tickets, see you at six",
             "The tent is on me",
             "Down to -2 at night, clear by day",
-        ]
-    } else {
-        [
+        ],
+        "es" => [
+            "Ana",
+            "Bruno",
+            "Vera",
+            "Excursión",
+            "El tiempo en la montaña",
+            "¿Ya llegaron?",
+            "¡Casi! Mira qué atardecer",
+            "¡Precioso! Mañana voy con ustedes",
+            "Tengo los boletos, nos vemos a las seis",
+            "La tienda la llevo yo",
+            "Hasta -2 de noche, despejado de día",
+        ],
+        "hi" => [
+            "अनन्या",
+            "विक्रम",
+            "मीरा",
+            "ट्रेकिंग",
+            "पहाड़ों का मौसम",
+            "पहुँच गए क्या?",
+            "बस पहुँचने वाले हैं! यह सूर्यास्त देखो",
+            "बहुत सुंदर! कल मैं भी आ रही हूँ",
+            "टिकट मेरे पास हैं, छह बजे मिलते हैं",
+            "टेंट मैं लाऊँगा",
+            "रात में -2 तक, दिन में आसमान साफ़",
+        ],
+        "ar" => [
+            "ليلى",
+            "سامي",
+            "نور",
+            "رحلة جبلية",
+            "طقس الجبال",
+            "هل وصلتم؟",
+            "تقريبًا! انظري إلى هذا الغروب",
+            "ما أجمله! سأنضم إليكم غدًا",
+            "التذاكر معي، نلتقي في السادسة",
+            "الخيمة عليّ",
+            "حتى -2 ليلًا، وصحو نهارًا",
+        ],
+        "zh" => [
+            "安娜",
+            "李伟",
+            "王芳",
+            "徒步",
+            "山区天气",
+            "你们到了吗？",
+            "快到了！看这日落",
+            "太美了！明天我也去",
+            "票在我这里，六点见",
+            "帐篷我来带",
+            "夜间最低 -2 度，白天晴",
+        ],
+        _ => [
             "Анна",
             "Борис",
             "Вера",
@@ -1204,8 +1274,9 @@ fn poster() {
             "Билеты у меня, встречаемся в шесть",
             "Палатку беру я",
             "Ночью до минус двух, днём ясно",
-        ]
+        ],
     };
+    let [name, boris, vera, hiking, weather, there, sunset, tomorrow, six, tent, clear] = words;
     let last = |c: &Client, chat| c.messages(chat, 1).unwrap().pop();
     let mut running = Vec::new();
     let mut meet = |who: &str| {
@@ -1259,7 +1330,14 @@ fn poster() {
     client.send_text(chat, tomorrow).unwrap();
     until("read", || last(&friend, me).filter(|m| m.body == Body::Text(tomorrow.into())));
     app.sign(tr("delivered"));
-    app.shot(if english { "window" } else { "window.ru" });
+    let picture = |name: &str| match language.as_str() {
+        "en" => name.to_owned(),
+        language => format!("{name}.{language}"),
+    };
+    app.shot(&picture("window"));
+    app.action("win.settings");
+    app.pause(600);
+    app.shot(&picture("settings"));
     app.window.close();
     running.iter().for_each(JoinHandle::abort);
 }
@@ -2281,58 +2359,86 @@ fn languages(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     friend.send_text(at_b, "Ahoj, jak se máš?").unwrap();
     app.see("Ahoj, jak se máš?");
     let seq = last();
-    // Nothing is there and nothing comes without a question: by hand one only gets to the page.
+    // Nothing is there and nothing comes without a question. By hand one gets to the page of downloads, where the general
+    // package is marked.
     app.letter(seq, "translate");
-    app.see("Ваш язык");
-    assert!(app.find::<gtk::Widget>("tongue-add").is_none());
-    app.enter("tongue-own");
-    app.fill("tongue-find", "русс");
-    until("the others are gone", || app.find::<gtk::Widget>("take-de").is_none().then_some(()));
+    app.see("Скачать общий пакет?");
+    app.agree();
+    app.see("Отличает языки друг от друга и переводит на ваш: Русский");
+    assert!(app.get::<adw::ActionRow>("offer-en").has_css_class("sought"));
+    assert!(
+        app.find::<gtk::Widget>("offer-ru").is_none(),
+        "nobody reads their own language translated"
+    );
     app.shot("31-languages");
-    app.enter("take-ru");
+    app.fill("tongue-find", "немец");
+    until("the others are gone", || app.find::<gtk::Widget>("offer-cs").is_none().then_some(()));
+    app.fill("tongue-find", "");
+    app.click("take-en");
     app.see("создателей Firefox");
     app.shot("32-language");
     app.window.visible_dialog().unwrap().close();
-    app.gone("tongue-find");
-    assert_eq!(client.tongues().unwrap(), (None, Vec::new()));
+    app.pause(500);
+    assert_eq!(client.tongues().unwrap(), (Some("ru".into()), Vec::new()));
+    app.close();
+    app.no_dialog();
 
-    // The connection breaks halfway, and one sees how much is here.
+    // The page of translation: the language of the window is the own one, and the arrow calls.
+    app.action("win.tongues");
+    assert_eq!(app.get::<gtk::Label>("tongue-into").label(), "Русский");
+    assert!(app.get::<gtk::Button>("tongue-add").has_css_class("calls"));
+    app.shot("33-translation");
+    // The connection breaks halfway, and one sees how much is here. The general package comes with the first language.
     let broken = dir.join("net/broken");
     std::fs::write(&broken, "").unwrap();
-    app.pause(500);
-    app.enter("tongue-own");
-    app.enter("take-ru");
+    app.click("tongue-add");
+    app.click("take-cs");
+    app.see("Общий пакет придёт вместе с ним");
     app.decide("tor");
-    app.see("0.3 МБ из 0.6 МБ");
+    let state = |code: &str| {
+        let name = app.get::<gtk::Stack>(&format!("state-{code}")).visible_child_name();
+        name.unwrap().to_string()
+    };
+    until("both are coming", || (state("en") == "comes" && state("cs") == "comes").then_some(()));
+    assert_eq!(state("de"), "take");
     app.shot("33-half");
-    std::fs::remove_file(broken).unwrap();
-    app.gone("take-ru");
-    app.enter("tongue-add");
-    assert!(app.find::<gtk::Widget>("take-en").is_none(), "English needs nothing");
-    app.enter("take-cs");
+    // Under way it may still be asked for another way.
+    app.click("state-again-cs");
     app.decide("direct");
-    until("both", || {
-        let (_, all) = client.tongues().unwrap();
-        (all.len() == 2 && all.iter().all(|had| had.ready && had.direct != had.own)).then_some(())
+    std::fs::remove_file(broken).unwrap();
+    app.click("take-de");
+    app.decide("direct");
+    until("all of them", || {
+        ["en", "cs", "de"].iter().all(|code| state(code) == "here").then_some(())
     });
+    app.close();
+    app.see("Русский, и отличает языки · 0.6 МБ");
     app.see("Čeština · Чешский");
+    assert!(!app.get::<gtk::Button>("tongue-add").has_css_class("calls"));
+    let (_, all) = client.tongues().unwrap();
+    assert!(all.iter().all(|had| had.ready && had.direct != had.own));
     app.pause(500);
     app.shot("34-tongues");
     app.close();
     app.no_dialog();
 
-    // One letter by hand, and back.
+    // One letter by hand, and back. Words chosen in the original are not chosen in the translation.
+    let label = app.get::<gtk::Label>(&format!("text-{seq}"));
+    label.grab_focus();
+    label.select_region(0, 4);
     app.letter(seq, "translate");
     until("the translation", || (text(seq) == "Привет, как дела?").then_some(()));
+    assert_eq!(app.get::<gtk::Label>(&format!("text-{seq}")).selection_bounds(), None);
     app.sign("Переведено");
     app.letter(seq, "original");
     until("the original", || (text(seq) == "Ahoj, jak se máš?").then_some(()));
 
-    // From now on by themselves.
+    // From now on by themselves, and the language has been found by itself too.
     app.action("win.about");
-    let choice = app.get::<adw::ComboRow>("tongue-chat");
-    choice.set_selected(1);
-    assert_eq!(client.chat_tongue(1).unwrap().as_deref(), Some("cs"));
+    let choice = app.get::<adw::SwitchRow>("tongue-chat");
+    assert!(!choice.is_active());
+    choice.set_active(true);
+    until("the language of the chat", || (choice.subtitle().unwrap() == "Чешский").then_some(()));
     app.shot("35-chat-language");
     app.close();
     app.no_dialog();
@@ -2341,15 +2447,45 @@ fn languages(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.pause(500);
     app.shot("36-translated");
 
-    app.action("win.tongues");
-    app.click("drop-cs");
-    app.agree();
-    app.gone("drop-cs");
+    // What is missing is said at once, on the page that is open too.
+    app.action("win.about");
+    let choice = app.get::<adw::SwitchRow>("tongue-chat");
+    client.remove_tongue("cs").unwrap();
+    until("it is missing", || {
+        (choice.subtitle().unwrap() == "Ещё не скачан: Чешский").then_some(())
+    });
+    choice.set_active(false);
     assert_eq!(client.chat_tongue(1).unwrap(), None);
-    app.click("drop-mine-ru");
+    choice.set_active(true);
+    app.see("Скачать язык: Чешский?");
+    app.shot("35-missing");
     app.agree();
-    app.gone("tongue-add");
-    assert_eq!(client.tongues().unwrap(), (None, Vec::new()));
+    assert!(app.get::<adw::ActionRow>("offer-cs").has_css_class("sought"));
+    app.close();
+    app.get::<adw::SwitchRow>("tongue-chat").set_active(false);
+    app.close();
+    app.no_dialog();
+
+    // Another language of one's own, and its package comes in place of the former one.
+    app.action("win.tongues");
+    app.enter("tongue-own");
+    app.fill("tongue-find", "англ");
+    app.enter("into-en");
+    app.decide("direct");
+    until("English", || {
+        client.tongues().unwrap().1.iter().any(|h| h.own && h.code == "en" && h.ready).then_some(())
+    });
+    app.see("Английский, и отличает языки · 1 КБ");
+    for code in ["de", "en"] {
+        app.click(&format!("drop-{code}"));
+        app.agree();
+        app.gone(&format!("drop-{code}"));
+    }
+    app.enter("tongue-own");
+    app.enter("into-ru");
+    until("no questions without a package", || {
+        (client.tongues().unwrap() == (Some("ru".into()), Vec::new())).then_some(())
+    });
     app.close();
     app.no_dialog();
 }
@@ -2536,7 +2672,13 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     };
     clipboard.set(&files(&[&song, &notes]));
     paste();
+    // The person goes on typing while the disk is being asked: the next space must not send the files.
+    entry.set_text("пишу дальше");
     app.see("Файлов: 2");
+    until("the bin is in focus, not the button that sends", || {
+        let focus = gtk::prelude::GtkWindowExt::focus(&app.window)?;
+        (focus.widget_name() == "cancel").then_some(())
+    });
     app.click("cancel");
     app.gone("held");
     entry.set_text("");

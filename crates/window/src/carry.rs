@@ -87,7 +87,7 @@ impl App {
                 return false;
             };
             if let Ok(files) = value.get::<gdk::FileList>() {
-                app.take_files(&files.files(), aim);
+                app.take_files(&files.files(), aim, app.chat.entry.text());
             } else if let Ok(picture) = value.get::<gdk::Texture>() {
                 app.take_picture(picture, aim);
             }
@@ -112,7 +112,7 @@ impl App {
         let there = clipboard.formats().union_deserialize_types();
         let has = |kind: glib::Type| there.contains_type(kind);
         let (app, turn) = (self.clone(), self.turns.get());
-        let aim = (self.current.get(), self.quoted.get());
+        let (aim, typed) = ((self.current.get(), self.quoted.get()), self.chat.entry.text());
         if has(gdk::FileList::static_type()) {
             let kind = gdk::FileList::static_type();
             let done = move |got: Result<glib::Value, glib::Error>| {
@@ -122,7 +122,7 @@ impl App {
                 let files = got.ok().and_then(|value| value.get::<gdk::FileList>().ok());
                 let files = files.map(|files| files.files()).unwrap_or_default();
                 if files.iter().any(|file| file.path().is_some()) {
-                    app.take_files(&files, aim);
+                    app.take_files(&files, aim, typed);
                 } else {
                     app.paste_words(aim);
                 }
@@ -164,8 +164,8 @@ impl App {
         }
     }
 
-    /// Photos are opened one after another, the rest waits by the field.
-    pub(crate) fn take_files(self: &Rc<Self>, files: &[gio::File], aim: Aim) {
+    /// Photos are opened one after another, the rest waits by the field. `typed`: what stood in it at the beginning.
+    fn take_files(self: &Rc<Self>, files: &[gio::File], aim: Aim, typed: glib::GString) {
         let paths: Vec<_> = files.iter().filter_map(FileExt::path).collect();
         if paths.len() < files.len() {
             self.toast(tr("Only a place on this computer will do: copy the file here first"));
@@ -182,7 +182,7 @@ impl App {
                 return;
             }
             if !others.is_empty() {
-                app.hold(others.into_iter().map(|(_, path)| path).collect());
+                app.hold_since(others.into_iter().map(|(_, path)| path).collect(), typed);
             }
             let photos = photos.into_iter().map(|(_, path)| (path, to));
             app.chat.photos.borrow_mut().extend(photos);
@@ -204,6 +204,10 @@ impl App {
 
     /// Puts files by the field, where they can be thrown away or sent.
     pub(crate) fn hold(self: &Rc<Self>, paths: Vec<PathBuf>) {
+        self.hold_since(paths, self.chat.entry.text());
+    }
+
+    fn hold_since(self: &Rc<Self>, paths: Vec<PathBuf>, typed: glib::GString) {
         if self.recorder.borrow().is_some() || self.sending.get() {
             return self.toast(tr("Send or discard your recording first"));
         }
@@ -214,7 +218,7 @@ impl App {
         if fresh.is_empty() {
             return;
         }
-        self.hold_by(fresh, self.chat.entry.text());
+        self.hold_by(fresh, typed);
     }
 
     /// `typed`: what stood in the field when the files were meant to go there.

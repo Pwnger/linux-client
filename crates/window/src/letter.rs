@@ -104,9 +104,11 @@ impl App {
         let (app, letter) = (Rc::downgrade(self), held.clone());
         pull.connect_drag_update(move |pull, dx, dy| {
             let Some(letter) = letter.upgrade() else { return };
-            // On a phone a finger that goes to the right leads back to the list.
+            // On a phone a finger that goes to the right leads back to the list, in Arabic one that goes to the left.
             let finger = pull.device().is_some_and(|d| d.source() == gdk::InputSource::Touchscreen);
-            if dx > 0.0 && finger && app.upgrade().is_some_and(|app| app.split.is_collapsed()) {
+            let back =
+                if letter.direction() == gtk::TextDirection::Rtl { dx < 0.0 } else { dx > 0.0 };
+            if back && finger && app.upgrade().is_some_and(|app| app.split.is_collapsed()) {
                 return aside(&letter, 0.0);
             }
             if dx.abs() < START || dx.abs() < 2.0 * dy.abs() {
@@ -223,8 +225,11 @@ impl App {
             // words must not outlive a hidden chat.
             let chosen = self.letter_text(&format!("text-{}", m.seq));
             let chosen = chosen.and_then(|label| label.selection_bounds());
+            let turned = m.translated().is_some();
             let copy = move |app: &Rc<App>, m: &Message| {
                 let Body::Text(text) = &m.body else { return };
+                // Translated under the open menu: what was chosen is not there any more.
+                let chosen = chosen.filter(|_| m.translated().is_some() == turned);
                 let text = m.translated().unwrap_or(text);
                 // What is still under the sand is not given to the clipboard either.
                 let seen = app.chat.uncovered.borrow().contains(&m.seq);

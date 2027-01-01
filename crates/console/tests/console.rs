@@ -646,35 +646,37 @@ fn letters_in_another_language() {
     b.say("Ahoj, jak se máš?");
     a.hear("Jana: Ahoj, jak se máš?");
     a.say("/translate 1");
-    a.hear("!");
+    a.hear("ещё не скачано: общий пакет. Скачать: /language add en");
 
     a.say("/languages");
-    a.hear("выберите свой язык");
+    a.hear("переводятся на язык: Русский");
     assert!(a.hear("языки: ").contains("cs Чешский"));
     for wrong in
-        ["/language", "/language my xx", "/language my ru no", "/language eat ru", "/language add"]
+        ["/language", "/language my xx", "/language add cs no", "/language eat ru", "/language add"]
     {
         a.say(wrong);
         a.hear("! ");
     }
-    a.say("/language my ru");
-    a.hear("/language my ru tor   через Tor");
-    a.hear("/language my ru direct   напрямую");
-    a.say("/translate cs");
-    a.hear("!");
-    a.say("/language my ru tor");
+    a.say("/language drop cs");
+    a.hear("! ");
+    a.say("/language add cs");
+    a.hear("Чешский + общий пакет, 1.2 МБ");
+    a.hear("/language add cs tor   через Tor");
+    a.hear("/language add cs direct   напрямую");
     a.say("/language add cs direct");
+    // Without a word about the way it goes on as it was.
+    a.say("/language add cs");
     let ready = Instant::now() + Duration::from_secs(20);
-    loop {
+    let both = |a: &mut Console| loop {
         a.say("/languages");
-        a.hear("переводятся на язык: Русский");
-        let (ru, cs) = (a.hear("  ru Русский:"), a.hear("  cs Чешский:"));
+        let (ru, cs) = (a.hear("  en общий пакет (Русский):"), a.hear("  cs Чешский:"));
         if !ru.contains('%') && !cs.contains('%') {
             break;
         }
         assert!(Instant::now() < ready, "{ru} {cs}");
         std::thread::sleep(Duration::from_millis(100));
-    }
+    };
+    both(&mut a);
 
     a.say("/translate 1");
     assert_eq!(a.hear("⇄"), "  ⇄ Привет, как дела? ← «Ahoj, jak se máš?»");
@@ -682,19 +684,27 @@ fn letters_in_another_language() {
     a.hear("⇄ Привет, как дела?");
     a.say("/translate");
     a.hear("только вручную");
-    a.say("/translate cs");
-    a.hear("с языка: Чешский");
+    a.say("/translate on");
+    a.hear("и все новые, с языка: Чешский");
     b.say("Uvidíme se večer");
     a.hear("Jana: Uvidíme se večer");
     a.hear("⇄ Увидимся вечером");
     a.say("/translate off");
     a.hear("только вручную");
     a.say("/language drop cs");
-    a.say("/translate cs");
-    a.hear("!");
-    a.say("/language my off");
+    a.say("/translate on");
+    a.hear("ещё не скачано: Чешский. Скачать: /language add cs");
+
+    // Another language to translate into, and the letters come in it once more.
+    a.say("/language add cs direct");
+    both(&mut a);
+    a.say("/language my en");
+    a.hear("/language my en tor   через Tor");
+    a.say("/language my en direct");
+    a.hear("⇄ See you tonight");
+    a.say("/language drop en");
     a.say("/languages");
-    a.hear("выберите свой язык");
+    a.hear("переводятся на язык: Английский");
     a.quit();
     b.quit();
     std::fs::remove_dir_all(dir).unwrap();
@@ -977,6 +987,13 @@ fn stories_and_what_people_say_about_themselves() {
         a.say(nobody);
         a.hear("! Not found");
     }
+    // A slip must not open the stories to those from whom they are hidden.
+    for slip in ["/people 1, 1 Work", "/people , Work"] {
+        a.say(slip);
+        a.hear("! ");
+    }
+    a.say("/people");
+    a.hear("2: Work — Boris (1)");
     a.say("/audience only 1");
     a.hear("shown to 1, only to: Boris (1)");
     a.say("/audience all 1");

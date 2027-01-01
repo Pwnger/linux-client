@@ -4,41 +4,73 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::accessible::Property;
-use msgr_core::client::Client;
+use gtk::glib;
+use msgr_core::client::{Client, ClientError};
 use msgr_core::model::{Body, Message};
-use msgr_core::tongues::{Had, Language, Offer};
+use msgr_core::tongues::{Had, MIDDLE, Offer};
 use msgr_net::net::State;
 use msgr_words::tongues::tongue;
 
-use crate::App;
 use crate::dialogs::{dialog, note};
 use crate::files::weight;
-use crate::prefs::leads;
 use crate::tr::{error, fill, tr};
+use crate::{App, icon_button, signs};
 
 /// The theme has none: a letter of one language and a letter of another.
 pub(crate) const SIGN: &str = "M1.5,4H8.5M5,2.2V4M7.2,4C6.6,6.6 4.4,8.8 2,9.8M3.2,5.8C4,7.6 5.6,9 7.4,9.8M7.6,14L10.9,6.4L14.2,14M8.7,11.6H13.1";
 
-/// What a row of the page is drawn with, and the last thing it has shown.
-struct Row {
-    code: String,
-    own: bool,
-    row: adw::ActionRow,
-    bar: gtk::ProgressBar,
+const DOWNLOAD: &str = "folder-download-symbolic";
+
+/// How far a language has come: what it can be asked for with, a ring while it comes, and a sign that it is here.
+struct Way {
+    stack: gtk::Stack,
+    ring: adw::TimedAnimation,
 }
 
-impl Row {
-    fn show(&self, had: &Had) {
-        let all = weight(had.size.into());
-        let words = tr("{part} of {all}");
-        let part = [("part", &*weight(had.got.into())), ("all", &*all)];
-        self.row.set_subtitle(&if had.ready { all.clone() } else { fill(words, &part) });
-        self.bar.set_visible(!had.ready);
-        let part = f64::from(had.got) / f64::from(had.size.max(1));
-        let target = adw::PropertyAnimationTarget::new(&self.bar, "fraction");
-        adw::TimedAnimation::new(&self.bar, self.bar.fraction(), part, 400, target).play();
+impl Way {
+    /// `again`: what is on its way may still be asked for another way.
+    fn new(
+        code: &str,
+        place: &str,
+        take: &impl IsA<gtk::Widget>,
+        again: impl Fn() + 'static,
+    ) -> Self {
+        let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade);
+        let stack = stack.name(format!("{place}-{code}")).valign(gtk::Align::Center).build();
+        let (area, ring) = signs::ring(0.0);
+        area.set_content_width(30);
+        area.set_content_height(30);
+        let coming = gtk::Button::builder().child(&area).css_classes(["flat", "circular"]);
+        let coming =
+            coming.name(format!("{place}-again-{code}")).valign(gtk::Align::Center).build();
+        coming.set_tooltip_text(Some(tr("Through Tor or directly")));
+        coming.connect_clicked(move |_| again());
+        let here = gtk::Image::from_icon_name("object-select-symbolic");
+        here.add_css_class("accent");
+        here.update_property(&[gtk::accessible::Property::Label(tr("Downloaded"))]);
+        stack.add_named(take, Some("take"));
+        stack.add_named(&coming, Some("comes"));
+        stack.add_named(&here, Some("here"));
+        Self { stack, ring }
     }
+
+    fn show(&self, had: Option<&Had>) {
+        if let Some(had) = had {
+            signs::flow(&self.ring, f64::from(had.got) / f64::from(had.size.max(1)));
+        }
+        self.stack.set_visible_child_name(match had {
+            None => "take",
+            Some(had) if had.ready => "here",
+            Some(_) => "comes",
+        });
+    }
+}
+
+/// How much of it is here.
+fn amount(had: &Had) -> String {
+    let all = weight(had.size.into());
+    let part = [("part", &*weight(had.got.into())), ("all", &*all)];
+    if had.ready { all.clone() } else { fill(tr("{part} of {all}"), &part) }
 }
 
 /// The name its own people use, and the one in the language of the window.
@@ -47,7 +79,49 @@ fn names(code: &str, name: &str) -> String {
     if ours.is_empty() || ours == name { name.into() } else { format!("{name} · {ours}") }
 }
 
+/// The name in the language of the window: there is little room in a row.
+fn short(client: &Client, code: &str) -> String {
+    match tongue(code) {
+        "" => own_name(client, code),
+        name => name.into(),
+    }
+}
+
+fn own_name(client: &Client, code: &str) -> String {
+    let all = client.languages();
+    all.into_iter().find(|l| l.code == code).map_or_else(|| code.into(), |l| l.name)
+}
+
+/// What is downloaded for a language, and whether the general package comes along. With English it is that package alone.
+fn load(client: &Client, code: &str) -> Result<(u32, bool), ClientError> {
+    let (own, had) = client.tongues()?;
+    let all = client.languages();
+    let size = |code: &str| all.iter().find(|l| l.code == code);
+    let general = own.and_then(|own| size(&own)?.own).unwrap_or_default();
+    let along = !had.iter().any(|had| had.own);
+    let read = if code == MIDDLE { None } else { size(code).and_then(|l| l.read) };
+    let along_size = if along || code == MIDDLE { general } else { 0 };
+    Ok((read.unwrap_or_default() + along_size, along && code != MIDDLE))
+}
+
 impl App {
+    /// The language of the window, if the person has chosen one, and then those of the system.
+    pub(crate) fn speaks(&self) -> Vec<String> {
+        let chosen = self.settings.borrow().language;
+        let chosen = Some(chosen).filter(|chosen| *chosen != crate::tr::system());
+        let system = glib::language_names().into_iter().map(Into::into);
+        chosen.map(String::from).into_iter().chain(system).collect()
+    }
+
+    /// What is on the screen about languages, drawn anew.
+    pub(crate) fn tongues_changed(&self) {
+        for name in ["tongues", "tongue-load", "tongue-chat"] {
+            // Outside the borrow, as with all of them.
+            let draw = self.renew.borrow().get(name).cloned();
+            draw.iter().for_each(|draw| draw());
+        }
+    }
+
     pub(crate) fn ask_tongues(self: &Rc<Self>) {
         let (dialog, body) = dialog("tongues", tr("Translation"));
         body.set_height_request(440);
@@ -55,45 +129,53 @@ impl App {
             "Letters in other languages are translated on this computer. Nobody else sees them: neither the letter \
              nor the translation leaves it.",
         )));
-        let own = adw::PreferencesGroup::builder().title(tr("Your language")).build();
-        let others = adw::PreferencesGroup::builder()
-            .title(tr("Languages of others"))
-            .description(tr(
-                "Then choose the language of a chat on the page of the contact: its last 20 letters and all new ones \
-                 will be translated as you read them. Any other letter is translated by hand: press it with the right \
-                 button or hold it, and choose “Translate”. “Show original” is in the same menu.",
-            ))
-            .build();
-        let choose = adw::ActionRow::builder().name("tongue-own").activatable(true).build();
+        let own = adw::PreferencesGroup::new();
+        let choose = adw::ActionRow::builder().name("tongue-own").activatable(true);
+        let choose = choose.use_markup(false).title(tr("Translate into")).build();
+        let now = gtk::Label::builder().name("tongue-into").css_classes(["dim-label"]).build();
+        choose.add_suffix(&now);
         choose.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-        let act = self.act(|app| app.pick_tongue(true));
+        let act = self.act(App::pick_tongue);
         choose.connect_activated(move |_| act());
-        let add = adw::ActionRow::builder().name("tongue-add").activatable(true);
-        let add = add.title(tr("Add a language")).build();
-        add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
-        let act = self.act(|app| app.pick_tongue(false));
-        add.connect_activated(move |_| act());
         own.add(&choose);
-        others.add(&add);
+        let here = adw::PreferencesGroup::builder().title(tr("Downloaded translations")).build();
+        let add = icon_button("tongue-add", DOWNLOAD, tr("Download languages"));
+        add.set_css_classes(&["flat", "circular"]);
+        let act = self.act(|app| app.load_tongues(None));
+        add.connect_clicked(move |_| act());
+        here.set_header_suffix(Some(&add));
         let waits = note(tr("Goes on as soon as there is a connection to Tor."));
         let wrong = gtk::Label::builder().name("tongue-wrong").wrap(true).xalign(0.0);
         let wrong = wrong.css_classes(["error"]).build();
-        for part in [wrong.upcast_ref::<gtk::Widget>(), own.upcast_ref(), others.upcast_ref()] {
+        for part in [wrong.upcast_ref::<gtk::Widget>(), own.upcast_ref(), here.upcast_ref()] {
             body.append(part);
         }
         body.append(&waits);
-        let rows = RefCell::new(Vec::<Row>::new());
+        body.append(&note(tr(
+            "To have all new letters of a chat translated, use the switch on the page of the contact. Any other letter is \
+             translated by hand: press it with the right button or hold it, and choose “Translate”. “Show original” is \
+             in the same menu.",
+        )));
+        let rows = RefCell::new(Vec::<(String, bool, adw::ActionRow, Way)>::new());
         let app = Rc::downgrade(self);
         let draw = move || {
             let Some(app) = app.upgrade() else { return };
             let Some(client) = app.client() else { return };
             let Some((mine, all)) = app.check(client.tongues()) else { return };
-            let name = mine.as_deref().map(|code| {
-                let all = client.languages();
-                all.iter().find(|l| l.code == code).map_or(code.into(), |l| names(code, &l.name))
+            now.set_label(
+                &mine.as_ref().map_or_else(|| tr("Choose").into(), |c| short(&client, c)),
+            );
+            choose.set_subtitle(if mine.is_some() {
+                ""
+            } else {
+                tr("There is no translation into your language yet. Choose another one that you understand.")
             });
-            choose.set_title(name.as_deref().unwrap_or(tr("Choose")));
-            others.set_visible(mine.is_some());
+            here.set_description(all.is_empty().then_some(tr("Nothing yet: press the arrow.")));
+            if all.is_empty() {
+                add.add_css_class("calls");
+            } else {
+                add.remove_css_class("calls");
+            }
             let trouble = client.tongue_trouble().map(error);
             wrong.set_label(trouble.unwrap_or_default());
             wrong.set_visible(trouble.is_some());
@@ -103,173 +185,287 @@ impl App {
             );
             // A row must not be replaced under the hand: only those that came or went are touched.
             let mut rows = rows.borrow_mut();
-            rows.retain(|row| {
-                let stays = all.iter().any(|had| had.code == row.code && had.own == row.own);
+            rows.retain(|(code, own, row, _)| {
+                let stays = all.iter().any(|had| had.code == *code && had.own == *own);
                 if !stays {
-                    (if row.own { &own } else { &others }).remove(&row.row);
+                    here.remove(row);
                 }
                 stays
             });
             for had in &all {
-                let known = rows.iter().position(|row| row.code == had.code && row.own == had.own);
-                let at = known.unwrap_or_else(|| {
-                    let row = app.tongue_row(had);
-                    let group = if had.own { &own } else { &others };
-                    group.add(&row.row);
-                    if !had.own {
-                        // The one that adds stays the last.
-                        group.remove(&add);
-                        group.add(&add);
-                    }
-                    rows.push(row);
-                    rows.len() - 1
-                });
-                rows.get(at).iter().for_each(|row| row.show(had));
+                if !rows.iter().any(|(code, own, ..)| *code == had.code && *own == had.own) {
+                    let (row, way) = app.tongue_row(had);
+                    here.add(&row);
+                    rows.push((had.code.clone(), had.own, row, way));
+                }
+                let drawn =
+                    rows.iter().find(|(code, own, ..)| *code == had.code && *own == had.own);
+                if let Some((_, _, row, way)) = drawn {
+                    let package =
+                        [("language", &*short(&client, &had.code)), ("size", &*amount(had))];
+                    row.set_subtitle(&if had.own {
+                        fill(tr("{language}, and telling languages apart · {size}"), &package)
+                    } else {
+                        amount(had)
+                    });
+                    way.stack.set_visible(!had.ready);
+                    way.show(Some(had));
+                }
             }
         };
         self.keep("tongues", &dialog, Rc::new(draw));
     }
 
-    fn tongue_row(self: &Rc<Self>, had: &Had) -> Row {
-        let (code, own) = (had.code.clone(), had.own);
-        // Its own name is on the row above already.
-        let title = if own { tr("Files of the language").into() } else { names(&code, &had.name) };
-        let row = adw::ActionRow::builder().use_markup(false).title(title).build();
-        row.set_widget_name(&format!("{}-{code}", if own { "mine" } else { "tongue" }));
-        let bar = gtk::ProgressBar::builder().valign(gtk::Align::Center).width_request(96).build();
-        row.add_suffix(&bar);
-        let label = fill(tr("Delete: {name}"), &[("name", &had.name)]);
-        let drop = gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(&label);
-        let drop = drop.name(format!("drop-{}{code}", if own { "mine-" } else { "" }));
-        let drop = drop.valign(gtk::Align::Center).css_classes(["flat"]).build();
-        drop.update_property(&[Property::Label(&label)]);
+    fn tongue_row(self: &Rc<Self>, had: &Had) -> (adw::ActionRow, Way) {
+        let (code, own) = (if had.own { MIDDLE } else { &had.code }.to_owned(), had.own);
+        let title = if own { tr("General package").into() } else { names(&code, &had.name) };
+        let row = adw::ActionRow::builder().use_markup(false).title(&title).build();
+        row.set_widget_name(&format!("tongue-{code}"));
+        let (asked, name) = (code.clone(), title.clone());
+        let again = self.act(move |app| app.take_tongue(&asked, &name));
+        let way = Way::new(&code, "way", &gtk::Box::default(), again);
+        row.add_suffix(&way.stack);
+        let label = fill(tr("Delete: {name}"), &[("name", &title)]);
+        let drop = icon_button(&format!("drop-{code}"), "user-trash-symbolic", &label);
+        drop.set_valign(gtk::Align::Center);
+        drop.add_css_class("flat");
         row.add_suffix(&drop);
-        let gone = code.clone();
         let act = self.act(move |app| {
-            let gone = gone.clone();
-            let text = tr(
-                "The files of the language will be deleted. What has been translated stays. You can download them \
-                 again at any time.",
-            );
+            let gone = code.clone();
+            let text = if own {
+                tr("Without the general package nothing is translated any more. What has been translated stays. You \
+                    can download it again at any time.")
+            } else {
+                tr("The files of the language will be deleted. What has been translated stays. You can download them \
+                    again at any time.")
+            };
             app.sure(&label, text, tr("Delete"), move |app, client| {
-                app.check(if own { client.set_tongue(None, false) } else { client.remove_tongue(&gone) });
+                app.check(client.remove_tongue(&gone));
             });
         });
         drop.connect_clicked(move |_| act());
-        Row { code, own, row, bar }
+        (row, way)
     }
 
-    /// The language of the person, or one of somebody else. That of the window stands first.
-    fn pick_tongue(self: &Rc<Self>, own: bool) {
+    /// All languages there are, each with its button. `sought` stands first: somebody has written in it.
+    pub(crate) fn load_tongues(self: &Rc<Self>, sought: Option<&str>) {
         let Some(client) = self.client() else { return };
         let Some((mine, had)) = self.check(client.tongues()) else { return };
-        let window = self.settings.borrow().language;
-        let here = |code: &str| {
-            mine.as_deref() == Some(code) || !own && had.iter().any(|h| h.code == code)
-        };
-        let size = move |l: &Offer| if own { l.own } else { l.read.filter(|size| *size > 0) };
-        let mut all: Vec<Offer> = client.languages();
-        all.retain(|l| size(l).is_some() && !here(&l.code));
-        all.sort_by_key(|l| (l.code != window, tongue(&l.code).to_lowercase()));
-        let title = if own { tr("Your language") } else { tr("Add a language") };
-        let (dialog, body) = dialog("tongue-pick", title);
-        body.set_height_request(420);
-        let words = gtk::SearchEntry::builder().name("tongue-find");
-        let words = words.placeholder_text(tr("Find a language")).build();
+        let (dialog, body) = dialog("tongue-load", tr("Download languages"));
+        body.set_height_request(440);
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None);
         let list = list.css_classes(["boxed-list"]).build();
-        let typed = words.downgrade();
-        list.set_filter_func(move |row| {
-            let name = row.downcast_ref::<adw::ActionRow>().map(|r| r.title().to_lowercase());
-            let typed = typed.upgrade().map(|w| w.text().trim().to_lowercase());
-            name.unwrap_or_default().contains(&typed.unwrap_or_default())
-        });
-        let found = list.downgrade();
-        words.connect_search_changed(move |_| {
-            found.upgrade().iter().for_each(gtk::ListBox::invalidate_filter);
-        });
-        list.set_placeholder(Some(&note(tr("Nothing found"))));
+        let mut all: Vec<Offer> = client.languages();
+        // Nobody needs a translation from their own language, and English comes with the general package.
+        all.retain(|l| l.read.is_some_and(|size| size > 0) && Some(&l.code) != mine.as_ref());
+        all.sort_by_key(|l| (sought != Some(&*l.code), tongue(&l.code).to_lowercase()));
+        let mut rows = Vec::new();
+        let into = mine.as_ref().map(|code| short(&client, code));
+        let about = match &into {
+            Some(into) => fill(
+                tr("Tells languages apart and translates into your language: {language}"),
+                &[("language", into)],
+            ),
+            None => tr("First choose the language to translate into").into(),
+        };
+        rows.push(self.load_row(&list, MIDDLE, tr("General package"), &about));
         for l in all {
-            let bytes = size(&l).unwrap_or_default();
+            let size = weight(l.read.unwrap_or_default().into());
+            rows.push(self.load_row(&list, &l.code, &names(&l.code, &l.name), &size));
+        }
+        for (code, row, _) in &rows {
+            let first = if had.iter().any(|had| had.own) { sought } else { Some(MIDDLE) };
+            if sought.is_some() && first == Some(&**code) {
+                row.add_css_class("sought");
+            }
+        }
+        body.append(&finder(&list));
+        body.append(&list);
+        let app = Rc::downgrade(self);
+        let draw = move || {
+            let Some(client) = app.upgrade().and_then(|app| app.client()) else { return };
+            let Ok((_, all)) = client.tongues() else { return };
+            for (code, _, way) in &rows {
+                let general = code == MIDDLE;
+                way.show(
+                    all.iter().find(|had| had.own == general && (general || had.code == *code)),
+                );
+            }
+        };
+        self.keep("tongue-load", &dialog, Rc::new(draw));
+    }
+
+    fn load_row(
+        self: &Rc<Self>,
+        list: &gtk::ListBox,
+        code: &str,
+        title: &str,
+        about: &str,
+    ) -> (String, adw::ActionRow, Way) {
+        let row = adw::ActionRow::builder().use_markup(false).title(title).subtitle(about).build();
+        row.set_widget_name(&format!("offer-{code}"));
+        let label = fill(tr("Download: {name}"), &[("name", title)]);
+        let take = icon_button(&format!("take-{code}"), DOWNLOAD, &label);
+        take.set_css_classes(&["flat", "circular"]);
+        let (code, title) = (code.to_owned(), title.to_owned());
+        let asked = code.clone();
+        let act = Rc::new(self.act(move |app| app.take_tongue(&asked, &title)));
+        let again = act.clone();
+        take.connect_clicked(move |_| act());
+        let way = Way::new(&code, "state", &take, move || again());
+        row.add_suffix(&way.stack);
+        list.append(&row);
+        (code, row, way)
+    }
+
+    /// The language letters are turned into. Those the person most likely understands stand first.
+    fn pick_tongue(self: &Rc<Self>) {
+        let Some(client) = self.client() else { return };
+        let Some((mine, had)) = self.check(client.tongues()) else { return };
+        let near = client.near_tongues();
+        let place = |code: &str| near.iter().position(|n| n == code).unwrap_or(near.len());
+        let mut all: Vec<Offer> = client.languages();
+        all.retain(|l| l.own.is_some());
+        all.sort_by_key(|l| (place(&l.code), tongue(&l.code).to_lowercase()));
+        let (dialog, body) = dialog("tongue-pick", tr("Translate into"));
+        body.set_height_request(420);
+        let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None);
+        let list = list.css_classes(["boxed-list"]).build();
+        let general = had.iter().any(|had| had.own);
+        for l in all {
             let row = adw::ActionRow::builder().use_markup(false).activatable(true);
-            let row = row.name(format!("take-{}", l.code)).title(names(&l.code, &l.name)).build();
-            if bytes > 0 {
-                let size = gtk::Label::builder().label(weight(bytes.into()));
-                row.add_suffix(&size.css_classes(["dim-label", "numeric"]).build());
+            let row = row.name(format!("into-{}", l.code)).title(names(&l.code, &l.name)).build();
+            let same = mine.as_ref() == Some(&l.code);
+            if same {
+                row.add_suffix(&gtk::Image::from_icon_name("object-select-symbolic"));
             }
             let window = dialog.downgrade();
             let act = self.act(move |app| {
                 window.upgrade().iter().for_each(|window| _ = window.close());
-                app.take_tongue(&l, bytes, own);
+                app.turn_into(&l, general && !same);
             });
             row.connect_activated(move |_| act());
             list.append(&row);
         }
+        let words = finder(&list);
         body.append(&words);
         body.append(&list);
         dialog.present(Some(&self.window));
         words.grab_focus();
     }
 
-    /// Nothing is downloaded before the person has been told how much it is and from where it comes.
-    fn take_tongue(self: &Rc<Self>, l: &Offer, bytes: u32, own: bool) {
+    /// Whoever had the general package wants the new one too, and is asked how it is to come.
+    fn turn_into(self: &Rc<Self>, l: &Offer, had: bool) {
         let code = l.code.clone();
-        let take = move |client: &Client, direct| {
-            if own {
-                client.set_tongue(Some(&code), direct)
-            } else {
-                client.add_tongue(&code, direct)
-            }
-        };
-        if bytes == 0 {
-            // English needs no files, so there is nothing to ask about.
-            self.client().iter().for_each(|client| _ = self.check(take(client, false)));
-            return;
+        if had {
+            let bytes = l.own.unwrap_or_default();
+            self.ask_way(&names(&l.code, &l.name), bytes, false, move |client, direct| {
+                client.set_tongue(&code)?;
+                client.take_tongue(MIDDLE, direct)
+            });
+        } else if let Some(client) = self.client() {
+            self.check(client.set_tongue(&code));
         }
+    }
+
+    fn take_tongue(self: &Rc<Self>, code: &str, title: &str) {
+        let Some(client) = self.client() else { return };
+        if self.check(client.tongues()).is_some_and(|(own, _)| own.is_none()) {
+            return self.pick_tongue();
+        }
+        let Some((bytes, along)) = self.check(load(&client, code)) else { return };
+        let code = code.to_owned();
+        self.ask_way(title, bytes, along, move |client, direct| client.take_tongue(&code, direct));
+    }
+
+    /// Nothing is downloaded before the person has been told how much it is and from where it comes.
+    fn ask_way(
+        self: &Rc<Self>,
+        title: &str,
+        bytes: u32,
+        along: bool,
+        take: impl Fn(&Client, bool) -> Result<(), ClientError> + 'static,
+    ) {
         let text = tr(
             "{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of \
              Firefox.\n\nThrough Tor the site sees that somebody takes this language, and not \
              who.\n\nDirectly it is usually faster and works without Tor, but the site sees your internet address, and \
              your provider sees that you turn to this site.",
         );
-        let text = fill(text, &[("size", &weight(bytes.into()))]);
+        let mut text = fill(text, &[("size", &weight(bytes.into()))]);
+        if along {
+            let package = tr("The general package comes along: it is needed for every language.");
+            text = format!("{package}\n\n{text}");
+        }
         let ways = [
             ("direct", tr("Directly"), adw::ResponseAppearance::Default),
             ("tor", tr("Through Tor"), adw::ResponseAppearance::Suggested),
         ];
-        self.choose(&names(&l.code, &l.name), &text, &ways, move |app, way| {
+        self.choose(title, &text, &ways, move |app, way| {
             app.client().iter().for_each(|client| _ = app.check(take(client, way == "direct")));
         });
     }
 
-    /// On the page of a chat: the language its letters are in, if they are to be translated by themselves.
-    pub(crate) fn tongue_choice(self: &Rc<Self>, id: u32) -> gtk::Widget {
-        let all = self.client().and_then(|client| client.readable().ok()).unwrap_or_default();
-        if all.is_empty() {
-            let row =
-                leads("win.tongues", "preferences-desktop-locale-symbolic", tr("Translation"));
-            return row.upcast();
-        }
-        let now = self.client().and_then(|client| client.chat_tongue(id).ok()).flatten();
-        // There is little room in the row: one name is enough.
-        let name = |l: &Language| match tongue(&l.code) {
-            "" => l.name.clone(),
-            name => name.into(),
+    /// A language is missing: the person may go and get it.
+    fn offer_tongue(self: &Rc<Self>, code: String) {
+        let Some(client) = self.client() else { return };
+        let name = [("language", &*short(&client, &code))];
+        let (title, text) = if code == MIDDLE {
+            let text = tr(
+                "To translate, the program first needs the general package: it tells languages apart and translates \
+                 into your language.",
+            );
+            (tr("Download the general package?").to_owned(), text.to_owned())
+        } else {
+            let text = tr(
+                "These letters are in another language: {language}. To translate them, it has to be downloaded once.",
+            );
+            (fill(tr("Download a language: {language}?"), &name), fill(text, &name))
         };
-        let names: Vec<String> = all.iter().map(name).collect();
-        let names = std::iter::once(tr("Off")).chain(names.iter().map(String::as_str));
-        let names: Vec<&str> = names.collect();
-        let at = all.iter().position(|l| now.as_ref() == Some(&l.code)).map_or(0, |at| at + 1);
-        let row = adw::ComboRow::builder().name("tongue-chat").title(tr("Translate letters from"));
-        let row = row.model(&gtk::StringList::new(&names)).selected(at as u32).build();
-        row.add_prefix(&gtk::Image::from_icon_name("preferences-desktop-locale-symbolic"));
+        let yes = (tr("To the languages"), adw::ResponseAppearance::Suggested);
+        self.ask(&title, &text, yes, move |app| app.load_tongues(Some(&code)));
+    }
+
+    /// On the page of a chat: whether its letters are translated by themselves.
+    pub(crate) fn tongue_choice(self: &Rc<Self>, id: u32) -> gtk::Widget {
+        let row = adw::SwitchRow::builder().name("tongue-chat").use_markup(false);
+        let row = row.title(tr("Translate new letters")).build();
+        row.add_prefix(&signs::sign(SIGN, ""));
+        let (app, place) = (Rc::downgrade(self), row.downgrade());
+        let draw = move || {
+            let (Some(app), Some(row)) = (app.upgrade(), place.upgrade()) else { return };
+            let Some(client) = app.client() else { return };
+            let Ok(heard) = client.chat_tongue(id) else { return };
+            row.set_active(heard.is_some());
+            let language = heard.as_ref().and_then(|heard| heard.language.as_deref());
+            let language = language.map(|code| short(&client, code)).unwrap_or_default();
+            let missing = heard.as_ref().and_then(|heard| heard.missing.as_deref());
+            row.set_subtitle(&match (&heard, missing) {
+                (None, _) => String::new(),
+                (_, Some(MIDDLE)) => tr("The general package is not downloaded").into(),
+                (_, Some(_)) => {
+                    fill(tr("Not downloaded yet: {language}"), &[("language", &language)])
+                }
+                (Some(_), None) if language.is_empty() => {
+                    tr("The language is found by the last 5 letters").into()
+                }
+                (Some(_), None) => language,
+            });
+        };
+        draw();
+        self.renew.borrow_mut().insert("tongue-chat", Rc::new(draw));
         let app = Rc::downgrade(self);
-        row.connect_selected_notify(move |row| {
+        row.connect_active_notify(move |row| {
             let Some(app) = app.upgrade() else { return };
-            let code = (row.selected() as usize).checked_sub(1).and_then(|at| all.get(at));
-            if let Some(client) = app.client() {
-                app.check(client.set_chat_tongue(id, code.map(|l| &*l.code)));
+            let Some(client) = app.client() else { return };
+            let on = row.is_active();
+            if client.chat_tongue(id).is_ok_and(|heard| heard.is_some() == on) {
+                return;
             }
+            app.check(client.set_chat_tongue(id, on));
+            app.tongues_changed();
+            let missing = client.chat_tongue(id).ok().flatten().and_then(|heard| heard.missing);
+            missing.into_iter().for_each(|code| app.offer_tongue(code));
         });
         row.upcast()
     }
@@ -277,12 +473,18 @@ impl App {
     /// By hand, one letter.
     pub(crate) fn translate(self: &Rc<Self>, m: &Message) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
-        // Nothing has been downloaded yet: it is asked for on that page and nowhere else.
-        if client.readable().is_ok_and(|all| all.is_empty()) {
-            return self.ask_tongues();
-        }
         let seq = m.seq;
-        self.background(move || client.translate(id, seq), |app, done| _ = app.check(done));
+        self.background(
+            move || client.translate(id, seq),
+            move |app, done| {
+                // It may take seconds, and the answer is of no use over another chat.
+                if app.looks_at(id)
+                    && let Some(Some(missing)) = app.check(done)
+                {
+                    app.offer_tongue(missing);
+                }
+            },
+        );
     }
 
     pub(crate) fn show_original(self: &Rc<Self>, m: &Message) {
@@ -290,6 +492,24 @@ impl App {
             self.check(client.show_original(id, m.seq, true));
         }
     }
+}
+
+/// A field that leaves only the rows with these words.
+fn finder(list: &gtk::ListBox) -> gtk::SearchEntry {
+    let words = gtk::SearchEntry::builder().name("tongue-find");
+    let words = words.placeholder_text(tr("Find a language")).build();
+    let typed = words.downgrade();
+    list.set_filter_func(move |row| {
+        let name = row.downcast_ref::<adw::ActionRow>().map(|r| r.title().to_lowercase());
+        let typed = typed.upgrade().map(|w| w.text().trim().to_lowercase());
+        name.unwrap_or_default().contains(&typed.unwrap_or_default())
+    });
+    let found = list.downgrade();
+    words.connect_search_changed(move |_| {
+        found.upgrade().iter().for_each(gtk::ListBox::invalidate_filter);
+    });
+    list.set_placeholder(Some(&note(tr("Nothing found"))));
+    words
 }
 
 /// Words of somebody else, and not only a smile for a story.

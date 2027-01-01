@@ -686,15 +686,19 @@ msgstr "  /languages               ваш язык, скачанные язык�
 
 #: main.rs
 msgid ""
-"  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n"
-"                           others write in, and remove it; downloaded through Tor or directly"
+"  /language add <code>, /language drop <code>   download a language that others write in, through Tor or\n"
+"                           directly, and remove it; en is the general package that every language needs"
 msgstr ""
-"  /language my <код>|off, /language add <код>, /language drop <код>   ваш язык, язык, на котором\n"
-"                           пишут другие, и его удаление; скачивается через Tor или напрямую"
+"  /language add <код>, /language drop <код>   скачать язык, на котором пишут другие, через Tor или\n"
+"                           напрямую, и удалить его; en — общий пакет, нужный любому языку"
 
 #: main.rs
-msgid "  /translate <code>|off    translate the last 20 messages of the open chat and all new ones from this language"
-msgstr "  /translate <код>|off     переводить с этого языка последние 20 сообщений открытого чата и все новые"
+msgid "  /language my <code>      the language to translate into: that of the system, if there is one"
+msgstr "  /language my <код>       язык, на который переводить: язык системы, если он есть"
+
+#: main.rs
+msgid "  /translate on|off        translate the last 20 messages of the open chat and all new ones"
+msgstr "  /translate on|off        переводить последние 20 сообщений открытой беседы и все новые"
 
 #: main.rs
 msgid "  /translate <N>           translate the Nth message from the end"
@@ -907,8 +911,16 @@ msgid "messages are translated into: {language}"
 msgstr "сообщения переводятся на язык: {language}"
 
 #: tongues.rs
-msgid "choose your language: /language my <code>"
-msgstr "выберите свой язык: /language my <код>"
+msgid "choose the language to translate into: /language my <code>"
+msgstr "выберите язык, на который переводить: /language my <код>"
+
+#: tongues.rs
+msgid "perhaps you understand one of these: {languages}"
+msgstr "возможно, вы понимаете один из этих: {languages}"
+
+#: tongues.rs
+msgid "general package"
+msgstr "общий пакет"
 
 #: tongues.rs
 msgid "languages: {languages}"
@@ -925,9 +937,17 @@ msgstr ""
 "  {direct}   напрямую: обычно быстрее и работает без Tor, но сайт видит ваш адрес в интернете, а провайдер — что вы обращаетесь к этому сайту"
 
 #: tongues.rs
-msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
-msgstr "переводятся сами: последние 20 сообщений и все новые, с языка: {language}"
+msgid "not downloaded yet: {language}. Get it: /language add {code}"
+msgstr "ещё не скачано: {language}. Скачать: /language add {code}"
 
 #: tongues.rs
 msgid "messages of this chat are translated only by hand: /translate <N>"
 msgstr "сообщения этого чата переводятся только вручную: /translate <N>"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones, from: {language}"
+msgstr "переводятся сами: последние 20 сообщений и все новые, с языка: {language}"
+
+#: tongues.rs
+msgid "translated by themselves: the last 20 messages and all new ones"
+msgstr "переводятся сами: последние 20 сообщений и все новые"
