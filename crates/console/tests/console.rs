@@ -658,11 +658,12 @@ fn letters_in_another_language() {
         a.hear("! ");
     }
     a.say("/language my ru");
-    assert!(a.hear("Если вы согласны").ends_with("/language my ru yes"));
+    a.hear("/language my ru tor   через Tor");
+    a.hear("/language my ru direct   напрямую");
     a.say("/translate cs");
     a.hear("!");
-    a.say("/language my ru yes");
-    a.say("/language add cs yes");
+    a.say("/language my ru tor");
+    a.say("/language add cs direct");
     let ready = Instant::now() + Duration::from_secs(20);
     loop {
         a.say("/languages");

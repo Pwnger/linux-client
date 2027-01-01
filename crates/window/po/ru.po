@@ -288,7 +288,7 @@ msgstr "Сообщения, на которое вы отвечали, боль�
 msgid "Cancel sending"
 msgstr "Отменить отправку"
 
-#: chat.rs tongues.rs
+#: chat.rs
 msgid "Download"
 msgstr "Загрузить"
 
@@ -2185,8 +2185,26 @@ msgid "Find a language"
 msgstr "Найти язык"
 
 #: tongues.rs
-msgid "{size} will be downloaded through Tor from a site of Mozilla, the makers of Firefox. The site sees that somebody in the Tor network takes this language, and not who. This is the only time the program turns to a site."
-msgstr "Через Tor с сайта Mozilla, создателей Firefox, будет скачано {size}. Сайт увидит, что кто-то из сети Tor берёт этот язык, но не узнает кто. Это единственный случай, когда программа обращается к сайту."
+msgid ""
+"{size} will be downloaded from a site of Mozilla, the makers of Firefox.\n"
+"\n"
+"Through Tor the site sees that somebody takes this language, and not who.\n"
+"\n"
+"Directly it is usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site."
+msgstr ""
+"С сайта Mozilla, создателей Firefox, будет скачано {size}.\n"
+"\n"
+"Через Tor сайт видит, что кто-то берёт этот язык, но не видит кто.\n"
+"\n"
+"Напрямую обычно быстрее и работает без Tor, но сайт видит ваш адрес в интернете, а провайдер — что вы обращаетесь к этому сайту."
+
+#: tongues.rs
+msgid "Directly"
+msgstr "Напрямую"
+
+#: tongues.rs
+msgid "Through Tor"
+msgstr "Через Tor"
 
 #: tongues.rs
 msgid "Off"

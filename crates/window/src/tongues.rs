@@ -98,7 +98,8 @@ impl App {
             wrong.set_label(trouble.unwrap_or_default());
             wrong.set_visible(trouble.is_some());
             waits.set_visible(
-                all.iter().any(|had| !had.ready) && client.status().net != State::Ready,
+                all.iter().any(|had| !had.ready && !had.direct)
+                    && client.status().net != State::Ready,
             );
             // A row must not be replaced under the hand: only those that came or went are touched.
             let mut rows = rows.borrow_mut();
@@ -151,7 +152,7 @@ impl App {
                  again at any time.",
             );
             app.sure(&label, text, tr("Delete"), move |app, client| {
-                app.check(if own { client.set_tongue(None) } else { client.remove_tongue(&gone) });
+                app.check(if own { client.set_tongue(None, false) } else { client.remove_tongue(&gone) });
             });
         });
         drop.connect_clicked(move |_| act());
@@ -213,23 +214,30 @@ impl App {
     /// Nothing is downloaded before the person has been told how much it is and from where it comes.
     fn take_tongue(self: &Rc<Self>, l: &Offer, bytes: u32, own: bool) {
         let code = l.code.clone();
-        let take = move |client: &Client| {
-            if own { client.set_tongue(Some(&code)) } else { client.add_tongue(&code) }
+        let take = move |client: &Client, direct| {
+            if own {
+                client.set_tongue(Some(&code), direct)
+            } else {
+                client.add_tongue(&code, direct)
+            }
         };
         if bytes == 0 {
             // English needs no files, so there is nothing to ask about.
-            self.client().iter().for_each(|client| _ = self.check(take(client)));
+            self.client().iter().for_each(|client| _ = self.check(take(client, false)));
             return;
         }
         let text = tr(
-            "{size} will be downloaded through Tor from a site of Mozilla, the makers of Firefox. The site sees that \
-             somebody in the Tor network takes this language, and not who. This is the only time the program turns \
-             to a site.",
+            "{size} will be downloaded from a site of Mozilla, the makers of Firefox.\n\nThrough Tor the site sees that \
+             somebody takes this language, and not who.\n\nDirectly it is usually faster and works without Tor, but the \
+             site sees your internet address, and your provider sees that you turn to this site.",
         );
         let text = fill(text, &[("size", &weight(bytes.into()))]);
-        let yes = (tr("Download"), adw::ResponseAppearance::Suggested);
-        self.ask(&names(&l.code, &l.name), &text, yes, move |app| {
-            app.client().iter().for_each(|client| _ = app.check(take(client)));
+        let ways = [
+            ("direct", tr("Directly"), adw::ResponseAppearance::Default),
+            ("tor", tr("Through Tor"), adw::ResponseAppearance::Suggested),
+        ];
+        self.choose(&names(&l.code, &l.name), &text, &ways, move |app, way| {
+            app.client().iter().for_each(|client| _ = app.check(take(client, way == "direct")));
         });
     }
 

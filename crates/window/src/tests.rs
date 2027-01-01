@@ -317,9 +317,13 @@ impl App {
     /// Agrees to the "are you sure" question.
     #[track_caller]
     fn agree(&self) {
+        self.decide("yes");
+    }
+
+    fn decide(&self, name: &str) {
         let button = until("question", || {
             let dialog = self.window.visible_dialog()?.downcast::<adw::AlertDialog>().ok()?;
-            let label = dialog.response_label("yes");
+            let label = dialog.response_label(name);
             walk(dialog.upcast_ref(), &mut |w| {
                 let button = w.downcast_ref::<gtk::Button>();
                 button.is_some_and(|b| b.label().is_some_and(|l| l == label) && w.is_mapped())
@@ -2298,7 +2302,7 @@ fn languages(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.pause(500);
     app.enter("tongue-own");
     app.enter("take-ru");
-    app.agree();
+    app.decide("tor");
     app.see("0.3 МБ из 0.6 МБ");
     app.shot("33-half");
     std::fs::remove_file(broken).unwrap();
@@ -2306,10 +2310,10 @@ fn languages(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.enter("tongue-add");
     assert!(app.find::<gtk::Widget>("take-en").is_none(), "English needs nothing");
     app.enter("take-cs");
-    app.agree();
+    app.decide("direct");
     until("both", || {
         let (_, all) = client.tongues().unwrap();
-        (all.len() == 2 && all.iter().all(|had| had.ready)).then_some(())
+        (all.len() == 2 && all.iter().all(|had| had.ready && had.direct != had.own)).then_some(())
     });
     app.see("Čeština · Чешский");
     app.pause(500);

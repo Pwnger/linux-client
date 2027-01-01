@@ -376,14 +376,32 @@ impl App {
         (yes, look): (&str, adw::ResponseAppearance),
         then: impl Fn(&Rc<Self>) + 'static,
     ) {
+        self.choose(title, text, &[("yes", yes, look)], move |app, _| then(app));
+    }
+
+    /// The same with several answers; `then` gets the name of the one given.
+    pub(crate) fn choose(
+        self: &Rc<Self>,
+        title: &str,
+        text: &str,
+        answers: &[(&str, &str, adw::ResponseAppearance)],
+        then: impl Fn(&Rc<Self>, &str) + 'static,
+    ) {
         let dialog = adw::AlertDialog::new(Some(title), Some(text));
-        dialog.add_responses(&[("cancel", tr("Cancel")), ("yes", yes)]);
-        dialog.set_response_appearance("yes", look);
+        dialog.add_response("cancel", tr("Cancel"));
+        for (name, words, look) in answers {
+            dialog.add_response(name, words);
+            dialog.set_response_appearance(name, *look);
+        }
         dialog.set_close_response("cancel");
         outlive_layout(&dialog);
         dialog.connect_closed(|d| d.add_css_class(GOING));
         let app = self.clone();
-        dialog.connect_response(Some("yes"), move |_, _| then(&app));
+        dialog.connect_response(None, move |_, name| {
+            if name != "cancel" {
+                then(&app, name);
+            }
+        });
         dialog.present(Some(&self.window));
     }
 }

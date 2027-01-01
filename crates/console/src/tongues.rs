@@ -49,9 +49,10 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
     else {
         return Err(ClientError::BadInput.into());
     };
-    if agreed.is_some_and(|word| word != "yes") {
+    if agreed.is_some_and(|word| !["tor", "direct"].contains(&word)) {
         return Err(ClientError::BadInput.into());
     }
+    let direct = agreed == Some("direct");
     let offers = client.languages();
     let offer = || offers.iter().find(|one| one.code == code).ok_or(ClientError::NotFound);
     // `true` when it has to be agreed to first.
@@ -62,29 +63,25 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
             return Ok(false);
         }
         let words = tr(
-            "{language}, {size}, will be downloaded through Tor from a site of Mozilla, the makers of Firefox. The site sees that somebody in the Tor network takes this language, and not who. If you agree: {command}",
+            "{language}, {size}, will be downloaded from a site of Mozilla, the makers of Firefox.\n  {tor}   through Tor: the site sees that somebody takes this language, and not who\n  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site",
         );
-        let command = format!("/language {what} {code} yes");
-        println!(
-            "{}",
-            fill(
-                words,
-                &[("language", &name), ("size", &megabytes(size.into())), ("command", &command)]
-            )
-        );
+        let command = |way: &str| format!("/language {what} {code} {way}");
+        let (size, tor, direct) = (megabytes(size.into()), command("tor"), command("direct"));
+        let about = [("language", &*name), ("size", &size), ("tor", &tor), ("direct", &direct)];
+        println!("{}", fill(words, &about));
         Ok(true)
     };
     let (own, here) = client.tongues()?;
     match what {
-        "my" if code == "off" => client.set_tongue(None)?,
+        "my" if code == "off" => client.set_tongue(None, false)?,
         "my" => {
             if !asks(offer()?.own, own.as_deref() == Some(code))? {
-                client.set_tongue(Some(code))?;
+                client.set_tongue(Some(code), direct)?;
             }
         }
         "add" => {
             if !asks(offer()?.read, here.iter().any(|one| !one.own && one.code == code))? {
-                client.add_tongue(code)?;
+                client.add_tongue(code, direct)?;
             }
         }
         "drop" => client.remove_tongue(code)?,
