@@ -106,7 +106,7 @@ impl App {
             // On a phone a finger that goes to the right leads back to the list.
             let finger = pull.device().is_some_and(|d| d.source() == gdk::InputSource::Touchscreen);
             if dx > 0.0 && finger && app.upgrade().is_some_and(|app| app.split.is_collapsed()) {
-                return;
+                return aside(&letter, 0.0);
             }
             if dx.abs() < START || dx.abs() < 2.0 * dy.abs() {
                 return aside(&letter, 0.0);
