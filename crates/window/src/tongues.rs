@@ -227,9 +227,10 @@ impl App {
             return;
         }
         let text = tr(
-            "{size} will be downloaded from a site of Mozilla, the makers of Firefox.\n\nThrough Tor the site sees that \
-             somebody takes this language, and not who.\n\nDirectly it is usually faster and works without Tor, but the \
-             site sees your internet address, and your provider sees that you turn to this site.",
+            "{size} will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of \
+             Firefox.\n\nThrough Tor the site sees that somebody takes this language, and not \
+             who.\n\nDirectly it is usually faster and works without Tor, but the site sees your internet address, and \
+             your provider sees that you turn to this site.",
         );
         let text = fill(text, &[("size", &weight(bytes.into()))]);
         let ways = [

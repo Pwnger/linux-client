@@ -687,10 +687,10 @@ msgstr "  /languages               ваш язык, скачанные язык�
 #: main.rs
 msgid ""
 "  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n"
-"                           others write in, and remove it; downloaded from a site of Mozilla, through Tor or directly"
+"                           others write in, and remove it; downloaded through Tor or directly"
 msgstr ""
 "  /language my <код>|off, /language add <код>, /language drop <код>   ваш язык, язык, на котором\n"
-"                           пишут другие, и его удаление; скачивается с сайта Mozilla, через Tor или напрямую"
+"                           пишут другие, и его удаление; скачивается через Tor или напрямую"
 
 #: main.rs
 msgid "  /translate <code>|off    translate the last 20 messages of the open chat and all new ones from this language"
@@ -916,11 +916,11 @@ msgstr "языки: {languages}"
 
 #: tongues.rs
 msgid ""
-"{language}, {size}, will be downloaded from a site of Mozilla, the makers of Firefox.\n"
+"{language}, {size}, will be downloaded from our page on Hugging Face: the translation models of Mozilla, the makers of Firefox.\n"
 "  {tor}   through Tor: the site sees that somebody takes this language, and not who\n"
 "  {direct}   directly: usually faster and works without Tor, but the site sees your internet address, and your provider sees that you turn to this site"
 msgstr ""
-"{language}, {size}: будет скачан с сайта Mozilla, создателей Firefox.\n"
+"{language}, {size}: с нашей страницы на Hugging Face будут скачаны модели перевода Mozilla, создателей Firefox.\n"
 "  {tor}   через Tor: сайт видит, что кто-то берёт этот язык, но не видит кто\n"
 "  {direct}   напрямую: обычно быстрее и работает без Tor, но сайт видит ваш адрес в интернете, а провайдер — что вы обращаетесь к этому сайту"
 

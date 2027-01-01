@@ -82,7 +82,7 @@ fn text() -> &'static [&'static str] {
         "  /set send|remove <set>, /set save <set> <file>   pass on, remove or save a set you have added",
         "Translation, on this computer only",
         "  /languages               your language, those that are here and those that can be had",
-        "  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n                           others write in, and remove it; downloaded from a site of Mozilla, through Tor or directly",
+        "  /language my <code>|off, /language add <code>, /language drop <code>   your own language, one that\n                           others write in, and remove it; downloaded through Tor or directly",
         "  /translate <code>|off    translate the last 20 messages of the open chat and all new ones from this language",
         "  /translate <N>           translate the Nth message from the end",
         "Channels",
