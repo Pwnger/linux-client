@@ -389,14 +389,11 @@ pub fn application(config: Config) -> adw::Application {
         .application_id("com.pwnall.pwnger")
         .flags(if config.single { gio::ApplicationFlags::empty() } else { alone })
         .build();
-    let config = RefCell::new(Some(config));
-    app.connect_activate(move |app| {
-        // A second launch and a press on a notification show the same window.
-        match (config.take(), app.active_window()) {
-            (Some(config), _) => drop(App::open(app, config)),
-            (None, Some(window)) => window.present(),
-            _ => {}
-        }
+    // A second launch and a press on a notification show the same window. There may be none any more: the program still
+    // finishes what was begun in it.
+    app.connect_activate(move |app| match app.active_window() {
+        Some(window) => window.present(),
+        None => drop(App::open(app, config.clone())),
     });
     app.connect_shutdown(|_| msgr_core::db::finish_erasing());
     app
@@ -773,9 +770,9 @@ impl App {
 
     /// The duress password was typed just before the window was locked: what it has erased must not go on behind the lock.
     fn forget_erased(self: &Rc<Self>) -> bool {
+        let gone = self.resident().is_some_and(|now| now.is_erased());
         // If it was given at the lock itself, that goes on with the new one.
-        let gone = !self.start.is_busy() && self.resident().is_some_and(|now| now.is_erased());
-        if gone {
+        if gone && !self.start.is_busy() {
             self.sign_out();
         }
         gone

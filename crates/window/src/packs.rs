@@ -201,7 +201,9 @@ impl App {
                 send.set_sensitive(false);
                 let (from, to, size) = (from.clone(), app.quoted.get(), from.file().1.len() as u64);
                 page.upgrade().iter().for_each(put_away);
-                let Some(advised) = app.check(client.advised(id)) else { return };
+                // No question about what would be refused anyway.
+                let advised = client.fits(id, size).and_then(|()| client.advised(id));
+                let Some(advised) = app.check(advised) else { return };
                 let go = move |app: &Rc<App>| {
                     // Another chat may have been opened under the question.
                     let now = app.client().filter(|_| app.current.get() == Some(id));

@@ -247,6 +247,36 @@ fn an_old_identity_in_a_terminal() {
     assert!(!me.process.wait().unwrap().success());
 }
 
+/// What comes while the password for the words is being typed waits until they are off the screen.
+#[test]
+fn news_waits_for_the_words() {
+    let dir = place("aside", false);
+    let mut b = Console::start(&dir, &["b.db"]);
+    b.say("");
+    b.say("/invite Анна");
+    let link = b.hear("msgr:2:");
+    let mut me = Terminal::start(&dir);
+    me.answer("privacy to read them:", "yes");
+    me.answer("otherwise press Enter:", "");
+    me.answer("up to 16 characters:", "");
+    me.answer("up to 64 characters:", "");
+    me.answer("New password:", "long enough");
+    me.answer("Once more:", "long enough");
+    me.answer("written down:", "");
+    me.answer("/help shows all the commands", &format!("/join {link} Boris"));
+    b.hear("Анна");
+    b.say("first");
+    me.answer("Boris: first", "/words");
+    me.asks("Database password:");
+    b.say("second");
+    b.hear("✓✓ second");
+    writeln!(me.input, "long enough").unwrap();
+    me.answer("written down:", "");
+    let text = me.asks("Boris: second");
+    let (words, letter) = (text.find(BACK).unwrap(), text.find("second").unwrap());
+    assert!(words < letter, "over the words: {text}");
+}
+
 /// `from` writes a bundle to a file, `to` reads it.
 fn carry(from: &mut Console, to: &mut Console, name: &str) {
     from.say(&format!("/export {name}"));

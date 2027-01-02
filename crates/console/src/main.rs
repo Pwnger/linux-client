@@ -199,7 +199,8 @@ async fn run() -> Result<(), BoxError> {
         tokio::select! {
             () = told_to_end(&mut ends) => {
                 if shown.aside {
-                    first::end_aside()?;
+                    // The terminal may be gone: what follows is done all the same.
+                    let _ = first::end_aside();
                 }
                 // A database that was not closed is read through whole at the next start.
                 running.abort();
@@ -269,7 +270,8 @@ async fn run() -> Result<(), BoxError> {
                 }
                 // At once, not when the news of it comes: the next command may name the letter just sent by its place.
                 // And what came while the chat was hidden has not been printed yet.
-                if let Some(id) = current {
+                // Over the words of /words nothing is printed: the news waits below.
+                if let Some(id) = current.filter(|_| !shown.aside) {
                     go_on(show(&client, id, &mut shown))?;
                 }
             }

@@ -43,8 +43,9 @@ pub fn texture(f: &Frame) -> Option<gdk::Texture> {
 }
 
 /// The code in a picture. A small or tilted code is read in about 40 % of frames at the first try, and
-/// with the second and third tries in 80 % (measured on 80 distorted frames).
-fn find(width: usize, height: usize, grey: &[u8]) -> Vec<String> {
+/// with the second and third tries in 80 % (measured on 80 distorted frames). `all`: another frame does not come, and one code that
+/// was easy to read may not be the one that is wanted.
+fn find(width: usize, height: usize, grey: &[u8], all: bool) -> Vec<String> {
     let at = |x: usize, y: usize| {
         let (x, y) = (x.min(width.saturating_sub(1)), y.min(height.saturating_sub(1)));
         grey.get(y * width + x).map_or(255, |v| u32::from(*v))
@@ -55,15 +56,16 @@ fn find(width: usize, height: usize, grey: &[u8]) -> Vec<String> {
     };
     let doubled = |v: usize| [v / 2, v.div_ceil(2)];
     let around = |v: usize| [v.saturating_sub(1), v, v + 1];
-    let found = look(width, height, |x, y| at(x, y) as u8);
-    if !found.is_empty() {
-        return found;
+    let mut found = look(width, height, |x, y| at(x, y) as u8);
+    if all || found.is_empty() {
+        found.extend(look(2 * width, 2 * height, |x, y| mean(&doubled(x), &doubled(y))));
     }
-    let found = look(2 * width, 2 * height, |x, y| mean(&doubled(x), &doubled(y)));
-    if !found.is_empty() {
-        return found;
+    if all || found.is_empty() {
+        found.extend(look(width, height, |x, y| mean(&around(x), &around(y))));
     }
-    look(width, height, |x, y| mean(&around(x), &around(y)))
+    found.sort_unstable();
+    found.dedup();
+    found
 }
 
 /// Other people's codes in the frame do not interfere.
@@ -91,7 +93,7 @@ pub fn from_picture(raw: &[u8]) -> Result<Vec<String>> {
         .iter()
         .map(|[r, g, b, _]| ((u16::from(*r) + 2 * u16::from(*g) + u16::from(*b)) / 4) as u8)
         .collect();
-    Ok(find(p.width as usize, p.height as usize, &grey))
+    Ok(find(p.width as usize, p.height as usize, &grey, true))
 }
 
 /// shortcut: through V4L only, other systems read a code from a picture or the clipboard until they get their own.
@@ -140,7 +142,7 @@ fn capture(send: &mpsc::Sender<Frame>) -> std::io::Result<()> {
     let (mut stream, format, mut grey) = found.ok_or(std::io::ErrorKind::NotFound)?;
     let (width, height) = (format.width as usize, format.height as usize);
     loop {
-        let links = find(width, height, &grey);
+        let links = find(width, height, &grey, false);
         if send.blocking_send(Frame { width, height, grey, links }).is_err() {
             return Ok(());
         }
@@ -177,7 +179,7 @@ mod tests {
         }
         let grey = luma(&raw, w, h, 2 * w + 32);
         assert_eq!(&grey, picture.as_raw());
-        assert_eq!(find(w, h, &grey), [link.as_str()]);
+        assert_eq!(find(w, h, &grey, false), [link.as_str()]);
         assert_eq!(luma(&raw[..100], w, h, 2 * w + 32).len(), w * h);
         assert!(luma(&[], 0, 0, 0).is_empty());
 
@@ -192,11 +194,22 @@ mod tests {
         let mut both = image::GrayImage::from_pixel(840, 400, image::Luma([255]));
         image::imageops::replace(&mut both, &code("msgrbox:1:AAAA"), 0, 0);
         image::imageops::replace(&mut both, &code(&link), 440, 0);
-        let mut found = find(840, 400, both.as_raw());
-        found.sort();
+        let found = find(840, 400, both.as_raw(), false);
         let mut want = [link.as_str(), "msgrbox:1:AAAA"];
         want.sort_unstable();
         assert_eq!(found, want);
+        // Also one that only the later tries can read, beside one that is easy to read.
+        let fuzzy =
+            image::imageops::resize(&code(&link), 240, 240, image::imageops::FilterType::Triangle);
+        image::imageops::replace(
+            &mut both,
+            &image::GrayImage::from_pixel(440, 400, image::Luma([255])),
+            400,
+            0,
+        );
+        image::imageops::replace(&mut both, &fuzzy, 440, 20);
+        let found = |all| find(840, 400, both.as_raw(), all).len();
+        assert_eq!((found(false), found(true)), (1, 2));
         assert!(from_picture(b"not a picture").is_err());
     }
 
@@ -204,7 +217,7 @@ mod tests {
     fn only_our_codes_are_noticed() {
         let read = |text: &str| {
             let picture = qrcode::QrCode::new(text).unwrap().render::<image::Luma<u8>>().build();
-            find(picture.width() as usize, picture.height() as usize, picture.as_raw())
+            find(picture.width() as usize, picture.height() as usize, picture.as_raw(), false)
         };
         assert!(read("https://example.org").is_empty());
         assert_eq!(read("msgrbox:1:AAAA").len(), 1);

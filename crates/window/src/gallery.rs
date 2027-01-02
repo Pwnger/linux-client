@@ -120,7 +120,8 @@ impl App {
         let Some(client) = self.client() else { return };
         let work = move || client.gallery(id).map(|all| sorted(all).map(|shelf| shelf.len()));
         self.background(work, move |app, found| {
-            for ((button, count, title), many) in all.iter().zip(found.unwrap_or_default()) {
+            // What could not be read is no zero.
+            for ((button, count, title), many) in all.iter().zip(found.into_iter().flatten()) {
                 let Some((button, count)) = button.upgrade().zip(count.upgrade()) else { return };
                 button.set_sensitive(many > 0);
                 count.set_label(&many.to_string());

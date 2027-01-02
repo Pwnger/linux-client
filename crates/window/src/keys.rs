@@ -55,17 +55,17 @@ pub fn once(window: &adw::ApplicationWindow) {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     keys.set_propagation_limit(gtk::PropagationLimit::None);
-    // The last press of each, and whether it is still down.
-    let pressed: Rc<RefCell<HashMap<gdk::Key, (gdk::Event, bool)>>> = Rc::default();
+    // The last press of each, and whether it is still down. By its place: with Option down it is let go under another name.
+    let pressed: Rc<RefCell<HashMap<u32, (gdk::Event, bool)>>> = Rc::default();
     let (held, host) = (pressed.clone(), window.downgrade());
-    keys.connect_key_pressed(move |keys, key, _, _| {
+    keys.connect_key_pressed(move |keys, key, code, _| {
         let space = matches!(key, gdk::Key::space | gdk::Key::KP_Space);
         let confirms = matches!(key, gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::ISO_Enter);
         let Some(event) = keys.current_event().filter(|_| space || confirms) else {
             return glib::Propagation::Proceed;
         };
         let mut held = held.borrow_mut();
-        if let Some((last, down)) = held.get(&key) {
+        if let Some((last, down)) = held.get(&code) {
             // An input method gives a press it has no use for back to the window: that is the same one, not another.
             if last.as_ptr() == event.as_ptr() {
                 return glib::Propagation::Proceed;
@@ -77,12 +77,12 @@ pub fn once(window: &adw::ApplicationWindow) {
                 return glib::Propagation::Stop;
             }
         }
-        held.insert(key, (event, true));
+        held.insert(code, (event, true));
         glib::Propagation::Proceed
     });
     let held = pressed.clone();
-    keys.connect_key_released(move |_, key, _, _| {
-        if let Some((_, down)) = held.borrow_mut().get_mut(&key) {
+    keys.connect_key_released(move |_, _, code, _| {
+        if let Some((_, down)) = held.borrow_mut().get_mut(&code) {
             *down = false;
         }
     });

@@ -4526,6 +4526,10 @@ fn scenario() {
     assert_eq!(program.windows().len(), 1);
     window.close();
     until("closing", || program.active_window().is_none().then_some(()));
+    // Started again while it still finishes something without a window.
+    program.activate();
+    until("another window", || program.active_window()).close();
+    until("closing", || program.active_window().is_none().then_some(()));
 
     let app = App::open(&program, config("a.db"));
     first_start(&app, &dir);
@@ -5642,5 +5646,15 @@ fn scenario() {
         until("login", || app.client());
         now = next;
     }
+    // Given at the lock itself it goes on there, and what was asked for before is about nobody any more.
+    let client = app.client().unwrap();
+    client.set_duress(now, Some("последний под ним")).unwrap();
+    app.action("win.lock");
+    app.start.busy(true);
+    assert!(client.check_screen("последний под ним").is_err());
+    assert!(app.forget_erased() && app.resident().is_some());
+    app.start.busy(false);
+    assert!(app.forget_erased() && app.resident().is_none());
+    drop(client);
     app.window.close();
 }

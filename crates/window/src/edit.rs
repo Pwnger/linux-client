@@ -19,7 +19,7 @@ use crate::dialogs::shell;
 use crate::signs::{CROP, sign};
 use crate::sketch::{Line, Part, Place, Sketch, WHOLE, shade};
 use crate::tr::tr;
-use crate::{App, icon_button, leave_corner};
+use crate::{App, icon_button};
 
 /// Free space around the photo, for the corners of the cut.
 const EDGE: f64 = 24.0;
@@ -457,7 +457,6 @@ impl App {
             hand: glib::WeakRef::new(),
         });
         let header = adw::HeaderBar::new();
-        leave_corner(&header);
         let undo = icon_button("sketch-undo", "edit-undo-symbolic", tr("Undo the last line"));
         undo.set_visible(false);
         let turn = icon_button("sketch-turn", "object-rotate-right-symbolic", tr("Rotate"));

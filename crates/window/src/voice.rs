@@ -328,13 +328,14 @@ impl App {
         self.recorder.replace(Some(recorder));
         self.chat.wave.reset();
         self.chat.show_taking(Taking::Live);
-        self.show_live();
         let act = self.act(Self::show_live);
         let tick = glib::timeout_add_local(TICK, move || {
             act();
             glib::ControlFlow::Continue
         });
         self.ticking.replace(Some(tick));
+        // The microphone may be gone by now, and that stops the clock.
+        self.show_live();
     }
 
     /// The next moment of the recording.
@@ -358,7 +359,7 @@ impl App {
         if short {
             // The microphone has stopped before there was anything to send.
             self.stop_recording();
-            return self.toast(tr("The recording is too short"));
+            return self.toast(tr("The microphone is unavailable"));
         }
         self.show_recorded(None);
         if full {
