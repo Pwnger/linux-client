@@ -1725,11 +1725,13 @@ impl App {
     }
 
     fn send(self: &Rc<Self>) {
-        if self.recorder.borrow().is_some() {
-            return self.send_recording();
-        }
         // What opens by itself from now on must not take the next press.
         self.chat.edits.set(self.chat.edits.get().wrapping_add(1));
+        if self.recorder.borrow().is_some() {
+            // Nor must a file that comes to its place.
+            self.chat.wrote.set(Some(Instant::now()));
+            return self.send_recording();
+        }
         // The second press of a double one is not for what has come meanwhile.
         let just = |at: &Cell<Option<Instant>>| at.get().is_some_and(|at| at.elapsed() < AGAIN);
         if just(&self.chat.sent) {

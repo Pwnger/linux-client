@@ -2295,6 +2295,8 @@ fn sets_of_stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
 
     // It is in the panel at once, and its stickers go from there and from the hints.
     let button: gtk::Widget = app.get("smiles");
+    // Here the panel has been as well.
+    app.mouse(&app.window, (60.0, 300.0), "");
     app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
     app.click(&format!("tab-k{id}"));
     drawn(&format!("look-sticker-k{id}-1"));
@@ -3760,9 +3762,13 @@ fn desk() {
     app.fill("hide-password", "тихий омут");
     app.shot("25-hide");
     app.fill("entry", "недописанное");
+    // Files that are still being looked at do not set off while it hides, and that is told when it is opened again.
+    app.chat.asking.replace(Some(Rc::default()));
     app.click("hide-ok");
+    assert!(app.chat.asking.borrow().is_none());
     app.gone("contact-1");
     app.see("Чат скрыт");
+    assert!(app.cut_off.borrow_mut().drain().eq([1]));
     app.see("Выберите контакт");
     shown.borrow_mut().clear();
     friend.send_text(at_b, "тайное письмо").unwrap();
@@ -4612,8 +4618,11 @@ fn scenario() {
     }
     app.see(tr("The message you were answering is gone"));
     assert!(app.recorder.borrow().is_some() && app.quoted.get().is_none());
-    // At once, without looking at it.
+    // At once, without looking at it. The next press is not for what opens or comes meanwhile.
+    let edits = app.chat.edits.get();
+    app.chat.wrote.set(None);
     app.click("send");
+    assert!(app.chat.edits.get() != edits && app.chat.wrote.get().is_some());
     until("the recording is sent", || {
         let m = newest();
         (m.outgoing && matches!(m.body, Body::Media { kind: Kind::Voice { .. }, .. })).then_some(())

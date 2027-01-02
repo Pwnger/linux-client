@@ -841,22 +841,23 @@ fn command(
             let id = chosen()?;
             client.hide(id, &first::secret(rest)?)?;
             awaited.remove(&id);
+            listed.clear();
             *current = None;
             client.set_active(None);
         }
         "/conceal" => {
             client.conceal();
+            // By their numbers the lists would still tell of those who are hidden now.
+            listed.clear();
             // The open chat may have been a hidden one: writing into it blindly is not allowed.
             let gone = current.map_or(Ok(false), |c| is_gone(client, c));
             if !matches!(gone, Ok(false)) {
                 *current = None;
                 client.set_active(None);
             }
-            go_on(gone.and_then(|_| {
-                let shown = client.contacts()?;
-                awaited.retain(|id| shown.iter().any(|c| c.id == *id));
-                Ok(())
-            }))?;
+            go_on(gone.map(drop))?;
+            let shown = client.contacts().map_err(Into::into);
+            go_on(shown.map(|shown| awaited.retain(|id| shown.iter().any(|c| c.id == *id))))?;
         }
         "/drop-hidden" => {
             if rest != "yes" {

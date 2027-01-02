@@ -108,12 +108,17 @@ impl App {
                 return;
             }
             let window = window.clone();
+            // Files that are still being looked at must not set off while the chat hides. If it does not, they wait by the field.
+            let cut = app.current.get() == Some(id) && app.chat.asking.take().is_some();
             app.background_by(
                 hide,
                 move || client.hide(id, &password),
                 move |app, result| {
                     if app.check(result).is_some() {
                         window.close();
+                        if cut {
+                            app.cut_off.borrow_mut().insert(id);
+                        }
                         if app.current.get() == Some(id) {
                             app.cut_off(id);
                             app.select(None);
