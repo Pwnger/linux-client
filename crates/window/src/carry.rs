@@ -235,14 +235,18 @@ impl App {
             if app.chat.visit.get() != visit {
                 return;
             }
+            let (moved, place) = (app.chat.edits.get() != typed, app.elsewhere());
             let shown = app.show_held(sized);
             if shown && !left.is_empty() {
                 // Nobody would miss them among the others.
                 app.toast(&format!("{}: {}", left.join(", "), tr("This cannot be sent as a file")));
             }
-            // Somebody is in the middle of a word: a space or Enter meant for it must not send the files.
-            if shown && app.chat.edits.get() != typed {
-                app.chat.cancel.grab_focus();
+            // Somebody is in the middle of a word or has gone elsewhere: a space or Enter meant for that must not send the files.
+            if shown && moved {
+                match place {
+                    None => _ = app.chat.cancel.grab_focus(),
+                    place => gtk::prelude::GtkWindowExt::set_focus(&app.window, place.as_ref()),
+                }
             }
         });
     }
@@ -261,12 +265,10 @@ impl App {
         self.quiet_held();
         let known = |new: &Held| self.chat.held.borrow().iter().any(|held| held.path == new.path);
         let sized: Vec<_> = sized.into_iter().filter(|new| !known(new)).collect();
-        self.chat.held.borrow_mut().extend(sized);
-        // A finger that is on the button already has not seen them: that press comes to nothing.
-        if self.chat.send.state_flags().contains(gtk::StateFlags::ACTIVE) {
-            self.chat.send.set_sensitive(false);
-            self.chat.send.set_sensitive(true);
+        if !sized.is_empty() {
+            self.chat.let_press_go();
         }
+        self.chat.held.borrow_mut().extend(sized);
         let (words, about, alone) = {
             let held = self.chat.held.borrow();
             let size = weight(held.iter().map(|held| held.size).sum());
@@ -328,6 +330,8 @@ impl App {
             let size = |path: &Arc<Path>| std::fs::metadata(path).map(|what| what.len());
             // One that cannot be looked at now must not go without the question.
             let sizes: Result<Vec<_>, _> = paths.iter().map(size).collect();
+            // No question about what would be refused anyway.
+            sizes.iter().flatten().try_for_each(|size| client.fits(id, *size))?;
             Ok((client.advised(id)?, sizes.ok().and_then(|sizes| sizes.into_iter().max())))
         };
         self.background(work, move |app, looked: Result<(u32, Option<u64>), ClientError>| {
@@ -343,16 +347,24 @@ impl App {
             if most <= u64::from(advised) {
                 return app.send_files(id, to, &asked, Some(advised.into()));
             }
-            let text = tr(
-                "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are \
-                 online and goes on from the same place after a break.",
-            );
-            let (size, advised) = (weight(most), weight(advised.into()));
-            let text = fill(text, &[("size", &size), ("advised", &advised)]);
-            app.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| {
-                app.send_files(id, to, &asked, None);
-            });
+            app.sure_big(most, advised, move |app| app.send_files(id, to, &asked, None));
         });
+    }
+
+    /// Asks about something heavier than we advise in this chat.
+    pub(crate) fn sure_big(
+        self: &Rc<Self>,
+        size: u64,
+        advised: u32,
+        send: impl Fn(&Rc<Self>) + 'static,
+    ) {
+        let text = tr(
+            "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are \
+             online and goes on from the same place after a break.",
+        );
+        let (size, advised) = (weight(size), weight(advised.into()));
+        let text = fill(text, &[("size", &size), ("advised", &advised)]);
+        self.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| send(app));
     }
 
     /// Sends those of the waiting files that were there when it was `asked`. One that has become larger than `most` meanwhile

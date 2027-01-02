@@ -16,7 +16,7 @@ use crate::cover::finger_words;
 use crate::dialogs::{notice, outlive_layout};
 use crate::tr::{languages, tr};
 use crate::welcome::{HELLO, PASSWORD, PROFILE, Welcome, agreement};
-use crate::{App, icon_button, profiles, wipe};
+use crate::{App, icon_button, leave_corner, profiles, wipe};
 
 const MIN_PASSWORD: usize = 8;
 
@@ -118,6 +118,7 @@ impl Start {
         language.set_tooltip_text(Some(tr("Language")));
         // The page says itself where we are, and a narrow window has no room for both.
         let header = adw::HeaderBar::builder().show_title(false).build();
+        leave_corner(&header);
         header.pack_end(&language);
         header.pack_start(&welcome.back);
         page.add_top_bar(&header);
@@ -270,6 +271,11 @@ impl Start {
 
     /// The database is being opened or made. The language opens another window, and that one would not know of it.
     /// What was typed is being looked at.
+    pub(crate) fn show_language(&self, tag: &str) {
+        let now = languages().iter().position(|(one, _)| *one == tag);
+        self.language.set_selected(now.and_then(|i| i.try_into().ok()).unwrap_or(0));
+    }
+
     pub fn is_busy(&self) -> bool {
         !self.submit.is_sensitive()
     }
@@ -364,11 +370,11 @@ impl App {
         self.start.submit.connect_clicked(move |_| act());
         let act = self.act(App::ask_finger);
         self.start.finger.connect_clicked(move |_| act());
-        let now = languages().iter().position(|(tag, _)| *tag == self.settings.borrow().language);
-        self.start.language.set_selected(now.and_then(|i| i.try_into().ok()).unwrap_or(0));
+        self.start.show_language(self.settings.borrow().language);
         let act = self.act(|app| {
             let chosen = languages().get(app.start.language.selected() as usize).map(|l| l.0);
-            if let Some(tag) = chosen {
+            let now = app.settings.borrow().language;
+            if let Some(tag) = chosen.filter(|tag| *tag != now) {
                 drop(app.switch_language(tag));
             }
         });

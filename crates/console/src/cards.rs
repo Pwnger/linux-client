@@ -10,7 +10,7 @@ use msgr_core::sets::Pack;
 use msgr_stickers::{Shelf, Source, matching, shelves};
 use msgr_words::{fill, tr};
 
-use crate::{BoxError, Shown, attachment, gist, letter, painted, plain, save};
+use crate::{BoxError, Shown, attachment, gist, letter, painted, plain, save, sending};
 
 pub const COMMANDS: [&str; 11] = [
     "/show",
@@ -70,7 +70,7 @@ fn which(client: &Client, shown: &Shown, chat: u32, back: &str) -> Result<u64, B
     if !back.is_empty() {
         return letter(client, shown, chat, Some(number(back)?));
     }
-    for (_, seq) in shown.lists.iter().rev().filter(|(of, _)| *of == chat) {
+    for (_, seq) in shown.lists.borrow().iter().rev().filter(|(of, _)| *of == chat) {
         if client.is_here(chat, *seq)? {
             return Ok(*seq);
         }
@@ -95,11 +95,17 @@ fn sets(client: &Client, shown: &Shown) -> Result<Vec<Shelf>, BoxError> {
 
 /// The set number `text` of those that `/stickers` prints.
 fn shelf(client: &Client, shown: &Shown, text: &str) -> Result<Shelf, BoxError> {
-    let all = sets(client, shown)?;
+    let all = shelves(client)?;
     let source = if text == MINE {
         Some(Source::Mine)
     } else {
-        shown.sets.borrow().get(place(text)?).copied()
+        let mut numbers = shown.sets.borrow_mut();
+        if numbers.is_empty() {
+            // Those that come with the program are the same everywhere. The number of any other has to be seen first.
+            let ours = all.iter().map(|shelf| shelf.source);
+            numbers.extend(ours.filter(|source| matches!(source, Source::Ours(_))));
+        }
+        numbers.get(place(text)?).copied()
     };
     let found = all.into_iter().find(|shelf| Some(shelf.source) == source);
     Ok(found.ok_or(ClientError::NotFound)?)
@@ -147,8 +153,17 @@ pub fn command(
             let m = client.letters(chat, [seq])?.pop().ok_or(ClientError::NotFound)?;
             match &m.body {
                 // At the edge it would look like a notice of ours or like somebody else speaking.
-                Body::Text(text) => println!("  ▒ {}", painted(text, false, true)),
-                Body::List(all) => println!("{}", list(all, &m.ticks, true)),
+                Body::Text(text) => {
+                    println!("  ▒ {}", painted(text, false, true));
+                    if let Some(text) = m.translated() {
+                        println!("  ⇄ {}", painted(text, false, true));
+                    }
+                }
+                Body::List(all) => {
+                    println!("{}", list(all, &m.ticks, true));
+                    // Its points are the ones before the eyes now.
+                    shown.lists.borrow_mut().push((chat, seq));
+                }
                 _ => return Err(ClientError::BadInput.into()),
             }
         }
@@ -282,7 +297,11 @@ fn set(
             client.add_set(&pack)?;
             println!("* {}", fill(tr("the set is added: {name}"), &[("name", &pack.full)]));
         }
-        "send" => client.send_set(chosen()?, None, &client.set(kept(client, shown, rest)?)?)?,
+        "send" => {
+            let (chat, pack) = (chosen()?, client.set(kept(client, shown, rest)?)?);
+            let size = pack.file().1.len() as u64;
+            sending(client, chat, size, || client.send_set(chat, None, &pack))?;
+        }
         "save" => {
             let (at, to) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
             let pack = client.set(kept(client, shown, at)?)?;

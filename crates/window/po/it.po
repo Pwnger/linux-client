@@ -816,6 +816,10 @@ msgstr "Apri pacchetto…"
 msgid "Bundle saved"
 msgstr "Pacchetto salvato"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "Qualcosa non è stato completato mentre la finestra era bloccata"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "Per te: {own}, da ritrasmettere: {carried}"

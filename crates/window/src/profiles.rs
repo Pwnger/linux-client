@@ -31,7 +31,10 @@ pub(crate) fn all(first: &Path) -> Vec<u32> {
     let dir = first.parent().filter(|dir| !dir.as_os_str().is_empty()).unwrap_or(Path::new("."));
     let near = dir.read_dir().ok().into_iter().flatten().flatten();
     let number = |file: PathBuf| {
-        let stem = file.file_stem()?.to_str()?.strip_prefix(first.file_stem()?.to_str()?)?;
+        // The name given at the start need not be text, only the number behind it.
+        let stem = file.file_stem()?.as_encoded_bytes();
+        let stem = stem.strip_prefix(first.file_stem()?.as_encoded_bytes())?;
+        let stem = std::str::from_utf8(stem).ok()?;
         let number = if stem.is_empty() { 1 } else { stem.parse().ok()? };
         // "02" and "+2" name nobody.
         ((1..=MOST).contains(&number) && place(first, number).file_name() == file.file_name())

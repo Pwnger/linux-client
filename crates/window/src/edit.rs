@@ -19,7 +19,7 @@ use crate::dialogs::shell;
 use crate::signs::{CROP, sign};
 use crate::sketch::{Line, Part, Place, Sketch, WHOLE, shade};
 use crate::tr::tr;
-use crate::{App, icon_button};
+use crate::{App, icon_button, leave_corner};
 
 /// Free space around the photo, for the corners of the cut.
 const EDGE: f64 = 24.0;
@@ -457,6 +457,7 @@ impl App {
             hand: glib::WeakRef::new(),
         });
         let header = adw::HeaderBar::new();
+        leave_corner(&header);
         let undo = icon_button("sketch-undo", "edit-undo-symbolic", tr("Undo the last line"));
         undo.set_visible(false);
         let turn = icon_button("sketch-turn", "object-rotate-right-symbolic", tr("Rotate"));
@@ -592,10 +593,12 @@ impl App {
             whole.set_sensitive(false);
             let whole = whole.downgrade();
             app.sends(work, move |app, done| {
-                whole.upgrade().iter().for_each(|whole| whole.set_sensitive(true));
-                told();
+                // Gone, it stays deaf: the second press of a double one would send the photo again while the page is closing.
                 if done.is_ok() {
                     page.force_close();
+                } else {
+                    whole.upgrade().iter().for_each(|whole| whole.set_sensitive(true));
+                    told();
                 }
                 app.answered(done, id, to);
             });

@@ -816,6 +816,10 @@ msgstr "فتح حزمة رسائل…"
 msgid "Bundle saved"
 msgstr "تم حفظ حزمة الرسائل"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "لم يكتمل شيء ما بينما كانت النافذة مقفلة"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "لك: {own}، للتمرير: {carried}"

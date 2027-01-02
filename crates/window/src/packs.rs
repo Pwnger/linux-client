@@ -100,6 +100,10 @@ impl App {
             if app.current.get() != chat || !app.chat_open() {
                 return;
             }
+            // Something else has been opened meanwhile, perhaps what can be seen only once: it must not be closed by this.
+            if app.shown().is_some() || app.wanted.borrow().is_some() {
+                return;
+            }
             // The time of its letter may have come meanwhile.
             if chat.zip(seq).is_some_and(|letter| !app.here(letter)) {
                 return;
@@ -195,10 +199,17 @@ impl App {
                 let (Some(client), Some(id)) = (app.client(), app.current.get()) else { return };
                 // A dialog that is going away still takes presses.
                 send.set_sensitive(false);
-                let (from, to) = (from.clone(), app.quoted.get());
+                let (from, to, size) = (from.clone(), app.quoted.get(), from.file().1.len() as u64);
                 page.upgrade().iter().for_each(put_away);
-                let work = move || client.send_set(id, to, &from);
-                app.sends(work, move |app, done| app.answered(done, id, to));
+                let Some(advised) = app.check(client.advised(id)) else { return };
+                let go = move |app: &Rc<App>| {
+                    // Another chat may have been opened under the question.
+                    let now = app.client().filter(|_| app.current.get() == Some(id));
+                    let (Some(client), from) = (now, from.clone()) else { return };
+                    let work = move || client.send_set(id, to, &from);
+                    app.sends(work, move |app, done| app.answered(done, id, to));
+                };
+                if size > u64::from(advised) { app.sure_big(size, advised, go) } else { go(&app) }
             });
             body.append(&send);
         }

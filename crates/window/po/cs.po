@@ -816,6 +816,10 @@ msgstr "Otevřít balíček…"
 msgid "Bundle saved"
 msgstr "Balíček uložen"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "Když bylo okno zamčené, něco se nedokončilo"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "Pro vás: {own}, k předání: {carried}"

@@ -1192,8 +1192,18 @@ fn accounts() {
     second.click("erase-ok");
     second.see(tr("Wrong password"));
     second.shot("56-erase");
+    // Closed by the person, the question is taken back, whatever the password was.
     second.fill("erase-password", "2222");
-    second.click("erase-ok");
+    second.get::<gtk::Button>("erase-ok").emit_clicked();
+    second.top_dialog().unwrap().close();
+    second.action("win.lock");
+    typed(&second, "2222");
+    assert!(second.client().is_some() && second.db.exists());
+    // Locked by itself before the password has been checked, it is done all the same.
+    second.action("win.erase");
+    second.fill("erase-password", "2222");
+    second.get::<gtk::Button>("erase-ok").emit_clicked();
+    second.clear_away();
     until("the database is gone", || (!second.db.exists()).then_some(()));
     second.see(slogan());
     assert_eq!(profiles::all(&second.config.db), [1]);
@@ -1219,6 +1229,12 @@ fn accounts() {
     first.agree();
     until("the database is gone", || (!first.db.exists()).then_some(()));
     assert!(!lab.dir.join("home/a.db.old1").exists(), "an earlier database remained");
+    first.see(slogan());
+    first.begin();
+    first.action("win.erase");
+    first.fill("erase-password", "верный пароль");
+    first.click("erase-ok");
+    until("the database is gone once more", || (!first.db.exists()).then_some(()));
     first.see(slogan());
 
     // Leaving from the lock erases the keys and ends the program, though closing the window would not.
@@ -2601,8 +2617,15 @@ fn languages(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     until("the translation", || (text(seq) == "Привет, как дела?").then_some(()));
     assert_eq!(app.get::<gtk::Label>(&format!("text-{seq}")).selection_bounds(), None);
     app.sign("Переведено");
+    app.letter_menu(&app.get(&format!("letter-{seq}")), None, false);
+    app.pause(300);
+    app.shot("34-original");
+    // The menu opened once more over the open one: the chat stays where it is.
     app.letter(seq, "original");
     until("the original", || (text(seq) == "Ahoj, jak se máš?").then_some(()));
+    app.pause(500);
+    let place = app.chat.scroll.vadjustment();
+    assert!(place.value() + place.page_size() > place.upper() - 5.0, "at {}", place.value());
 
     // From now on by themselves, and the language has been found by itself too.
     app.action("win.about");
@@ -2735,6 +2758,12 @@ fn lists(app: &Rc<App>, friend: &Client, at_b: u32) {
         });
     }
     app.letter(seq, "copy");
+    // The receipt for the last tick draws the list anew, and the made-up people below would go.
+    let seen = || last(friend, at_b).ticks.iter().any(|t| !t.mine && t.marks & 2 != 0);
+    until("the friend sees that the last tick is off", || {
+        (!seen() && !client.is_busy()).then_some(())
+    });
+    app.pause(1500);
     // More than two people: two faces and a plus, and everybody by a press.
     let some =
         Ticked { mine: false, name: "Борис".into(), ..last(&client, 1).ticks[0].clone() };
@@ -2959,6 +2988,26 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     // What is not a file at all is told, and leaving the chat lets go of what waits.
     app.hold(vec![dir.to_owned()]);
     app.see("Это нельзя отправить как файл");
+    // No question about one that would be refused after the answer too.
+    let heavy = dir.join("тяжесть.bin");
+    std::fs::File::create(&heavy).unwrap().set_len(300 << 20).unwrap();
+    app.hold(vec![heavy]);
+    app.click("send");
+    app.see(tr("Too large"));
+    assert!(app.top_dialog().is_none());
+    app.click("cancel");
+    app.gone("held");
+    // Whoever has gone elsewhere on the page while the disk was asked stays there.
+    let find = app.get::<gtk::Button>("find-here");
+    clipboard.set(&files(&[&notes]));
+    paste();
+    app.pause(1);
+    find.grab_focus();
+    app.get::<gtk::Widget>("held");
+    app.pause(300);
+    assert!(find.has_focus());
+    app.click("cancel");
+    app.gone("held");
     // Meant for the last visit to the same chat.
     app.hold(vec![notes.clone()]);
     app.select(None);
@@ -2987,7 +3036,40 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.mouse(&app.window, (60.0, 300.0), "keydown Return sleep 1.5 keyup Return");
     assert!(app.chat.held.borrow().is_empty());
     assert_eq!(entry.text(), "недописанное");
-    entry.set_text("");
+    // Nor does a held space send two photos: the button of the second one stands where that of the first was.
+    let raw = std::fs::read(&photo).unwrap();
+    for file in [raw.clone(), raw] {
+        app.look_over(move || Ok(file), 1, None, app.chat.edits.get());
+    }
+    let first = app.get::<gtk::Button>("photo-send");
+    until("the key would press it", || first.has_focus().then_some(()));
+    app.mouse(&app.window, (60.0, 300.0), "keydown space sleep 1.5 keyup space");
+    let second = app.get::<gtk::Button>("photo-send");
+    assert!(second != first && app.top_dialog().is_some());
+    app.close();
+    app.no_dialog();
+    // Among words a space that is held goes on.
+    app.chat.entry.grab_focus();
+    app.mouse(&app.window, (60.0, 300.0), "keydown space sleep 1.5 keyup space");
+    let typed = app.chat.entry.text();
+    assert!(typed.len() > 3 && typed.trim().is_empty(), "{typed:?}");
+    app.chat.entry.set_text("");
+    // An input method takes a press, thinks, and gives the very same one back: that is not a repeated one.
+    let (method, taken) = (gtk::EventControllerKey::new(), Cell::new(false));
+    method.set_propagation_phase(gtk::PropagationPhase::Capture);
+    method.connect_key_pressed(move |keys, _, _, _| {
+        let Some(event) = keys.current_event().filter(|_| !taken.replace(true)) else {
+            return glib::Propagation::Proceed;
+        };
+        #[expect(deprecated, reason = "this is how they do it")]
+        glib::idle_add_local_once(move || event.display().unwrap().put_event(&event));
+        glib::Propagation::Stop
+    });
+    entry.add_controller(method.clone());
+    app.chat.sent.set(None);
+    app.mouse(&entry, (20.0, 8.0), "click 1 sleep 0.2 key Return");
+    until("the words have gone", || entry.text().is_empty().then_some(()));
+    entry.remove_controller(&method);
     app.hold(vec![notes.clone()]);
     app.get::<gtk::Widget>("held");
     // Blocked meanwhile, they get nothing, and the person is told.
@@ -3088,6 +3170,20 @@ fn gallery(app: &Rc<App>) {
     // It may name people who are hidden before it is ready.
     let files = app.get::<gtk::Button>("media-files");
     until("the files are counted", || files.is_sensitive().then_some(()));
+    // Counted anew when one more comes.
+    let number = || {
+        let mut all = Vec::new();
+        walk(files.upcast_ref(), &mut |w| {
+            all.extend(w.downcast_ref::<gtk::Label>().and_then(|l| l.text().parse::<u32>().ok()));
+            false
+        });
+        all.pop()
+    };
+    let before = number().unwrap();
+    let file = app.config.db.with_file_name("ещё один.txt");
+    std::fs::write(&file, "1").unwrap();
+    client.send_path(1, None, &file).unwrap();
+    until("one more", || (number() == Some(before + 1)).then_some(()));
     files.emit_clicked();
     client.conceal();
     app.pause(600);
@@ -3660,7 +3756,7 @@ fn desk() {
     let link = app.get::<gtk::Label>("invite-link").label().to_string();
     let picture = app.get::<gtk::Picture>("invite-qr").paintable().unwrap();
     let picture = picture.downcast::<gdk::Texture>().unwrap().save_to_png_bytes();
-    let live = qr::from_picture(&picture).unwrap().unwrap();
+    let live = qr::from_picture(&picture).unwrap().remove(0);
     assert!(live.starts_with(&link) && live.len() > link.len());
     app.close();
     let friend = lab.person("b.db");
@@ -3686,7 +3782,7 @@ fn desk() {
     let theirs = friend.safety_mark(at_b).unwrap().unwrap();
     let picture = app.get::<gtk::Picture>("code-qr").paintable().unwrap();
     let picture = picture.downcast::<gdk::Texture>().unwrap().save_to_png_bytes();
-    assert_eq!(qr::from_picture(&picture).unwrap().as_ref(), Some(&theirs));
+    assert_eq!(qr::from_picture(&picture).unwrap(), [theirs.as_str()]);
     let last = if theirs.ends_with('0') { "1" } else { "0" };
     assert!(app.compare(1, &format!("{}{last}", &theirs[..theirs.len() - 1]), &mark));
     app.see("Код НЕ совпал");
@@ -3893,7 +3989,8 @@ fn desk() {
     // Files that are still being looked at do not set off while it hides, and that is told when it is opened again: also if the
     // window is locked meanwhile, so it is written down at once. Until then nothing is sent from under the page.
     app.chat.asking.replace(Some(Rc::default()));
-    app.click("hide-ok");
+    // Before the main loop turns: it may be hidden right after that.
+    app.get::<gtk::Button>("hide-ok").emit_clicked();
     assert!(app.chat.asking.borrow().is_none() && app.cut_off.borrow().contains(&1));
     assert!(!app.top_dialog().unwrap().can_close());
     app.gone("contact-1");
@@ -4239,6 +4336,7 @@ fn desk() {
     let seq =
         until("location", || Some(last(&client, 1)).filter(|m| matches!(m.body, Body::Spot(_))))
             .seq;
+    app.shot("32-pin");
     app.click(&format!("place-{seq}"));
     app.see("узнает это место");
     app.shot("32-place");
@@ -4470,6 +4568,9 @@ fn scenario() {
         (sign.tooltip_text().as_deref() == Some(tr("No internet"))).then_some(())
     });
     app.shot("12-offline");
+    // Chosen on a phone and come with a backup: it goes back there.
+    let phone = msgr_net::tor::Rules { cover: true, ..client.rules().unwrap() };
+    client.set_network(phone, None, true).unwrap();
     app.action("win.network");
     app.get::<adw::SwitchRow>("network-only-bridges").set_active(true);
     app.click("network-save");
@@ -4488,7 +4589,7 @@ fn scenario() {
     app.click("network-save");
     app.see(tr("Not recognized"));
     let bridge = |n: u8| format!("192.0.2.{n}:443 0123456789ABCDEF0123456789ABCDEF0123456{n}");
-    lines.buffer().set_text(&bridge(1));
+    lines.buffer().set_text(&format!("['{}']", bridge(1)));
     app.window.clipboard().set_text(&format!("['{}', '{}']", bridge(1), bridge(2)));
     app.click("network-paste");
     let both = format!("{}\n{}", bridge(1), bridge(2));
@@ -4508,7 +4609,7 @@ fn scenario() {
     app.click("network-save");
     app.gone("network-save");
     let rules = client.rules().unwrap();
-    assert!(rules.only_bridges && rules.bridges.join("\n") == both);
+    assert!(rules.only_bridges && rules.cover && rules.bridges.join("\n") == both);
     assert_eq!(rules.avoid_entry, [*b"DE", *b"FR"]);
     assert_eq!(client.addresses().unwrap(), (Some(mailbox), true));
     std::fs::remove_file(&cut).unwrap();
@@ -4535,7 +4636,7 @@ fn scenario() {
     let link = app.get::<gtk::Label>("invite-link").label().to_string();
     let picture = app.get::<gtk::Picture>("invite-qr").paintable().unwrap();
     let invitation = picture.downcast::<gdk::Texture>().unwrap();
-    let live = qr::from_picture(&invitation.save_to_png_bytes()).unwrap().unwrap();
+    let live = qr::from_picture(&invitation.save_to_png_bytes()).unwrap().remove(0);
     assert!(live.starts_with(&link), "the code holds the same link and the live screen mark");
     app.click("invite-link-copy");
     app.see(tr("Link copied"));
@@ -4580,8 +4681,8 @@ fn scenario() {
     until("the beginning", || (app.on_screen().len() > 1).then_some(()));
     let end = app.chat.scroll.vadjustment();
     end.set_value(end.upper());
-    friend.send_text(at_b, "Хорошо <b>&amp;</b> быстро").unwrap();
-    app.see("Хорошо <b>&amp;</b> быстро");
+    friend.send_text(at_b, "Снова <b>&amp;</b> быстро").unwrap();
+    app.see("Снова <b>&amp;</b> быстро");
     if !app.window.is_active() {
         let (title, body) = until("notification", || shown.borrow().last().cloned());
         assert_eq!(title, "Pwnger");
@@ -4812,8 +4913,12 @@ fn scenario() {
     drop(play);
     let (long, kind) = encode_voice(&vec![5000; 16_000 * 60]).unwrap();
     friend.send_media(at_b, long, kind).unwrap();
-    app.see("1:00");
-    let long = newest();
+    // Not by the words "1:00": the time of a letter may end so.
+    let long = until("the long voice", || {
+        let m = newest();
+        matches!(m.body, Body::Media { ready: true, kind: Kind::Voice { ms: 60_000, .. }, .. })
+            .then_some(m)
+    });
     let Body::Media { blob, .. } = long.body else { panic!() };
     until("its button", || {
         app.find::<gtk::Button>(&format!("play-{blob}")).map(|b| b.emit_clicked())
@@ -5417,6 +5522,13 @@ fn scenario() {
     let first = app.settings.borrow().language;
     let other = if first == "ru" { "en" } else { "ru" };
     app.see(slogan());
+    // A database lies where the settings should: the window stays, or the reason would go with it.
+    let settings = app.config.settings.clone();
+    let kept = std::fs::read(&settings).unwrap();
+    std::fs::write(&settings, b"redb").unwrap();
+    assert!(app.switch_language(other).is_none() && app.settings.borrow().language == first);
+    app.see(tr("The settings were not saved"));
+    std::fs::write(&settings, kept).unwrap();
     let next = app.switch_language(other).unwrap();
     next.see(slogan());
     forgotten(app, "first language");
@@ -5436,6 +5548,18 @@ fn scenario() {
     app.click("submit");
     until("login", || app.client());
     assert_eq!(*app.client().unwrap().words("третий пароль").unwrap(), *words);
+    // Nobody yet: in words, and in the narrow column as a tumbleweed.
+    app.see(tr("Nobody yet. Invite your first contact"));
+    assert!(app.find::<gtk::Widget>("tumbleweed").is_none());
+    app.action("win.fold");
+    let weed = app.get::<gtk::DrawingArea>("tumbleweed");
+    until("the narrow column", || (app.contacts.page.width() < 100).then_some(()));
+    assert!(weed.width() > 40 && weed.width() <= app.contacts.page.width());
+    assert_eq!(weed.tooltip_text().as_deref(), Some(tr("Nobody yet. Invite your first contact")));
+    app.shot("1-tumbleweed");
+    drop(weed);
+    app.action("win.fold");
+    app.gone("tumbleweed");
     app.window.close();
     until("closing", || program.active_window().is_none().then_some(()));
 

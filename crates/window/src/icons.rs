@@ -14,14 +14,14 @@ const USUAL: &str = "action-unavailable adw-entry-apply application-rss+xml audi
     document-save edit-clear edit-copy edit-find edit-undo face-smile face-smile-big folder-download go-next \
     go-previous help-about image-missing image-x-generic insert-link list-add mail-attachment mail-reply-sender \
     mail-send media-playback-pause media-playback-start media-playback-stop network-server network-wireless \
-    object-rotate-right object-select pan-down pan-end pan-start pan-up preferences-desktop-locale \
+    object-rotate-right object-select pan-down pan-end pan-start pan-up \
     preferences-system process-working security-high sidebar-show starred switch-off switch-on system-lock-screen \
     system-log-out system-search system-switch-user system-users text-x-generic user-available user-trash \
     video-x-generic view-conceal view-continuous view-more view-pin view-reveal window-close window-maximize \
     window-minimize window-restore";
 
 /// Those of another size than the usual 16.
-const OTHER: [(&str, i32); 19] = [
+const OTHER: [(&str, i32); 20] = [
     ("application-rss+xml", 10),
     ("system-users", 10),
     ("avatar-default", 11),
@@ -29,6 +29,7 @@ const OTHER: [(&str, i32); 19] = [
     ("view-pin", 12),
     ("avatar-default", 18),
     ("avatar-default", 24),
+    ("mark-location", 24),
     ("face-smile", 32),
     ("image-x-generic", 32),
     ("media-playback-start", 32),
@@ -115,8 +116,10 @@ pub fn loose(widget: &gtk::Widget) -> Vec<String> {
 
 #[test]
 fn every_icon_of_the_window_is_held() {
-    for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
-        let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+    let files = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap();
+    let files = files.map(|file| file.unwrap().path());
+    for file in files.filter(|file| file.extension().is_some_and(|e| e == "rs")) {
+        let text = std::fs::read_to_string(file).unwrap();
         for name in text.split('"').filter_map(|part| part.strip_suffix("-symbolic")) {
             let plain = !name.is_empty()
                 && name.bytes().all(|b| b.is_ascii_lowercase() || b"-+".contains(&b));

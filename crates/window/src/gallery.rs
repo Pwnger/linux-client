@@ -67,6 +67,9 @@ fn when(m: &Message) -> String {
     moment(m.time_ms, "%d.%m.%Y %H:%M")
 }
 
+/// A button of the row, its number and what it leads to.
+type Counted = (glib::WeakRef<gtk::Button>, glib::WeakRef<gtk::Label>, &'static str);
+
 impl App {
     /// The way to them from the page of a chat, with how many there are.
     pub(crate) fn media_row(self: &Rc<Self>, id: u32) -> gtk::Widget {
@@ -88,21 +91,47 @@ impl App {
             row.append(&button);
             all.push((button.downgrade(), count.downgrade(), title));
         }
-        // A long chat is looked through whole.
-        if let Some(client) = self.client() {
-            let work = move || client.gallery(id).map(|all| sorted(all).map(|shelf| shelf.len()));
-            self.background(work, move |_, found| {
-                for ((button, count, title), many) in all.iter().zip(found.unwrap_or_default()) {
-                    let Some((button, count)) = button.upgrade().zip(count.upgrade()) else {
-                        return;
-                    };
-                    button.set_sensitive(many > 0);
-                    count.set_label(&many.to_string());
-                    button.update_property(&[Property::Label(&format!("{title}: {many}"))]);
-                }
-            });
-        }
+        // A long chat is looked through whole: once more after a change, but not twice at the same time.
+        let (app, all) = (Rc::downgrade(self), Rc::new(all));
+        let (looks, again) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
+        let count: Rc<dyn Fn()> = Rc::new(move || {
+            let Some(app) = app.upgrade() else { return };
+            // Its page is closed.
+            if all.iter().all(|(button, ..)| button.upgrade().is_none()) {
+                return;
+            }
+            if looks.replace(true) {
+                return again.set(true);
+            }
+            app.count_media(id, all.clone(), looks.clone(), again.clone());
+        });
+        count();
+        self.renew.borrow_mut().insert("media", count);
         row.upcast()
+    }
+
+    fn count_media(
+        self: &Rc<Self>,
+        id: u32,
+        all: Rc<Vec<Counted>>,
+        looks: Rc<Cell<bool>>,
+        again: Rc<Cell<bool>>,
+    ) {
+        let Some(client) = self.client() else { return };
+        let work = move || client.gallery(id).map(|all| sorted(all).map(|shelf| shelf.len()));
+        self.background(work, move |app, found| {
+            for ((button, count, title), many) in all.iter().zip(found.unwrap_or_default()) {
+                let Some((button, count)) = button.upgrade().zip(count.upgrade()) else { return };
+                button.set_sensitive(many > 0);
+                count.set_label(&many.to_string());
+                button.update_property(&[Property::Label(&format!("{title}: {many}"))]);
+            }
+            if again.take() {
+                app.count_media(id, all, looks, again);
+            } else {
+                looks.set(false);
+            }
+        });
     }
 
     fn ask_gallery(self: &Rc<Self>, id: u32, first: usize, from: glib::WeakRef<gtk::Button>) {

@@ -3,6 +3,8 @@
 use adw::prelude::*;
 use gtk::accessible::Property;
 
+use crate::signs;
+
 /// The action, the icon and the words of a line.
 pub type Choice<'a> = (&'a str, &'a str, &'a str);
 
@@ -13,10 +15,12 @@ pub fn choices() -> gtk::Popover {
 }
 
 pub fn offer(menu: &gtk::Popover, all: &[Choice]) {
+    // With the line that has the keyboard gone from an open one, GTK would carry the chat to its first letter.
+    menu.popdown();
     let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
     for (action, icon, words) in all {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        line.append(&gtk::Image::from_icon_name(icon));
+        line.append(&signs::picture(icon));
         line.append(&gtk::Label::builder().label(*words).xalign(0.0).hexpand(true).build());
         let button = gtk::Button::builder().name(*action).child(&line).css_classes(["flat"]);
         let button = button.accessible_role(gtk::AccessibleRole::MenuItem).build();

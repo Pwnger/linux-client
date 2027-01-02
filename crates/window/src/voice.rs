@@ -344,15 +344,21 @@ impl App {
             if full {
                 r.stop();
             }
-            (r.ms(), r.level(), full, r.failed(), r.live())
+            (r.ms(), r.level(), full, r.failed(), r.live(), r.short())
         };
-        let Some((ms, level, full, failed, live)) = self.recorder.borrow_mut().as_mut().map(look)
+        let Some((ms, level, full, failed, live, short)) =
+            self.recorder.borrow_mut().as_mut().map(look)
         else {
             return;
         };
         if live {
             self.chat.wave.hear(level);
             return self.chat.show_time(ms, true);
+        }
+        if short {
+            // The microphone has stopped before there was anything to send.
+            self.stop_recording();
+            return self.toast(tr("The recording is too short"));
         }
         self.show_recorded(None);
         if full {
@@ -493,6 +499,7 @@ impl App {
                 && app.chat.may_write()
             {
                 app.recorder.replace(Some(recorder));
+                app.chat.let_press_go();
                 app.show_recorded(Some(part));
                 app.chat.once.set_active(once);
             }

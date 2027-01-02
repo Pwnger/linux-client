@@ -816,6 +816,10 @@ msgstr "Fungua kifurushi…"
 msgid "Bundle saved"
 msgstr "Kifurushi kimehifadhiwa"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "Kuna kitu ambacho hakikukamilika wakati dirisha lilikuwa limefungwa kwa kufuli"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "Ujumbe kwa ajili yako: {own}, wa kupitisha: {carried}"

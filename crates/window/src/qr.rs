@@ -24,7 +24,7 @@ pub fn draw(text: &str) -> Option<gdk::Texture> {
             grey.push(if point == Some(&qrcode::Color::Dark) { 0 } else { 255 });
         }
     }
-    texture(&Frame { width: side, height: side, grey, link: None })
+    texture(&Frame { width: side, height: side, grey, links: Vec::new() })
 }
 
 /// A grayscale frame and what was read from the code in it.
@@ -32,7 +32,8 @@ pub struct Frame {
     pub width: usize,
     pub height: usize,
     pub grey: Vec<u8>,
-    pub link: Option<String>,
+    /// All of ours in it: an invitation may lie beside a mailbox.
+    pub links: Vec<String>,
 }
 
 pub fn texture(f: &Frame) -> Option<gdk::Texture> {
@@ -43,7 +44,7 @@ pub fn texture(f: &Frame) -> Option<gdk::Texture> {
 
 /// The code in a picture. A small or tilted code is read in about 40 % of frames at the first try, and
 /// with the second and third tries in 80 % (measured on 80 distorted frames).
-fn find(width: usize, height: usize, grey: &[u8]) -> Option<String> {
+fn find(width: usize, height: usize, grey: &[u8]) -> Vec<String> {
     let at = |x: usize, y: usize| {
         let (x, y) = (x.min(width.saturating_sub(1)), y.min(height.saturating_sub(1)));
         grey.get(y * width + x).map_or(255, |v| u32::from(*v))
@@ -54,9 +55,15 @@ fn find(width: usize, height: usize, grey: &[u8]) -> Option<String> {
     };
     let doubled = |v: usize| [v / 2, v.div_ceil(2)];
     let around = |v: usize| [v.saturating_sub(1), v, v + 1];
-    look(width, height, |x, y| at(x, y) as u8)
-        .or_else(|| look(2 * width, 2 * height, |x, y| mean(&doubled(x), &doubled(y))))
-        .or_else(|| look(width, height, |x, y| mean(&around(x), &around(y))))
+    let found = look(width, height, |x, y| at(x, y) as u8);
+    if !found.is_empty() {
+        return found;
+    }
+    let found = look(2 * width, 2 * height, |x, y| mean(&doubled(x), &doubled(y)));
+    if !found.is_empty() {
+        return found;
+    }
+    look(width, height, |x, y| mean(&around(x), &around(y)))
 }
 
 /// Other people's codes in the frame do not interfere.
@@ -68,14 +75,14 @@ fn ours(text: &str) -> bool {
         || parse_bridges(text).is_ok()
 }
 
-fn look(width: usize, height: usize, point: impl FnMut(usize, usize) -> u8) -> Option<String> {
+fn look(width: usize, height: usize, point: impl FnMut(usize, usize) -> u8) -> Vec<String> {
     let mut image = rqrr::PreparedImage::prepare_from_greyscale(width, height, point);
     let codes = image.detect_grids().into_iter().filter_map(|g| g.decode().ok());
-    codes.map(|(_, text)| text).find(|t| ours(t))
+    codes.map(|(_, text)| text).filter(|t| ours(t)).collect()
 }
 
 /// A file goes through the same safe decoding as a photo.
-pub fn from_picture(raw: &[u8]) -> Result<Option<String>> {
+pub fn from_picture(raw: &[u8]) -> Result<Vec<String>> {
     let p = open_photo(&prepare_photo(raw)?.0)?;
     let grey: Vec<u8> = p
         .rgba
@@ -133,8 +140,8 @@ fn capture(send: &mpsc::Sender<Frame>) -> std::io::Result<()> {
     let (mut stream, format, mut grey) = found.ok_or(std::io::ErrorKind::NotFound)?;
     let (width, height) = (format.width as usize, format.height as usize);
     loop {
-        let link = find(width, height, &grey);
-        if send.blocking_send(Frame { width, height, grey, link }).is_err() {
+        let links = find(width, height, &grey);
+        if send.blocking_send(Frame { width, height, grey, links }).is_err() {
             return Ok(());
         }
         grey = read(stream.next()?.0, &format);
@@ -170,13 +177,26 @@ mod tests {
         }
         let grey = luma(&raw, w, h, 2 * w + 32);
         assert_eq!(&grey, picture.as_raw());
-        assert_eq!(find(w, h, &grey).as_deref(), Some(link.as_str()));
+        assert_eq!(find(w, h, &grey), [link.as_str()]);
         assert_eq!(luma(&raw[..100], w, h, 2 * w + 32).len(), w * h);
         assert!(luma(&[], 0, 0, 0).is_empty());
 
         let mut png = std::io::Cursor::new(Vec::new());
         picture.write_to(&mut png, image::ImageFormat::Png).unwrap();
-        assert_eq!(from_picture(png.get_ref()).unwrap().as_deref(), Some(link.as_str()));
+        assert_eq!(from_picture(png.get_ref()).unwrap(), [link.as_str()]);
+        // Beside a mailbox an invitation is found too, whichever of them comes first.
+        let code = |text: &str| {
+            let code = qrcode::QrCode::new(text).unwrap().render::<image::Luma<u8>>().build();
+            image::imageops::resize(&code, 400, 400, image::imageops::FilterType::Nearest)
+        };
+        let mut both = image::GrayImage::from_pixel(840, 400, image::Luma([255]));
+        image::imageops::replace(&mut both, &code("msgrbox:1:AAAA"), 0, 0);
+        image::imageops::replace(&mut both, &code(&link), 440, 0);
+        let mut found = find(840, 400, both.as_raw());
+        found.sort();
+        let mut want = [link.as_str(), "msgrbox:1:AAAA"];
+        want.sort_unstable();
+        assert_eq!(found, want);
         assert!(from_picture(b"not a picture").is_err());
     }
 
@@ -186,9 +206,9 @@ mod tests {
             let picture = qrcode::QrCode::new(text).unwrap().render::<image::Luma<u8>>().build();
             find(picture.width() as usize, picture.height() as usize, picture.as_raw())
         };
-        assert_eq!(read("https://example.org"), None);
-        assert!(read("msgrbox:1:AAAA").is_some());
+        assert!(read("https://example.org").is_empty());
+        assert_eq!(read("msgrbox:1:AAAA").len(), 1);
         // This is how bridges.torproject.org hands out bridges.
-        assert!(read("['192.0.2.3:443 0123456789ABCDEF0123456789ABCDEF01234567']").is_some());
+        assert_eq!(read("['192.0.2.3:443 0123456789ABCDEF0123456789ABCDEF01234567']").len(), 1);
     }
 }

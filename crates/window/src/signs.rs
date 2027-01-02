@@ -21,6 +21,9 @@ pub const SEEN: &str = "M1.2,8Q8,-0.4 14.8,8Q8,16.4 1.2,8ZM8,5.9A2.1,2.1 0 1 1 7
 /// The theme has none.
 pub const CROP: &str = "M4.5,1V11.5H15M1,4.5H11.5V15";
 
+/// A ball of dry twigs in a field of 32 by 32.
+const WEED: &str = "M28.7,19.9C27.9,22.7 25.8,25.6 23.4,27.2C20.9,28.9 17.1,30.2 14.3,29.8C11.5,29.4 8.2,27.1 6.3,24.9C4.3,22.7 2.8,19.4 2.6,16.6C2.4,13.8 3.4,10.0 5.2,7.9C6.9,5.7 10.3,4.2 13.1,3.6C15.9,3.0 19.5,3.0 22.1,4.3C24.6,5.5 27.4,8.2 28.5,10.8C29.6,13.5 29.6,17.2 28.7,19.9ZM29.1,19.3C28.8,20.5 24.8,21.2 22.0,21.3C19.2,21.4 14.9,21.0 12.2,20.0C9.5,19.0 6.8,17.0 5.6,15.4C4.3,13.9 3.3,11.5 4.8,10.6C6.3,9.8 11.3,9.5 14.5,10.1C17.6,10.7 21.2,12.7 23.7,14.2C26.1,15.8 29.4,18.2 29.1,19.3ZM23.2,28.1C21.8,29.1 18.2,28.1 15.9,26.2C13.6,24.3 10.6,19.8 9.2,16.6C7.8,13.5 7.1,9.2 7.7,7.4C8.3,5.5 10.8,5.2 12.8,5.8C14.7,6.4 17.4,8.8 19.3,11.2C21.2,13.6 23.5,17.5 24.2,20.4C24.8,23.2 24.6,27.1 23.2,28.1ZM13.2,26.9C11.5,26.3 9.8,24.3 9.3,21.8C8.8,19.3 9.3,14.6 10.4,11.9C11.5,9.2 14.0,6.6 15.9,5.6C17.8,4.6 20.5,4.3 21.7,5.8C22.9,7.4 23.5,11.7 23.2,15.0C22.9,18.3 21.3,23.7 19.6,25.7C18.0,27.7 14.9,27.6 13.2,26.9ZM5.1,22.5C4.1,20.5 4.2,17.1 5.8,14.7C7.3,12.2 11.4,9.2 14.5,7.9C17.6,6.7 22.2,6.0 24.3,6.9C26.5,7.8 27.8,10.9 27.4,13.2C27.0,15.5 24.6,18.7 22.0,20.9C19.4,23.1 14.8,26.2 12.0,26.4C9.1,26.7 6.1,24.4 5.1,22.5ZM24.6,13.3C25.3,13.9 27.5,15.7 28.6,16.6C29.7,17.6 30.8,18.7 31.3,19.1M23.7,20.6C23.8,21.4 24.0,24.3 24.0,25.7C24.0,27.2 24.0,28.8 24.0,29.4M17.7,24.8C17.1,25.4 15.1,27.4 14.0,28.4C12.9,29.4 11.7,30.5 11.3,30.9M11.3,23.7C10.4,23.7 7.6,23.8 6.1,23.9C4.7,23.9 3.1,23.8 2.5,23.8M7.1,17.4C6.5,16.8 4.6,14.7 3.6,13.6C2.7,12.5 1.7,11.3 1.3,10.8M9.5,9.8C9.6,8.9 10.1,6.1 10.4,4.7C10.7,3.3 11.1,1.7 11.3,1.1M16.0,7.0C16.7,6.5 19.1,4.9 20.3,4.2C21.6,3.4 23.0,2.6 23.5,2.3";
+
 /// The emblem of the app, 72 points wide: three figures, one in another.
 const EMBLEM: [(&str, [f64; 3]); 3] = [
     (
@@ -80,6 +83,14 @@ pub fn sign(path: &str, spoken: &str) -> gtk::DrawingArea {
         let _ = cr.stroke();
     });
     area
+}
+
+/// An icon of the theme by its name, or a sign of ours where the theme has none.
+pub fn picture(icon: &str) -> gtk::Widget {
+    if icon.ends_with("-symbolic") {
+        return gtk::Image::from_icon_name(icon).upcast();
+    }
+    sign(icon, "").upcast()
 }
 
 /// "Once": a one in a circle. Of the circle of a spent one only dashes are left.
@@ -189,6 +200,67 @@ fn lap(area: &gtk::DrawingArea, cr: &Context, side: f64, part: f64, angle: f64) 
     cr.arc(middle, middle, round, from, from + TAU * part.clamp(0.04, 1.0));
     ink(area, cr, 1.0);
     let _ = cr.stroke();
+}
+
+/// How long a tumbleweed is on its way, and how long nothing but the wind is there after it, in seconds.
+const ROLLS: (f64, f64) = (3.6, 1.6);
+
+/// Nobody is here: a tumbleweed rolls by. All of it grows with the width it is given. `spoken` is said in its place.
+pub fn tumbleweed(spoken: &str) -> gtk::DrawingArea {
+    let area = gtk::DrawingArea::builder().name("tumbleweed").hexpand(true).content_height(96);
+    let area = area.accessible_role(gtk::AccessibleRole::Img).tooltip_text(spoken).build();
+    area.update_property(&[Property::Label(spoken)]);
+    // Where nothing moves it lies in the middle.
+    let time = Rc::new(Cell::new(ROLLS.0 / 2.0));
+    let (now, weed) = (time.clone(), gsk::Path::parse(WEED));
+    area.set_draw_func(move |area, cr, width, height| {
+        let Ok(weed) = &weed else { return };
+        let (width, height) = (f64::from(width), f64::from(height));
+        let side = (width * 0.36).min(height * 0.6);
+        let (ground, way) = (height * 0.86, now.get() / ROLLS.0);
+        cr.set_line_cap(LineCap::Round);
+        cr.set_line_join(LineJoin::Round);
+        // From where one begins to read.
+        if area.direction() == gtk::TextDirection::Rtl {
+            cr.translate(width, 0.0);
+            cr.scale(-1.0, 1.0);
+        }
+        cr.set_line_width(side / 24.0);
+        ink(area, cr, 0.3);
+        cr.move_to(width * 0.08, ground);
+        cr.line_to(width * 0.92, ground);
+        // The wind goes ahead of it and is there without it too.
+        for (row, lag) in [(0.2, 0.0), (0.34, 0.45), (0.5, 0.8)] {
+            let at = (way * 1.3 + lag).fract() * 1.5 - 0.3;
+            let (from, till) = (at.clamp(0.06, 0.94), (at + 0.2).clamp(0.06, 0.94));
+            if till > from {
+                cr.move_to(width * from, height * row);
+                cr.line_to(width * till, height * row);
+            }
+        }
+        let _ = cr.stroke();
+        if way >= 1.0 {
+            return;
+        }
+        // Three leaps, each lower than the one before.
+        let x = (width + side) * way - side / 2.0;
+        let leap = (way * PI * 3.0).sin().abs() * (1.0 - way * 0.6) * height * 0.24;
+        let ball = ground - side / 2.0 - leap;
+        cr.translate(x, ball);
+        // It rolls as far as it goes.
+        cr.rotate(x / (side / 2.0));
+        cr.scale(side / 32.0, side / 32.0);
+        cr.translate(-16.0, -16.0);
+        weed.to_cairo(cr);
+        cr.set_source_rgb(0.725, 0.541, 0.294);
+        cr.set_line_width(1.3);
+        let _ = cr.stroke();
+    });
+    live(&area, move |past| {
+        time.set((time.get() + past) % (ROLLS.0 + ROLLS.1));
+        true
+    });
+    area
 }
 
 /// The emblem as the state of the connection: it turns inside a ring while Tor is being looked for, and rests once found.

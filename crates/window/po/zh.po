@@ -816,6 +816,10 @@ msgstr "打开消息包…"
 msgid "Bundle saved"
 msgstr "消息包已保存"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "窗口锁定期间，有操作未完成"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "发给你的：{own}，待转交的：{carried}"

@@ -329,11 +329,19 @@ impl App {
         );
         let (title, yes) = (tr("Delete the account"), tr("Delete for good"));
         let work = Client::check_password;
-        let erase = self.with_password("erase", title, about, yes, work, |app, (), open| {
-            if open {
-                app.erase_all();
-            }
-        });
+        // Told to go for good, it goes, also if the window was locked while the password was being checked.
+        let late = |app: &Rc<Self>| app.erase_all();
+        let erase = self.with_password(
+            "erase",
+            [title, about, yes],
+            work,
+            |app, (), open| {
+                if open {
+                    app.erase_all();
+                }
+            },
+            late,
+        );
         erase.set_css_classes(&["pill", "destructive-action"]);
     }
 
@@ -341,7 +349,8 @@ impl App {
     pub(crate) fn ask_to_let_finger(self: &Rc<Self>, then: impl Fn() + 'static) {
         let (title, about) = finger_words();
         let work = |client: &Client, password: &str| client.set_finger(Some(password));
-        self.with_password("let-finger", title, about, tr("Turn on"), work, move |_, (), _| then());
+        let then = move |_: &Rc<Self>, (), _| then();
+        self.with_password("let-finger", [title, about, tr("Turn on")], work, then, |_| ());
     }
 
     /// Nothing of the account stays on this computer.
@@ -350,11 +359,8 @@ impl App {
         self.start.busy(true);
         self.start.notice.set_label(tr("Deleting…"));
         let (closing, path) = (self.closing.borrow().clone(), self.db.clone());
-        // A window closed meanwhile does not stop it halfway.
-        let hold = self.window.application().map(|program| program.hold());
         let work = move || once_closed(&closing, || Client::destroy(&path));
         self.background(work, move |app, result| {
-            drop(hold);
             app.start.busy(false);
             // The screen may have been locked meanwhile: that was about this, not about the next password.
             app.start.left.take();

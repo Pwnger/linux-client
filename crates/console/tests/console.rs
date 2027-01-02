@@ -102,6 +102,12 @@ impl Terminal {
 
     /// Waits for a question and answers it; gives what was printed since the last one.
     fn answer(&mut self, question: &str, line: &str) -> String {
+        let text = self.asks(question);
+        writeln!(self.input, "{line}").unwrap();
+        text
+    }
+
+    fn asks(&mut self, question: &str) -> String {
         let deadline = Instant::now() + Duration::from_secs(20);
         loop {
             let text = String::from_utf8_lossy(&self.all).into_owned();
@@ -109,7 +115,6 @@ impl Terminal {
                 self.all.clear();
                 // The echo goes off only after the question is there, and nobody answers faster than that.
                 std::thread::sleep(Duration::from_millis(150));
-                writeln!(self.input, "{line}").unwrap();
                 return text;
             }
             match self.output.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
@@ -231,6 +236,15 @@ fn an_old_identity_in_a_terminal() {
     me.answer("erase the database on the old device", "/name");
     me.answer("Anna", "/quit");
     assert!(me.process.wait().unwrap().success());
+    // While the words are on the screen, the program still can be ended.
+    let mut me = Terminal::start(&dir);
+    me.answer("Database password:", "long enough");
+    me.input.write_all(b"/words\n").unwrap();
+    me.answer("Database password:", "long enough");
+    me.asks("written down:");
+    me.input.write_all(b"\x03").unwrap();
+    me.asks(BACK);
+    assert!(!me.process.wait().unwrap().success());
 }
 
 /// `from` writes a bundle to a file, `to` reads it.
@@ -484,6 +498,12 @@ fn two_processes_talk_through_the_network() {
     std::fs::write(dir.join("v.raw"), tone).unwrap();
     b.say("/voice v.raw");
     a.hear("[voice ");
+    for (sound, wrong) in [(&[][..], "! Файл пуст"), (&[7][..], "! Не удалось распознать")]
+    {
+        std::fs::write(dir.join("odd.raw"), sound).unwrap();
+        b.say("/voice odd.raw");
+        b.hear(wrong);
+    }
 
     // Any file as it is; a one-time photo cannot be saved here; a big file waits and can be taken back.
     std::fs::write(dir.join("отчёт.pdf"), [7; 300_000]).unwrap();
@@ -652,6 +672,9 @@ fn letters_in_another_language() {
     a.say("/translate 1");
     a.hear("ещё не скачано: общий пакет. Скачать: /language add en");
 
+    b.say("/translate 1");
+    b.hear("! Not recognized");
+    b.say("/language my en");
     a.say("/languages");
     a.hear("переводятся на язык: Русский");
     assert!(a.hear("языки: ").contains("cs Чешский"));
@@ -721,6 +744,11 @@ fn letters_in_another_language() {
     a.hear("переводятся на язык: Русский");
     assert!(!a.seen.iter().any(|line| line.contains("⇄ See")), "{:?}", a.seen);
     a.quit();
+    b.quit();
+    // Chosen by the person, the language does not change with that of the system.
+    let mut b = Console::start(&dir, &["b.db"]);
+    b.say("/languages");
+    b.hear("переводятся на язык: Английский");
     b.quit();
     // Nobody translates into Kazakh: first of all another language is chosen.
     let mut c = Console::speak(&dir, &["c.db"], "kk_KZ.UTF-8");
@@ -812,6 +840,11 @@ fn two_processes_share_lists_and_stickers() {
     b.say("/delete 1");
     b.say("/tick 1");
     a.hear("☑ 1×1 ← [список «Покупки»]");
+    // And when an older one has been shown again, it is that one.
+    b.say("/show 3");
+    b.say("/tick 1");
+    b.say("/show 3");
+    b.hear("    1. [1] рис: вы");
     a.say("/delete 1");
     a.say(&format!("/todo {}", "ж".repeat(101)));
     a.hear("! Слишком большой");
@@ -848,11 +881,18 @@ fn two_processes_share_lists_and_stickers() {
     std::fs::write(dir.join("s.pwngerStick"), &set).unwrap();
     a.say("/set add s.pwngerStick");
     a.hear("набор добавлен: Shades__");
+    // Its number has not been seen yet: another set might stand under it.
+    a.say("/set send 7");
+    a.hear("! Не найдено");
+    a.say("/stickers 🌗");
+    a.hear("7 Shades__");
     a.say("/set send 7");
     let line = b.hear("«Shades», стикеров: 1]");
     assert!(line.starts_with("Анна: [набор стикеров "), "{line}");
     b.say("/set add 1");
     b.hear("набор добавлен: Shades__");
+    b.say("/stickers 🌗");
+    b.hear("7 Shades__");
     b.say("/set save 7 again.pwngerStick");
     b.say("/stickers 🌗");
     b.hear("7 Shades__");

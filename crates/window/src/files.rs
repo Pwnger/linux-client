@@ -332,7 +332,11 @@ impl App {
         let accuracy = tr("Accuracy: ±{count} m");
         let accuracy = fill(accuracy, &[("count", &spot.accuracy.to_string())]);
         let text = format!("{lat}, {lon}\n{accuracy}");
-        let open = gtk::Button::builder().name(format!("place-{seq}")).label(text);
+        let row = gtk::Box::builder().spacing(10).halign(gtk::Align::Center).build();
+        let icon = gtk::Image::builder().icon_name("mark-location-symbolic").pixel_size(24);
+        row.append(&icon.build());
+        row.append(&gtk::Label::builder().label(text).xalign(0.0).build());
+        let open = gtk::Button::builder().name(format!("place-{seq}")).child(&row);
         let open = open.tooltip_text(tr("Open on a map")).build();
         let app = self.clone();
         open.connect_clicked(move |_| app.show_place(seq, &spot));

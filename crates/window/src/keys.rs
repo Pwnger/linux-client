@@ -1,7 +1,8 @@
 //! Keys that are held down, and the shortcuts on a Mac with a layout that is not Latin. GTK knows there only the letters of the layout that is chosen: with a
 //! Russian one Cmd+C is "Cmd+с" and does nothing. Elsewhere it knows them all.
 
-use std::cell::Cell;
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -48,30 +49,45 @@ pub fn connect(window: &adw::ApplicationWindow) {
     window.add_controller(keys);
 }
 
-/// A key that is held down repeats itself, and the field it was meant for may have given way to another one: what waits there
-/// would be sent too. So to confirm something it is pressed anew.
+/// A key that is held down repeats itself, and what it was meant for may have given way to something else: what waits there would
+/// be sent too. So to confirm something it is pressed anew.
 pub fn once(window: &adw::ApplicationWindow) {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     keys.set_propagation_limit(gtk::PropagationLimit::None);
-    let down = Rc::new(Cell::new(false));
-    let confirms = |key| matches!(key, gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::ISO_Enter);
-    let held = down.clone();
-    keys.connect_key_pressed(move |_, key, _, _| {
-        if confirms(key) && held.replace(true) {
-            glib::Propagation::Stop
-        } else {
-            glib::Propagation::Proceed
+    // The last press of each, and whether it is still down.
+    let pressed: Rc<RefCell<HashMap<gdk::Key, (gdk::Event, bool)>>> = Rc::default();
+    let (held, host) = (pressed.clone(), window.downgrade());
+    keys.connect_key_pressed(move |keys, key, _, _| {
+        let space = matches!(key, gdk::Key::space | gdk::Key::KP_Space);
+        let confirms = matches!(key, gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::ISO_Enter);
+        let Some(event) = keys.current_event().filter(|_| space || confirms) else {
+            return glib::Propagation::Proceed;
+        };
+        let mut held = held.borrow_mut();
+        if let Some((last, down)) = held.get(&key) {
+            // An input method gives a press it has no use for back to the window: that is the same one, not another.
+            if last.as_ptr() == event.as_ptr() {
+                return glib::Propagation::Proceed;
+            }
+            // Among words spaces may follow each other.
+            let focus = host.upgrade().and_then(|host| gtk::prelude::GtkWindowExt::focus(&host));
+            let words = focus.is_some_and(|f| f.is::<gtk::Editable>() || f.is::<gtk::TextView>());
+            if *down && !(space && words) {
+                return glib::Propagation::Stop;
+            }
         }
+        held.insert(key, (event, true));
+        glib::Propagation::Proceed
     });
-    let held = down.clone();
+    let held = pressed.clone();
     keys.connect_key_released(move |_, key, _, _| {
-        if confirms(key) {
-            held.set(false);
+        if let Some((_, down)) = held.borrow_mut().get_mut(&key) {
+            *down = false;
         }
     });
     // Let go in another window, it is not heard here.
-    window.connect_is_active_notify(move |_| down.set(false));
+    window.connect_is_active_notify(move |_| pressed.borrow_mut().clear());
     window.add_controller(keys);
 }
 

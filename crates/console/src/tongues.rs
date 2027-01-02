@@ -3,7 +3,7 @@
 use std::io::IsTerminal;
 
 use msgr_core::client::{Client, ClientError};
-use msgr_core::model::Message;
+use msgr_core::model::{Body, Message};
 use msgr_core::tongues::MIDDLE;
 use msgr_words::{fill, tongues::tongue, tr};
 
@@ -100,7 +100,7 @@ pub fn language(client: &Client, rest: &str) -> Result<(), BoxError> {
     let coming = here.iter().any(|one| !one.own && one.code == code);
     let code = if what == "add" && own.as_deref() == Some(code) && !coming { MIDDLE } else { code };
     match what {
-        "my" if own.as_deref() == Some(code) && agreed.is_none() => {}
+        "my" if general && own.as_deref() == Some(code) && agreed.is_none() => {}
         "my" => {
             let size = into(code)?;
             // Whoever had the general package wants the one into the new language too.
@@ -171,6 +171,10 @@ pub fn translate(
 ) -> Result<(), BoxError> {
     if let Ok(back) = rest.parse() {
         let seq = letter(client, shown, chat, Some(back))?;
+        let m = client.letters(chat, [seq])?.pop().ok_or(ClientError::NotFound)?;
+        if m.outgoing || !matches!(m.body, Body::Text(_)) {
+            return Err(ClientError::BadInput.into());
+        }
         if let Some(missing) = client.translate(chat, seq)? {
             lacks(client, &missing);
             return Ok(());

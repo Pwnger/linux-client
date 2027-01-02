@@ -816,6 +816,10 @@ msgstr "बंडल खोलें…"
 msgid "Bundle saved"
 msgstr "बंडल सेव हो गया"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "विंडो लॉक रहने के दौरान कोई काम पूरा नहीं हो पाया"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "आपके लिए: {own}, आगे पहुँचाने के लिए: {carried}"

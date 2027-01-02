@@ -816,6 +816,10 @@ msgstr "Ouvrir un lot…"
 msgid "Bundle saved"
 msgstr "Lot enregistré"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "Une opération n’a pas pu être terminée pendant que la fenêtre était verrouillée"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "Pour vous : {own}, à transmettre : {carried}"

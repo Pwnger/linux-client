@@ -816,6 +816,10 @@ msgstr "Mở gói tin nhắn…"
 msgid "Bundle saved"
 msgstr "Đã lưu gói tin nhắn"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "Có việc chưa hoàn tất khi cửa sổ đang bị khóa"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "Dành cho bạn: {own}, cần chuyển đi: {carried}"

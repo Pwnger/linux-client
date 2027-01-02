@@ -19,6 +19,9 @@ use crate::{App, icon_button, signs};
 /// The theme has none: a letter of one language and a letter of another.
 pub(crate) const SIGN: &str = "M1.5,4H8.5M5,2.2V4M7.2,4C6.6,6.6 4.4,8.8 2,9.8M3.2,5.8C4,7.6 5.6,9 7.4,9.8M7.6,14L10.9,6.4L14.2,14M8.7,11.6H13.1";
 
+/// The same letter with the way back to it.
+pub(crate) const BACK: &str = "M2,14L5.3,6.4L8.6,14M3.1,11.6H7.5M7.2,3.4H11.2A3.2,3.2 0 0 1 14.4,6.6V9.4M9.2,1.4L7.2,3.4L9.2,5.4";
+
 const DOWNLOAD: &str = "folder-download-symbolic";
 
 /// How far a language has come: what it can be asked for with, a ring while it comes, and a sign that it is here.

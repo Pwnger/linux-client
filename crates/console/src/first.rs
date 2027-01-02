@@ -227,15 +227,24 @@ pub fn unseen(rest: &str) -> Result<Zeroizing<String>, BoxError> {
 
 /// The 24 words are on a screen of their own, so that they do not stay in what the terminal remembers.
 pub fn aside<T>(run: impl FnOnce() -> Result<T, BoxError>) -> Result<T, BoxError> {
-    // Wiped by hand as well: some terminals have no second screen.
-    print!("\u{1b}[?1049h\u{1b}[H\u{1b}[J");
+    begin_aside();
     let done = run();
-    print!("\u{1b}[H\u{1b}[J\u{1b}[?1049l");
-    stdout().flush()?;
+    end_aside()?;
     done
 }
 
-pub fn show_words(words: &str) -> Result<(), BoxError> {
+pub fn begin_aside() {
+    // Wiped by hand as well: some terminals have no second screen.
+    print!("\u{1b}[?1049h\u{1b}[H\u{1b}[J");
+}
+
+pub fn end_aside() -> std::io::Result<()> {
+    print!("\u{1b}[H\u{1b}[J\u{1b}[?1049l");
+    stdout().flush()
+}
+
+/// The words and the request to press Enter, without waiting for it.
+pub fn list_words(words: &str) -> std::io::Result<()> {
     let about = tr("Write the words down on paper, in order. Whoever knows them can pose as you. \
                     Nobody can recover lost words.");
     println!("{}\n", wrap(about, 0));
@@ -243,8 +252,8 @@ pub fn show_words(words: &str) -> Result<(), BoxError> {
     for ((a, i), (b, j)) in left.clone().zip(left.skip(12)) {
         println!("  {i:2}. {a:<12} {j:2}. {b}");
     }
-    println!();
-    ask(tr("Press Enter when they are written down:")).map(drop)
+    print!("\n{} ", tr("Press Enter when they are written down:"));
+    stdout().flush()
 }
 
 pub fn start(path: &Path) -> Result<Client, BoxError> {
@@ -311,7 +320,8 @@ pub fn start(path: &Path) -> Result<Client, BoxError> {
         let words = client.words(&password)?;
         aside(|| {
             step(STEPS, tr("24 words"));
-            show_words(&words)
+            list_words(&words)?;
+            answer().map(drop)
         })?;
     }
     done(matches!(back, Some((_, Some(_)))));

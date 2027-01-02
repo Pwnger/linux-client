@@ -16,9 +16,9 @@ use msgr_net::net::State;
 use crate::chat::{event, gist};
 use crate::link::{online, seeking, short};
 use crate::menu::{choices, choices_button, offer};
-use crate::signs::Beacon;
+use crate::signs::{Beacon, tumbleweed};
 use crate::tr::{fill, tr};
-use crate::{App, channels, focus_in_place, groups, icon_button, put_away};
+use crate::{App, channels, focus_in_place, groups, icon_button, leave_corner, put_away};
 
 const WIDE: f64 = 300.0;
 const NARROW: f64 = 92.0;
@@ -64,9 +64,13 @@ pub struct Contacts {
     /// What the right button opens over a chat, and the chat.
     pub menu: gtk::Popover,
     fold: gtk::Button,
+    /// The room for the buttons of the window where a Mac has them beside what is written from the right.
+    corner: Option<gtk::WindowControls>,
     /// The buttons in a line while there is room, and one under another without it.
     top: gtk::Stack,
     banner: adw::Banner,
+    /// What stands there without a single chat.
+    empty: gtk::Stack,
     /// Only the photos are shown.
     pub narrow: Cell<bool>,
     way: RefCell<Option<adw::TimedAnimation>>,
@@ -140,6 +144,7 @@ impl Contacts {
         let icon = "sidebar-show-symbolic";
         let fold = tool("fold", icon, tr("Show only photos"), "win.fold");
         header.pack_start(&fold);
+        let corner = leave_corner(&header);
         tools("").iter().rev().for_each(|button| header.pack_end(button));
         let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4);
         let column = column.margin_top(7).margin_bottom(7).build();
@@ -163,12 +168,14 @@ impl Contacts {
             .button_label(tr("Bridges…"))
             .action_name("win.network")
             .build();
-        let empty = gtk::Label::builder()
-            .label(tr("Nobody yet. Invite your first contact"))
-            .wrap(true)
-            .margin_top(24)
-            .css_classes(["dim-label"])
-            .build();
+        let nobody = tr("Nobody yet. Invite your first contact");
+        let words = gtk::Label::builder().label(nobody).wrap(true).margin_top(24);
+        let words = words.css_classes(["dim-label"]).build();
+        let empty = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false);
+        let empty = empty.transition_type(gtk::StackTransitionType::Crossfade).build();
+        empty.add_named(&words, Some("wide"));
+        // The narrow column has no room for words.
+        empty.add_named(&tumbleweed(nobody), Some("narrow"));
         let list = gtk::ListBox::builder().name("contacts").css_classes(["navigation-sidebar"]);
         // The last chat can be pulled up from under the round button.
         let list = list.margin_bottom(84).build();
@@ -197,8 +204,10 @@ impl Contacts {
             scroll,
             menu,
             fold,
+            corner,
             top,
             banner,
+            empty,
             narrow: Cell::default(),
             way: RefCell::default(),
             new,
@@ -358,7 +367,10 @@ impl App {
             side.banner.set_visible(false);
         }
         // Where a system has the buttons of the window on the left, the narrow column has no room for them.
-        self.chat.controls.set_visible(tight && !self.chat.controls.is_empty());
+        let moved = tight && side.corner.is_none() && !self.chat.controls.is_empty();
+        self.chat.controls.set_visible(moved);
+        // Beside an open chat they lie over the chat.
+        side.corner.iter().for_each(|corner| corner.set_visible(self.split.is_collapsed()));
         let to = if tight { NARROW } else { WIDE };
         let from = self.split.max_sidebar_width();
         if !tight {
@@ -406,6 +418,7 @@ impl App {
                 widget.remove_css_class(class);
             }
         }
+        side.empty.set_visible_child_name(if tight { "narrow" } else { "wide" });
         let place = if tight { gtk::Align::Center } else { gtk::Align::End };
         side.new.set_halign(place);
         side.link.all.set_halign(place);

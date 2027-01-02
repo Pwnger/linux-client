@@ -816,6 +816,10 @@ msgstr "バンドルを開く…"
 msgid "Bundle saved"
 msgstr "バンドルを保存しました"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "ウィンドウのロック中に完了しなかった操作があります"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "自分宛て：{own}、中継用：{carried}"

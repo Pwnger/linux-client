@@ -539,7 +539,7 @@ impl App {
                 }
                 let Some(frame) = frame else { break };
                 view.set_paintable(qr::texture(&frame).as_ref());
-                if frame.link.is_some_and(|found| put(&found, true)) {
+                if frame.links.iter().any(|found| put(found, true)) {
                     return put_away(&dialog);
                 }
             }
@@ -590,9 +590,10 @@ impl App {
         self.background(
             move || qr::from_picture(&raw()?),
             move |app, found| {
+                let all = found.as_deref().unwrap_or_default();
                 // One that has been overtaken takes anything, even nothing: its failure is no news.
-                let text = found.as_ref().ok().and_then(|text| text.as_deref()).unwrap_or_default();
-                if !put(text, false) && app.check(found).is_some() {
+                let taken = all.iter().any(|text| put(text, false)) || put("", false);
+                if !taken && app.check(found).is_some() {
                     app.toast(tr("There is no suitable code in the picture"));
                 }
             },
@@ -675,8 +676,10 @@ impl App {
                 return true;
             }
             let Ok(new) = parse_bridges(text) else { return false };
-            let mut all: Vec<String> =
-                shown(&to_lines).lines().map(|l| l.trim().to_owned()).collect();
+            let typed = shown(&to_lines);
+            // Brackets hold only around the whole of it.
+            let mut all = parse_bridges(&typed)
+                .unwrap_or_else(|_| typed.lines().map(|l| l.trim().to_owned()).collect());
             all.retain(|l| !l.is_empty() && !new.contains(l));
             all.extend(new);
             to_lines.set_text(&all.join("\n"));
@@ -716,7 +719,8 @@ impl App {
                     bridges: if empty { Vec::new() } else { parse_bridges(&typed)? },
                     only_bridges: only_bridges.is_active(),
                     avoid_entry: parse_countries(&entries.text())?,
-                    ..Rules::default()
+                    // Chosen on a phone: here it is always on, and a backup takes it back there.
+                    cover: rules.cover,
                 })
             };
             let Some(rules) = app.check(read()) else { return };
@@ -754,6 +758,9 @@ impl App {
 
     fn ask_offline(self: &Rc<Self>) {
         let Some(client) = self.client() else { return };
+        // Unread it must not look switched off: it would go on with the other switch.
+        let read = client.offline().and_then(|on| Ok((on, client.shares()?)));
+        let Some((nearby, shares)) = self.check(read) else { return };
         let (dialog, body) = dialog("offline", tr("Without internet"));
         let switch = adw::SwitchRow::builder()
             .name("offline-switch")
@@ -763,7 +770,7 @@ impl App {
             } else {
                 tr("Local network. Everyone around can see that the program is running")
             })
-            .active(client.offline().unwrap_or(false))
+            .active(nearby)
             .build();
         self.obey(&switch, Client::set_offline);
         let share = adw::SwitchRow::builder()
@@ -771,7 +778,7 @@ impl App {
             .title(tr("Share internet with people nearby"))
             .subtitle(tr("Their encrypted messages, photos and voice will use your internet, up to 200 MB a day. \
                  You cannot read them or see who they are for"))
-            .active(client.status().share)
+            .active(shares)
             .build();
         switch.bind_property("active", &share, "sensitive").sync_create().build();
         self.obey(&share, Client::set_share);
@@ -806,7 +813,8 @@ impl App {
 
     pub(crate) fn open_bundle(self: &Rc<Self>, file: &gio::File) {
         let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
-        self.background(
+        self.tells(
+            tr("Something was not finished while the window was locked"),
             move || client.import_file(&path),
             |app, result| {
                 let Some(sum) = app.check(result) else { return };
@@ -849,16 +857,16 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    /// Asks for the password and does with it what cannot be done without. A wrong one can be corrected. `then` is told
-    /// whether the question was still open when the work was done.
+    /// Asks for the password, with a title, what it is for, and the word on the button, and does with it what cannot be done
+    /// without. A wrong one can be corrected. `then` is told whether the question was still open when the work was done;
+    /// `late` comes in its place if the window was locked before the answer.
     pub(crate) fn with_password<T: Send + 'static>(
         self: &Rc<Self>,
         name: &str,
-        title: &str,
-        about: &str,
-        yes: &str,
+        [title, about, yes]: [&str; 3],
         work: fn(&Client, &str) -> Result<T, ClientError>,
         then: impl Fn(&Rc<Self>, T, bool) + 'static,
+        late: fn(&Rc<Self>),
     ) -> gtk::Button {
         let (dialog, body) = dialog(name, title);
         if !about.is_empty() {
@@ -870,11 +878,18 @@ impl App {
         let ok = main_button(&dialog, &format!("{name}-ok"), yes);
         body.append(&ok);
         let (app, window, then) = (self.clone(), dialog.downgrade(), Rc::new(then));
+        let (closer, turn, refused) =
+            (Rc::downgrade(self), self.turns.get(), Rc::new(Cell::new(false)));
+        let closed = refused.clone();
+        dialog.connect_closed(move |_| {
+            closed.set(closer.upgrade().is_some_and(|app| app.turns.get() == turn));
+        });
         ok.connect_clicked(move |ok| {
             let Some(client) = app.client() else { return };
             let typed = Zeroizing::new(row.text().to_string());
             let (row, window, then) = (row.downgrade(), window.clone(), then.clone());
-            app.background_by(
+            let (whose, refused) = (Arc::downgrade(&client), refused.clone());
+            app.background_by_or(
                 ok,
                 move || work(&client, &typed),
                 move |app, result| {
@@ -885,6 +900,14 @@ impl App {
                         then(app, done, window.is_some());
                     }
                 },
+                // The window was locked before the answer came. Whoever had closed the question by then has taken it back.
+                move |app, result| {
+                    let same = |now: Arc<Client>| whose.ptr_eq(&Arc::downgrade(&now));
+                    let ours = app.resident().map_or(!app.start.is_busy(), same);
+                    if result.is_ok() && ours && !refused.get() {
+                        late(app);
+                    }
+                },
             );
         });
         dialog.present(Some(&self.window));
@@ -893,12 +916,18 @@ impl App {
 
     fn ask_words(self: &Rc<Self>) {
         let (title, yes) = (tr("Recovery words"), tr("Show"));
-        self.with_password("confirm", title, "", yes, Client::words, |app, words, open| {
-            // Whoever has closed the question does not expect the words on the screen.
-            if open {
-                app.words_dialog(&words, false);
-            }
-        });
+        self.with_password(
+            "confirm",
+            [title, "", yes],
+            Client::words,
+            |app, words, open| {
+                // Whoever has closed the question does not expect the words on the screen.
+                if open {
+                    app.words_dialog(&words, false);
+                }
+            },
+            |_| (),
+        );
     }
 
     fn ask_password(self: &Rc<Self>) {
@@ -941,8 +970,10 @@ impl App {
         body.set_sensitive(false);
         let (app, then) = (self.clone(), self.resident().as_ref().map(Arc::downgrade));
         let (dialog, body) = (dialog.clone(), body.downgrade());
+        let hold = gio::Application::default().map(|program| program.hold());
         glib::spawn_future_local(async move {
             let Ok(result) = gio::spawn_blocking(work).await else { return };
+            let _hold = hold;
             body.upgrade().iter().for_each(|body| body.set_sensitive(true));
             let now = app.resident().as_ref().map(Arc::downgrade);
             let same = now.zip(then).is_some_and(|(now, then)| now.ptr_eq(&then));

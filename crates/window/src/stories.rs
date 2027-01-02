@@ -1031,6 +1031,7 @@ impl App {
         };
         self.facing.set(true);
         self.stories_changed();
+        let late = self.later(tr("Something could not be saved while the window was locked"));
         let (app, before) = (self.clone(), self.turns.get());
         glib::spawn_future_local(async move {
             let done: Result<Result<(), ClientError>, _> = gio::spawn_blocking(work).await;
@@ -1039,10 +1040,10 @@ impl App {
                 return;
             }
             app.facing.set(false);
-            if let Ok(result) = done
-                && app.turns.get() == before
-            {
-                app.check(result);
+            match done {
+                Ok(result) if app.turns.get() == before => drop(app.check(result)),
+                Ok(Err(_)) => late(&app),
+                _ => (),
             }
             app.stories_changed();
         });

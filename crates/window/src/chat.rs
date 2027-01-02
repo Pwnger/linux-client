@@ -28,7 +28,9 @@ use crate::stickers::Stage;
 use crate::tr::{fill, tr};
 use crate::veil::Veil;
 use crate::wave::Wave;
-use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, signs, wipe};
+use crate::{
+    App, channels, fading, files, focus_in_place, groups, icon_button, leave_corner, signs, wipe,
+};
 
 /// So many messages are shown at once, and "Show earlier" adds as many.
 const STEP: usize = 200;
@@ -179,6 +181,14 @@ pub struct Chat {
 }
 
 impl Chat {
+    /// Something else is about to go with the button. A finger that is on it already has not seen that: its press comes to nothing.
+    pub(crate) fn let_press_go(&self) {
+        if self.send.state_flags().contains(gtk::StateFlags::ACTIVE) {
+            self.send.set_sensitive(false);
+            self.send.set_sensitive(true);
+        }
+    }
+
     pub fn new() -> Self {
         let title = adw::WindowTitle::new("", "");
         let about = gtk::Button::builder().name("about").child(&title).css_classes(["flat"]);
@@ -193,6 +203,7 @@ impl Chat {
         controls.set_visible(false);
         let header = adw::HeaderBar::builder().title_widget(&about).build();
         header.pack_start(&controls);
+        leave_corner(&header);
         header.pack_end(&timer);
         header.pack_end(&find);
 
@@ -567,6 +578,7 @@ pub(crate) fn event(m: &Message, other: &str) -> Option<String> {
 
 fn line(text: &str) -> gtk::Widget {
     let label = gtk::Label::builder().label(text).wrap(true);
+    let label = label.wrap_mode(gtk::pango::WrapMode::WordChar);
     label.css_classes(["caption", "dim-label"]).build().upcast()
 }
 
@@ -786,7 +798,12 @@ impl App {
         self.active.set(id);
         client.set_active(id);
         // The name first: quotes and events in the chat repeat it.
-        self.show_contacts();
+        if self.check(self.draw_contacts()).is_none() {
+            // The name of the former chat must not stand over this one, and nothing may be written to nobody knows whom.
+            self.chat.title.set_title("");
+            self.chat.title.set_subtitle("");
+            self.chat.composer.set_sensitive(false);
+        }
         // The draft has come before it was known whether one may write here.
         self.offer_stickers();
         self.show_messages();
@@ -1066,7 +1083,7 @@ impl App {
         }
         self.show_ticks();
         self.show_pins();
-        for page in ["ticked", "gallery"] {
+        for page in ["ticked", "gallery", "media"] {
             let open = self.renew.borrow().get(page).cloned();
             open.iter().for_each(|draw| draw());
         }
@@ -1268,7 +1285,9 @@ impl App {
     /// A file that is not here yet.
     fn coming(self: &Rc<Self>, m: &Message) -> gtk::Widget {
         if matches!(m.status, MessageStatus::Failed | MessageStatus::Cancelled) {
-            return gtk::Label::new(Some(&gist(&m.body))).upcast();
+            let label = gtk::Label::builder().label(gist(&m.body)).wrap(true).xalign(0.0);
+            let label = label.wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(48);
+            return label.build().upcast();
         }
         let ring = self.ring_of(m);
         if let Body::Media { kind: Kind::Photo { width, height }, once: false, .. } = m.body
@@ -1635,6 +1654,13 @@ impl App {
         main && self.top_dialog().is_none() && !inside && self.choosing.get().is_none()
     }
 
+    /// What has the keyboard on the page, unless it is the field or something by it.
+    pub(crate) fn elsewhere(&self) -> Option<gtk::Widget> {
+        let focus = gtk::prelude::GtkWindowExt::focus(&self.window)?;
+        let there = focus.is_ancestor(&self.split) && !focus.is_ancestor(&self.chat.composer);
+        there.then_some(focus)
+    }
+
     /// In a narrow window the chat leaves the screen by Back, and no other one is opened.
     fn turned(self: &Rc<Self>) {
         if self.current.get().is_none() || !self.chat_open() {
@@ -1692,6 +1718,13 @@ impl App {
             app.offer_stickers();
         });
         self.chat.entry.connect_changed(move |_| act());
+        // Whoever has gone to another place of the page does not mean what comes to the field by then.
+        let act = self.act(|app| {
+            if app.elsewhere().is_some() {
+                app.chat.edits.set(app.chat.edits.get().wrapping_add(1));
+            }
+        });
+        self.window.connect_focus_widget_notify(move |_| act());
         type Action = fn(&Rc<App>);
         let buttons: [(&gtk::Button, Action); 4] = [
             (&self.chat.send, App::send),
@@ -1732,14 +1765,14 @@ impl App {
     fn send(self: &Rc<Self>) {
         // What opens by itself from now on must not take the next press.
         self.chat.edits.set(self.chat.edits.get().wrapping_add(1));
+        // The second press of a double one is not for what has come meanwhile.
+        if just(&self.chat.sent) {
+            return;
+        }
         if self.recorder.borrow().is_some() {
             // Nor must the words under it, or a file that comes to its place.
             self.chat.sent.set(Some(Instant::now()));
             return self.send_recording();
-        }
-        // The second press of a double one is not for what has come meanwhile.
-        if just(&self.chat.sent) {
-            return;
         }
         if !self.chat.held.borrow().is_empty() {
             if !just(&self.chat.wrote) {

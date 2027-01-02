@@ -210,12 +210,12 @@ impl App {
             add("uncover", "view-reveal-symbolic", tr("Show the hidden text"), show);
         }
         if may_translate(&m) {
-            let icon = "preferences-desktop-locale-symbolic";
+            use crate::tongues::{BACK, SIGN};
             if m.translated().is_some() {
                 let back: Run = Box::new(|app, m| app.show_original(m));
-                add("original", icon, tr("Show the original"), back);
+                add("original", BACK, tr("Show the original"), back);
             } else {
-                add("translate", icon, tr("Translate"), Box::new(|app, m| app.translate(m)));
+                add("translate", SIGN, tr("Translate"), Box::new(|app, m| app.translate(m)));
             }
         }
         if let Body::List(_) = m.body {

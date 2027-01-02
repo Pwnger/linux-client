@@ -89,6 +89,36 @@ struct Session {
     task: JoinHandle<()>,
 }
 
+/// From its own font a Mac finds the way to no letters of these writings (seen on macOS 26 and 27): empty boxes stood there.
+const INDIAN: &str = "Kohinoor Devanagari,Mukta Mahee,Kohinoor Gujarati,Noto Sans Oriya,Tamil Sangam MN,\
+                      Kohinoor Telugu,Noto Sans Kannada,Malayalam Sangam MN";
+
+fn name_fonts() {
+    let Some(settings) = gtk::Settings::default() else { return };
+    let now = settings.gtk_font_name().unwrap_or_default();
+    let mut font = gtk::pango::FontDescription::from_string(&now);
+    let all = format!("{},{INDIAN}", font.family().unwrap_or_default());
+    font.set_family(&all);
+    settings.set_gtk_font_name(Some(&font.to_str()));
+}
+
+/// A Mac keeps the buttons of the window on the left whatever the direction of writing, and GTK keeps the room for them
+/// where a line begins. For a language written from the right this puts them at the end, before anything else gets there.
+fn leave_corner(header: &adw::HeaderBar) -> Option<gtk::WindowControls> {
+    let from_right = gtk::Widget::default_direction() == gtk::TextDirection::Rtl;
+    if !cfg!(target_os = "macos") || !from_right {
+        return None;
+    }
+    header.set_show_start_title_buttons(false);
+    let controls = gtk::WindowControls::new(gtk::PackType::Start);
+    // By its name: it came in GTK 4.18, and we do with an older one elsewhere.
+    if controls.find_property("use-native-controls").is_some() {
+        controls.set_property("use-native-controls", true);
+    }
+    header.pack_end(&controls);
+    Some(controls)
+}
+
 struct App {
     config: Config,
     /// The account of this window, and its database.
@@ -400,6 +430,9 @@ impl App {
             if let Some(display) = gdk::Display::default() {
                 let priority = gtk::STYLE_PROVIDER_PRIORITY_APPLICATION;
                 gtk::style_context_add_provider_for_display(&display, &css, priority);
+            }
+            if cfg!(target_os = "macos") {
+                name_fonts();
             }
         });
         let pages = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade);
@@ -725,8 +758,11 @@ impl App {
     ) {
         let app = self.clone();
         let before = self.turns.get();
+        // The program does not end in the middle of it when its last window is closed.
+        let hold = gio::Application::default().map(|program| program.hold());
         glib::spawn_future_local(async move {
             let Ok(done) = gio::spawn_blocking(work).await else { return };
+            let _hold = hold;
             if app.turns.get() == before {
                 then(&app, done);
             } else if !app.forget_erased() {
@@ -753,13 +789,24 @@ impl App {
         work: impl FnOnce() -> T + Send + 'static,
         then: impl FnOnce(&Rc<Self>, T) + 'static,
     ) {
+        self.background_by_or(button, work, then, |_, _| ());
+    }
+
+    fn background_by_or<T: Send + 'static>(
+        self: &Rc<Self>,
+        button: &impl IsA<gtk::Widget>,
+        work: impl FnOnce() -> T + Send + 'static,
+        then: impl FnOnce(&Rc<Self>, T) + 'static,
+        late: impl FnOnce(&Rc<Self>, T) + 'static,
+    ) {
         button.set_sensitive(false);
         // It must not outlive its dialog: libadwaita 1.5 would write into the freed one then.
         let button = button.upcast_ref::<gtk::Widget>().downgrade();
-        self.background(work, move |app, done| {
+        let back = move |app: &Rc<Self>, done| {
             button.upgrade().iter().for_each(|button| button.set_sensitive(true));
             then(app, done);
-        });
+        };
+        self.background_or(work, back, late);
     }
 
     fn open_session(self: &Rc<Self>, client: Client) {
@@ -922,17 +969,26 @@ impl App {
         app.send_notification(Some("unread"), &note);
     }
 
-    fn change_settings(&self, change: impl FnOnce(&mut settings::Settings)) {
+    /// Whether they were saved too: until the end of the program they hold anyway.
+    fn change_settings(&self, change: impl FnOnce(&mut settings::Settings)) -> bool {
         change(&mut self.settings.borrow_mut());
-        if self.settings.borrow().save(&self.config.settings).is_err() {
+        let saved = self.settings.borrow().save(&self.config.settings).is_ok();
+        if !saved {
             self.toast(tr("The settings were not saved"));
         }
+        saved
     }
 
     /// Labels are set when the window is created, so it is opened anew.
     fn switch_language(self: &Rc<Self>, tag: &'static str) -> Option<Rc<Self>> {
-        self.change_settings(|s| s.language = tag);
-        self.give_way(self.profile)
+        let before = self.settings.borrow().language;
+        if self.change_settings(|s| s.language = tag) {
+            return self.give_way(self.profile);
+        }
+        // The new window would read the old language, and the reason would go with this one.
+        self.settings.borrow_mut().language = before;
+        self.start.show_language(before);
+        None
     }
 
     /// What is ours in the clipboard is a link of an invitation, a piece of a chat or the recovery words.
@@ -962,10 +1018,11 @@ impl App {
         // A dialog that closes draws the chat under it anew and brings up the next photo: for nobody any more.
         self.listed.take();
         self.chat.drop_photos();
+        // First: what a dialog says about its closing must show that it was not the person who closed it.
+        self.turns.set(self.turns.get().wrapping_add(1));
         self.close_dialogs();
         self.shut();
         self.renew.take();
-        self.turns.set(self.turns.get().wrapping_add(1));
         self.choosing.set(None);
         // It names the file, and nobody waits for the answer any more.
         self.picker.borrow().cancel();

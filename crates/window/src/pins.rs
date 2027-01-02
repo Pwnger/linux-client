@@ -155,7 +155,8 @@ impl App {
 
     /// The line that says who has pinned a letter: a press leads to it.
     pub(crate) fn pin_line(self: &Rc<Self>, m: &Message, seq: u64, text: &str) -> gtk::Widget {
-        let label = gtk::Label::builder().label(text).wrap(true).css_classes(["caption"]).build();
+        let label = gtk::Label::builder().label(text).wrap(true).css_classes(["caption"]);
+        let label = label.wrap_mode(gtk::pango::WrapMode::WordChar).build();
         let button = gtk::Button::builder().name(format!("pin-line-{}", m.seq)).child(&label);
         let button = button.css_classes(["flat", "dim-label", "event"]);
         let button = button.halign(gtk::Align::Center).build();

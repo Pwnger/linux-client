@@ -1,5 +1,6 @@
 //! The settings: one window with pages.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -11,16 +12,20 @@ use crate::cover::finger_words;
 use crate::dialogs::outlive_layout;
 use crate::profiles;
 use crate::settings::MINUTES;
+use crate::signs;
 use crate::tr::tr;
 
 /// A row that opens something.
 pub fn leads(action: &str, icon: &str, title: &str) -> adw::ActionRow {
     let row = adw::ActionRow::builder().title(title).activatable(true).action_name(action);
     let row = row.name(action).build();
-    row.add_prefix(&gtk::Image::from_icon_name(icon));
+    row.add_prefix(&signs::picture(icon));
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
     row
 }
+
+/// A switch, and what was read or written last: it may show something else only while that is being changed.
+type Known = (adw::SwitchRow, Rc<Cell<Option<bool>>>);
 
 fn page(name: &str, icon: &str, title: &str) -> adw::PreferencesPage {
     adw::PreferencesPage::builder().name(name).icon_name(icon).title(title).build()
@@ -73,7 +78,13 @@ impl App {
         let draw = move || {
             let Some(app) = app.upgrade() else { return };
             let Some(client) = app.client() else { return };
-            finger.set_active(client.takes_finger().unwrap_or(false));
+            // Unread it stays as it was known last.
+            if let Ok(on) = client.takes_finger() {
+                let (row, known) = &finger;
+                known.set(Some(on));
+                row.set_active(on);
+                row.set_sensitive(true);
+            }
             let Ok(card) = client.card() else { return };
             let (row, avatar) = &profile;
             let named = !card.name.is_empty();
@@ -150,13 +161,12 @@ impl App {
         group.add(&notify);
         group.add(&blur);
         group.add(&background);
-        let icon = "preferences-desktop-locale-symbolic";
-        group.add(&leads("win.tongues", icon, tr("Translation")));
+        group.add(&leads("win.tongues", crate::tongues::SIGN, tr("Translation")));
         page.add(&group);
         (profile, avatar)
     }
 
-    fn safety_page(self: &Rc<Self>, page: &adw::PreferencesPage) -> adw::SwitchRow {
+    fn safety_page(self: &Rc<Self>, page: &adw::PreferencesPage) -> Known {
         let now = self.settings.borrow().clone();
         let names = [tr("Never"), tr("1 minute"), tr("5 minutes"), tr("15 minutes"), tr("1 hour")];
         let after = adw::ComboRow::builder()
@@ -221,7 +231,7 @@ impl App {
         group.add(&switching);
         group.add(&concealed);
         let finger = self.finger_row();
-        group.add(&finger);
+        group.add(&finger.0);
         group.add(&leads("win.pin", "dialog-password-symbolic", tr("PIN of the locked window…")));
         group.add(&leads("win.lock", "system-lock-screen-symbolic", tr("Lock now")));
         page.add(&group);
@@ -261,26 +271,31 @@ impl App {
     }
 
     /// Seen only where there is a reader that knows the person: elsewhere the switch would lie.
-    fn finger_row(self: &Rc<Self>) -> adw::SwitchRow {
-        let on = self.client().is_some_and(|client| client.takes_finger().unwrap_or(false));
+    fn finger_row(self: &Rc<Self>) -> Known {
+        let on = self.client().and_then(|client| client.takes_finger().ok());
         let (title, about) = finger_words();
         let row = adw::SwitchRow::builder().name("settings-finger").title(title).subtitle(about);
-        let row = row.active(on).visible(false).build();
-        let app = Rc::downgrade(self);
+        let row = row.active(on == Some(true)).sensitive(on.is_some()).visible(false).build();
+        let known = Rc::new(Cell::new(on));
+        let (app, now) = (Rc::downgrade(self), known.clone());
         row.connect_active_notify(move |row| {
             let Some(app) = app.upgrade() else { return };
-            let Some(client) = app.client() else { return };
-            let on = client.takes_finger().unwrap_or(false);
-            if on && !row.is_active() {
+            let Some(client) = app.client().filter(|_| now.get() != Some(row.is_active())) else {
+                return;
+            };
+            if !row.is_active() {
                 // Not written: it still opens the window, and the switch must not deny that.
-                if app.check(client.set_finger(None)).is_none() {
+                if app.check(client.set_finger(None)).is_some() {
+                    now.set(Some(false));
+                } else {
                     row.set_active(true);
                 }
-            } else if !on && row.is_active() {
+            } else {
                 // It comes on after the password.
                 row.set_active(false);
-                let row = row.downgrade();
+                let (row, now) = (row.downgrade(), now.clone());
                 app.ask_to_let_finger(move || {
+                    now.set(Some(true));
                     row.upgrade().iter().for_each(|row| row.set_active(true));
                 });
             }
@@ -292,7 +307,7 @@ impl App {
                 row.upgrade().iter().for_each(|row| row.set_visible(ready));
             });
         }
-        row
+        (row, known)
     }
 }
 

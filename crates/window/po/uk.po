@@ -816,6 +816,10 @@ msgstr "Відкрити пакет…"
 msgid "Bundle saved"
 msgstr "Пакет збережено"
 
+#: dialogs.rs shelf.rs
+msgid "Something was not finished while the window was locked"
+msgstr "Поки вікно було заблоковане, щось не завершилося"
+
 #: dialogs.rs
 msgid "For you: {own}, to pass on: {carried}"
 msgstr "Для вас: {own}, для передавання далі: {carried}"

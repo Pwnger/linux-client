@@ -117,16 +117,15 @@ impl App {
                 cut.set(true);
             }
             // At once: if the window is locked meanwhile, nobody comes back here.
-            if cut.get() {
-                app.cut_off.borrow_mut().insert(id);
-            }
+            let told = cut.get() && app.cut_off.borrow_mut().insert(id);
             app.background_by(
                 hide,
                 move || client.hide(id, &password),
                 move |app, result| {
                     window.set_can_close(true);
                     let hidden = app.check(result).is_some();
-                    if !hidden {
+                    // What was to be told before this try still is.
+                    if !hidden && told {
                         app.cut_off.borrow_mut().remove(&id);
                     }
                     if hidden {
@@ -156,7 +155,8 @@ impl App {
         self.sure(title, text, tr("Delete"), move |app, _| {
             let (Some(client), chats) = (app.client(), chats.clone()) else { return };
             // Wiping big files takes a while.
-            app.background(
+            app.tells(
+                tr("Something was not finished while the window was locked"),
                 move || client.drop_hidden(&chats),
                 |app, result| {
                     if app.check(result).is_some() {

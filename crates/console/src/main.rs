@@ -134,8 +134,7 @@ fn help() -> String {
 /// Core errors speak the person's language, others stay as they are.
 fn explain(e: &BoxError) -> String {
     let known = e.downcast_ref::<ClientError>().copied();
-    let known =
-        known.or_else(|| e.downcast_ref::<msgr_net::Error>().map(|_| ClientError::BadInput));
+    let known = known.or_else(|| e.downcast_ref::<msgr_net::Error>().copied().map(Into::into));
     known.map_or_else(|| e.to_string(), |e| tr(e.text()).to_owned())
 }
 
@@ -199,6 +198,9 @@ async fn run() -> Result<(), BoxError> {
     loop {
         tokio::select! {
             () = told_to_end(&mut ends) => {
+                if shown.aside {
+                    first::end_aside()?;
+                }
                 // A database that was not closed is read through whole at the next start.
                 running.abort();
                 let _ = running.await;
@@ -207,7 +209,14 @@ async fn run() -> Result<(), BoxError> {
                 std::process::exit(130);
             }
             line = lines.next_segment() => {
+                let aside = std::mem::take(&mut shown.aside);
+                if aside {
+                    first::end_aside()?;
+                }
                 let Some(line) = line? else { return Ok(()) };
+                if aside {
+                    continue;
+                }
                 let long = line.len() >= LINE && std::io::stdin().is_terminal();
                 // It may have named another chat, and what is typed next was meant for that one.
                 // A long text is only cut, often in the middle of a letter.
@@ -264,7 +273,8 @@ async fn run() -> Result<(), BoxError> {
                     go_on(show(&client, id, &mut shown))?;
                 }
             }
-            event = events.recv() => go_on((|| {
+            // News would be printed over the words and wiped with them.
+            event = events.recv(), if !shown.aside => go_on((|| {
                 let people = matches!(event, Err(RecvError::Lagged(_)) | Ok(Event::Contacts));
                 match event {
                     // We fell behind: a message from any contact may have been missed.
@@ -868,7 +878,14 @@ fn command(
             if rest != "yes" {
                 return Err(ClientError::BadInput.into());
             }
-            client.drop_hidden(&client.veiled()?)?;
+            let all = client.veiled()?;
+            let done = client.drop_hidden(&all);
+            for id in all {
+                if is_gone(client, id)? {
+                    shown.forget(id);
+                }
+            }
+            done?;
         }
         "/backup" => {
             save(client, Path::new(rest), |path| client.export_backup(path))?;
@@ -908,14 +925,20 @@ fn command(
         "/voice" | "/voice-once" => {
             // Sound without a header: 16 bit, mono, 16 kHz. Recording from a microphone is another program's job.
             let (chat, raw) = (chosen()?, read_most(Path::new(rest), 2 * MAX_SAMPLES)?);
-            let samples: Vec<i16> =
-                raw.as_chunks().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
+            let (samples, rest) = raw.as_chunks();
+            if samples.is_empty() && rest.is_empty() {
+                return Err(ClientError::Empty.into());
+            }
+            if !rest.is_empty() {
+                return Err(ClientError::BadInput.into());
+            }
+            let samples: Vec<i16> = samples.iter().map(|b| i16::from_le_bytes(*b)).collect();
             let (opus, kind) = encode_voice(&samples)?;
             client.answer_media(chat, None, opus, kind, word == "/voice-once")?;
         }
         "/save" => {
             let (blob, path) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
-            let blob = u64::from(number(blob)?);
+            let blob = blob.parse().map_err(|_| ClientError::BadInput)?;
             if !client.shows_file(blob)? {
                 return Err(ClientError::NotFound.into());
             }
@@ -933,7 +956,10 @@ fn command(
         "/words" => {
             let words = client.words(&password()?)?;
             if talks() {
-                first::aside(|| first::show_words(&words))?;
+                // Whatever is typed next closes them: see the loop. Waiting here would keep the program from ending.
+                first::begin_aside();
+                first::list_words(&words)?;
+                shown.aside = true;
             } else {
                 println!("{}", *words);
             }
@@ -1069,9 +1095,19 @@ fn send_file(client: &Client, chat: u32, path: &Path) -> Result<(), BoxError> {
     // Asked first: after the file has gone nothing here may look like a failure to send it.
     // Why it cannot be read is said when it is sent.
     let size = std::fs::metadata(path).map_or(0, |about| about.len());
+    sending(client, chat, size, || client.send_path(chat, None, path))
+}
+
+/// Something of this size goes, and if it is heavy, the person hears how it goes.
+fn sending(
+    client: &Client,
+    chat: u32,
+    size: u64,
+    send: impl FnOnce() -> Result<(), ClientError>,
+) -> Result<(), BoxError> {
     let advised = client.advised(chat)?.into();
     let channel = client.channels()?.iter().any(|c| c.id == chat);
-    client.send_path(chat, None, path)?;
+    send()?;
     if size > advised {
         let words = if channel {
             tr(
@@ -1156,6 +1192,8 @@ const ORDER: usize = 10_000;
 /// What has been printed already.
 #[derive(Default)]
 struct Shown {
+    /// The words lie over the conversation.
+    aside: bool,
     stories: stories::Stories,
     status: HashMap<(u32, u64), MessageStatus>,
     /// How many quarters of the file have been shown already.
@@ -1168,7 +1206,7 @@ struct Shown {
     /// and when it has come.
     order: Vec<((u32, u64), bool)>,
     /// The lists with ticks among them.
-    lists: Vec<(u32, u64)>,
+    lists: RefCell<Vec<(u32, u64)>>,
     /// The letters whose translation is on the screen, and its language.
     turned: HashMap<(u32, u64), String>,
     /// The pinned letters of a chat in the order `/pinned` printed them.
@@ -1187,7 +1225,8 @@ impl Shown {
         self.turned.retain(|key, _| keep(key));
         // The numbers on the screen go on counting, however far up the letters have moved.
         self.order.drain(..self.order.len().saturating_sub(ORDER));
-        self.lists.drain(..self.lists.len().saturating_sub(ORDER));
+        let lists = self.lists.get_mut();
+        lists.drain(..lists.len().saturating_sub(ORDER));
     }
 
     /// What is still to be told about: a file that has not come and a letter that has not reached everybody.
@@ -1243,7 +1282,7 @@ impl Shown {
         self.reactions.retain(|(c, _), _| *c != chat);
         self.turned.retain(|(c, _), _| *c != chat);
         self.order.retain(|((c, _), _)| *c != chat);
-        self.lists.retain(|(c, _)| *c != chat);
+        self.lists.get_mut().retain(|(c, _)| *c != chat);
         self.pins.borrow_mut().remove(&chat);
         self.last.remove(&chat);
     }
@@ -1468,7 +1507,7 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
         let printed = shown.status.insert((chat, seq), status);
         if printed.is_none() && is_letter {
             shown.order.push(key);
-            shown.lists.extend(short.is_some().then_some(key.0));
+            shown.lists.get_mut().extend(short.is_some().then_some(key.0));
         }
         let same = printed == Some(status);
         if same && old == marks && turned.is_none() {
