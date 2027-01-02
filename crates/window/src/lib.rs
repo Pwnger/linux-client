@@ -80,6 +80,9 @@ pub struct Config {
     pub finger: Option<finger::Finger>,
 }
 
+/// What a profile still has to tell whoever comes in.
+type News = Rc<RefCell<Vec<&'static str>>>;
+
 /// The open database. It stays open while the window is locked: letters go on arriving. The keys leave the memory with it.
 struct Session {
     client: Arc<Client>,
@@ -158,8 +161,9 @@ struct App {
     opening: Cell<Option<u64>>,
     /// The last notification: it must be taken off a screen that is not its own.
     said: RefCell<Option<adw::Toast>>,
-    /// Done behind the lock. The entrance has one line for everything, so it is told once more inside.
-    news: Cell<Option<&'static str>>,
+    /// Done behind the lock. The entrance has one line for everything, so it is told once more inside. What is being sent
+    /// keeps hold of it: the failure finds whoever comes back to this profile, even in another window.
+    news: RefCell<News>,
     pictures: RefCell<HashMap<u64, chat::Photo>>,
     /// Small pictures of people and stories. `None` while they are read.
     faces: RefCell<HashMap<u64, Option<gdk::Texture>>>,
@@ -498,7 +502,7 @@ impl App {
             waves: RefCell::default(),
             opening: Cell::default(),
             said: RefCell::default(),
-            news: Cell::default(),
+            news: RefCell::default(),
             pictures: RefCell::default(),
             listed: RefCell::default(),
             faces: RefCell::default(),
@@ -648,20 +652,52 @@ impl App {
         work: impl FnOnce() -> Result<T, E> + Send + 'static,
         then: impl FnOnce(&Rc<Self>, Result<T, E>) + 'static,
     ) {
-        let sender = self.weak();
-        self.background_or(work, then, move |app, done| {
-            // Nobody else is told: another profile may have come meanwhile.
-            let ours = |now: Arc<Client>| sender.ptr_eq(&Arc::downgrade(&now));
-            if done.is_ok() || !app.resident().is_some_and(ours) {
-                return;
-            }
-            let news = tr("Something could not be sent while the window was locked");
-            if app.covered.get() {
-                app.news.set(Some(news));
-            } else {
-                app.toast(news);
+        self.tells(tr("Something could not be sent while the window was locked"), work, then);
+    }
+
+    /// The same for a file the person has chosen a place for: they would count on it.
+    fn saves(
+        self: &Rc<Self>,
+        work: impl FnOnce() -> Result<(), ClientError> + Send + 'static,
+        words: &'static str,
+    ) {
+        let lost = tr("Something could not be saved while the window was locked");
+        self.tells(lost, work, move |app, saved| {
+            if app.check(saved).is_some() {
+                app.toast(words);
             }
         });
+    }
+
+    /// With `words` for a failure behind the lock.
+    fn tells<T: Send + 'static, E: Send + 'static>(
+        self: &Rc<Self>,
+        words: &'static str,
+        work: impl FnOnce() -> Result<T, E> + Send + 'static,
+        then: impl FnOnce(&Rc<Self>, Result<T, E>) + 'static,
+    ) {
+        let late = self.later(words);
+        self.background_or(work, then, move |app, done| {
+            if done.is_err() {
+                late(app);
+            }
+        });
+    }
+
+    /// What tells of a failure once the window was locked.
+    fn later(&self, words: &'static str) -> impl FnOnce(&Rc<Self>) + 'static {
+        let (sender, news) = (self.weak(), self.news.borrow().clone());
+        move |app| {
+            // Nobody else is told: another profile may have come meanwhile.
+            let ours = |now: Arc<Client>| sender.ptr_eq(&Arc::downgrade(&now));
+            if app.resident().is_some_and(ours) && !app.covered.get() {
+                return app.toast(words);
+            }
+            let mut news = news.borrow_mut();
+            if !news.contains(&words) {
+                news.push(words);
+            }
+        }
     }
 
     fn background_or<T: Send + 'static>(
@@ -796,7 +832,11 @@ impl App {
         self.show_status();
         self.select(None);
         self.pages.set_visible_child_name("main");
-        self.news.take().iter().for_each(|news| self.toast(news));
+        for words in self.news.borrow().take() {
+            // One after another: each is the only word about its matter.
+            self.said.take();
+            self.toast(words);
+        }
         self.check(self.save_again());
     }
 

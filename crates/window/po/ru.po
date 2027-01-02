@@ -32,6 +32,10 @@ msgstr "Это нельзя отправить как файл"
 msgid "Files: {count}"
 msgstr "Файлов: {count}"
 
+#: carry.rs lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Пока окно было заблокировано, что-то не удалось отправить"
+
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "В нём {size}, а в этом чате советуем до {advised}. Передача идёт, пока вы и собеседник на связи, и после перерыва продолжается с того же места."
@@ -1420,9 +1424,9 @@ msgstr "Добавить к моим стикерам"
 msgid "Delete here"
 msgstr "Удалить у себя"
 
-#: lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "Пока окно было заблокировано, что-то не удалось отправить"
+#: lib.rs stories.rs
+msgid "Something could not be saved while the window was locked"
+msgstr "Пока окно было заблокировано, что-то не удалось сохранить"
 
 #: lib.rs
 msgid "New message"

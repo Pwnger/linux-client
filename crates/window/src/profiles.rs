@@ -11,9 +11,9 @@ use adw::prelude::*;
 use gtk::accessible::Property;
 use gtk::gio;
 
-use crate::App;
 use crate::menu::{Choice, choices, offer};
 use crate::tr::tr;
+use crate::{App, News};
 
 const MOST: u32 = 9999;
 
@@ -116,14 +116,14 @@ impl App {
 
     /// Another window takes the place of this one. What ours still has to tell waits for the next one of our profile.
     pub(crate) fn give_way(self: &Rc<Self>, profile: u32) -> Option<Rc<Self>> {
-        thread_local!(static WAITS: RefCell<HashMap<u32, (bool, Option<&'static str>)>> = RefCell::default());
+        thread_local!(static WAITS: RefCell<HashMap<u32, (bool, News)>> = RefCell::default());
         let program = self.window.application().and_downcast::<adw::Application>()?;
-        let ours = (self.start.untold.get(), self.news.get());
+        let ours = (self.start.untold.get(), self.news.borrow().clone());
         WAITS.with_borrow_mut(|all| all.insert(self.profile, ours));
         let next = Self::open_profile(&program, self.config.clone(), Some(profile));
         let theirs = WAITS.with_borrow_mut(|all| all.remove(&profile)).unwrap_or_default();
         next.start.untold.set(theirs.0);
-        next.news.set(theirs.1);
+        next.news.replace(theirs.1);
         self.leave();
         Some(next)
     }

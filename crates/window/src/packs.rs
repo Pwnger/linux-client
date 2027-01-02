@@ -73,7 +73,11 @@ impl App {
         let files = gtk::FileDialog::builder().title(tr("Add a set from a file"));
         self.pick(&files.default_filter(&filter).build(), false, |app, file| {
             if let Some(path) = file.path() {
-                app.show_pack(None, move |_| Pack::at(&path));
+                app.show_pack(None, move |_| {
+                    let pack = Pack::at(&path)?;
+                    pack.check()?;
+                    Ok(pack)
+                });
             }
         });
     }
@@ -222,13 +226,6 @@ impl App {
 
     pub(crate) fn save_pack(self: &Rc<Self>, pack: Arc<Pack>, path: std::path::PathBuf) {
         let Some(client) = self.client() else { return };
-        self.background(
-            move || client.save_made(pack.file().1, &path),
-            |app, saved| {
-                if app.check(saved).is_some() {
-                    app.toast(tr("The set is saved"));
-                }
-            },
-        );
+        self.saves(move || client.save_made(pack.file().1, &path), tr("The set is saved"));
     }
 }

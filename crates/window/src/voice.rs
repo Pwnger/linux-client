@@ -372,7 +372,8 @@ impl App {
         let (ms, bars) = (recorder.ms(), recorder.look(bars));
         let chat = &self.chat;
         chat.show_taking(Taking::Held);
-        chat.show_time(ms, false);
+        let share = part.map_or(1.0, |(from, till)| till - from);
+        chat.show_time((share * f64::from(ms)) as u32, false);
         chat.wave.reset();
         chat.wave.set_bars(bars, true);
         chat.wave.let_cut(f64::from(LEAST_MS) / f64::from(ms.max(1)), part);

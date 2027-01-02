@@ -58,7 +58,7 @@ cargo run --release -p pwnger-cli -- a.db
 
 ### Flatpak и Snap
 
-Для консоли поставьте `console`, `com.pwnall.pwnger_cli` и `pwnger-cli` вместо `window`, `com.pwnall.pwnger` и, в двух последних командах, `pwnger`.
+Для консоли поставьте `console`, `com.pwnall.pwnger_cli` и `pwnger-cli` вместо `window`, `com.pwnall.pwnger` и, в `snap install`, `pwnger`; `snap connect` ей не нужен.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

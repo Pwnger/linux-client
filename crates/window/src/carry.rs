@@ -235,9 +235,8 @@ impl App {
             if app.chat.visit.get() != visit {
                 return;
             }
-            let some = !sized.is_empty();
             let shown = app.show_held(sized);
-            if some && !left.is_empty() {
+            if shown && !left.is_empty() {
                 // Nobody would miss them among the others.
                 app.toast(&format!("{}: {}", left.join(", "), tr("This cannot be sent as a file")));
             }
@@ -319,7 +318,8 @@ impl App {
             let sizes: Result<Vec<_>, _> = paths.iter().map(size).collect();
             Ok((client.advised(id)?, sizes.ok().and_then(|sizes| sizes.into_iter().max())))
         };
-        self.background(work, move |app, looked: Result<_, ClientError>| {
+        let late = self.later(tr("Something could not be sent while the window was locked"));
+        let then = move |app: &Rc<Self>, looked: Result<(u32, Option<u64>), ClientError>| {
             // The second press of a double one does not ask again.
             if app.current.get() != Some(id) || app.top_dialog().is_some() {
                 return;
@@ -344,7 +344,9 @@ impl App {
             app.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| {
                 app.send_files(id, to, &asked, None);
             });
-        });
+        };
+        // The lock throws away what waits by the field.
+        self.background_or(work, then, move |app, _| late(app));
     }
 
     /// Sends those of the waiting files that were there when it was `asked`. One that has become larger than `most` meanwhile

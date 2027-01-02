@@ -485,12 +485,15 @@ impl App {
             // In a narrow window all three stay in a row only while there is room for them.
             let button = button.can_shrink(true).css_classes(["tight"]).build();
             let (app, put, turn) = (self.clone(), put.clone(), turn.clone());
-            button.connect_clicked(move |_| {
+            button.connect_clicked(move |button| {
                 let mine = turn.get().wrapping_add(1);
                 turn.set(mine);
-                let (put, turn) = (put.clone(), turn.clone());
-                // Too late, it is no mistake to be told about.
-                read(&app, Rc::new(move |text, camera| turn.get() != mine || put(text, camera)));
+                let (put, turn, button) = (put.clone(), turn.clone(), button.downgrade());
+                // Too late or for a dialog that is closed: no mistake to be told about.
+                let late = move || {
+                    turn.get() != mine || button.upgrade().is_none_or(|b| b.root().is_none())
+                };
+                read(&app, Rc::new(move |text, camera| late() || put(text, camera)));
             });
             row.append(&button);
         }
@@ -557,7 +560,7 @@ impl App {
             if app.turns.get() != before {
                 return;
             }
-            if !got.ok().flatten().is_some_and(|text| put(text.trim(), false)) {
+            if !put(got.ok().flatten().unwrap_or_default().trim(), false) {
                 app.toast(tr("There is nothing suitable in the clipboard"));
             }
         });
@@ -571,9 +574,9 @@ impl App {
         self.background(
             move || qr::from_picture(&raw()?),
             move |app, found| {
-                if let Some(found) = app.check(found)
-                    && !found.is_some_and(|text| put(&text, false))
-                {
+                // One that has been overtaken takes anything, even nothing: its failure is no news.
+                let text = found.as_ref().ok().and_then(|text| text.as_deref()).unwrap_or_default();
+                if !put(text, false) && app.check(found).is_some() {
                     app.toast(tr("There is no suitable code in the picture"));
                 }
             },
@@ -663,7 +666,13 @@ impl App {
             to_lines.set_text(&all.join("\n"));
             true
         });
-        body.append(&self.readers("network", &put).0);
+        let (readers, turn) = self.readers("network", &put);
+        // Typed over while a picture is still being read, both stay as they were typed.
+        let typed = move || turn.set(turn.get().wrapping_add(1));
+        let changed = typed.clone();
+        mailbox.connect_changed(move |_| changed());
+        lines.buffer().connect_changed(move |_| typed());
+        body.append(&readers);
 
         let third = group(
             tr("Countries to avoid"),
@@ -776,14 +785,7 @@ impl App {
 
     pub(crate) fn save_bundle(self: &Rc<Self>, file: &gio::File) {
         let (Some(client), Some(path)) = (self.client(), file.path()) else { return };
-        self.background(
-            move || client.export_file(&path),
-            |app, result| {
-                if app.check(result).is_some() {
-                    app.toast(tr("Bundle saved"));
-                }
-            },
-        );
+        self.saves(move || client.export_file(&path), tr("Bundle saved"));
     }
 
     pub(crate) fn open_bundle(self: &Rc<Self>, file: &gio::File) {
@@ -944,7 +946,8 @@ impl App {
             }
             // The entrance has one line for everything, and of a failure it says nothing.
             if same {
-                app.news.set(Some(result.map_or_else(crate::tr::error, |()| done)));
+                let news = app.news.borrow();
+                news.borrow_mut().push(result.map_or_else(crate::tr::error, |()| done));
             }
         });
     }
@@ -1021,12 +1024,17 @@ impl App {
         let groups: Vec<&str> = code.split(' ').collect();
         let lines: Vec<String> = groups.chunks(4).map(|c| c.join(" ")).collect();
         let label = gtk::Label::builder().name("code-text").label(lines.join("\n"));
-        let label = label.css_classes(["title-3", "words"]).focusable(true).build();
+        let label = label.css_classes(["title-3", "words"]);
+        let label = label.accessible_role(gtk::AccessibleRole::Presentation).build();
         // Digit by digit: otherwise a screen reader would read each group as tens of thousands.
         let digits: Vec<String> = code.chars().filter(|c| *c != ' ').map(String::from).collect();
         let groups: Vec<String> = digits.chunks(5).map(|g| g.join(" ")).collect();
-        label.update_property(&[gtk::accessible::Property::Label(&groups.join(", "))]);
-        body.append(&label);
+        // The label would give out its text as it is, whatever it is called.
+        let spoken = gtk::Box::builder().focusable(true).halign(gtk::Align::Center);
+        let spoken = spoken.accessible_role(gtk::AccessibleRole::Group).build();
+        spoken.append(&label);
+        spoken.update_property(&[gtk::accessible::Property::Label(&groups.join(", "))]);
+        body.append(&spoken);
         let verified = client.contacts();
         let verified = verified.is_ok_and(|all| all.iter().any(|c| c.id == id && c.verified));
         let switch = adw::SwitchRow::builder()

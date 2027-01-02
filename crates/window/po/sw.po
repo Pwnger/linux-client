@@ -32,6 +32,10 @@ msgstr "Hii haiwezi kutumwa kama faili"
 msgid "Files: {count}"
 msgstr "Faili: {count}"
 
+#: carry.rs lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Kuna kitu ambacho hakikuweza kutumwa wakati dirisha lilikuwa limefungwa kwa kufuli"
+
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "Ukubwa wa faili ni {size}. Katika gumzo hili tunapendekeza ukubwa usiozidi {advised}. Faili hutumwa mkiwa nyote wawili mtandaoni. Utumaji ukikatizwa, utaendelea pale ulipoishia."
@@ -1420,9 +1424,9 @@ msgstr "Ongeza kwenye vibandiko vyangu"
 msgid "Delete here"
 msgstr "Futa kwangu"
 
-#: lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "Kuna kitu ambacho hakikuweza kutumwa wakati dirisha lilikuwa limefungwa kwa kufuli"
+#: lib.rs stories.rs
+msgid "Something could not be saved while the window was locked"
+msgstr "Kuna kitu ambacho hakikuweza kuhifadhiwa wakati dirisha lilikuwa limefungwa kwa kufuli"
 
 #: lib.rs
 msgid "New message"

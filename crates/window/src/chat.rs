@@ -1532,12 +1532,7 @@ impl App {
             let voice = decode_voice(&client.media(blob)?.ok_or(ClientError::NotFound)?)?;
             client.save_made(&wav(&voice), &path)
         };
-        self.background(work, |app, result| {
-            if app.check(result).is_some() {
-                let text = tr("Saved. This file is no longer encrypted");
-                app.toast(text);
-            }
-        });
+        self.saves(work, tr("Saved. This file is no longer encrypted"));
     }
 
     /// The ready photo or its state; the first request starts decoding.

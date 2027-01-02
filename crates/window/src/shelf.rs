@@ -355,14 +355,7 @@ impl App {
         if self.check(self.keep_draft().and_then(|()| self.save_again())).is_none() {
             return;
         }
-        self.background(
-            move || client.export_backup(&path),
-            |app, result| {
-                if app.check(result).is_some() {
-                    app.toast(tr("Backup saved"));
-                }
-            },
-        );
+        self.saves(move || client.export_backup(&path), tr("Backup saved"));
     }
 
     /// The system file dialog. The window is not in focus meanwhile, but for a minute the person is still here.

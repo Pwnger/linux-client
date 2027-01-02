@@ -543,7 +543,8 @@ impl App {
             client.save_file(blob, &path)?;
             Ok(client.watch_story(contact, &id))
         };
-        self.background(work, |app, result| {
+        let lost = tr("Something could not be saved while the window was locked");
+        self.tells(lost, work, |app, result| {
             let Some(told) = app.check(result) else { return };
             let saved = tr("Saved. This file is no longer encrypted");
             // It may have ended this very moment: the file is there all the same. Of an error too the person learns together

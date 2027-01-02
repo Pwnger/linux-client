@@ -705,7 +705,11 @@ impl App {
             // Closed while it was being made: nobody wants it. But the whole window may only be hidden.
             let open = |w: &adw::Dialog| w.parent().is_some() && !w.has_css_class(GOING);
             let Some(window) = window.upgrade().filter(open) else { return };
-            let Some((file, shape)) = app.check(made) else { return put_away(&window) };
+            if made.is_err() {
+                // First: the error would be written into what is about to close.
+                put_away(&window);
+            }
+            let Some((file, shape)) = app.check(made) else { return };
             let file = Arc::new(file);
             let raw = file.clone();
             let stage = Stage::new(SIDE, move || {

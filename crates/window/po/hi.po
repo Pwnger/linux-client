@@ -32,6 +32,10 @@ msgstr "इसे फ़ाइल के तौर पर नहीं भेज
 msgid "Files: {count}"
 msgstr "फ़ाइलें: {count}"
 
+#: carry.rs lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "विंडो लॉक रहने के दौरान कुछ भेजा नहीं जा सका"
+
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "इस फ़ाइल का साइज़ {size} है। इस चैट में हम {advised} तक की फ़ाइल भेजने की सलाह देते हैं। फ़ाइल तभी ट्रांसफ़र होती है जब आप दोनों ऑनलाइन हों। बीच में रुकने पर ट्रांसफ़र वहीं से फिर शुरू होता है।"
@@ -1420,9 +1424,9 @@ msgstr "मेरे स्टिकर में जोड़ें"
 msgid "Delete here"
 msgstr "मेरे लिए डिलीट करें"
 
-#: lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "विंडो लॉक रहने के दौरान कुछ भेजा नहीं जा सका"
+#: lib.rs stories.rs
+msgid "Something could not be saved while the window was locked"
+msgstr "विंडो लॉक रहने के दौरान कोई आइटम सेव नहीं हो पाया"
 
 #: lib.rs
 msgid "New message"

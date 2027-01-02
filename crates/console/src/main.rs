@@ -260,7 +260,7 @@ async fn run() -> Result<(), BoxError> {
                     go_on(show(&client, id, &mut shown))?;
                 }
             }
-            event = events.recv() => {
+            event = events.recv() => go_on((|| {
                 let people = matches!(event, Err(RecvError::Lagged(_)) | Ok(Event::Contacts));
                 match event {
                     // We fell behind: a message from any contact may have been missed.
@@ -317,7 +317,8 @@ async fn run() -> Result<(), BoxError> {
                         }
                     }
                 }
-            }
+                Ok(())
+            })())?,
         }
     }
     running.abort();
@@ -1357,7 +1358,6 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
     let first = !shown.last.contains_key(&chat);
     // The newest may have been deleted since.
     let before = shown.last.get(&chat).copied().unwrap_or(0);
-    shown.last.insert(chat, known.max(before));
     let watched: HashSet<u64> =
         numbers.iter().copied().filter(|seq| shown.watched(chat, *seq, before)).collect();
     for m in all.into_iter().filter(|m| watched.contains(&m.seq)) {
@@ -1369,6 +1369,11 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             tongues::line(&m)
         });
         let Message { seq, status, body, outgoing, from, missed, reactions, .. } = m;
+        // If the disk fails here, nothing of this line has been noted yet, and it is printed the next time.
+        let pinned = match body {
+            Body::Pinned { seq, .. } => client.letters(chat, [seq])?.pop(),
+            _ => None,
+        };
         let ready = !matches!(body, Body::Media { ready: false, .. });
         let (is_letter, key) = (body.is_letter(), ((chat, seq), !outgoing));
         // A file is reported once all of it is here.
@@ -1451,11 +1456,10 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
                 );
                 continue;
             }
-            Body::Pinned { seq, on } => {
+            Body::Pinned { on, .. } => {
                 let who = from.map(|(_, name)| name).or_else(|| name.clone());
                 let who = who.filter(|_| !outgoing).unwrap_or_else(|| tr("you").into());
-                let letter = client.letters(chat, [seq])?.pop();
-                let text = letter
+                let text = pinned
                     .map_or_else(|| tr("the original is gone").into(), |letter| gist(&letter.body));
                 let what =
                     if on { tr("message pinned: {text}") } else { tr("message unpinned: {text}") };
@@ -1521,6 +1525,7 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
         }
         turned.iter().for_each(|line| println!("{line}"));
     }
+    shown.last.insert(chat, known.max(before));
     // Printed means read: disappearing messages start to age.
     let numbers =
         numbers.into_iter().filter(|seq| shown.status.contains_key(&(chat, *seq))).collect();

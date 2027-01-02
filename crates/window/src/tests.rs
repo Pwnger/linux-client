@@ -1108,9 +1108,13 @@ fn accounts() {
     drop(client);
     // As if it had been locked before the words of a new identity were shown.
     app.start.untold.set(true);
-    app.news.set(Some("news"));
+    app.news.borrow().borrow_mut().push("news");
+    let late = app.later("late");
     let second = app.switch_profile(2).unwrap();
-    assert!(!second.start.untold.get() && second.news.get().is_none(), "that is for the first one");
+    assert!(
+        !second.start.untold.get() && second.news.borrow().borrow().is_empty(),
+        "that is for the first one"
+    );
     forgotten(app, "the first profile");
     until("its keys are erased", || (old.strong_count() == 0).then_some(()));
     assert_eq!(second.db.file_name().unwrap(), "a2.db");
@@ -1187,9 +1191,12 @@ fn accounts() {
     second.see(slogan());
     assert_eq!(profiles::all(&second.config.db), [1]);
 
+    // What was still being sent fails in the window that is no more.
+    late(&second);
+    assert!(second.news.borrow().borrow().is_empty());
     // The password of the first one is forgotten, and its database is not needed any more.
     let first = second.switch_profile(1).unwrap();
-    assert!(first.start.untold.take() && first.news.take() == Some("news"));
+    assert!(first.start.untold.take() && first.news.take().take() == ["news", "late"]);
     forgotten(second, "the second profile");
     std::fs::write(lab.dir.join("home/a.db.old1"), "earlier").unwrap();
     first.click("switch");
@@ -4864,7 +4871,17 @@ fn scenario() {
     app.click("join-paste");
     until("code from the clipboard", || (field.text() == live).then_some(()));
     let empty = photo.clone();
-    app.read_qr(Rc::new(|_, _| true), move || read_most(&empty, MAX_PICTURE));
+    // One that has been overtaken says nothing.
+    let (heard, hear) = tokio::sync::watch::channel(false);
+    let taken = move |text: &str, _| text.is_empty() && !heard.send_replace(true);
+    let other = empty.clone();
+    app.read_qr(Rc::new(taken), move || read_most(&other, MAX_PICTURE));
+    until("the overtaken one", || hear.borrow().then_some(()));
+    let refused = tr("There is no suitable code in the picture");
+    let label =
+        |w: &gtk::Widget| w.downcast_ref::<gtk::Label>().is_some_and(|l| l.text() == refused);
+    assert!(walk(app.window.upcast_ref(), &mut |w| label(w)).is_none());
+    app.read_qr(Rc::new(|_, _| false), move || read_most(&empty, MAX_PICTURE));
     app.see(tr("There is no suitable code in the picture"));
     // With `MSGR_CAMERA=1` an invitation must be in front of the camera: this checks a virtual one (vivid).
     let camera = std::env::var_os("MSGR_CAMERA").is_some();
@@ -4938,7 +4955,7 @@ fn scenario() {
     }
     app.click("password-save");
     app.action("win.lock");
-    until("refused", || app.news.get());
+    until("refused", || app.news.borrow().borrow().first().copied());
     app.fill("password", "новый пароль");
     app.click("submit");
     until("inside", || app.client());
@@ -5166,7 +5183,7 @@ fn scenario() {
     app.fill("duress-again", "под принуждением");
     app.click("duress-save");
     app.action("win.lock");
-    let done = until("it is set", || app.news.get());
+    let done = until("it is set", || app.news.borrow().borrow().first().copied());
     assert_eq!(app.start.place().unwrap().label(), "", "the entrance tells of it");
     app.fill("password", "четвёртый пароль");
     app.click("submit");

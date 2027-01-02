@@ -32,6 +32,10 @@ msgstr "Isso não pode ser enviado como arquivo"
 msgid "Files: {count}"
 msgstr "Arquivos: {count}"
 
+#: carry.rs lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Não foi possível enviar algo enquanto a janela estava bloqueada"
+
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "O arquivo tem {size}. Nesta conversa, recomendamos arquivos de até {advised}. A transferência ocorre enquanto você e a outra pessoa estão online. Se for interrompida, continua de onde parou."
@@ -1420,9 +1424,9 @@ msgstr "Adicionar às minhas figurinhas"
 msgid "Delete here"
 msgstr "Apagar para mim"
 
-#: lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "Não foi possível enviar algo enquanto a janela estava bloqueada"
+#: lib.rs stories.rs
+msgid "Something could not be saved while the window was locked"
+msgstr "Não foi possível salvar algo enquanto a janela estava bloqueada"
 
 #: lib.rs
 msgid "New message"

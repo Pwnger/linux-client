@@ -110,7 +110,8 @@ glib::wrapper! {
 impl Veil {
     /// Covers what is hidden in `text`, which `label` shows.
     pub fn over(label: &gtk::Label, text: &Styled) -> Self {
-        let role = gtk::AccessibleRole::Paragraph;
+        // GTK leaves out the words given to a paragraph: it is to be read by what stands in it.
+        let role = gtk::AccessibleRole::Group;
         let this: Self = glib::Object::builder().property("accessible-role", role).build();
         let inner = this.imp();
         inner.cover.set(1.0);

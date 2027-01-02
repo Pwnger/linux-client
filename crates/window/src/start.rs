@@ -294,7 +294,7 @@ impl Start {
         for row in [&self.password, &self.again] {
             wipe(row);
         }
-        self.words.set_text("");
+        wipe(&self.words);
         self.choose(None);
         self.notice.set_label("");
         self.welcome.clear();
@@ -501,8 +501,8 @@ impl App {
                 }
                 drop(client);
                 if back {
-                    app.news
-                        .set(Some(tr("Your chats are back. Erase the database on the old device")));
+                    let words = tr("Your chats are back. Erase the database on the old device");
+                    app.news.borrow().borrow_mut().push(words);
                 }
                 // Another mode needs another page. On this one they may be typing already.
                 if mode != Mode::Unlock {
