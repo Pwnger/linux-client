@@ -156,6 +156,10 @@ msgstr "भेजें"
 msgid "Cancel reply"
 msgstr "जवाब रद्द करें"
 
+#: chat.rs contacts.rs groups.rs
+msgid "Unblock"
+msgstr "अनब्लॉक करें"
+
 #: chat.rs
 msgid "Choose a contact"
 msgstr "कॉन्टैक्ट चुनें"
@@ -272,6 +276,10 @@ msgstr "स्टिकर"
 msgid "List: {name}"
 msgstr "लिस्ट: {name}"
 
+#: chat.rs groups.rs
+msgid "You have blocked this person"
+msgstr "आपने इस व्यक्ति को ब्लॉक कर दिया है"
+
 #: chat.rs
 msgid "waiting for the reply"
 msgstr "इनवाइट के जवाब का इंतज़ार है"
@@ -292,7 +300,7 @@ msgstr "कॉन्टैक्ट"
 msgid "Show earlier messages"
 msgstr "पुराने मैसेज दिखाएँ"
 
-#: chat.rs lists.rs
+#: chat.rs
 msgid "The message you were answering is gone"
 msgstr "आप जिस मैसेज का जवाब दे रहे थे, वह अब नहीं है"
 
@@ -487,6 +495,14 @@ msgstr "ग्रुप डिलीट करें…"
 #: contacts.rs
 msgid "Delete channel…"
 msgstr "चैनल डिलीट करें…"
+
+#: contacts.rs dialogs.rs groups.rs
+msgid "Block"
+msgstr "ब्लॉक करें"
+
+#: contacts.rs dialogs.rs letter.rs
+msgid "Report"
+msgstr "रिपोर्ट करें"
 
 #: cover.rs
 msgid "A PIN is 4 to 7 digits"
@@ -881,6 +897,10 @@ msgid "When you meet, point your camera at the other person's code and let them 
 msgstr "जब आप मिलें, तो अपने कैमरे से दूसरे व्यक्ति का कोड स्कैन करें और उनसे अपना कोड स्कैन करवाएँ। अगर आप साथ नहीं हैं, तो अंक बोलकर एक-दूसरे से मिलाएँ। अगर अंक मेल खाते हैं, तो आप दोनों के बीच कोई तीसरा व्यक्ति नहीं है। अगर मेल नहीं खाते, तो कोई भी ज़रूरी बात न लिखें।"
 
 #: dialogs.rs
+msgid "When you meet, let the other person scan your code. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "जब आप मिलें, तो दूसरे व्यक्ति से कहें कि वे अपने कैमरे से आपका कोड स्कैन करें। अगर आप साथ नहीं हैं, तो अंक बोलकर एक-दूसरे से मिलाएँ। अगर अंक मेल खाते हैं, तो आप दोनों के बीच कोई तीसरा व्यक्ति नहीं है। अगर मेल नहीं खाते, तो कोई भी ज़रूरी बात न लिखें।"
+
+#: dialogs.rs
 msgid "The code matches"
 msgstr "कोड मेल खाता है"
 
@@ -947,6 +967,22 @@ msgstr "आप दोनों इन ग्रुप में साथ रह
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "कॉन्टैक्ट डिलीट करें?"
+
+#: dialogs.rs
+msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."
+msgstr "अब आपको इस व्यक्ति की भेजी हुई कोई भी चीज़ नहीं दिखेगी, उन ग्रुप में भी नहीं जिनमें आप दोनों हैं। इस व्यक्ति को ब्लॉक किए जाने की सूचना नहीं दी जाएगी।"
+
+#: dialogs.rs
+msgid "Block this person?"
+msgstr "इस व्यक्ति को ब्लॉक करें?"
+
+#: dialogs.rs
+msgid "Your mail app will open with a letter to us. It goes without Tor, and we will see your mail address. We do not have your messages and cannot erase them from other devices, so write what happened, and add a picture if you want."
+msgstr "आपका ईमेल ऐप खुलेगा और उसमें हमें भेजने के लिए एक ईमेल तैयार होगा। यह ईमेल Tor के ज़रिए नहीं भेजा जाएगा और हमें आपका ईमेल पता दिखाई देगा। आपके मैसेज हमारे पास नहीं हैं और हम उन्हें दूसरों के डिवाइस से मिटा नहीं सकते। इसलिए लिखें कि क्या हुआ था और चाहें तो एक तस्वीर भी अटैच करें।"
+
+#: dialogs.rs
+msgid "Write a letter"
+msgstr "ईमेल लिखें"
 
 #: edit.rs
 msgid "Line colour"
@@ -1305,8 +1341,8 @@ msgid "Remove from the group"
 msgstr "ग्रुप से हटाएँ"
 
 #: groups.rs
-msgid "Not answered yet"
-msgstr "अभी जवाब नहीं आया"
+msgid "Not in the group yet"
+msgstr "अभी ग्रुप में नहीं हैं"
 
 #: groups.rs
 msgid "Withdraw"
@@ -1383,6 +1419,10 @@ msgstr "मेरे स्टिकर में जोड़ें"
 #: letter.rs
 msgid "Delete here"
 msgstr "मेरे लिए डिलीट करें"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "विंडो लॉक रहने के दौरान कुछ भेजा नहीं जा सका"
 
 #: lib.rs
 msgid "New message"

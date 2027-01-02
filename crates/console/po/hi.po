@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "पासवर्ड मेल नहीं खाते"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "पासवर्ड या खोजने के लिए शब्द: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "शब्दों को इसी क्रम में कागज़ पर लिख लें। जिसे भी ये शब्द पता हैं, वह आपकी पहचान का इस्तेमाल करके खुद को आप बता सकता है। शब्द खो जाएँ तो कोई भी उन्हें वापस नहीं ला सकता।"
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "ग्रुप का मालिक"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "आपने इस व्यक्ति को ब्लॉक कर दिया है"
+
+#: main.rs
 msgid "invited"
 msgstr "जवाब का इंतज़ार है"
 
@@ -307,6 +315,14 @@ msgstr "छिपी हुई"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "प्रोग्राम चैनल के लिए सर्विस चालू रखता है, हालाँकि मैसेज के लिए यह बंद है"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "अब यह व्यक्ति ब्लॉक नहीं है"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "{address} पर ईमेल करके बताएँ कि क्या हुआ था। आपके मैसेज हमारे पास नहीं हैं और हम उन्हें दूसरों के डिवाइस से मिटा नहीं सकते।"
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              खुली हुई चैट को ल�
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         खुली हुई चैट को अलग पासवर्ड से छिपाएँ। उस पासवर्ड के साथ /find चलाने पर चैट\n"
-"                           /conceal चलाने तक दिखती रहेगी"
+"  /hide, /hide off         खुली हुई चैट को अलग पासवर्ड से छिपाएँ। सिर्फ़ /find लिखने पर पासवर्ड पूछा जाएगा।\n"
+"                           टाइप करते समय पासवर्ड नहीं दिखेगा। चैट /conceal चलाने तक दिखेगी"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         पासवर्ड भूल गए हो
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <नाम>, /remove <नंबर>   नाम बदलें या कॉन्टैक्ट या ग्रुप को उसके मैसेज समेत हटाएँ"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [नंबर]             इस व्यक्ति की भेजी हुई कोई भी चीज़ अब न दिखाएँ। ग्रुप में किसी सदस्य का नंबर दें"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [नंबर]           इस व्यक्ति की भेजी हुई चीज़ें फिर से दिखाएँ"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  किसी व्यक्ति, ग्रुप या चैनल की शिकायत कहाँ करें"
 
 #: main.rs
 msgid "Groups"

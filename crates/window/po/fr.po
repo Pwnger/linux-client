@@ -156,6 +156,10 @@ msgstr "Envoyer"
 msgid "Cancel reply"
 msgstr "Annuler la réponse"
 
+#: chat.rs contacts.rs groups.rs
+msgid "Unblock"
+msgstr "Débloquer"
+
 #: chat.rs
 msgid "Choose a contact"
 msgstr "Choisissez un contact"
@@ -272,6 +276,10 @@ msgstr "Sticker"
 msgid "List: {name}"
 msgstr "Liste : {name}"
 
+#: chat.rs groups.rs
+msgid "You have blocked this person"
+msgstr "Vous avez bloqué cette personne"
+
 #: chat.rs
 msgid "waiting for the reply"
 msgstr "en attente d’une réponse à l’invitation"
@@ -292,7 +300,7 @@ msgstr "Contact"
 msgid "Show earlier messages"
 msgstr "Afficher les messages précédents"
 
-#: chat.rs lists.rs
+#: chat.rs
 msgid "The message you were answering is gone"
 msgstr "Le message auquel vous répondiez n’existe plus"
 
@@ -487,6 +495,14 @@ msgstr "Supprimer le groupe…"
 #: contacts.rs
 msgid "Delete channel…"
 msgstr "Supprimer la chaîne…"
+
+#: contacts.rs dialogs.rs groups.rs
+msgid "Block"
+msgstr "Bloquer"
+
+#: contacts.rs dialogs.rs letter.rs
+msgid "Report"
+msgstr "Signaler"
 
 #: cover.rs
 msgid "A PIN is 4 to 7 digits"
@@ -881,6 +897,10 @@ msgid "When you meet, point your camera at the other person's code and let them 
 msgstr "Si vous êtes ensemble, scannez le code de l’autre personne avec votre caméra et demandez-lui de scanner le vôtre. À distance, comparez les chiffres de vive voix. S’ils correspondent, il n’y a aucun intermédiaire entre vous. Sinon, n’écrivez rien d’important."
 
 #: dialogs.rs
+msgid "When you meet, let the other person scan your code. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "Si vous êtes ensemble, demandez à l’autre personne de scanner votre code avec sa caméra. À distance, comparez les chiffres de vive voix. S’ils correspondent, il n’y a aucun intermédiaire entre vous. Sinon, n’écrivez rien d’important."
+
+#: dialogs.rs
 msgid "The code matches"
 msgstr "Le code correspond"
 
@@ -947,6 +967,22 @@ msgstr "Vous resterez ensemble dans les groupes suivants et continuerez à y voi
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "Supprimer le contact ?"
+
+#: dialogs.rs
+msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."
+msgstr "Vous ne verrez plus rien de ce que cette personne envoie, même dans les groupes que vous avez en commun. Elle ne sera pas informée du blocage."
+
+#: dialogs.rs
+msgid "Block this person?"
+msgstr "Bloquer cette personne ?"
+
+#: dialogs.rs
+msgid "Your mail app will open with a letter to us. It goes without Tor, and we will see your mail address. We do not have your messages and cannot erase them from other devices, so write what happened, and add a picture if you want."
+msgstr "Votre application de messagerie électronique s’ouvrira avec un e-mail qui nous est adressé. Il sera envoyé sans passer par Tor et nous verrons votre adresse e-mail. Nous n’avons pas vos messages et ne pouvons pas les effacer des appareils d’autres personnes. Décrivez-nous donc ce qui s’est passé et joignez une image si vous le souhaitez."
+
+#: dialogs.rs
+msgid "Write a letter"
+msgstr "Écrire un e-mail"
 
 #: edit.rs
 msgid "Line colour"
@@ -1305,8 +1341,8 @@ msgid "Remove from the group"
 msgstr "Retirer du groupe"
 
 #: groups.rs
-msgid "Not answered yet"
-msgstr "Pas encore de réponse"
+msgid "Not in the group yet"
+msgstr "Pas encore dans le groupe"
 
 #: groups.rs
 msgid "Withdraw"
@@ -1383,6 +1419,10 @@ msgstr "Ajouter à mes stickers"
 #: letter.rs
 msgid "Delete here"
 msgstr "Supprimer pour moi"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Un envoi a échoué pendant que la fenêtre était verrouillée"
 
 #: lib.rs
 msgid "New message"

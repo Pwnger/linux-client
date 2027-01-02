@@ -184,7 +184,8 @@ impl App {
             return;
         }
         let voice = matches!(kind, Kind::Voice { .. });
-        if voice && (self.records() || self.sending.get()) {
+        // Behind a photo nobody would see that the microphone listens.
+        if self.records() || voice && self.sending.get() {
             return self.toast(tr("Send or discard your recording first"));
         }
         // With nothing to sound with it would be spent and not heard.

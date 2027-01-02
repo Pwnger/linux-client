@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "两次输入的密码不一致"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "密码或搜索词: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "请按顺序把助记词写在纸上。任何知道这些助记词的人都能冒充你。助记词一旦丢失，谁也无法找回。"
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "群主"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "你已屏蔽此人"
+
+#: main.rs
 msgid "invited"
 msgstr "正在等待回复"
 
@@ -307,6 +315,14 @@ msgstr "已隐藏"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "这项服务已对消息停用，但程序仍在为频道运行这项服务"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "已取消屏蔽此人"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "请发邮件到 {address}，说明发生了什么。我们没有你的消息，也无法从他人的设备上删除这些消息。"
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              将当前聊天置顶，始终排在列表首
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         用单独的密码隐藏当前聊天。用 /find 加上该密码可显示此聊天，\n"
-"                           直到执行 /conceal"
+"  /hide, /hide off         用单独的密码隐藏当前聊天。只输入 /find 时，系统会提示你输入密码。\n"
+"                           输入时不会显示密码。聊天会一直显示到你执行 /conceal 为止"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         忘记密码时，删除所有隐藏内容"
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <名字>, /remove <编号>     重命名联系人或群聊，或将其连同消息一起删除"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [编号]            不再显示此人发来的任何内容。在群聊中，请填写成员的编号"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [编号]          重新显示此人发来的内容"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  查看向哪里举报某个人、群聊或频道"
 
 #: main.rs
 msgid "Groups"

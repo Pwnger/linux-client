@@ -156,6 +156,10 @@ msgstr "إرسال"
 msgid "Cancel reply"
 msgstr "إلغاء الرد"
 
+#: chat.rs contacts.rs groups.rs
+msgid "Unblock"
+msgstr "إلغاء الحظر"
+
 #: chat.rs
 msgid "Choose a contact"
 msgstr "اختر جهة اتصال"
@@ -272,6 +276,10 @@ msgstr "ملصق"
 msgid "List: {name}"
 msgstr "قائمة: {name}"
 
+#: chat.rs groups.rs
+msgid "You have blocked this person"
+msgstr "لقد حظرت هذا الشخص"
+
 #: chat.rs
 msgid "waiting for the reply"
 msgstr "بانتظار الرد على الدعوة"
@@ -292,7 +300,7 @@ msgstr "جهة اتصال"
 msgid "Show earlier messages"
 msgstr "عرض الرسائل الأقدم"
 
-#: chat.rs lists.rs
+#: chat.rs
 msgid "The message you were answering is gone"
 msgstr "لم تعد الرسالة التي كنت ترد عليها موجودة"
 
@@ -487,6 +495,14 @@ msgstr "حذف المجموعة…"
 #: contacts.rs
 msgid "Delete channel…"
 msgstr "حذف القناة…"
+
+#: contacts.rs dialogs.rs groups.rs
+msgid "Block"
+msgstr "حظر"
+
+#: contacts.rs dialogs.rs letter.rs
+msgid "Report"
+msgstr "إبلاغ"
 
 #: cover.rs
 msgid "A PIN is 4 to 7 digits"
@@ -881,6 +897,10 @@ msgid "When you meet, point your camera at the other person's code and let them 
 msgstr "عندما تلتقي بالشخص الآخر، وجّه الكاميرا نحو رمزه واطلب منه مسح رمزك ضوئيا. وإذا كنتما متباعدين، فقارن الأرقام معه صوتيا. إذا تطابقت الأرقام فلا وسيط بينكما. وإذا لم تتطابق، فلا تكتب شيئا مهما."
 
 #: dialogs.rs
+msgid "When you meet, let the other person scan your code. Apart, compare the digits by voice. If they match, nobody stands between you. If not, do not write anything important."
+msgstr "عندما تلتقي بالشخص الآخر، اطلب منه مسح رمزك ضوئيا بالكاميرا. وإذا كنتما متباعدين، فقارن الأرقام معه صوتيا. إذا تطابقت الأرقام فلا وسيط بينكما. وإذا لم تتطابق، فلا تكتب شيئا مهما."
+
+#: dialogs.rs
 msgid "The code matches"
 msgstr "الرمز متطابق"
 
@@ -947,6 +967,22 @@ msgstr "ستظلان معا في المجموعات التالية، وسيرى 
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "حذف جهة الاتصال؟"
+
+#: dialogs.rs
+msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."
+msgstr "لن ترى بعد الآن أي شيء من هذا الشخص، حتى في المجموعات المشتركة بينكما. لن يتم إبلاغه بأنك حظرته."
+
+#: dialogs.rs
+msgid "Block this person?"
+msgstr "حظر هذا الشخص؟"
+
+#: dialogs.rs
+msgid "Your mail app will open with a letter to us. It goes without Tor, and we will see your mail address. We do not have your messages and cannot erase them from other devices, so write what happened, and add a picture if you want."
+msgstr "سيفتح تطبيق البريد الإلكتروني لديك وفيه رسالة موجهة إلينا. ستُرسل الرسالة من دون المرور عبر Tor، وسنرى عنوان بريدك الإلكتروني. ليست لدينا رسائلك ولا يمكننا حذفها من أجهزة الآخرين، لذا اكتب لنا ما حدث وأرفق صورة إن أردت."
+
+#: dialogs.rs
+msgid "Write a letter"
+msgstr "كتابة رسالة بريد إلكتروني"
 
 #: edit.rs
 msgid "Line colour"
@@ -1305,8 +1341,8 @@ msgid "Remove from the group"
 msgstr "إزالة من المجموعة"
 
 #: groups.rs
-msgid "Not answered yet"
-msgstr "لم يصل رد بعد"
+msgid "Not in the group yet"
+msgstr "لم ينضموا إلى المجموعة بعد"
 
 #: groups.rs
 msgid "Withdraw"
@@ -1383,6 +1419,10 @@ msgstr "إضافة إلى ملصقاتي"
 #: letter.rs
 msgid "Delete here"
 msgstr "حذف لديّ"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "تعذر إرسال شيء ما أثناء قفل النافذة"
 
 #: lib.rs
 msgid "New message"

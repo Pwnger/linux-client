@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "Hesla se neshodují"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "Heslo nebo hledaná slova: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "Zapište si slova na papír v uvedeném pořadí. Kdo je zná, může se za vás vydávat. Ztracená slova nedokáže nikdo obnovit."
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "vlastník skupiny"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "Tuto osobu jste zablokovali"
+
+#: main.rs
 msgid "invited"
 msgstr "čekáme na odpověď"
 
@@ -307,6 +315,14 @@ msgstr "skrytý"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "program nechává službu pro kanál spuštěnou, i když je pro zprávy vypnutá"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "Tato osoba už není zablokovaná"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "Napište nám na adresu {address}, co se stalo. Vaše zprávy nemáme a nemůžeme je smazat ze zařízení jiných lidí."
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              připnout otevřený chat na první místo v 
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         skrýt otevřený chat a chránit ho samostatným heslem. Příkaz /find s tímto heslem\n"
-"                           chat zobrazí, dokud nezadáte /conceal"
+"  /hide, /hide off         skrýt otevřený chat a chránit ho samostatným heslem. Samotný /find si vyžádá\n"
+"                           heslo, které se při psaní nezobrazí, a ukáže chat, dokud nezadáte /conceal"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         smazat vše skryté, pokud jste zapomněli he
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <jméno>, /remove <číslo>   přejmenovat kontakt nebo skupinu, případně je smazat včetně zpráv"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [číslo]           už nic nezobrazovat od této osoby. Ve skupině zadejte číslo člena"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [číslo]         znovu zobrazovat, co tato osoba posílá"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  kde nahlásit osobu, skupinu nebo kanál"
 
 #: main.rs
 msgid "Groups"

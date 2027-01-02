@@ -4,6 +4,7 @@ arch: ${ARCH}
 version: ${VERSION}
 section: net
 maintainer: Pwnger <pwnger@users.noreply.github.com>
+vendor: "PWN-ALL AUDITING, REVIEWING &TESTING CYBER RISKS CO. L.L.C"
 homepage: https://github.com/Pwnger/linux-client
 license: AGPL-3.0-only
 description: |-

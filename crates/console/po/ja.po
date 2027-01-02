@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "パスワードが一致しません"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "パスワードまたは検索語: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "単語を順番どおりに紙に書き留めてください。この単語を知っている人は誰でもあなたになりすませます。単語を紛失すると、誰にも復元できません。"
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "グループのオーナー"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "この人をブロックしています"
+
+#: main.rs
 msgid "invited"
 msgstr "招待への返信待ち"
 
@@ -307,6 +315,14 @@ msgstr "非表示"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "メッセージ用のサービスはオフですが、チャンネル用にはサービスを稼働させています"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "この人のブロックを解除しました"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "何があったかを {address} 宛てにメールでお知らせください。私たちはあなたのメッセージを保有しておらず、他の人の端末から削除することもできません。"
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              開いているチャットを一覧の先頭
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         開いているチャットに専用のパスワードを設定して非表示にします。/find にそのパスワードを指定すると、\n"
-"                           /conceal を実行するまでチャットが表示されます。"
+"  /hide, /hide off         開いたチャットを専用パスワードで隠します。/find 単独で入力を求められます。\n"
+"                           入力中のパスワードは表示されません。チャットは /conceal まで表示されます。"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         パスワードを忘れた場合に、非表
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <名前>, /remove <番号>     連絡先やグループの名前を変更するか、メッセージごと削除します。"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [番号]            この人が送ったものを今後一切表示しません。グループではメンバーの番号を指定してください。"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [番号]          この人が送ったものを再び表示します。"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  個人、グループ、チャンネルについての報告先を表示します。"
 
 #: main.rs
 msgid "Groups"

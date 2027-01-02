@@ -18,7 +18,7 @@ use msgr_stickers::{MAKER, Moving, Shelf, Source, matching, named, shelves};
 use crate::chat::{fogged, within};
 use crate::dialogs::{dialog, main_button};
 use crate::tr::{fill, tr};
-use crate::{App, files, icon_button, put_away};
+use crate::{App, GOING, files, icon_button, put_away};
 
 /// The longer side in the chat and in the panel, in points.
 const SIDE: i32 = 176;
@@ -100,6 +100,11 @@ impl Stage {
 
     pub(crate) fn is_foggy(&self) -> bool {
         self.foggy.get()
+    }
+
+    /// Whether somebody has lifted the fog.
+    pub(crate) fn is_bared(&self) -> bool {
+        self.bared.get()
     }
 
     /// Lifts the fog. `false`: there was none.
@@ -697,8 +702,9 @@ impl App {
         window.present(Some(&self.window));
         let window = window.downgrade();
         self.background(make, move |app, made| {
-            // Closed while it was being made: nobody wants it.
-            let Some(window) = window.upgrade().filter(WidgetExt::is_mapped) else { return };
+            // Closed while it was being made: nobody wants it. But the whole window may only be hidden.
+            let open = |w: &adw::Dialog| w.parent().is_some() && !w.has_css_class(GOING);
+            let Some(window) = window.upgrade().filter(open) else { return };
             let Some((file, shape)) = app.check(made) else { return put_away(&window) };
             let file = Arc::new(file);
             let raw = file.clone();
@@ -706,10 +712,10 @@ impl App {
                 Player::open(raw.to_vec(), shape, true).map(Moving::Theirs)
             });
             let place = stage.place(room(shape.width, shape.height), tr("Sticker"), "sticker-made");
+            let moves = shape.ms > 0 && adw::is_animations_enabled(&place);
+            place.connect_map(move |_| stage.run(if moves { u32::MAX } else { 0 }));
             stand.remove(&wait);
             stand.append(&place);
-            let moves = shape.ms > 0 && adw::is_animations_enabled(&place);
-            stage.run(if moves { u32::MAX } else { 0 });
             let (app, window) = (Rc::downgrade(app), window.downgrade());
             send.connect_clicked(move |send| {
                 let Some(app) = app.upgrade() else { return };
@@ -719,7 +725,7 @@ impl App {
                 let Some(client) = app.client() else { return };
                 let file = file.clone();
                 let work = move || client.answer_media(id, to, file.to_vec(), shape.into(), false);
-                app.background(work, move |app, done| app.answered(done, id, to));
+                app.sends(work, move |app, done| app.answered(done, id, to));
             });
             send.set_sensitive(true);
         });

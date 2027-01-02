@@ -81,8 +81,10 @@ impl App {
             column.append(&count);
             let button = gtk::Button::builder().name(format!("media-{name}")).child(&column);
             let button = button.css_classes(["shelf"]).sensitive(false).build();
-            let act = self.act(move |app| app.ask_gallery(id, i));
-            button.connect_clicked(move |_| act());
+            let app = Rc::downgrade(self);
+            button.connect_clicked(move |button| {
+                app.upgrade().iter().for_each(|app| app.ask_gallery(id, i, button.downgrade()));
+            });
             row.append(&button);
             all.push((button.downgrade(), count.downgrade(), title));
         }
@@ -103,13 +105,17 @@ impl App {
         row.upcast()
     }
 
-    fn ask_gallery(self: &Rc<Self>, id: u32, first: usize) {
+    fn ask_gallery(self: &Rc<Self>, id: u32, first: usize, from: glib::WeakRef<gtk::Button>) {
         let Some(client) = self.client() else { return };
-        let veils = client.veils();
+        let (veils, visit) = (client.veils(), self.chat.visit.get());
         let work = move || client.gallery(id).map(sorted);
         self.background(work, move |app, all| {
             // It may name people who have been hidden since.
             if app.client().is_some_and(|client| client.veils() != veils) {
+                return;
+            }
+            // A long search: the page it was asked for on may be closed, and the chat left and opened anew.
+            if app.chat.visit.get() != visit || !from.upgrade().is_some_and(|b| b.is_mapped()) {
                 return;
             }
             let Some(all) = app.check(all) else { return };

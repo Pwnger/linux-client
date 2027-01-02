@@ -46,6 +46,12 @@ impl App {
         self.client()?.channels().ok()?.into_iter().find(|c| c.id == id)
     }
 
+    /// Nobody complains of themselves.
+    pub(crate) fn own_channel(&self, id: u32) -> bool {
+        let all = self.client().and_then(|client| client.channels().ok()).unwrap_or_default();
+        all.iter().any(|c| c.id == id && c.mine)
+    }
+
     /// The owner decides whether the readers may react.
     pub(crate) fn reaction_choice(self: &Rc<Self>, id: u32) -> adw::SwitchRow {
         let row = adw::SwitchRow::builder().name("channel-reactions").use_markup(false);
@@ -53,13 +59,7 @@ impl App {
         let row = row.subtitle(tr("Nobody sees who it was, not even you")).build();
         row.set_active(self.channel().is_some_and(|c| c.reactions));
         row.add_prefix(&gtk::Image::from_icon_name("face-smile-symbolic"));
-        let app = Rc::downgrade(self);
-        row.connect_active_notify(move |row| {
-            let Some(app) = app.upgrade() else { return };
-            if let Some(client) = app.client() {
-                app.check(client.set_channel_reactions(id, row.is_active()));
-            }
-        });
+        self.obey(&row, move |client, on| client.set_channel_reactions(id, on));
         row
     }
 
@@ -87,7 +87,10 @@ impl App {
             if let Some(id) = app.check(client.create_channel(&name.text())) {
                 window.close();
                 app.select(Some(id));
-                app.show_link();
+                // The draft of the chat before it could not be saved: that one is open still.
+                if app.current.get() == Some(id) {
+                    app.show_link();
+                }
             }
         });
         dialog.present(Some(&self.window));

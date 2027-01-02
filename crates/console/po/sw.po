@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "Manenosiri hayalingani"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "Nenosiri au maneno ya kutafuta: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "Andika maneno haya kwenye karatasi kwa mpangilio wake. Yeyote anayeyajua anaweza kujifanya wewe. Yakipotea, hakuna anayeweza kuyarejesha."
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "mmiliki wa kikundi"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "Umemzuia mtu huyu"
+
+#: main.rs
 msgid "invited"
 msgstr "tunasubiri jibu"
 
@@ -307,6 +315,14 @@ msgstr "imefichwa"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "programu inaendelea kuendesha huduma ya chaneli ingawa huduma hiyo imezimwa kwa ujumbe"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "Mtu huyu hajazuiwa tena"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "Tuandikie kupitia {address} ukieleza kilichotokea. Hatuna ujumbe wako na hatuwezi kuufuta kwenye vifaa vya watu wengine."
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              bandika gumzo ulilofungua juu kabisa ya orodh
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         ficha gumzo ulilofungua kwa nenosiri lake maalumu. Ukitumia /find na nenosiri hilo,\n"
-"                           gumzo litaonekana hadi utumie /conceal"
+"  /hide, /hide off         ficha gumzo ulilofungua kwa nenosiri lake maalumu. /find peke yake hukuomba\n"
+"                           nenosiri bila kulionyesha na huonyesha gumzo hadi utumie /conceal"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         futa kila kitu kilichofichwa ikiwa umesahau n
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <jina>, /remove <nambari>  badilisha jina au futa mwasiliani au kikundi pamoja na ujumbe wake"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [nambari]         usionyeshe tena chochote kutoka kwa mtu huyu. Katika kikundi, andika nambari ya mshiriki"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [nambari]       onyesha tena anachotuma mtu huyu"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  mahali pa kuripoti mtu, kikundi au chaneli"
 
 #: main.rs
 msgid "Groups"

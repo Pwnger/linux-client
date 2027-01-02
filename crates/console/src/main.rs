@@ -20,7 +20,7 @@ use msgr_core::model::{Body, Kind, Message, MessageStatus, Reacted, Spot, Standi
 use msgr_core::styled::{BOLD, ITALIC, STRIKE, Styled, UNDERLINE};
 use msgr_net::net::State;
 use msgr_net::tor::{missing, parse_bridges, parse_countries, show_countries};
-use msgr_words::first::{Paper, consent};
+use msgr_words::first::{COMPLAINTS, Paper, consent};
 use msgr_words::{Files, choose, closest, fill, span, system, tr};
 use rustix::fs::{CWD, RenameFlags, renameat_with};
 use rustix::io::Errno;
@@ -63,9 +63,12 @@ fn text() -> &'static [&'static str] {
         "  /tick <point> [N], /untick <point> [N]   in the last list or in the Nth message from the end",
         "  /pin-message <N>, /pinned, /unpin-message <number>   pin a message for everybody in the chat, see those\n                           pinned, take one off",
         "  /pin on|off              keep the open chat first in the list",
-        "  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n                           the chat until /conceal",
+        "  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n                           for it unseen and shows the chat until /conceal",
         "  /drop-hidden yes         delete everything hidden if the password is forgotten",
         "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages",
+        "  /block [number]          show nothing from this person any more; in a group, the number of a member",
+        "  /unblock [number]        show them again",
+        "  /report                  where to complain about a person, a group or a channel",
         "Groups",
         "  /group <your name> <title>       a new group led by you",
         "  /add <contact number>, /members  invite into the open group, who is in it",
@@ -228,7 +231,9 @@ async fn run() -> Result<(), BoxError> {
                 let done =
                     command(&client, &mut shown, line, &mut current, &mut listed, &mut awaited);
                 let opens = ["/write", "/open", "/accept", "/group", "/channel", "/follow"];
-                if line.split(' ').next().is_some_and(|word| opens.contains(&word)) {
+                let mut words = line.split_whitespace();
+                let word = words.next().unwrap_or_default();
+                if opens.contains(&word) {
                     missed = done.is_err();
                     if missed {
                         // What is typed next was meant for that one, not for whoever was open before.
@@ -238,7 +243,7 @@ async fn run() -> Result<(), BoxError> {
                 }
                 match done {
                     Ok(true) => {
-                        let gone = line.strip_prefix("/remove ").and_then(|rest| rest.split(' ').next());
+                        let gone = words.next().filter(|_| word == "/remove");
                         let gone = gone.and_then(|id| id.parse().ok());
                         let gone = gone.or(open.filter(|_| line == "/leave"));
                         // A hidden chat has no name either, but it cannot be removed.
@@ -247,16 +252,12 @@ async fn run() -> Result<(), BoxError> {
                         }
                     }
                     Ok(false) => return Ok(()),
-                    // The duress password was given: there is nothing more to show.
-                    Err(e) if e.downcast_ref() == Some(&ClientError::Db(DbError::Erased)) => {
-                        return Err(e);
-                    }
-                    Err(e) => println!("! {}", explain(&e)),
+                    Err(e) => go_on(Err(e))?,
                 }
                 // At once, not when the news of it comes: the next command may name the letter just sent by its place.
                 // And what came while the chat was hidden has not been printed yet.
                 if let Some(id) = current {
-                    show(&client, id, &mut shown)?;
+                    go_on(show(&client, id, &mut shown))?;
                 }
             }
             event = events.recv() => {
@@ -268,11 +269,11 @@ async fn run() -> Result<(), BoxError> {
                         let channels = client.channels()?.into_iter().map(|c| c.id);
                         let people = client.contacts()?.into_iter().map(|c| c.id);
                         for id in people.chain(groups).chain(channels) {
-                            show(&client, id, &mut shown)?;
+                            go_on(show(&client, id, &mut shown))?;
                         }
                         shown.stories.news(&client, false)?;
                     }
-                    Ok(Event::Messages(id)) => show(&client, id, &mut shown)?,
+                    Ok(Event::Messages(id)) => go_on(show(&client, id, &mut shown))?,
                     Ok(Event::Stories) => shown.stories.news(&client, false)?,
                     Ok(Event::Status) => {
                         let now = client.status().net;
@@ -352,6 +353,17 @@ async fn erase(path: &Path) -> Result<(), BoxError> {
 /// A person sits at the other end, not a script.
 fn talks() -> bool {
     std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
+}
+
+/// A disk that is full or fails is no reason to leave. Once the duress password was given there is nothing more to show.
+fn go_on(done: Result<(), BoxError>) -> Result<(), BoxError> {
+    match done {
+        Err(e) if e.downcast_ref() != Some(&ClientError::Db(DbError::Erased)) => {
+            println!("! {}", explain(&e));
+            Ok(())
+        }
+        done => done,
+    }
 }
 
 /// Asked for every time it is needed: kept, it would lie in memory for as long as the program runs.
@@ -507,6 +519,9 @@ fn members(g: &GroupView) {
         if m.leader {
             notes.push(tr("leader"));
         }
+        if m.blocked {
+            notes.push(tr("You have blocked this person"));
+        }
         println!("  {}. {} {}", n + 1, m.name, notes.join(", "));
     }
     for (n, m) in g.invited.iter().enumerate() {
@@ -538,7 +553,7 @@ fn command(
     listed: &mut Listed,
     awaited: &mut HashSet<u32>,
 ) -> Result<bool, BoxError> {
-    let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
+    let (word, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
     let rest = rest.trim();
     // A hidden chat does not exist until its password is named, not even by its number.
     let chosen = || -> Result<u32, BoxError> {
@@ -562,7 +577,7 @@ fn command(
             println!("{}", *link);
         }
         "/join" => {
-            let (link, name) = rest.split_once(' ').unwrap_or((rest, ""));
+            let (link, name) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
             // It may be there before we hear of it. A link used once more leads to somebody we know, perhaps in a hidden
             // chat: that one is not in the list, and nobody has just connected.
             let met: Vec<u32> =
@@ -581,7 +596,9 @@ fn command(
             let told: HashSet<u32> =
                 client.stories()?.iter().filter(|s| !s.seen).map(|s| s.contact).collect();
             for c in client.contacts()? {
-                let state = if c.expired {
+                let state = if c.blocked {
+                    tr("You have blocked this person")
+                } else if c.expired {
                     tr("the invitation has expired")
                 } else if !c.confirmed {
                     tr("waiting for a reply")
@@ -615,7 +632,7 @@ fn command(
             }
         }
         "/group" => {
-            let (me, name) = rest.split_once(' ').ok_or(ClientError::BadInput)?;
+            let (me, name) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
             *current = Some(client.create_group(name, me)?);
             client.set_active(*current);
         }
@@ -639,8 +656,16 @@ fn command(
             println!("{}", *c.ok_or(ClientError::NotFound)?.link);
         }
         "/views" => {
-            let all = client.messages(chosen()?, 50)?;
-            for (m, echo) in all.iter().filter_map(|m| Some((m, m.echo?))) {
+            // The lines about pins stand between the posts: further back until there are fifty or no more.
+            let (chat, mut far, mut all) = (chosen()?, 50, Vec::new());
+            client.channels()?.iter().find(|c| c.id == chat).ok_or(ClientError::NotFound)?;
+            while all.len() < 50 && far <= 50 * 64 {
+                all = client.messages(chat, far)?;
+                let whole = all.len() < far;
+                all.retain(|m| m.echo.is_some());
+                far = if whole { usize::MAX } else { far * 2 };
+            }
+            for (m, echo) in all.iter().rev().take(50).rev().filter_map(|m| Some((m, m.echo?))) {
                 let marks: Vec<_> = m.reactions.iter().map(counted).collect();
                 println!("{}\t{}  {}", brief(echo.views), gist(&m.body), marks.join("  "));
             }
@@ -656,7 +681,7 @@ fn command(
             client.remove_member(group, &member(client, group, number(rest)?, listed)?.peer)?;
         }
         "/accept" => {
-            let (group, me) = rest.split_once(' ').ok_or(ClientError::BadInput)?;
+            let (group, me) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
             client.join_group(number(group)?, me)?;
             *current = Some(number(group)?);
             client.set_active(*current);
@@ -693,8 +718,28 @@ fn command(
             client.set_active(*current);
         }
         "/rename" => client.rename(chosen()?, rest)?,
+        "/block" | "/unblock" => {
+            let (chat, on) = (chosen()?, word == "/block");
+            if rest.is_empty() {
+                client.block(chat, on)?;
+            } else {
+                client.block_person(&member(client, chat, number(rest)?, listed)?.peer, on)?;
+            }
+            let done = if on {
+                tr("You have blocked this person")
+            } else {
+                tr("This person is not blocked any more")
+            };
+            println!("* {done}");
+        }
+        "/report" => {
+            let words = tr(
+                "Write to {address} what happened. We do not have your messages and cannot erase them from other devices.",
+            );
+            println!("{}", fill(words, &[("address", COMPLAINTS)]));
+        }
         "/remove" => {
-            let (id, yes) = rest.split_once(' ').unwrap_or((rest, ""));
+            let (id, yes) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
             let id = number(id)?;
             name(client, id)?;
             let leads = client
@@ -733,7 +778,8 @@ fn command(
         "/language" => tongues::language(client, rest)?,
         "/translate" => tongues::translate(client, shown, chosen()?, rest)?,
         "/react" => {
-            let (emoji, back) = rest.split_once(' ').map_or((rest, None), |(e, n)| (e, Some(n)));
+            let (emoji, back) =
+                rest.split_once(char::is_whitespace).map_or((rest, None), |(e, n)| (e, Some(n)));
             let back = back.map(|n| n.trim().parse().map_err(|_| ClientError::BadInput));
             let seq = letter(client, shown, chosen()?, back.transpose()?)?;
             if emoji.is_empty() {
@@ -742,12 +788,14 @@ fn command(
             client.react(chosen()?, seq, if emoji == "off" { "" } else { emoji })?;
         }
         "/reply" => {
-            let (back, text) = rest.split_once(' ').ok_or(ClientError::BadInput)?;
+            let (back, text) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
             let back = back.parse().map_err(|_| ClientError::BadInput)?;
             let to = letter(client, shown, chosen()?, Some(back))?;
             client.answer_text(chosen()?, Some(to), text.trim())?;
         }
         "/find" => {
+            let query = first::unseen(rest)?;
+            let rest = query.as_str();
             if client.reveal(rest)? {
                 println!("* {}", tr("hidden chats are shown until /conceal"));
                 return Ok(true);
@@ -822,7 +870,6 @@ fn command(
             let seq = letter(client, shown, chosen()?, Some(number(rest)? as usize))?;
             let chat = chosen()?;
             client.remove_message(chat, seq)?;
-            shown.order.retain(|(key, _)| *key != (chat, seq));
         }
         "/voice" | "/voice-once" => {
             // Sound without a header: 16 bit, mono, 16 kHz. Recording from a microphone is another program's job.
@@ -833,7 +880,7 @@ fn command(
             client.answer_media(chat, None, opus, kind, word == "/voice-once")?;
         }
         "/save" => {
-            let (blob, path) = rest.split_once(' ').ok_or(ClientError::BadInput)?;
+            let (blob, path) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
             let blob = u64::from(number(blob)?);
             if !client.shows_file(blob)? {
                 return Err(ClientError::NotFound.into());
@@ -861,6 +908,8 @@ fn command(
         "/privacy" => first::read(Paper::Privacy),
         "/duress" => {
             let own = password()?;
+            // At once: it may be the former duress password, and that one must not wait for what is typed next.
+            client.check_password(&own)?;
             let new = first::secret(rest)?;
             if new.is_empty() {
                 return Err(ClientError::BadInput.into());
@@ -1421,7 +1470,12 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             }
         };
         if old != marks {
-            let none = if short.is_some() { "☐" } else { tr("no reactions") };
+            let none = match m.post {
+                _ if short.is_some() => "☐",
+                0 => tr("no reactions"),
+                // Of a post only our own one is told here, others may be there still.
+                _ => "—",
+            };
             let marks = if marks.is_empty() { none } else { &marks };
             println!("  {marks} ← {}", short.as_ref().unwrap_or(&text));
         }

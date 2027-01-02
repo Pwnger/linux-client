@@ -317,8 +317,12 @@ impl App {
         let app = Rc::downgrade(self);
         self.contacts.list.connect_row_activated(move |_, row| {
             let Some(app) = app.upgrade() else { return };
-            app.select(chat_of(row));
-            app.ask_accept();
+            let id = chat_of(row);
+            app.select(id);
+            // A draft that cannot be saved keeps the former chat open.
+            if app.current.get() == id {
+                app.ask_accept();
+            }
         });
         self.connect_chat_menu();
         self.connect_dialogs();
@@ -640,7 +644,7 @@ impl App {
     }
 
     /// What can be done with a whole chat.
-    fn deeds(&self, id: u32) -> Option<[Deed; 3]> {
+    fn deeds(&self, id: u32) -> Option<Vec<Deed>> {
         let (pinned, hidden) = self.marks(id)?;
         let rows = self.contacts.rows.borrow();
         let sort = rows.iter().find(|(look, _)| look.id == id)?.0.sort;
@@ -655,11 +659,20 @@ impl App {
             Sort::Group => tr("Delete group…"),
             Sort::Channel => tr("Delete channel…"),
         };
-        Some([
+        let mut all: Vec<Deed> = vec![
             ("chat.pin", "view-pin-symbolic", pin, App::toggle_pin),
             ("chat.hide", eye, hide, App::ask_hide),
-            ("chat.delete", "user-trash-symbolic", delete, App::ask_delete),
-        ])
+        ];
+        if let Some(on) = self.blocked(id) {
+            let words = if on { tr("Unblock") } else { tr("Block") };
+            all.push(("chat.block", "action-unavailable-symbolic", words, App::ask_block));
+        }
+        if !self.own_channel(id) {
+            let words = tr("Report");
+            all.push(("chat.report", "dialog-warning-symbolic", words, |app, _| app.report()));
+        }
+        all.push(("chat.delete", "user-trash-symbolic", delete, App::ask_delete));
+        Some(all)
     }
 
     /// The same as rows at the foot of the page of a chat. Drawn anew only when they change.
@@ -705,14 +718,16 @@ impl App {
         let Some(id) = chat_of(row) else { return };
         let Some(deeds) = self.deeds(id) else { return };
         let actions = gio::SimpleActionGroup::new();
-        for (name, _, _, run) in deeds {
+        for (name, _, _, run) in deeds.iter().copied() {
             let action = gio::SimpleAction::new(name.trim_start_matches("chat."), None);
             let act = self.act(move |app| run(app, id));
             action.connect_activate(move |_, _| act());
             actions.add_action(&action);
         }
         let side = &self.contacts;
-        offer(&side.menu, &deeds.map(|(name, icon, words, _)| (name, icon, words)));
+        let lines: Vec<_> =
+            deeds.iter().map(|(name, icon, words, _)| (*name, *icon, *words)).collect();
+        offer(&side.menu, &lines);
         side.menu.insert_action_group("chat", Some(&actions));
         let (from, place): (&gtk::Widget, _) = match at {
             Some(place) => (side.list.upcast_ref(), place),

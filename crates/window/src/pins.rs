@@ -20,7 +20,7 @@ pub struct Pins {
     marks: gtk::Box,
     title: gtk::Label,
     words: adw::Bin,
-    off: gtk::Button,
+    pub(crate) off: gtk::Button,
     /// The letters and what the bar says of them, in the order they came.
     all: RefCell<Vec<(u64, String)>>,
     /// Which of them is shown.

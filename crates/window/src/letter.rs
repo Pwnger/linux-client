@@ -39,11 +39,11 @@ impl App {
             if click.current_event().is_some_and(|e| e.triggers_context_menu()) {
                 click.set_state(gtk::EventSequenceState::Claimed);
                 app.letter_menu(&letter, Some((x, y)), false);
-            // There is nobody to reply to in a channel, and a double click selects a word.
+            // Where nobody can be replied to, a double click selects a word.
             } else if times == 2
                 && click.current_button() == 1
                 && !on_button(&under)
-                && app.channel().is_none()
+                && app.may_reply()
             {
                 click.set_state(gtk::EventSequenceState::Claimed);
                 app.doubles.set(app.doubles.get().wrapping_add(1));
@@ -92,7 +92,7 @@ impl App {
         let (app, letter) = (Rc::downgrade(self), held.clone());
         pull.connect_drag_begin(move |pull, x, y| {
             letter.set(None);
-            let Some(app) = app.upgrade().filter(|app| app.channel().is_none()) else { return };
+            let Some(app) = app.upgrade().filter(|app| app.may_reply()) else { return };
             let source = pull.device().map(|device| device.source());
             let finger = source == Some(gdk::InputSource::Touchscreen);
             let words = |w: &gtk::Widget| {
@@ -146,9 +146,13 @@ impl App {
         self.chat.letters.borrow().iter().find(|m| m.seq == seq).cloned()
     }
 
-    fn answer(&self, letter: &gtk::Widget) {
-        // There is nobody to reply to in a channel.
-        if let Some(m) = self.message_of(letter).filter(|_| self.channel().is_none()) {
+    /// There is nobody to reply to in a channel, and nothing goes to those we have blocked or left.
+    fn may_reply(&self) -> bool {
+        self.channel().is_none() && self.chat.may_write()
+    }
+
+    pub(crate) fn answer(&self, letter: &gtk::Widget) {
+        if let Some(m) = self.message_of(letter).filter(|_| self.may_reply()) {
             self.quote_letter(&m);
         }
     }
@@ -186,7 +190,7 @@ impl App {
             actions.add_action(&action);
             lines.push((format!("letter.{name}"), icon, label));
         };
-        if self.channel().is_none() {
+        if self.may_reply() {
             let reply: Run = Box::new(|app, m| app.quote_letter(m));
             add("reply", "mail-reply-sender-symbolic", tr("Reply"), reply);
         }
@@ -265,6 +269,9 @@ impl App {
         } else if matches!(m.body, Body::Media { kind: Kind::Sticker { .. }, ready: true, .. }) {
             let keep: Run = Box::new(|app, m| app.keep_sticker(m.seq));
             add("keep", "list-add-symbolic", tr("Add to my stickers"), keep);
+        }
+        if !m.outgoing && !self.current.get().is_some_and(|id| self.own_channel(id)) {
+            add("report", "dialog-warning-symbolic", tr("Report"), Box::new(|app, _| app.report()));
         }
         add("erase", "user-trash-symbolic", tr("Delete here"), erase);
         let menu = &self.chat.menu;

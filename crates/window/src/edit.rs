@@ -589,7 +589,10 @@ impl App {
             // Nothing is lost if it cannot go: the page stays and says why.
             page.set_can_close(false);
             let told = changed.clone();
-            app.background_by(&whole, work, move |app, done| {
+            whole.set_sensitive(false);
+            let whole = whole.downgrade();
+            app.sends(work, move |app, done| {
+                whole.upgrade().iter().for_each(|whole| whole.set_sensitive(true));
                 told();
                 if done.is_ok() {
                     page.force_close();

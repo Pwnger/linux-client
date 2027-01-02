@@ -538,7 +538,10 @@ fn two_processes_talk_through_the_network() {
     std::fs::remove_file(dir.join("net/cut")).unwrap();
     a.say("/delete 1");
     b.hear("✗ отправитель передумал: [файл ");
+    // A number goes on meaning what it meant on the screen.
     a.say("/delete 1");
+    a.hear("! ");
+    a.say("/delete 2");
     b.hear("✗ отправитель передумал: [файл ");
     b.say("/delete 1");
     b.say("/delete x");
@@ -945,7 +948,17 @@ fn three_processes_talk_in_a_group() {
     a.say("/members");
     let line = a.hear(". Вера");
     let number = line.trim().split('.').next().unwrap().to_owned();
+    a.say(&format!("/block {number}"));
+    a.hear("* Вы заблокировали этого человека");
+    a.say("/members");
+    a.hear("Вера Вы заблокировали этого человека");
     a.say(&format!("/write {number}"));
+    a.say("ещё одно");
+    a.hear("! Вы заблокировали этого человека");
+    a.say("/unblock");
+    a.hear("* Этот человек больше не заблокирован");
+    a.say("/report");
+    a.hear("Напишите на abuse-pwnger@pwn-all.com");
     a.say("лично");
     v.hear("Анна: лично");
     a.say("/open 3");
@@ -954,7 +967,9 @@ fn three_processes_talk_in_a_group() {
     a.hear("! Не найдено");
     a.say("только Вере");
     a.hear("! чат не открыт: /open <номер>");
-    for line in [&b"/follow msgrch:\n"[..], b"/open \xff\n"] {
+    for line in
+        [&b"/follow msgrch:\n"[..], b"/open \xff\n", b"/write\t99\n", "/open\u{a0}99\n".as_bytes()]
+    {
         a.say("/open 3");
         a.input.write_all(line).unwrap();
         a.hear("! ");
@@ -998,13 +1013,24 @@ fn three_processes_talk_in_a_group() {
     b.say("/react 👍");
     b.hear("! Не найдено");
     a.say("/reactions on");
-    std::thread::sleep(Duration::from_secs(1));
+    a.say("/react 🔥");
+    a.hear("🔥 ← всем читателям");
+    views(&mut b, "1\tвсем читателям  🔥 1");
     b.say("/react 👍");
     b.hear("👍 ← всем читателям");
+    views(&mut a, "1\tвсем читателям  👍 1  🔥 1");
+    a.say("/react off");
+    a.hear("— ← всем читателям");
     views(&mut a, "1\tвсем читателям  👍 1");
     a.say("/pin-message 1");
     a.hear("вы: сообщение закреплено: всем читателям");
     b.hear("#Вести: сообщение закреплено: всем читателям");
+    // Fifty posts and a line about a pin between them: the first post is still one of the fifty.
+    for n in 1..50 {
+        a.say(&format!("запись {n}"));
+        a.hear(&format!("#Вести: запись {n}"));
+    }
+    views(&mut a, "1\tвсем читателям  👍 1");
     b.say("/remove 4");
     a.say("/remove 4");
     a.hear("/remove 4 yes");

@@ -9,10 +9,10 @@ use gtk::{gio, glib, pango};
 use msgr_core::model::Message;
 use msgr_core::styled::{BOLD, HIDDEN, ITALIC, Link, Run, STRIKE, Style, Styled, UNDERLINE, runs};
 
-use crate::App;
 use crate::dialogs::outlive_layout;
 use crate::tr::{fill, tr};
 use crate::veil::Veil;
+use crate::{App, wipe};
 
 /// The style of every sign in a field. GTK tells exactly what is put in and what is taken out.
 #[derive(Clone, Default)]
@@ -87,6 +87,7 @@ impl Emphasis {
     }
 
     pub fn put(&self, entry: &gtk::Entry, text: &Styled) {
+        wipe(entry);
         entry.set_text(&text.plain());
         self.0.replace(text.letters().map(|(_, style)| style).collect());
         self.paint(entry);

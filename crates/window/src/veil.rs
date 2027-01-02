@@ -110,7 +110,8 @@ glib::wrapper! {
 impl Veil {
     /// Covers what is hidden in `text`, which `label` shows.
     pub fn over(label: &gtk::Label, text: &Styled) -> Self {
-        let this: Self = glib::Object::new();
+        let role = gtk::AccessibleRole::Paragraph;
+        let this: Self = glib::Object::builder().property("accessible-role", role).build();
         let inner = this.imp();
         inner.cover.set(1.0);
         let hidden = text.runs().into_iter().filter(|run| run.style & HIDDEN != 0);
@@ -118,7 +119,9 @@ impl Veil {
         inner.parts.replace(hidden.map(|run| (place(run.start), place(run.end))).collect());
         // Selected, the words could be copied, and a screen reader would read them out.
         label.set_selectable(false);
-        label.update_property(&[gtk::accessible::Property::Label(&text.veiled())]);
+        // The label would give out its words as they are, whatever it is called: only the veil speaks.
+        label.set_accessible_role(gtk::AccessibleRole::Presentation);
+        this.update_property(&[gtk::accessible::Property::Label(&text.veiled())]);
         label.set_parent(&this);
         let _ = inner.label.set(label.clone());
         let motion = gtk::EventControllerMotion::new();

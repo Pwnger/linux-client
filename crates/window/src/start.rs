@@ -16,7 +16,7 @@ use crate::cover::finger_words;
 use crate::dialogs::{notice, outlive_layout};
 use crate::tr::{languages, tr};
 use crate::welcome::{HELLO, PASSWORD, PROFILE, Welcome, agreement};
-use crate::{App, icon_button, profiles};
+use crate::{App, icon_button, profiles, wipe};
 
 const MIN_PASSWORD: usize = 8;
 
@@ -276,6 +276,12 @@ impl Start {
 
     pub fn busy(&self, on: bool) {
         self.submit.set_sensitive(!on);
+        // What is being made has its password already: another one typed now would be lost.
+        let open = !on || matches!(self.mode.get(), Mode::Unlock | Mode::Locked);
+        self.words.set_editable(open);
+        for row in [&self.password, &self.again] {
+            row.set_editable(open);
+        }
         self.language.set_sensitive(!on);
         self.switch.set_sensitive(!on);
         self.profiles.set_sensitive(!on);
@@ -286,7 +292,7 @@ impl Start {
 
     pub fn clear(&self) {
         for row in [&self.password, &self.again] {
-            row.set_text("");
+            wipe(row);
         }
         self.words.set_text("");
         self.choose(None);
@@ -471,8 +477,16 @@ impl App {
                 // The profile is gone with the rest, and that must be seen before the password.
                 app.start.go(HELLO);
             }
+            if left && result.is_err() && mode == Mode::Unlock && covers.is_none() {
+                // It is not told to whoever is there now.
+                return;
+            }
             let Some((client, words)) = app.check(result) else { return };
             app.start.untold.set(left && words.is_some());
+            if mode != Mode::Unlock || client.replaced() {
+                // It was about the chats that were here before.
+                app.news.take();
+            }
             if left {
                 if let Some((asks, finger)) = covers {
                     // Without the crossfade: the chats must not be seen even for a moment.
@@ -486,7 +500,15 @@ impl App {
                     return;
                 }
                 drop(client);
-                return app.show_start();
+                if back {
+                    app.news
+                        .set(Some(tr("Your chats are back. Erase the database on the old device")));
+                }
+                // Another mode needs another page. On this one they may be typing already.
+                if mode != Mode::Unlock {
+                    app.show_start();
+                }
+                return;
             }
             app.start.clear();
             app.open_session(client);

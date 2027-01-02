@@ -68,10 +68,11 @@ fn said(who: &str, name: &str, about: &str, photo: Option<Face>) {
     println!("{who}: {}", if all.is_empty() { "—".into() } else { all.join(" ") });
 }
 
-/// The numbers a person has typed: `3 5` or `3,5`.
+/// The numbers a person has typed: `3 5` or `3,5`. A lone comma is a slip: taken for nobody it would let everybody in.
 fn numbers(text: &str) -> Result<Vec<u32>, ClientError> {
-    let all = text.split([' ', ',']).filter(|n| !n.is_empty());
-    all.map(|n| n.parse().map_err(|_| ClientError::BadInput)).collect()
+    let all = text.split(|c: char| c.is_whitespace() || c == ',').filter(|n| !n.is_empty());
+    let all: Result<Vec<u32>, _> = all.map(str::parse).collect();
+    all.ok().filter(|all| text.is_empty() || !all.is_empty()).ok_or(ClientError::BadInput)
 }
 
 /// A number that means no contact would leave the stories open to somebody they were to be hidden from.
@@ -179,7 +180,8 @@ impl Stories {
         rest: &str,
         open: Option<u32>,
     ) -> Result<(), BoxError> {
-        let (first, tail) = rest.split_once(' ').map_or((rest, ""), |(a, b)| (a, b.trim()));
+        let (first, tail) =
+            rest.split_once(char::is_whitespace).map_or((rest, ""), |(a, b)| (a, b.trim()));
         match word {
             "/stories" => self.list(client)?,
             "/watch" => {
@@ -320,5 +322,6 @@ mod tests {
         assert_eq!(days.map(date), told);
         assert_eq!(numbers("3, 5 7"), Ok(vec![3, 5, 7]));
         assert_eq!(numbers("3 Anna"), Err(ClientError::BadInput));
+        assert_eq!((numbers(""), numbers(" , ")), (Ok(vec![]), Err(ClientError::BadInput)));
     }
 }

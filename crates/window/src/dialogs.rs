@@ -2,12 +2,14 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
 use msgr_core::client::{Client, ClientError};
 use msgr_core::media::{MAX_PICTURE, read_most};
 use msgr_net::tor::{Rules, missing, parse_bridges, parse_countries, show_countries};
+use msgr_words::first::COMPLAINTS;
 use zeroize::Zeroizing;
 
 use crate::tr::{fill, tr};
@@ -242,7 +244,7 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 33] = [
+        let actions: [(&str, Action); 34] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
             ("leave", App::ask_leave),
@@ -269,6 +271,7 @@ impl App {
             ("erase", App::ask_farewell),
             ("code", App::show_code),
             ("timer", App::ask_timer),
+            ("unblock", |app| app.current.get().iter().for_each(|id| app.ask_block(*id))),
             ("tongues", App::ask_tongues),
             ("rename", App::ask_rename),
             ("about", App::show_about),
@@ -440,7 +443,10 @@ impl App {
             }
             invite
         });
-        body.append(&self.readers("join", &put));
+        let (readers, turn) = self.readers("join", &put);
+        // Typed over while a picture is still being read, the link stays as it was typed.
+        link.connect_changed(move |_| turn.set(turn.get().wrapping_add(1)));
+        body.append(&readers);
         let (app, window) = (self.clone(), dialog.clone());
         accept.connect_clicked(move |_| {
             let Some(client) = app.client() else { return };
@@ -464,7 +470,8 @@ impl App {
     }
 
     /// Three ways to avoid typing a long string by hand.
-    fn readers(self: &Rc<Self>, id: &str, put: &Put) -> gtk::Box {
+    /// Only the last one that was asked may answer, and nobody once the number has changed.
+    fn readers(self: &Rc<Self>, id: &str, put: &Put) -> (gtk::Box, Rc<Cell<u32>>) {
         type Source = fn(&Rc<App>, Put);
         let all: [(&str, &str, Source); 3] = [
             ("camera", tr("Camera"), App::scan),
@@ -472,15 +479,22 @@ impl App {
             ("paste", tr("Clipboard"), App::paste_qr),
         ];
         let row = gtk::Box::builder().spacing(8).homogeneous(true).build();
+        let turn = Rc::new(Cell::new(0_u32));
         for (name, label, read) in all.into_iter().skip(usize::from(!qr::CAMERA)) {
             let button = gtk::Button::builder().name(format!("{id}-{name}")).label(label);
             // In a narrow window all three stay in a row only while there is room for them.
             let button = button.can_shrink(true).css_classes(["tight"]).build();
-            let (app, put) = (self.clone(), put.clone());
-            button.connect_clicked(move |_| read(&app, put.clone()));
+            let (app, put, turn) = (self.clone(), put.clone(), turn.clone());
+            button.connect_clicked(move |_| {
+                let mine = turn.get().wrapping_add(1);
+                turn.set(mine);
+                let (put, turn) = (put.clone(), turn.clone());
+                // Too late, it is no mistake to be told about.
+                read(&app, Rc::new(move |text, camera| turn.get() != mine || put(text, camera)));
+            });
             row.append(&button);
         }
-        row
+        (row, turn)
     }
 
     /// A live picture from the camera until the needed code is found in it.
@@ -649,7 +663,7 @@ impl App {
             to_lines.set_text(&all.join("\n"));
             true
         });
-        body.append(&self.readers("network", &put));
+        body.append(&self.readers("network", &put).0);
 
         let third = group(
             tr("Countries to avoid"),
@@ -697,7 +711,7 @@ impl App {
     }
 
     /// Writes what the switch says. Not written — the switch goes back to what is in force.
-    fn obey(
+    pub(crate) fn obey(
         self: &Rc<Self>,
         switch: &adw::SwitchRow,
         set: impl Fn(&Client, bool) -> Result<(), ClientError> + 'static,
@@ -817,7 +831,8 @@ impl App {
         dialog.present(Some(&self.window));
     }
 
-    /// Asks for the password and does with it what cannot be done without. A wrong one can be corrected.
+    /// Asks for the password and does with it what cannot be done without. A wrong one can be corrected. `then` is told
+    /// whether the question was still open when the work was done.
     pub(crate) fn with_password<T: Send + 'static>(
         self: &Rc<Self>,
         name: &str,
@@ -825,7 +840,7 @@ impl App {
         about: &str,
         yes: &str,
         work: fn(&Client, &str) -> Result<T, ClientError>,
-        then: impl Fn(&Rc<Self>, T) + 'static,
+        then: impl Fn(&Rc<Self>, T, bool) + 'static,
     ) -> gtk::Button {
         let (dialog, body) = dialog(name, title);
         if !about.is_empty() {
@@ -847,8 +862,9 @@ impl App {
                 move |app, result| {
                     if let Some(done) = app.check(result) {
                         row.upgrade().iter().for_each(|row| row.set_text(""));
-                        window.upgrade().iter().for_each(|window| _ = window.close());
-                        then(app, done);
+                        let window = window.upgrade().filter(|w| !w.has_css_class(GOING));
+                        window.iter().for_each(|window| _ = window.close());
+                        then(app, done, window.is_some());
                     }
                 },
             );
@@ -859,8 +875,11 @@ impl App {
 
     fn ask_words(self: &Rc<Self>) {
         let (title, yes) = (tr("Recovery words"), tr("Show"));
-        self.with_password("confirm", title, "", yes, Client::words, |app, words| {
-            app.words_dialog(&words, false);
+        self.with_password("confirm", title, "", yes, Client::words, |app, words, open| {
+            // Whoever has closed the question does not expect the words on the screen.
+            if open {
+                app.words_dialog(&words, false);
+            }
         });
     }
 
@@ -875,27 +894,59 @@ impl App {
         let save = main_button(&dialog, "password-save", tr("Change"));
         body.append(&rows(&[old.upcast_ref(), new.upcast_ref(), again.upcast_ref()]));
         body.append(&save);
-        let (app, window) = (self.clone(), dialog.clone());
-        save.connect_clicked(move |save| {
-            let Some(client) = app.client() else { return };
+        // Weak, as in the dialog of the other password.
+        let (app, window, body) = (self.clone(), dialog.clone(), body.downgrade());
+        save.connect_clicked(move |_| {
+            let (Some(client), Some(body)) = (app.client(), body.upgrade()) else { return };
             let [old, new, again] =
                 [&old, &new, &again].map(|r| Zeroizing::new(r.text().to_string()));
             if let Some(problem) = crate::start::bad_password(&new, &again) {
                 return app.toast(problem);
             }
-            let window = window.clone();
-            app.background_by(
-                save,
-                move || client.change_password(&old, &new),
-                move |app, result| {
-                    if app.check(result).is_some() {
-                        window.close();
-                        app.toast(tr("Password changed"));
-                    }
-                },
-            );
+            let work = move || client.change_password(&old, &new);
+            app.change_password(&window, &body, tr("Password changed"), true, work);
         });
         dialog.present(Some(&self.window));
+    }
+
+    /// Puts another password in force by what is typed in this dialog. The window may be locked before the answer comes, and
+    /// the person still has to know which password is right now. `aloud`: the entrance may tell it, where anybody reads it.
+    fn change_password(
+        self: &Rc<Self>,
+        dialog: &adw::Dialog,
+        body: &gtk::Box,
+        done: &'static str,
+        aloud: bool,
+        work: impl FnOnce() -> Result<(), ClientError> + Send + 'static,
+    ) {
+        // All of it: what is typed after the press would go with the dialog.
+        body.set_sensitive(false);
+        let (app, then) = (self.clone(), self.resident().as_ref().map(Arc::downgrade));
+        let (dialog, body) = (dialog.clone(), body.downgrade());
+        glib::spawn_future_local(async move {
+            let Ok(result) = gio::spawn_blocking(work).await else { return };
+            body.upgrade().iter().for_each(|body| body.set_sensitive(true));
+            let now = app.resident().as_ref().map(Arc::downgrade);
+            let same = now.zip(then).is_some_and(|(now, then)| now.ptr_eq(&then));
+            if same && app.covered.get() && app.forget_erased() {
+                return;
+            }
+            if same && !app.covered.get() {
+                if app.check(result).is_some() {
+                    dialog.close();
+                    app.toast(done);
+                }
+                return;
+            }
+            // Another session, open and locked by now, is not the one it is about.
+            if aloud && result.is_ok() && (same || app.resident().is_none()) {
+                app.toast(done);
+            }
+            // The entrance has one line for everything, and of a failure it says nothing.
+            if same {
+                app.news.set(Some(result.map_or_else(crate::tr::error, |()| done)));
+            }
+        });
     }
 
     /// The password that erases everything instead of logging in.
@@ -923,22 +974,15 @@ impl App {
             let (app, window, body) = (self.clone(), dialog.clone(), body.downgrade());
             move |duress: Option<Zeroizing<String>>| {
                 let (Some(client), Some(body)) = (app.client(), body.upgrade()) else { return };
-                let (window, real) = (window.clone(), Zeroizing::new(real.text().to_string()));
+                let real = Zeroizing::new(real.text().to_string());
                 let done = if duress.is_some() {
                     tr("The duress password is set")
                 } else {
                     tr("The duress password is removed")
                 };
-                app.background_by(
-                    &body,
-                    move || client.set_duress(&real, duress.as_deref().map(String::as_str)),
-                    move |app, result| {
-                        if app.check(result).is_some() {
-                            window.close();
-                            app.toast(done);
-                        }
-                    },
-                );
+                let work = move || client.set_duress(&real, duress.as_deref().map(String::as_str));
+                // Whoever asks for this password must not learn at the entrance that there is one.
+                app.change_password(&window, &body, done, false, work);
             }
         };
         if client.has_duress().unwrap_or_default() {
@@ -966,9 +1010,14 @@ impl App {
             return self.toast(tr("The contact has not replied yet"));
         };
         let (dialog, body) = dialog("code", tr("Security code"));
-        body.append(&note(tr("When you meet, point your camera at the other person's code and let them scan yours. \
-             Apart, compare the digits by voice. If they match, nobody stands between you. If not, do \
-             not write anything important.")));
+        body.append(&note(if qr::CAMERA {
+            tr("When you meet, point your camera at the other person's code and let them scan yours. \
+                Apart, compare the digits by voice. If they match, nobody stands between you. If not, do \
+                not write anything important.")
+        } else {
+            tr("When you meet, let the other person scan your code. Apart, compare the digits by voice. If \
+                they match, nobody stands between you. If not, do not write anything important.")
+        }));
         let groups: Vec<&str> = code.split(' ').collect();
         let lines: Vec<String> = groups.chunks(4).map(|c| c.join(" ")).collect();
         let label = gtk::Label::builder().name("code-text").label(lines.join("\n"));
@@ -1114,6 +1163,55 @@ impl App {
         }
         let title = tr("Delete the contact?");
         self.sure(title, &text, yes, move |app, _| app.erase_chat(id, Client::remove_contact));
+    }
+
+    /// Whether this person is blocked; `None`: it is no person yet, or no person at all.
+    pub(crate) fn blocked(&self, id: u32) -> Option<bool> {
+        let all = self.client()?.contacts().ok()?;
+        all.into_iter().find(|c| c.id == id && (c.confirmed || c.blocked)).map(|c| c.blocked)
+    }
+
+    pub(crate) fn ask_block(self: &Rc<Self>, id: u32) {
+        match self.blocked(id) {
+            Some(false) => self.sure_block(move |client| client.block(id, true)),
+            Some(true) => {
+                if let Some(client) = self.client() {
+                    self.check(client.block(id, false));
+                }
+            }
+            None => {}
+        }
+    }
+
+    pub(crate) fn sure_block(
+        self: &Rc<Self>,
+        block: impl Fn(&Client) -> Result<(), ClientError> + 'static,
+    ) {
+        let text = tr(
+            "Nothing from them will be shown any more, in common groups either. They are not told about it.",
+        );
+        let then = move |app: &Rc<Self>, client: &Client| _ = app.check(block(client));
+        self.sure(tr("Block this person?"), text, tr("Block"), then);
+    }
+
+    /// The letter is written in the person's own mail program: the app sends nothing itself.
+    pub(crate) fn report(self: &Rc<Self>) {
+        let text = tr(
+            "Your mail app will open with a letter to us. It goes without Tor, and we will see your mail \
+             address. We do not have your messages and cannot erase them from other devices, so write what \
+             happened, and add a picture if you want.",
+        );
+        let plain = adw::ResponseAppearance::Default;
+        let answers = [
+            ("copy", tr("Copy"), plain),
+            ("write", tr("Write a letter"), adw::ResponseAppearance::Suggested),
+        ];
+        self.choose(tr("Report"), &format!("{text}\n\n{COMPLAINTS}"), &answers, |app, answer| {
+            if answer == "copy" {
+                return app.window.clipboard().set_text(COMPLAINTS);
+            }
+            app.launch(&format!("mailto:{COMPLAINTS}?subject=Pwnger"));
+        });
     }
 
     /// Wiping a long history takes a while.

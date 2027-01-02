@@ -51,6 +51,8 @@ pub fn trouble(g: &GroupView) -> Option<&'static str> {
 fn who(m: &MemberView) -> String {
     let state = if m.me {
         tr("You")
+    } else if m.blocked {
+        tr("You have blocked this person")
     } else if m.contact.is_none() {
         tr("Not connected yet")
     } else if m.verified {
@@ -103,7 +105,10 @@ impl App {
             if let Some(id) = app.check(client.create_group(&name.text(), &me.text())) {
                 window.close();
                 app.select(Some(id));
-                app.ask_members();
+                // The draft of the chat before it could not be saved: that one is open still.
+                if app.current.get() == Some(id) {
+                    app.ask_members();
+                }
             }
         });
         dialog.present(Some(&self.window));
@@ -247,6 +252,9 @@ impl App {
                 write.connect_clicked(move |_| app.write_to(contact));
                 add(&row, &write);
             }
+            if !m.me {
+                add(&row, &self.blocker(m));
+            }
             if leads && !m.me {
                 add(&row, &self.remover(&g, m, tr("Remove from the group")));
             }
@@ -257,7 +265,7 @@ impl App {
             return body.append(&foot);
         }
         if !g.invited.is_empty() {
-            let title = tr("Not answered yet");
+            let title = tr("Not in the group yet");
             let list = adw::PreferencesGroup::builder().title(title).build();
             for m in &g.invited {
                 let row = person(&m.name, "");
@@ -299,6 +307,25 @@ impl App {
             }
             self.select(Some(contact));
         }
+    }
+
+    fn blocker(self: &Rc<Self>, m: &MemberView) -> gtk::Button {
+        let (icon, label) = if m.blocked {
+            ("view-reveal-symbolic", tr("Unblock"))
+        } else {
+            ("action-unavailable-symbolic", tr("Block"))
+        };
+        let button = icon_button("member-block", icon, label);
+        let (app, peer, blocked) = (self.clone(), m.peer, m.blocked);
+        button.connect_clicked(move |_| {
+            if !blocked {
+                return app.sure_block(move |client| client.block_person(&peer, true));
+            }
+            if let Some(client) = app.client() {
+                app.check(client.block_person(&peer, false));
+            }
+        });
+        button
     }
 
     /// A button that removes a member or takes back an invitation.

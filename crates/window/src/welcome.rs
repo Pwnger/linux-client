@@ -17,7 +17,7 @@ use crate::emphasis::markup;
 use crate::scenes::Screen;
 use crate::stories::{limited, photos, picture};
 use crate::tr::{fill, tr};
-use crate::{App, signs};
+use crate::{App, signs, wipe};
 
 pub const HELLO: usize = 0;
 pub const TRUTH: usize = 1;
@@ -365,8 +365,8 @@ impl Welcome {
     }
 
     pub fn clear(&self) {
-        self.name.set_text("");
-        self.about.set_text("");
+        wipe(&self.name);
+        wipe(&self.about);
         self.put_face(None, None);
         self.busy(false);
     }

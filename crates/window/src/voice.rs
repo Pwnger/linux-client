@@ -115,11 +115,16 @@ impl App {
 
     /// Only the picture is kept: the sound of a long chat would take tens of megabytes.
     fn load_wave(self: &Rc<Self>, blob: u64) {
-        let Some(client) = self.client() else { return };
+        let (client, stay) = (self.weak(), self.chat.stay());
         self.waves.borrow_mut().insert(blob, None);
-        let work = move || Some(bars(&decode_voice(&client.media(blob).ok()??).ok()?));
+        let here = stay.clone();
+        let work = move || {
+            // For a chat that has been left nothing is read any more.
+            here.upgrade()?;
+            Some(bars(&decode_voice(&client.upgrade()?.media(blob).ok()??).ok()?))
+        };
         self.background(work, move |app, bars| {
-            let Some(bars) = bars else { return };
+            let Some((bars, _)) = bars.zip(stay.upgrade()) else { return };
             // The letter may be gone, and its picture with it.
             let Some(place) =
                 app.waves.borrow_mut().get_mut(&blob).map(|p| p.replace(bars.clone()))
@@ -232,16 +237,17 @@ impl App {
         // Another recording may have started playing while this one was being decoded.
         self.stop_sound();
         let turn = self.hushed.get();
-        player.say(samples);
-        self.player.replace(Some((blob, player)));
-        self.heard.set(letter);
         let begin = self.voices.borrow().get(&blob).map(|voice| {
             show_playing(&voice.button, true);
             let ((from, till), at) = (voice.wave.part(), voice.wave.at());
-            if at < till { at } else { from }
+            let at = if at < till { at } else { from };
+            voice.show_at(at, true);
+            (at - from) / (till - from)
         });
-        if let Some(begin) = begin {
-            self.go_to(blob, begin);
+        player.say(samples, begin.unwrap_or(0.0));
+        self.player.replace(Some((blob, player)));
+        self.heard.set(letter);
+        if begin.is_some() {
             self.follow(blob);
         }
         let app = self.clone();
@@ -407,6 +413,10 @@ impl App {
 
     pub(crate) fn connect_voice(self: &Rc<Self>) {
         let hear = self.act(|app| {
+            // A voice to be heard once is being opened: it would be lost.
+            if app.wanted.borrow().is_some() {
+                return;
+            }
             if app.stop_sound() != Some(OWN) {
                 app.hear_own();
             }
@@ -464,7 +474,7 @@ impl App {
             client.answer_media(id, to, voice, kind, once)
         };
         self.sending.set(true);
-        self.background(work, move |app, result| {
+        self.sends(work, move |app, result| {
             app.sending.set(false);
             let failed = result.is_err();
             app.answered(result, id, to);

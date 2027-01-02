@@ -265,8 +265,9 @@ impl Player {
         Ok((Self { _stream: stream, voice, at, broken }, finished))
     }
 
-    /// Once for a player.
-    pub fn say(&self, samples: Zeroizing<Vec<i16>>) {
+    /// Once for a player. It sounds from there at once, and not from the beginning first.
+    pub fn say(&self, samples: Zeroizing<Vec<i16>>, from: f64) {
+        self.at.store(place(samples.len(), from), Ordering::Relaxed);
         let _ = self.voice.set(samples);
     }
 
@@ -280,8 +281,12 @@ impl Player {
     }
 
     pub fn go_to(&self, part: f64) {
-        self.at.store((self.len() as f64 * part.clamp(0.0, 1.0)) as usize, Ordering::Relaxed);
+        self.at.store(place(self.len(), part), Ordering::Relaxed);
     }
+}
+
+fn place(len: usize, part: f64) -> usize {
+    (len as f64 * part.clamp(0.0, 1.0)) as usize
 }
 
 #[cfg(test)]

@@ -427,6 +427,9 @@ impl App {
     }
 
     fn shot(&self, name: &str) {
+        let windows = gtk::Window::list_toplevels();
+        let loose: Vec<_> = windows.iter().flat_map(crate::icons::loose).collect();
+        assert!(loose.is_empty(), "not held, see icons.rs: {loose:?}");
         if std::env::var_os("MSGR_SHOTS").is_some() {
             self.pause(500);
             picture(name);
@@ -835,8 +838,16 @@ fn leaks() {
     // Keeps the program alive between windows.
     let _hold = program.hold();
     let empty = App::open(&program, lab.config("0.db"));
+    let icons = crate::icons::held();
     empty.window.close();
     forgotten(empty, "login");
+    // A language that is written the other way.
+    let other = gtk::Window::new();
+    other.set_direction(gtk::TextDirection::Rtl);
+    crate::icons::hold(&other);
+    other.destroy();
+    let gone = icons.iter().filter(|icon| icon.upgrade().is_none()).count();
+    assert!(!icons.is_empty() && gone == 0, "the next window would load {gone} icons anew");
     let pages = "invite find find-here backup join connection network offline words password duress \
                  settings group channel code timer rename stories profile about fold drop-hidden";
     let app = App::open(&program, lab.config("a.db"));
@@ -857,6 +868,18 @@ fn leaks() {
     assert!(held.is_empty(), "{held:?}");
     app.window.close();
     forgotten(app, "chat");
+}
+
+/// The screen is locked while a mistake is being looked at: whoever comes back does not hear of it and loses nothing typed.
+fn mistake_of_another(app: &Rc<App>, wrong: &str) {
+    app.fill("password", wrong);
+    let submit: gtk::Button = app.get("submit");
+    submit.emit_clicked();
+    app.leave_start();
+    app.start.password.set_text("но");
+    until("the answer", || submit.is_sensitive().then_some(()));
+    let notice = app.start.place().unwrap().label();
+    assert_eq!((notice.as_str(), app.start.password.text().as_str()), ("", "но"));
 }
 
 /// The lock that goes on receiving, the PIN and the finger, several accounts and their end.
@@ -940,6 +963,7 @@ fn accounts() {
     };
     typed(&app, "0000");
     app.see(tr("Wrong PIN or password"));
+    mistake_of_another(&app, "0000");
     typed(&app, "4821");
     assert!(app.client().is_some());
     assert_eq!(client.draft(id).unwrap().text.plain(), "не записалось");
@@ -1025,6 +1049,18 @@ fn accounts() {
         .unwrap();
     until("the button is back", || app.start.finger.is_sensitive().then_some(()));
     own_name(&system, "net.reactivated.Fprint");
+    // Taken back while it is being asked: a password under duress does that, and its answer may be late.
+    app.click("finger");
+    until("the reader is asked", || (count("VerifyStart") == 5).then_some(()));
+    app.resident().unwrap().set_finger(None).unwrap();
+    says("verify-match");
+    until("the button is gone", || (!app.start.finger.is_visible()).then_some(()));
+    assert!(app.client().is_none(), "a finger that is not let in any more");
+    app.away_from_finger();
+    let notice = app.start.place().unwrap().label();
+    assert_eq!(notice, tr("Not recognised. The PIN or the password opens it too"));
+    app.resident().unwrap().set_finger(Some(PASSWORD)).unwrap();
+    app.start.finger.set_visible(true);
     (0..5).for_each(|_| typed(&app, "0000"));
     assert!(!app.start.finger.is_visible(), "a finger goes on where a PIN does not");
     typed(&app, PASSWORD);
@@ -1070,7 +1106,11 @@ fn accounts() {
     app.shot("55-choice");
     let old = Arc::downgrade(&client);
     drop(client);
+    // As if it had been locked before the words of a new identity were shown.
+    app.start.untold.set(true);
+    app.news.set(Some("news"));
     let second = app.switch_profile(2).unwrap();
+    assert!(!second.start.untold.get() && second.news.get().is_none(), "that is for the first one");
     forgotten(app, "the first profile");
     until("its keys are erased", || (old.strong_count() == 0).then_some(()));
     assert_eq!(second.db.file_name().unwrap(), "a2.db");
@@ -1149,6 +1189,7 @@ fn accounts() {
 
     // The password of the first one is forgotten, and its database is not needed any more.
     let first = second.switch_profile(1).unwrap();
+    assert!(first.start.untold.take() && first.news.take() == Some("news"));
     forgotten(second, "the second profile");
     std::fs::write(lab.dir.join("home/a.db.old1"), "earlier").unwrap();
     first.click("switch");
@@ -2590,7 +2631,7 @@ fn lists(app: &Rc<App>, friend: &Client, at_b: u32) {
     // Nobody has ticked it any more.
     app.renew_messages();
     app.no_dialog();
-    // The letter that is answered goes while the list is being written, and the next press sends it without that one.
+    // The letter that is answered goes while the list is being written, and the list is sent without it.
     friend.send_text(at_b, "что взять?").unwrap();
     app.see("что взять?");
     let asked = last(&client, 1).seq;
@@ -2605,14 +2646,11 @@ fn lists(app: &Rc<App>, friend: &Client, at_b: u32) {
     app.quoted.set(Some(asked));
     app.action("win.list");
     until("the first line", || points().first().cloned()).set_text("соль");
-    app.click("list-send");
-    app.see("Сообщения, на которое вы отвечали, больше нет");
-    app.pause(300);
-    app.shot("28-list-alone");
     let send = app.get::<gtk::Button>("list-send");
     app.click("list-send");
     send.emit_clicked();
     app.no_dialog();
+    app.shot("28-list-alone");
     let same = |m: &&Message| matches!(&m.body, Body::List(l) if l.title == "Забытое");
     let sent = client.messages(1, 50).unwrap();
     assert_eq!(sent.iter().filter(same).count(), 1, "a double press sends it twice");
@@ -2764,6 +2802,12 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     late.send(()).unwrap();
     app.pause(700);
     assert!(app.top_dialog().is_none());
+    // Nor does one that the clipboard gives only when the chat has been left and opened anew.
+    paste();
+    app.select(None);
+    app.select(Some(1));
+    app.pause(1000);
+    assert!(app.top_dialog().is_none() && app.chat.photos.borrow().is_empty());
     // Nothing opens over what the person is busy with: the panel with the emoji, a search.
     paste();
     app.chat.smiles.popup();
@@ -2791,8 +2835,18 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     // What is not a file at all is told, and leaving the chat lets go of what waits.
     app.hold(vec![dir.to_owned()]);
     app.see("Это нельзя отправить как файл");
-    app.hold(vec![notes]);
+    // Meant for the last visit to the same chat.
+    app.hold(vec![notes.clone()]);
+    app.select(None);
+    app.select(Some(1));
+    app.pause(500);
+    assert!(app.chat.held.borrow().is_empty());
+    // Dropped together, the one that stays behind is named.
+    app.hold(vec![dir.to_owned(), notes]);
     app.get::<gtk::Widget>("held");
+    let name = dir.file_name().unwrap().to_string_lossy();
+    let said = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    assert_eq!(said, Some(format!("{name}: Это нельзя отправить как файл").into()));
     app.select(None);
     app.select(Some(1));
     assert!(app.chat.held.borrow().is_empty() && app.find::<gtk::Widget>("held").is_none());
@@ -3495,6 +3549,64 @@ fn desk() {
     app.see("Боря: Где <b>встретимся</b>?");
     client.rename(1, "Борис").unwrap();
     app.see("Борис: Где <b>встретимся</b>?");
+    // Whoever leaves the chat while it goes to an old letter finds the newest ones on their return.
+    let ways =
+        [(0, true), (30, true), (60, true), (120, true), (400, true), (0, false), (30, false)];
+    for (pause, away) in ways {
+        app.click(&format!("quoted-{ours}"));
+        app.pause(pause);
+        // In the list of chats the open one can be chosen too.
+        if away {
+            app.select(None);
+        }
+        app.select(Some(1));
+        app.pause(400);
+        let end = place.value() + place.page_size() >= place.upper() - 1.0;
+        assert!(
+            end && app.chat.follow.get(),
+            "left after {pause} ms: {} of {}",
+            place.value(),
+            place.upper()
+        );
+    }
+    // Whoever looks for a letter that is on the screen already stays at the end.
+    app.jump(client.messages(1, 1).unwrap()[0].seq);
+    app.pause(1500);
+    assert!(app.chat.follow.get());
+    // Nor does a letter that comes meanwhile leave them behind.
+    app.jump(client.messages(1, 2).unwrap()[0].seq);
+    for more in (1..20).map(|n| 12 + n * 5) {
+        app.chat.list.set_margin_bottom(more);
+        app.pause(20);
+    }
+    app.pause(1500);
+    let end = place.value() + place.page_size() >= place.upper() - 1.0;
+    assert!(end && app.chat.follow.get(), "left behind");
+    app.chat.list.set_margin_bottom(12);
+    // Whoever turns the list back before it has gone there is not called to the end: the letter is still on the screen.
+    app.pause(200);
+    for letter in [3, 1] {
+        app.jump(client.messages(1, letter).unwrap()[0].seq);
+        place.set_value(place.value() - 80.0);
+        app.pause(1500);
+        let left = place.upper() - place.page_size() - place.value();
+        assert!(left > 60.0 && !app.chat.follow.get(), "turned back: {left} from the end");
+        place.set_value(place.upper());
+        app.pause(100);
+    }
+    // The list grows at its end while it goes to an old one: that does not call it back.
+    app.jump(ours);
+    app.pause(1500);
+    place.set_value(place.upper());
+    app.pause(100);
+    app.jump(ours);
+    for more in (13..32).chain([12]) {
+        app.chat.list.set_margin_bottom(more);
+        app.pause(20);
+    }
+    app.pause(1500);
+    let left = place.upper() - place.page_size() - place.value();
+    assert!(left > 100.0 && !app.chat.follow.get(), "called back: {left} from the end");
     app.click(&format!("quoted-{ours}"));
     emphasis_and_links(&app, &friend, at_b);
 
@@ -3597,7 +3709,11 @@ fn desk() {
     app.close();
     app.click("record");
     until("it records", || app.recorder.borrow().is_some().then_some(()));
+    // A file dialog left open for longer than a minute: nobody is here, and still nothing opens under it.
+    app.choosing.set(Some(crate::guard::uptime() - 61));
+    assert!(!app.bare());
     app.veil();
+    assert!(app.choosing.get().is_none());
     assert!(app.recorder.borrow().is_none() && app.said.borrow().is_none(), "it tells of a chat");
     app.gone("contact-1");
     assert!(app.current.get().is_none());
@@ -3968,6 +4084,23 @@ fn desk() {
     app.see(tr::error(ClientError::BadBackup));
     assert!(app.config.db.exists(), "the old database is not in place");
     app.start.choose(Some(copy));
+    let submit: gtk::Button = app.get("submit");
+    submit.emit_clicked();
+    let password: adw::PasswordEntryRow = app.get("password");
+    assert!(!password.is_editable(), "another password typed now would be lost");
+    // The screen is locked meanwhile: what has been done is told inside.
+    app.leave_start();
+    until("the entrance", || submit.is_sensitive().then_some(()));
+    assert!(password.is_editable() && app.client().is_none());
+    // The right password, and the same once more: whoever comes back may be typing already.
+    app.fill("password", "новое место");
+    submit.emit_clicked();
+    assert!(password.is_editable());
+    app.leave_start();
+    password.set_text("но");
+    until("the answer", || submit.is_sensitive().then_some(()));
+    assert!(app.client().is_none() && password.text() == "но");
+    app.fill("password", "новое место");
     app.click("submit");
     app.see("Переписка вернулась");
     app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
@@ -4414,6 +4547,23 @@ fn scenario() {
     app.click("earlier");
     app.see("Привет! Как добрался?");
 
+    // Nothing from a blocked person is shown, until we want it again.
+    let person = app.current.get().unwrap();
+    app.deed(person, "block");
+    app.agree();
+    app.see(tr("You have blocked this person"));
+    assert!(!app.chat.may_write());
+    app.answer(&app.chat.list.last_child().unwrap());
+    assert!(app.quoted.get().is_none(), "nothing can be sent to answer with");
+    app.shot("5-blocked");
+    app.click("unblock");
+    app.gone("unblock");
+    assert!(app.chat.may_write());
+    app.deed(person, "report");
+    app.see(tr("Report"));
+    app.shot("5-report");
+    app.decide("copy");
+
     // A group: first we create one, then we are invited.
     app.action("win.group");
     app.fill("group-name", "Поход <b>");
@@ -4425,13 +4575,18 @@ fn scenario() {
     app.fill("group-me", "Аня");
     app.click("group-create");
     app.click("member-invite");
-    app.see(tr("Not answered yet"));
+    app.see(tr("Not in the group yet"));
     let theirs = |standing: Standing| {
         until("the friend has the group", || {
             friend.groups().unwrap().into_iter().find(|g| g.standing == standing)
         })
     };
     friend.join_group(theirs(Standing::Invited).id, "Боря").unwrap();
+    app.see(tr("Code verified"));
+    app.click("member-block");
+    app.agree();
+    app.see(tr("You have blocked this person"));
+    app.click("member-block");
     app.see(tr("Code verified"));
     let chat = theirs(Standing::Member).id;
     app.shot("5-members");
@@ -4567,15 +4722,21 @@ fn scenario() {
     app.gone("entry");
     // The other way round: we read, and the owner hears that somebody has.
     let post = newest(&us, app.current.get().unwrap()).seq;
-    counted(post, "1");
-    until("the owner counts us", || {
-        Some(newest(&friend, theirs)).filter(|m| m.echo.is_some_and(|echo| echo.views == 1))
-    });
+    if app.window.is_active() {
+        counted(post, "1");
+        until("the owner counts us", || {
+            Some(newest(&friend, theirs)).filter(|m| m.echo.is_some_and(|echo| echo.views == 1))
+        });
+    } else {
+        // Nobody is in front of the screen.
+        counted(post, "0");
+    }
     friend.set_channel_reactions(theirs, true).unwrap();
     friend.pin_letter(theirs, newest(&friend, theirs).seq, true).unwrap();
     app.see(&fill(tr("{name} pinned a message"), &[("name", "Погода")]));
     app.get::<gtk::Button>("pinned");
     app.gone("unpin");
+    drop(us);
     app.click(&format!("react-{post}"));
     app.click("emoji-🔥");
     until("the owner sees only a number", || {
@@ -4669,8 +4830,10 @@ fn scenario() {
     app.click("cancel");
     app.click("record");
     assert!(app.recorder.borrow().is_some());
+    app.chat.uncovered.borrow_mut().insert(1);
     app.split.set_show_content(false);
     until("recording cancelled", || app.recorder.borrow().is_none().then_some(()));
+    assert!(app.chat.uncovered.borrow().is_empty(), "whoever comes back by the list sees it");
     app.see(tr("Recording discarded"));
     app.split.set_show_content(true);
     app.action("win.rename");
@@ -4726,6 +4889,16 @@ fn scenario() {
     app.gone("join-accept");
     assert_eq!(app.get::<gtk::Entry>("entry").text(), "", "the draft stayed with its contact");
     app.see("Вера");
+    // What was typed and rubbed out by hand is not brought back by whoever presses Ctrl+Z later.
+    let entry = app.get::<gtk::Entry>("entry");
+    entry.insert_text("тайна", &mut 0);
+    entry.delete_text(0, -1);
+    app.select(None);
+    app.select(Some(2));
+    gtk::prelude::WidgetExt::activate_action(&entry.delegate().unwrap(), "text.undo", None)
+        .unwrap();
+    assert_eq!(entry.text(), "");
+    drop(entry);
     app.select(Some(1));
     assert_eq!(app.get::<gtk::Entry>("entry").text(), "недописанное Борису");
 
@@ -4742,6 +4915,35 @@ fn scenario() {
     assert!(save.is_none_or(|b| !b.is_sensitive()), "a second press would do it again");
     app.no_dialog();
     app.see(tr("Password changed"));
+    // Locked before the answer, they still hear which password is right now.
+    app.action("win.password");
+    for name in ["password-old", "password-new", "password-again"] {
+        app.fill(name, "новый пароль");
+    }
+    app.click("password-save");
+    app.action("win.lock");
+    until("told at the entrance", || {
+        app.start.place().filter(|place| place.label() == tr("Password changed")).map(drop)
+    });
+    app.fill("password", "новый пароль");
+    app.click("submit");
+    app.see("Борис Иванович");
+    let again = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    assert_eq!(again.as_deref(), Some(tr("Password changed")), "the entrance has one line for all");
+    // Refused behind the lock: they must not believe that the new one is in force.
+    app.action("win.password");
+    for (name, text) in [("old", "неверный"), ("new", "другой пароль"), ("again", "другой пароль")]
+    {
+        app.fill(&format!("password-{name}"), text);
+    }
+    app.click("password-save");
+    app.action("win.lock");
+    until("refused", || app.news.get());
+    app.fill("password", "новый пароль");
+    app.click("submit");
+    until("inside", || app.client());
+    let refused = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    assert_eq!(refused.as_deref(), Some(tr("Wrong password")));
     let weak = Arc::downgrade(&client);
     drop(client);
     app.window.clipboard().set_text("ссылка");
@@ -4819,6 +5021,19 @@ fn scenario() {
     let system_bus = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE).unwrap();
     own_name(&system_bus, "org.freedesktop.login1");
     let (path, name) = ("/org/freedesktop/login1/session/_31", "org.freedesktop.login1.Session");
+    // The same computer serves another person too, and it is their session that is being locked.
+    let info = r#"<node><interface name="org.freedesktop.login1.Session">
+        <property name="User" type="(uo)" access="read"/></interface></node>"#;
+    let info = gio::DBusNodeInfo::for_xml(info).unwrap().lookup_interface(name).unwrap();
+    let stranger = "/org/freedesktop/login1/session/_32";
+    let user = |_, _: Option<&str>, _: &str, _: &str, _: &str| {
+        let path = glib::variant::ObjectPath::try_from("/org/freedesktop/login1/user/_7").unwrap();
+        (u32::MAX - 7, path).to_variant()
+    };
+    system_bus.register_object(stranger, &info).property(user).build().unwrap();
+    system_bus.emit_signal(None, stranger, name, "Lock", None).unwrap();
+    app.pause(500);
+    assert!(app.client().is_some(), "another person's session is not ours");
     system_bus.emit_signal(None, path, name, "Lock", None).unwrap();
     locked("lock by logind");
     unlock();
@@ -4827,6 +5042,13 @@ fn scenario() {
     app.click("confirm-ok");
     app.click("words-done");
     app.gone("words-done");
+    // The question is closed before the answer: nobody expects the words on the screen any more.
+    app.action("win.words");
+    app.fill("confirm-password", "новый пароль");
+    app.click("confirm-ok");
+    app.close();
+    app.pause(1500);
+    assert!(app.find::<gtk::Widget>("words-done").is_none());
 
     // Work that finishes after locking shows nothing.
     app.background(
@@ -4841,6 +5063,21 @@ fn scenario() {
         "the result of the work is seen on the login screen"
     );
     unlock();
+    // But what has not gone they have to know of.
+    app.sends(
+        || {
+            std::thread::sleep(Duration::from_millis(200));
+            Err::<(), _>(())
+        },
+        |_, _| panic!("the chat is not there any more"),
+    );
+    app.action("win.lock");
+    app.pause(500);
+    assert_eq!(app.get::<gtk::Label>("notice").label(), "");
+    unlock();
+    let said = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    let lost = tr("Something could not be sent while the window was locked");
+    assert_eq!(said.as_deref(), Some(lost));
 
     // Removing a contact.
     app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
@@ -4922,15 +5159,49 @@ fn scenario() {
         app.client().unwrap().has_duress().unwrap()
     };
     assert!(duress("duress-save") && !duress("duress-off") && duress("duress-save"));
+    // Locked before the answer: whoever stands at the entrance must not read that there is one.
+    app.action("win.duress");
+    app.fill("duress-real", "четвёртый пароль");
+    app.fill("duress-new", "под принуждением");
+    app.fill("duress-again", "под принуждением");
+    app.click("duress-save");
+    app.action("win.lock");
+    let done = until("it is set", || app.news.get());
+    assert_eq!(app.start.place().unwrap().label(), "", "the entrance tells of it");
+    app.fill("password", "четвёртый пароль");
+    app.click("submit");
+    until("inside", || app.client());
+    assert_eq!(app.said.borrow().as_ref().and_then(adw::Toast::title).as_deref(), Some(done));
     app.action("win.words");
     app.fill("confirm-password", "под принуждением");
     app.click("confirm-ok");
     until("closed", || app.client().is_none().then_some(()));
     app.see(tr("Wrong password"));
     assert!(!old.exists(), "the postponed database remained");
+    mistake_of_another(&app, "не тот пароль");
     app.fill("password", "под принуждением");
     app.click("submit");
     until("login", || app.client());
     assert_ne!(*app.client().unwrap().words("под принуждением").unwrap(), *words);
+    // The same with the window locked before the answer: what has been erased does not go on behind the lock.
+    let mut now = "под принуждением";
+    for (page, next) in [("words", "снова под принуждением"), ("password", "и ещё раз под ним")]
+    {
+        app.client().unwrap().set_duress(now, Some(next)).unwrap();
+        app.action(&format!("win.{page}"));
+        if page == "words" {
+            app.fill("confirm-password", next);
+            app.click("confirm-ok");
+        } else {
+            ["old", "new", "again"].iter().for_each(|n| app.fill(&format!("password-{n}"), next));
+            app.click("password-save");
+        }
+        app.action("win.lock");
+        until("the erased one is gone", || app.resident().is_none().then_some(()));
+        app.fill("password", next);
+        app.click("submit");
+        until("login", || app.client());
+        now = next;
+    }
     app.window.close();
 }

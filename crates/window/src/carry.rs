@@ -36,8 +36,8 @@ pub(crate) struct Held {
     size: u64,
 }
 
-/// The chat, and the letter that is answered.
-type Aim = (Option<u32>, Option<u64>);
+/// The chat, the letter that is answered, and which visit to the chat it is: what comes late is not for the next one.
+type Aim = (Option<u32>, Option<u64>, u32);
 
 /// The words over a chat that something is dragged to.
 pub(crate) fn landing() -> gtk::Revealer {
@@ -70,7 +70,7 @@ impl App {
             let Some(app) = app.filter(|app| app.chat.may_write()) else {
                 return gdk::DragAction::empty();
             };
-            aim.set(Some((app.turns.get(), (app.current.get(), app.quoted.get()))));
+            aim.set(Some((app.turns.get(), app.aim())));
             app.chat.hover(true);
             gdk::DragAction::COPY
         };
@@ -106,13 +106,17 @@ impl App {
         }
     }
 
+    fn aim(&self) -> Aim {
+        (self.current.get(), self.quoted.get(), self.chat.visit.get())
+    }
+
     /// Takes a copied file or picture. `false`: there are only words, and the field takes them itself.
     fn paste(self: &Rc<Self>) -> bool {
         let clipboard = self.window.clipboard();
         let there = clipboard.formats().union_deserialize_types();
         let has = |kind: glib::Type| there.contains_type(kind);
         let (app, turn) = (self.clone(), self.turns.get());
-        let (aim, typed) = ((self.current.get(), self.quoted.get()), self.chat.edits.get());
+        let (aim, typed) = (self.aim(), self.chat.edits.get());
         if has(gdk::FileList::static_type()) {
             let kind = gdk::FileList::static_type();
             let done = move |got: Result<glib::Value, glib::Error>| {
@@ -146,7 +150,7 @@ impl App {
     fn paste_words(self: &Rc<Self>, aim: Aim) {
         let (app, turn) = (self.clone(), self.turns.get());
         self.window.clipboard().read_text_async(gio::Cancellable::NONE, move |got| {
-            if app.turns.get() != turn || app.current.get() != aim.0 {
+            if app.turns.get() != turn || app.chat.visit.get() != aim.2 {
                 return;
             }
             let Some(words) = got.ok().flatten() else { return };
@@ -159,7 +163,9 @@ impl App {
     }
 
     fn take_picture(self: &Rc<Self>, picture: gdk::Texture, aim: Aim, typed: u32) {
-        if let (Some(id), to) = aim {
+        if let (Some(id), to, visit) = aim
+            && visit == self.chat.visit.get()
+        {
             self.look_over(move || Ok(picture.save_to_png_bytes().to_vec()), id, to, typed);
         }
     }
@@ -176,9 +182,9 @@ impl App {
             sorted.partition::<Vec<_>, _>(|(photo, _)| *photo)
         };
         self.background(work, move |app, (photos, others)| {
-            let (Some(id), to) = aim else { return };
-            // The chat it was dropped on is not open any more.
-            if !app.looks_at(id) {
+            let (Some(id), to, visit) = aim else { return };
+            // The chat it was dropped on is not open any more, or open anew.
+            if !app.looks_at(id) || visit != app.chat.visit.get() {
                 return;
             }
             if !others.is_empty() {
@@ -211,20 +217,30 @@ impl App {
 
     /// `typed`: how often the field had been changed when the files were meant to go there.
     fn hold_by(self: &Rc<Self>, fresh: Vec<PathBuf>, typed: u32) {
-        let id = self.current.get();
+        let visit = self.chat.visit.get();
         // The disk may be slow or far away.
         let work = move || {
-            let sized = fresh.into_iter().filter_map(|path| {
-                let what = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file)?;
-                Some(Held { path: path.into(), size: what.len() })
-            });
-            sized.collect::<Vec<_>>()
+            let (mut sized, mut left) = (Vec::new(), Vec::new());
+            for path in fresh {
+                match std::fs::metadata(&path) {
+                    Ok(what) if what.is_file() => {
+                        sized.push(Held { path: path.into(), size: what.len() });
+                    }
+                    _ => left.extend(path.file_name().map(|n| file_name(&n.to_string_lossy()))),
+                }
+            }
+            (sized, left)
         };
-        self.background(work, move |app, sized| {
-            if app.current.get() != id {
+        self.background(work, move |app, (sized, left)| {
+            if app.chat.visit.get() != visit {
                 return;
             }
+            let some = !sized.is_empty();
             let shown = app.show_held(sized);
+            if some && !left.is_empty() {
+                // Nobody would miss them among the others.
+                app.toast(&format!("{}: {}", left.join(", "), tr("This cannot be sent as a file")));
+            }
             // Somebody is in the middle of a word: a space or Enter meant for it must not send the files.
             if shown && app.chat.edits.get() != typed {
                 app.chat.cancel.grab_focus();
@@ -376,12 +392,12 @@ impl App {
             }
             Ok(())
         };
-        self.background(work, move |app, done| {
+        self.sends(work, move |app, done| {
             let (why, left) = match done {
                 Ok(()) => return app.answered(Ok(()), id, to),
                 Err(left) => left,
             };
-            let here = app.current.get() == Some(id);
+            let here = app.current.get() == Some(id) && app.chat.may_write();
             match why {
                 Some(why) => app.answered(Err(why), id, to),
                 // The letter it answers stays chosen. In another chat there is nowhere to wait.

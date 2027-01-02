@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "كلمتا المرور غير متطابقتين"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "كلمة المرور أو كلمات البحث: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "دوّن الكلمات على ورقة بالترتيب. يمكن لكل من يعرفها انتحال هويتك. لا أحد يستطيع استرداد الكلمات إذا فقدتها."
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "مالك المجموعة"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "لقد حظرت هذا الشخص"
+
+#: main.rs
 msgid "invited"
 msgstr "بانتظار الرد"
 
@@ -307,6 +315,14 @@ msgstr "مخفية"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "يبقي البرنامج الخدمة قيد التشغيل للقناة رغم تعطيلها للرسائل"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "تم إلغاء حظر هذا الشخص"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "اكتب لنا على {address} ما حدث. ليست لدينا رسائلك ولا يمكننا حذفها من أجهزة الآخرين."
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              تثبيت الدردشة المفتوحة ف
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         إخفاء الدردشة المفتوحة بكلمة مرور خاصة بها؛ استخدم /find مع كلمة المرور لإظهار\n"
-"                           الدردشة إلى أن تستخدم /conceal"
+"  /hide, /hide off         إخفاء الدردشة المفتوحة بكلمة مرور خاصة بها. عند كتابة /find وحده،\n"
+"                           سيُطلب منك إدخالها دون أن تظهر على الشاشة، وستظهر الدردشة حتى تستخدم /conceal"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         حذف كل ما هو مخفي إذا نسي�
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <اسم>, /remove <رقم>       تغيير الاسم أو حذف جهة اتصال أو مجموعة مع رسائلها"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [الرقم]           عدم إظهار أي شيء من هذا الشخص بعد الآن. في المجموعة، أدخل رقم أحد الأعضاء"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [الرقم]         إظهار ما يرسله هذا الشخص من جديد"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  أين يمكنك الإبلاغ عن شخص أو مجموعة أو قناة"
 
 #: main.rs
 msgid "Groups"

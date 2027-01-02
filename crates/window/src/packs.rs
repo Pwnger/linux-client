@@ -194,7 +194,7 @@ impl App {
                 let (from, to) = (from.clone(), app.quoted.get());
                 page.upgrade().iter().for_each(put_away);
                 let work = move || client.send_set(id, to, &from);
-                app.background(work, move |app, done| app.answered(done, id, to));
+                app.sends(work, move |app, done| app.answered(done, id, to));
             });
             body.append(&send);
         }

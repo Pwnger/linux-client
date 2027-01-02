@@ -22,13 +22,13 @@ adw = { package = "libadwaita", version = "0.9.2", features = ["v1_5"] }
 cpal = "0.18.2"
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
 qrcode = { version = "0.15.0", default-features = false }
-rqrr = "0.11.0"
+rqrr = "0.12.0"
 symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 tokio = { version = "1.55.1", features = ["rt-multi-thread", "sync"] }
 zeroize = "1.9.2"
 
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "1.1.7", features = ["time"] }
+rustix = { version = "1.1.7", features = ["process", "time"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 msgr-bluetooth = { path = "../../core/crates/bluetooth" }

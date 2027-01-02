@@ -31,6 +31,7 @@ mod gallery;
 mod glide;
 mod groups;
 mod guard;
+mod icons;
 mod keys;
 mod letter;
 mod link;
@@ -157,6 +158,8 @@ struct App {
     opening: Cell<Option<u64>>,
     /// The last notification: it must be taken off a screen that is not its own.
     said: RefCell<Option<adw::Toast>>,
+    /// Done behind the lock. The entrance has one line for everything, so it is told once more inside.
+    news: Cell<Option<&'static str>>,
     pictures: RefCell<HashMap<u64, chat::Photo>>,
     /// Small pictures of people and stories. `None` while they are read.
     faces: RefCell<HashMap<u64, Option<gdk::Texture>>>,
@@ -408,6 +411,7 @@ impl App {
             .height_request(294)
             .content(&toasts)
             .build();
+        icons::hold(&window);
         let (start, contacts, chat) =
             (start::Start::new(), contacts::Contacts::new(), chat::Chat::new());
         let split =
@@ -494,6 +498,7 @@ impl App {
             waves: RefCell::default(),
             opening: Cell::default(),
             said: RefCell::default(),
+            news: Cell::default(),
             pictures: RefCell::default(),
             listed: RefCell::default(),
             faces: RefCell::default(),
@@ -528,7 +533,8 @@ impl App {
                     app.away_from_finger();
                     app.veil();
                 }
-                app.stories_changed();
+                // A story stops and goes on with the window.
+                app.renew_open();
                 app.notify_unread();
             }
         });
@@ -633,15 +639,57 @@ impl App {
         work: impl FnOnce() -> T + Send + 'static,
         then: impl FnOnce(&Rc<Self>, T) + 'static,
     ) {
+        self.background_or(work, then, |_, _| ());
+    }
+
+    /// The same for what is being sent: if it fails behind the lock, they are told so, or they would think it has gone.
+    fn sends<T: Send + 'static, E: Send + 'static>(
+        self: &Rc<Self>,
+        work: impl FnOnce() -> Result<T, E> + Send + 'static,
+        then: impl FnOnce(&Rc<Self>, Result<T, E>) + 'static,
+    ) {
+        let sender = self.weak();
+        self.background_or(work, then, move |app, done| {
+            // Nobody else is told: another profile may have come meanwhile.
+            let ours = |now: Arc<Client>| sender.ptr_eq(&Arc::downgrade(&now));
+            if done.is_ok() || !app.resident().is_some_and(ours) {
+                return;
+            }
+            let news = tr("Something could not be sent while the window was locked");
+            if app.covered.get() {
+                app.news.set(Some(news));
+            } else {
+                app.toast(news);
+            }
+        });
+    }
+
+    fn background_or<T: Send + 'static>(
+        self: &Rc<Self>,
+        work: impl FnOnce() -> T + Send + 'static,
+        then: impl FnOnce(&Rc<Self>, T) + 'static,
+        late: impl FnOnce(&Rc<Self>, T) + 'static,
+    ) {
         let app = self.clone();
         let before = self.turns.get();
         glib::spawn_future_local(async move {
-            if let Ok(done) = gio::spawn_blocking(work).await
-                && app.turns.get() == before
-            {
+            let Ok(done) = gio::spawn_blocking(work).await else { return };
+            if app.turns.get() == before {
                 then(&app, done);
+            } else if !app.forget_erased() {
+                late(&app, done);
             }
         });
+    }
+
+    /// The duress password was typed just before the window was locked: what it has erased must not go on behind the lock.
+    fn forget_erased(self: &Rc<Self>) -> bool {
+        // If it was given at the lock itself, that goes on with the new one.
+        let gone = !self.start.is_busy() && self.resident().is_some_and(|now| now.is_erased());
+        if gone {
+            self.sign_out();
+        }
+        gone
     }
 
     /// The same for a button, or for all of a dialog that has several. A second press would do it again, and its refusal
@@ -707,6 +755,8 @@ impl App {
                         app.tongues_changed();
                     }
                     Ok(Event::Languages) => app.tongues_changed(),
+                    // Of another chat: a file that is on its way there says so many times a minute.
+                    Ok(Event::Messages(_)) => app.show_contacts(),
                     Ok(_) => {
                         // Read before the header is drawn: a name that comes in between is noticed the next time.
                         let names = app.known();
@@ -746,6 +796,7 @@ impl App {
         self.show_status();
         self.select(None);
         self.pages.set_visible_child_name("main");
+        self.news.take().iter().for_each(|news| self.toast(news));
         self.check(self.save_again());
     }
 
@@ -799,11 +850,7 @@ impl App {
     /// Labels are set when the window is created, so it is opened anew.
     fn switch_language(self: &Rc<Self>, tag: &'static str) -> Option<Rc<Self>> {
         self.change_settings(|s| s.language = tag);
-        let program = self.window.application().and_downcast::<adw::Application>()?;
-        let next = Self::open_profile(&program, self.config.clone(), Some(self.profile));
-        next.start.untold.set(self.start.untold.get());
-        self.leave();
-        Some(next)
+        self.give_way(self.profile)
     }
 
     /// What is ours in the clipboard is a link of an invitation, a piece of a chat or the recovery words.
@@ -870,6 +917,7 @@ impl App {
     fn close_session(&self) {
         self.clear_away();
         self.unask_finger();
+        self.news.take();
         self.covered.set(false);
         self.facing.set(false);
         // The last chance: there is nowhere to keep it after that.
@@ -887,6 +935,14 @@ impl App {
 
 /// A dialog that is closing already.
 pub(crate) const GOING: &str = "going";
+
+/// Empties a field for whoever comes next. What has been rubbed out in it by hand must not come back with Ctrl+Z either: GTK
+/// forgets that only together with a text it takes away itself.
+pub(crate) fn wipe(field: &impl IsA<gtk::Editable>) {
+    field.set_enable_undo(false);
+    field.set_text("");
+    field.set_enable_undo(true);
+}
 
 /// Closes a dialog without asking. Libadwaita forgets that for one that has not opened yet, two frames after `present`,
 /// and it would come up over whatever stands there by then, the locked screen included.

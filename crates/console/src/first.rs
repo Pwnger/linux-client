@@ -217,6 +217,14 @@ pub fn secret(rest: &str) -> Result<Zeroizing<String>, BoxError> {
     Ok(password)
 }
 
+/// What a person looks for may be the password of a hidden chat: without it after the command they type it unseen.
+pub fn unseen(rest: &str) -> Result<Zeroizing<String>, BoxError> {
+    if !rest.is_empty() || !talks() {
+        return Ok(Zeroizing::new(rest.to_owned()));
+    }
+    Ok(Zeroizing::new(rpassword::prompt_password(tr("Password or words: "))?))
+}
+
 /// The 24 words are on a screen of their own, so that they do not stay in what the terminal remembers.
 pub fn aside<T>(run: impl FnOnce() -> Result<T, BoxError>) -> Result<T, BoxError> {
     // Wiped by hand as well: some terminals have no second screen.

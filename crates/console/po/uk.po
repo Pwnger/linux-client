@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "Паролі не збігаються"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "Пароль або слова для пошуку: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "Запишіть слова на папері в тому самому порядку. Хто їх знає, може видати себе за вас. Втрачені слова ніхто не зможе відновити."
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "власник групи"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "Ви заблокували цю людину"
+
+#: main.rs
 msgid "invited"
 msgstr "чекаємо на відповідь"
 
@@ -307,6 +315,14 @@ msgstr "прихований"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "для каналу програма підтримує роботу служби, хоча для повідомлень її вимкнено"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "Цю людину розблоковано"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "Напишіть на {address}, що сталося. У нас немає ваших повідомлень, і ми не можемо стерти їх із чужих пристроїв."
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              закріпити відкритий чат 
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         приховати відкритий чат і захистити його окремим паролем. Команда /find із цим паролем\n"
-"                           покаже чат до виконання /conceal"
+"  /hide, /hide off         приховати відкритий чат під окремим паролем. Команда /find без аргументів\n"
+"                           запитає пароль, не показуючи його на екрані, і покаже чат до команди /conceal"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         видалити все приховане, �
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <ім’я>, /remove <номер>    перейменувати контакт чи групу або видалити разом із повідомленнями"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [номер]           більше нічого не показувати від цієї людини. У групі вкажіть номер учасника"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [номер]         знову показувати те, що надсилає ця людина"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  куди поскаржитися на людину, групу чи канал"
 
 #: main.rs
 msgid "Groups"

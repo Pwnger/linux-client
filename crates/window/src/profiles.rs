@@ -2,6 +2,8 @@
 //! folder they lie in.
 //! shortcut: one is open at a time, and the others receive nothing meanwhile; opening several needs a window that holds them.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -109,11 +111,19 @@ impl App {
 
     /// The keys of this one leave the memory, and the other asks for its password.
     pub(crate) fn switch_profile(self: &Rc<Self>, number: u32) -> Option<Rc<Self>> {
+        if number == self.profile { None } else { self.give_way(number) }
+    }
+
+    /// Another window takes the place of this one. What ours still has to tell waits for the next one of our profile.
+    pub(crate) fn give_way(self: &Rc<Self>, profile: u32) -> Option<Rc<Self>> {
+        thread_local!(static WAITS: RefCell<HashMap<u32, (bool, Option<&'static str>)>> = RefCell::default());
         let program = self.window.application().and_downcast::<adw::Application>()?;
-        if number == self.profile {
-            return None;
-        }
-        let next = Self::open_profile(&program, self.config.clone(), Some(number));
+        let ours = (self.start.untold.get(), self.news.get());
+        WAITS.with_borrow_mut(|all| all.insert(self.profile, ours));
+        let next = Self::open_profile(&program, self.config.clone(), Some(profile));
+        let theirs = WAITS.with_borrow_mut(|all| all.remove(&profile)).unwrap_or_default();
+        next.start.untold.set(theirs.0);
+        next.news.set(theirs.1);
         self.leave();
         Some(next)
     }

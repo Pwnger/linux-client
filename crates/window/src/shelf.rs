@@ -15,7 +15,7 @@ use crate::dialogs::{dialog, main_button, note, rows};
 use crate::guard::uptime;
 use crate::stories::round;
 use crate::tr::{fill, tr};
-use crate::{App, channels};
+use crate::{App, channels, wipe};
 
 /// A chat and a message in it, if that was found and not the chat itself.
 type Place = (u32, Option<u64>);
@@ -32,19 +32,20 @@ impl App {
 
     /// The window went aside: what was hidden is hidden again.
     pub(crate) fn veil(self: &Rc<Self>) {
-        // Our own file dialog is still our window.
-        if self.choosing.get().is_some() {
+        // Our own file dialog is still our window, for a minute.
+        if self.choosing.get().is_some_and(|since| uptime() - since < 60) {
             return;
         }
         // It may be a password or a part of one, and must not be read by whoever comes back.
         if let Some(words) = self.sought.upgrade() {
-            words.set_text("");
+            wipe(&words);
         }
         if !self.client().is_some_and(|client| client.conceal()) {
             return;
         }
         self.hush();
         self.picker.borrow().cancel();
+        self.choosing.set(None);
         // While they are closing, none of the dialogs may say a word about what they have shown.
         self.renew.take();
         if self.current.get().is_some_and(|id| self.name_of(id).is_none()) {
@@ -173,6 +174,10 @@ impl App {
             let Some((chat, seq)) = place else { return };
             window.close();
             app.open_chat(Some(chat), seq.is_none());
+            // The draft of the one before could not be kept, or this one has just been deleted.
+            if app.current.get() != Some(chat) {
+                return;
+            }
             match seq {
                 Some(seq) => app.jump(seq),
                 None => app.ask_accept(),
@@ -374,6 +379,11 @@ impl App {
         let done = move |file: Result<gio::File, glib::Error>| {
             // Locked meanwhile: the file was meant for another session.
             if app.turns.get() != before || asked.is_cancelled() {
+                return;
+            }
+            // Back after more than a minute, before the guard has looked: what was hidden is hidden, and the file is not taken.
+            app.veil();
+            if asked.is_cancelled() {
                 return;
             }
             app.choosing.set(None);

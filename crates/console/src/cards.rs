@@ -138,7 +138,8 @@ pub fn command(
     rest: &str,
     chosen: impl Fn() -> Result<u32, BoxError>,
 ) -> Result<(), BoxError> {
-    let (first, tail) = rest.split_once(' ').map_or((rest, ""), |(a, b)| (a, b.trim()));
+    let (first, tail) =
+        rest.split_once(char::is_whitespace).map_or((rest, ""), |(a, b)| (a, b.trim()));
     match word {
         "/show" => {
             let chat = chosen()?;
@@ -285,7 +286,7 @@ fn set(
         }
         "send" => client.send_set(chosen()?, None, &client.set(kept(client, shown, rest)?)?)?,
         "save" => {
-            let (at, to) = rest.split_once(' ').ok_or(ClientError::BadInput)?;
+            let (at, to) = rest.split_once(char::is_whitespace).ok_or(ClientError::BadInput)?;
             let pack = client.set(kept(client, shown, at)?)?;
             save(client, Path::new(to), |path| client.save_made(pack.file().1, path))?;
         }

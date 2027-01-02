@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "Mật khẩu không khớp"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "Mật khẩu hoặc từ cần tìm: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "Hãy ghi các từ này ra giấy theo đúng thứ tự. Bất kỳ ai biết các từ này đều có thể mạo danh bạn. Nếu bạn làm mất, không ai có thể khôi phục các từ này."
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "chủ sở hữu nhóm"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "Bạn đã chặn người này"
+
+#: main.rs
 msgid "invited"
 msgstr "đang chờ phản hồi"
 
@@ -307,6 +315,14 @@ msgstr "ẩn"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "chương trình vẫn duy trì dịch vụ cho kênh dù dịch vụ này đã tắt đối với tin nhắn"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "Đã bỏ chặn người này"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "Hãy gửi email đến {address} và kể lại chuyện gì đã xảy ra. Chúng tôi không có tin nhắn của bạn và không thể xóa chúng khỏi thiết bị của người khác."
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              ghim cuộc trò chuyện đang mở lên đ�
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         ẩn cuộc trò chuyện đang mở bằng mật khẩu riêng. Dùng /find với mật khẩu đó để hiện\n"
-"                           cuộc trò chuyện cho đến khi bạn dùng /conceal"
+"  /hide, /hide off         ẩn cuộc trò chuyện đang mở bằng mật khẩu riêng. Nếu chỉ gõ /find, ứng dụng sẽ\n"
+"                           hỏi mật khẩu (không hiện khi gõ) và hiện cuộc trò chuyện đến khi gõ /conceal"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         xóa tất cả nội dung ẩn nếu bạn q
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <tên>, /remove <số>        đổi tên hoặc xóa liên hệ hay nhóm cùng toàn bộ tin nhắn liên quan"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [số]              không hiển thị bất cứ nội dung nào người này gửi nữa. Trong nhóm, hãy nhập số của một thành viên"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [số]            hiển thị lại nội dung người này gửi"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  nơi báo cáo một người, một nhóm hoặc một kênh"
 
 #: main.rs
 msgid "Groups"

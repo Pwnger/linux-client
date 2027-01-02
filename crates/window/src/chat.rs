@@ -3,7 +3,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
@@ -28,7 +28,7 @@ use crate::stickers::Stage;
 use crate::tr::{fill, tr};
 use crate::veil::Veil;
 use crate::wave::Wave;
-use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, signs};
+use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, signs, wipe};
 
 /// So many messages are shown at once, and "Show earlier" adds as many.
 const STEP: usize = 200;
@@ -110,6 +110,10 @@ pub struct Chat {
     moved: Cell<bool>,
     /// So many times we are on the way to a letter.
     jumps: Cell<u8>,
+    /// A way to a letter that has not left the end of the chat yet, and whether the list has begun to move.
+    leaves: Cell<Option<bool>>,
+    /// The newest order where to stand: one before it, still on its way, is over.
+    aim: Cell<u32>,
     /// The sand over hidden words: it drifts only where it is seen.
     pub(crate) veils: RefCell<Vec<glib::WeakRef<Veil>>>,
     pub(crate) pins: Pins,
@@ -124,6 +128,7 @@ pub struct Chat {
     unquote: gtk::Button,
     /// Instead of the input line in someone else's channel.
     reader: gtk::Label,
+    unblock: gtk::Button,
     /// The field with what stands in it: emoji on the left, and on the right a photo, any file or a list.
     field: gtk::Box,
     pub(crate) smiles: gtk::MenuButton,
@@ -136,6 +141,8 @@ pub struct Chat {
     pub(crate) opening: Cell<bool>,
     /// Changes whenever the chat is left: a photo that was meant for the last visit opens nowhere.
     pub(crate) visit: Cell<u32>,
+    /// As long as the chat stays open: what is being read for its letters is wanted no longer.
+    staying: RefCell<Arc<()>>,
     /// How many times the field has been changed.
     pub(crate) edits: Cell<u32>,
     /// Whether a list can be sent here.
@@ -278,6 +285,10 @@ impl Chat {
         let reader = reader.margin_top(12).margin_bottom(12).margin_start(12).margin_end(12);
         let reader = reader.justify(gtk::Justification::Center).visible(false).build();
         talk.append(&reader);
+        let unblock = gtk::Button::builder().name("unblock").label(tr("Unblock")).visible(false);
+        let unblock = unblock.halign(gtk::Align::Center).margin_bottom(12).build();
+        unblock.set_action_name(Some("win.unblock"));
+        talk.append(&unblock);
 
         let empty = adw::StatusPage::builder()
             .icon_name("user-available-symbolic")
@@ -320,6 +331,8 @@ impl Chat {
             looking: Cell::default(),
             moved: Cell::default(),
             jumps: Cell::default(),
+            leaves: Cell::default(),
+            aim: Cell::default(),
             veils: RefCell::default(),
             pins,
             composer,
@@ -329,6 +342,7 @@ impl Chat {
             quoted,
             unquote,
             reader,
+            unblock,
             field,
             smiles,
             attach,
@@ -337,6 +351,7 @@ impl Chat {
             photos: RefCell::default(),
             opening: Cell::default(),
             visit: Cell::default(),
+            staying: RefCell::default(),
             edits: Cell::default(),
             lists: Cell::new(true),
             file,
@@ -359,8 +374,14 @@ impl Chat {
         chat
     }
 
+    /// Ends when the chat is left.
+    pub(crate) fn stay(&self) -> Weak<()> {
+        Arc::downgrade(&self.staying.borrow())
+    }
+
     /// Nothing that was uncovered here is remembered when somebody comes back.
     fn leave(&self) {
+        self.staying.take();
         self.moving.take();
         self.stickers.take();
         self.points.take();
@@ -408,7 +429,7 @@ impl Chat {
         while let Some(child) = self.list.first_child() {
             self.list.remove(&child);
         }
-        self.entry.set_text("");
+        wipe(&self.entry);
         // The contact's name must not stay on a locked screen either.
         self.title.set_title("");
         self.title.set_subtitle("");
@@ -733,7 +754,6 @@ impl App {
         self.trim_voices(|_| false);
         self.chat.leave();
         self.chat.emphasis.put(&self.chat.entry, &draft);
-        self.chat.follow.set(end);
         self.chat.seen.set(0);
         self.chat.newest.set(u64::MAX);
         self.chat.shown.set(STEP);
@@ -748,6 +768,16 @@ impl App {
         // The draft has come before it was known whether one may write here.
         self.offer_stickers();
         self.show_messages();
+        // Here and not with the layout: GTK reports nothing when the letters are as tall as those before. It also ends
+        // whatever scrolls still.
+        if end {
+            let place = self.chat.scroll.vadjustment();
+            place.set_value(place.upper());
+        }
+        self.chat.follow.set(end);
+        self.chat.leaves.set(None);
+        // Also if the same chat was chosen once more.
+        self.chat.aim.set(self.chat.aim.get().wrapping_add(1));
     }
 
     /// Unsent text is kept by the encrypted database, not by the window.
@@ -811,13 +841,20 @@ impl App {
         let any = current.is_some() || group.is_some() || channel.is_some();
         self.chat.about.set_visible(any);
         self.chat.find.set_visible(any);
-        self.show_timer(channel.is_none());
+        let blocked = current.is_some_and(|c| c.blocked);
+        self.show_timer(channel.is_none() && !blocked);
         self.chat.offer(channel.is_none());
         let foreign = channel.filter(|c| !c.mine);
-        self.chat.composer.set_visible(foreign.is_none());
-        self.chat.reader.set_visible(foreign.is_some());
+        self.chat.composer.set_visible(foreign.is_none() && !blocked);
+        self.chat.reader.set_visible(foreign.is_some() || blocked);
+        self.chat.unblock.set_visible(blocked);
         let write = |may: bool| {
+            if !may && self.chat.may_write() {
+                self.chat.drop_photos();
+                self.unquote();
+            }
             self.chat.composer.set_sensitive(may);
+            self.chat.pins.off.set_visible(may);
             if !may {
                 // Its buttons do not work any more, and the microphone would go on.
                 self.discard_recording();
@@ -837,7 +874,8 @@ impl App {
             return self.chat.title.set_subtitle(&about);
         }
         self.chat.title.set_title(current.map_or("", |c| &c.name));
-        write(current.is_some_and(|c| c.confirmed));
+        write(current.is_some_and(|c| c.confirmed) && !blocked);
+        self.chat.reader.set_label(tr("You have blocked this person"));
         // All is well, so there is nothing to say.
         self.chat.title.set_subtitle(match current {
             Some(c) if !c.confirmed => tr("waiting for the reply"),
@@ -1123,7 +1161,12 @@ impl App {
 
     /// Whoever looks at the end of the chat keeps seeing it however the list grows.
     fn watch(self: &Rc<Self>, a: &gtk::Adjustment) {
-        self.chat.follow.set(a.value() + a.page_size() >= a.upper() - 40.0);
+        match self.chat.leaves.get() {
+            None => self.chat.follow.set(at_end(a)),
+            // From now on whoever comes to the end has gone there themselves.
+            Some(true) if !at_end(a) => self.chat.leaves.set(None),
+            Some(_) => {}
+        }
         if self.chat.looking.get() > 0 {
             self.chat.moved.set(true);
         } else {
@@ -1411,7 +1454,10 @@ impl App {
     pub(crate) fn jump(self: &Rc<Self>, seq: u64) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
         let Some(depth) = self.check(client.depth(id, seq)) else { return };
+        let place = self.chat.scroll.vadjustment();
+        let (end, from) = (at_end(&place), place.value());
         self.chat.follow.set(false);
+        self.chat.leaves.set(Some(false));
         // shortcut: everything from there to the end is built, thousands of letters take seconds; a list that builds only
         // what is on the screen, once somebody has such chats.
         self.chat.shown.set(self.chat.shown.get().max(depth + 20));
@@ -1420,10 +1466,17 @@ impl App {
         self.renew_letters(|m| m.seq == seq);
         self.chat.jumps.set(self.chat.jumps.get() + 1);
         let (app, frames, place) = (Rc::downgrade(self), Cell::new(0), Cell::new(f64::NAN));
+        let aim = self.chat.aim.get().wrapping_add(1);
+        self.chat.aim.set(aim);
         // The place of a message is known only after the layout, that is from the second frame on.
         self.chat.list.add_tick_callback(move |list, _| {
             let frame = frames.replace(frames.get() + 1);
             let Some(app) = app.upgrade() else { return glib::ControlFlow::Break };
+            // Without its page the list has no frames: the same chat may have been opened anew by now.
+            if app.chat.aim.get() != aim {
+                app.chat.jumps.set(app.chat.jumps.get() - 1);
+                return glib::ControlFlow::Break;
+            }
             if frame < 2 {
                 return glib::ControlFlow::Continue;
             }
@@ -1435,15 +1488,30 @@ impl App {
                     return glib::ControlFlow::Continue;
                 }
                 app.chat.jumps.set(app.chat.jumps.get() - 1);
-                app.saw();
+                app.chat.leaves.set(None);
+                // Without a way to go nobody has said that this is the end of the chat.
+                app.watch(&app.chat.scroll.vadjustment());
                 return glib::ControlFlow::Break;
             }
             let name = format!("letter-{seq}");
             let all = std::iter::successors(list.first_child(), WidgetExt::next_sibling);
             let found = all.into_iter().find(|w| w.widget_name() == name);
             if let Some(letter) = found {
-                if let Some(view) = app.chat.scroll.child().and_downcast::<gtk::Viewport>() {
+                let (scroll, place) = (&app.chat.scroll, app.chat.scroll.vadjustment());
+                // How much lower the end stands by now, if something has come meanwhile.
+                let left = place.upper() - place.page_size() - place.value();
+                let top =
+                    letter.compute_bounds(scroll).map_or(f64::NEG_INFINITY, |b| f64::from(b.y()));
+                if end && top >= left {
+                    // It is seen from the end too: whoever was there stays there, or where they have turned the list since.
+                    app.chat.leaves.set(None);
+                    if place.value() >= from {
+                        app.chat.follow.set(true);
+                        place.set_value(place.upper());
+                    }
+                } else if let Some(view) = scroll.child().and_downcast::<gtk::Viewport>() {
                     view.scroll_to(&letter, None);
+                    app.chat.leaves.set(at_end(&place).then_some(true));
                 }
                 letter.add_css_class("aimed");
                 glib::timeout_add_local_once(Duration::from_secs(2), move || {
@@ -1484,7 +1552,7 @@ impl App {
     }
 
     fn load_photo(self: &Rc<Self>, blob: u64) -> Photo {
-        let Some(client) = self.client() else { return Photo::Damaged };
+        let (client, stay) = (self.weak(), self.chat.stay());
         let mut pictures = self.pictures.borrow_mut();
         // Asked for by hand when all the places are taken: the one furthest from it gives way.
         if pictures.len() >= PHOTOS {
@@ -1496,14 +1564,20 @@ impl App {
         }
         pictures.insert(blob, Photo::Loading);
         drop(pictures);
+        let here = stay.clone();
         let work = move || {
-            let p = preview_photo(&client.media(blob).ok()??, PREVIEW).ok()?;
+            // For a chat that has been left nothing is read any more.
+            here.upgrade()?;
+            let p = preview_photo(&client.upgrade()?.media(blob).ok()??, PREVIEW).ok()?;
             let (w, h) = (i32::try_from(p.width).ok()?, i32::try_from(p.height).ok()?);
             let bytes = glib::Bytes::from_owned(p.rgba);
             let format = gdk::MemoryFormat::R8g8b8a8;
             Some(gdk::MemoryTexture::new(w, h, format, &bytes, p.width as usize * 4).upcast())
         };
         self.background(work, move |app, texture| {
+            if stay.upgrade().is_none() {
+                return;
+            }
             let ready = texture.map_or(Photo::Damaged, Photo::Ready);
             let place = app.pictures.borrow_mut().get_mut(&blob).map(|place| *place = ready);
             // Nobody waits for it once the chat is left.
@@ -1539,9 +1613,29 @@ impl App {
             self.discard_recording();
             self.close_once();
             self.chat.drop_photos();
+            self.cover_letters();
         }
         self.attend();
         self.saw();
+    }
+
+    /// What was uncovered is covered again: made wider, the window shows the chat to whoever is there then.
+    fn cover_letters(self: &Rc<Self>) {
+        let (photos, words) = (self.opened.take(), self.chat.uncovered.take());
+        let bared: HashSet<u64> = {
+            let mut all = self.chat.stickers.borrow_mut();
+            let bared = all.iter().filter(|(_, stage)| stage.is_bared()).map(|(seq, _)| *seq);
+            let bared = bared.collect();
+            all.retain(|seq, _| !HashSet::contains(&bared, seq));
+            bared
+        };
+        if photos.is_empty() && words.is_empty() && bared.is_empty() {
+            return;
+        }
+        self.renew_letters(|m| {
+            let photo = matches!(m.body, Body::Media { blob, .. } if photos.contains(&blob));
+            photo || words.contains(&m.seq) || bared.contains(&m.seq)
+        });
     }
 
     /// Tells the core which chat is on the screen: it looks for its people first, and into a channel far more often.
@@ -1646,6 +1740,11 @@ impl App {
             self.unquote();
         }
     }
+}
+
+/// Whether the chat stands at its newest letters, or nearly.
+fn at_end(place: &gtk::Adjustment) -> bool {
+    place.value() + place.page_size() >= place.upper() - 40.0
 }
 
 /// Whether something of it can be seen in the frame it is scrolled in.

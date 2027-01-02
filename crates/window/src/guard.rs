@@ -64,6 +64,10 @@ impl App {
         let (mut was, mut last) = (false, uptime());
         glib::timeout_add_local(Duration::from_secs(2), move || {
             let Some(app) = app.upgrade() else { return glib::ControlFlow::Break };
+            // Its window is closed, and only some work still holds it: the next window has its own settings.
+            if app.alive.borrow().is_none() {
+                return glib::ControlFlow::Break;
+            }
             // Without D-Bus we look ourselves, and a pause this long was sleep.
             let slept = !cfg!(target_os = "linux") && uptime() - last > 30;
             let now = (app.config.locked)();
@@ -79,9 +83,7 @@ impl App {
             if speaks || app.player.borrow().is_some() {
                 app.touched.set(uptime());
             }
-            let long = |since| uptime() - since >= 60;
-            if !app.window.is_active() && app.choosing.get().is_some_and(long) {
-                app.choosing.set(None);
+            if !app.window.is_active() && app.choosing.get().is_some() {
                 app.veil();
             }
             let limit = i64::from(app.settings.borrow().lock_after) * 60;
@@ -155,13 +157,37 @@ impl App {
                 let (Some(app), args) = (app.upgrade(), signal.parameters) else { return };
                 // `false` means the screen was unlocked; `Lock` has no value.
                 let on = args.n_children() == 0 || args.child_value(0).get() == Some(true);
-                if on {
-                    app.screen_locked();
+                if !on {
+                    return;
                 }
+                if signal.signal_name != "Lock" {
+                    return app.screen_locked();
+                }
+                // It tells about a login session, and another person may have one on this computer.
+                let (bus, app) = (signal.connection.clone(), Rc::downgrade(&app));
+                let (path, login) = (signal.object_path.to_owned(), signal.sender_name.to_owned());
+                glib::spawn_future_local(async move {
+                    let of = owner(&bus, &login, &path).await;
+                    if of.is_none_or(|of| of == rustix::process::getuid().as_raw()) {
+                        app.upgrade().iter().for_each(|app| app.screen_locked());
+                    }
+                });
             };
             let watch =
                 bus.subscribe_to_signal(sender, None, Some(signal), None, None, flags, lock);
             this.watching.borrow_mut().push(watch);
         });
     }
+}
+
+/// Whose login session it is, if that can be found out.
+#[cfg(target_os = "linux")]
+async fn owner(bus: &gio::DBusConnection, login: &str, session: &str) -> Option<u32> {
+    let ask = ("org.freedesktop.login1.Session", "User").to_variant();
+    let (flags, wait) = (gio::DBusCallFlags::NONE, 1000);
+    let properties = "org.freedesktop.DBus.Properties";
+    let call =
+        bus.call_future(Some(login), session, properties, "Get", Some(&ask), None, flags, wait);
+    let (user,): (glib::Variant,) = call.await.ok()?.get()?;
+    Some(user.get::<(u32, glib::variant::ObjectPath)>()?.0)
 }

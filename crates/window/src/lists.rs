@@ -240,18 +240,14 @@ impl App {
             });
         });
         let (app, sent) = (Rc::downgrade(self), Rc::new(Cell::new(false)));
-        let answered = Cell::new(self.quoted.get());
+        let to = self.quoted.get();
         let (own, window, gone) = (Rc::downgrade(&paper), dialog.downgrade(), sent.clone());
         paper.send.connect_clicked(move |_| {
             let (Some(app), Some(paper)) = (app.upgrade(), own.upgrade()) else { return };
             // A dialog that is going away still takes presses.
             let Some(client) = app.client().filter(|_| !gone.get()) else { return };
-            let to = answered.get();
+            // The letter it answers may be gone meanwhile: then the list goes without it.
             let done = client.send_list(id, to, &paper.read());
-            // Its time has come meanwhile: the next press sends the list without it.
-            if done == Err(ClientError::NotFound) && answered.take().is_some() {
-                return app.toast(tr("The message you were answering is gone"));
-            }
             if done.is_ok() {
                 gone.set(true);
                 window.upgrade().iter().for_each(put_away);

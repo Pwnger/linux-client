@@ -104,6 +104,22 @@ fn how_many(client: &Client) -> String {
     client.readers().map_or("?".into(), |all| all.len().to_string())
 }
 
+/// Contact, name, how many stories, how many of them are new.
+fn people_with_stories(client: &Client, theirs: &[Theirs]) -> Vec<(u32, String, usize, usize)> {
+    let names = client.contacts().unwrap_or_default().into_iter().map(|c| (c.id, c.name));
+    let mut names: HashMap<u32, String> = names.collect();
+    let mut out: Vec<(u32, String, usize, usize)> = Vec::new();
+    for s in theirs {
+        let new = usize::from(!s.seen);
+        if let Some(p) = out.iter_mut().find(|p| p.0 == s.contact) {
+            (p.2, p.3) = (p.2 + 1, p.3 + new);
+        } else {
+            out.push((s.contact, names.remove(&s.contact).unwrap_or_default(), 1, new));
+        }
+    }
+    out
+}
+
 impl App {
     /// A small picture. `None` until it is there: then everything that shows it is drawn anew.
     pub(crate) fn face(self: &Rc<Self>, blob: u64) -> Option<gdk::Texture> {
@@ -155,6 +171,11 @@ impl App {
         if self.tales.get() {
             self.show_messages();
         }
+        self.renew_open();
+    }
+
+    /// The same for the dialogs alone.
+    pub(crate) fn renew_open(&self) {
         // Outside the borrow: a dialog without anything to show closes itself.
         let all: Vec<_> = self.renew.borrow().values().cloned().collect();
         all.iter().for_each(|draw| draw());
@@ -562,7 +583,7 @@ impl App {
             let faces = mine.iter().map(|s| app.face(s.blob)).collect::<Vec<_>>();
             let lines: Vec<_> = mine.iter().map(Self::told).collect();
             // A button must not be replaced under the hand.
-            let people = app.people_with_stories(&theirs);
+            let people = people_with_stories(&client, &theirs);
             let ready = faces.iter().filter(|f| f.is_some()).count();
             let now = format!("{lines:?} {people:?} {ready}");
             if drawn.replace(now.clone()) == now {
@@ -603,20 +624,6 @@ impl App {
             list.append(&others);
         };
         self.keep("stories", &dialog, Rc::new(draw));
-    }
-
-    /// Contact, name, how many stories, how many of them are new.
-    fn people_with_stories(&self, theirs: &[Theirs]) -> Vec<(u32, String, usize, usize)> {
-        let mut out: Vec<(u32, String, usize, usize)> = Vec::new();
-        for s in theirs {
-            let new = usize::from(!s.seen);
-            if let Some(p) = out.iter_mut().find(|p| p.0 == s.contact) {
-                (p.2, p.3) = (p.2 + 1, p.3 + new);
-            } else {
-                out.push((s.contact, self.name_of(s.contact).unwrap_or_default(), 1, new));
-            }
-        }
-        out
     }
 
     /// Everybody who has seen this story of ours. The one chosen is written to.
@@ -736,7 +743,7 @@ impl App {
             let (photo, kind) = prepare_photo(&read_most(&path, MAX_PICTURE)?)?;
             client.publish_photo(&photo, kind, &to)
         };
-        self.background(work, |app, result| {
+        self.sends(work, |app, result| {
             if app.check(result).is_some() {
                 app.toast(tr("Your contacts will see it for 24 hours"));
             }

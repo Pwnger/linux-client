@@ -9,10 +9,10 @@ use msgr_core::client::{Client, ClientError};
 use msgr_core::db::DbError;
 use zeroize::Zeroizing;
 
-use crate::App;
 use crate::dialogs::{dialog, main_button, note, rows};
 use crate::start::{Mode, once_closed};
 use crate::tr::tr;
+use crate::{App, wipe};
 
 /// Fewer digits than a password has characters: a PIN is never the password or the one of duress.
 const PIN: std::ops::RangeInclusive<usize> = 4..=7;
@@ -32,23 +32,24 @@ impl App {
         client.conceal();
         self.covered.set(true);
         self.show_cover(client.takes_pin().unwrap_or(false));
-        self.offer_finger(&client);
+        self.offer_finger();
+    }
+
+    /// The person lets the finger open what is locked now. A password under duress, for one, takes that back.
+    fn takes_finger(&self) -> bool {
+        self.resident().is_some_and(|client| client.takes_finger().unwrap_or(false))
     }
 
     /// Asks the reader whether it is there: that takes a while, and the button appears with the answer.
-    fn offer_finger(self: &Rc<Self>, client: &Client) {
+    fn offer_finger(self: &Rc<Self>) {
         self.asked.set(false);
-        let Some(finger) = self.config.finger.filter(|_| client.takes_finger().unwrap_or(false))
-        else {
-            return;
-        };
+        let Some(finger) = self.config.finger.filter(|_| self.takes_finger()) else { return };
         let app = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let ready = (finger.ready)().await;
             // The computer often says twice that it is being locked: that does not make the answer stale.
             if let Some(app) = app.upgrade().filter(|app| ready && app.covered.get()) {
-                let takes = app.resident().is_some_and(|c| c.takes_finger().unwrap_or(false));
-                app.start.finger.set_visible(takes);
+                app.start.finger.set_visible(app.takes_finger());
             }
         });
     }
@@ -78,9 +79,14 @@ impl App {
         let asking = glib::spawn_future_local(async move {
             let known = answer.await;
             let Some(app) = app.upgrade() else { return };
+            // Answered: whoever looks away now takes no question back, and with it what stands there.
+            app.asking.take();
             app.start.finger.set_sensitive(true);
             app.start.notice.set_label("");
-            if known {
+            // What was being written when the window was locked may have taken it back since.
+            let takes = app.takes_finger();
+            app.start.finger.set_visible(takes);
+            if known && takes {
                 app.uncover();
             } else {
                 app.toast(tr("Not recognised. The PIN or the password opens it too"));
@@ -138,6 +144,8 @@ impl App {
                     let (finger, others) = (start.finger.is_visible(), start.profiles.is_visible());
                     let focus = gtk::prelude::GtkWindowExt::focus(&app.window);
                     let caret = start.password.position();
+                    // Whoever has come back meanwhile may be typing already.
+                    let now = Zeroizing::new(start.password.text().to_string());
                     app.sign_out();
                     start.covers.set(Some((asks.clone(), finger)));
                     // The new identity opens as if this had been the password.
@@ -145,7 +153,7 @@ impl App {
                     app.submit();
                     if left {
                         start.left.set(true);
-                        start.password.set_text("");
+                        start.password.set_text(&now);
                     }
                     // Another page would show whoever demanded the PIN that it is not an ordinary one.
                     start.look(Mode::Locked);
@@ -158,11 +166,14 @@ impl App {
                 Err(e) => {
                     let pin = client.takes_pin().unwrap_or(false);
                     app.start.name_field(pin);
-                    // Or the next one would be typed after it.
-                    app.start.password.set_text("");
                     let finger = &app.start.finger;
-                    finger
-                        .set_visible(finger.is_visible() && client.takes_finger().unwrap_or(false));
+                    finger.set_visible(finger.is_visible() && app.takes_finger());
+                    if left {
+                        // Whoever is there now has not made this mistake, and may be typing already.
+                        return;
+                    }
+                    // Or the next one would be typed after it.
+                    wipe(&app.start.password);
                     let spent = !pin && client.has_pin().unwrap_or(false);
                     let wrong = e == ClientError::Db(DbError::WrongPassword);
                     app.toast(match (wrong, pin, spent) {
@@ -201,7 +212,8 @@ impl App {
                 // Nobody sees what would open. Whoever comes back is asked anew.
                 self.unask_finger();
                 self.asked.set(false);
-                self.start.password.set_text("");
+                wipe(&self.start.password);
+                self.start.notice.set_label("");
                 // One that is being looked at would open the chats behind a closed window.
                 self.start.left.set(self.start.is_busy());
             }
@@ -317,7 +329,11 @@ impl App {
         );
         let (title, yes) = (tr("Delete the account"), tr("Delete for good"));
         let work = Client::check_password;
-        let erase = self.with_password("erase", title, about, yes, work, |app, ()| app.erase_all());
+        let erase = self.with_password("erase", title, about, yes, work, |app, (), open| {
+            if open {
+                app.erase_all();
+            }
+        });
         erase.set_css_classes(&["pill", "destructive-action"]);
     }
 
@@ -325,7 +341,7 @@ impl App {
     pub(crate) fn ask_to_let_finger(self: &Rc<Self>, then: impl Fn() + 'static) {
         let (title, about) = finger_words();
         let work = |client: &Client, password: &str| client.set_finger(Some(password));
-        self.with_password("let-finger", title, about, tr("Turn on"), work, move |_, ()| then());
+        self.with_password("let-finger", title, about, tr("Turn on"), work, move |_, (), _| then());
     }
 
     /// Nothing of the account stays on this computer.

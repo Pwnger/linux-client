@@ -73,6 +73,10 @@ msgid "Passwords do not match"
 msgstr "As senhas não coincidem"
 
 #: first.rs
+msgid "Password or words: "
+msgstr "Senha ou palavras de busca: "
+
+#: first.rs
 msgid "Write the words down on paper, in order. Whoever knows them can pose as you. Nobody can recover lost words."
 msgstr "Anote as palavras em ordem no papel. Quem souber essas palavras poderá se passar por você. Se você as perder, ninguém poderá recuperá-las."
 
@@ -257,6 +261,10 @@ msgid "leader"
 msgstr "proprietário do grupo"
 
 #: main.rs
+msgid "You have blocked this person"
+msgstr "Você bloqueou essa pessoa"
+
+#: main.rs
 msgid "invited"
 msgstr "aguardando resposta ao convite"
 
@@ -307,6 +315,14 @@ msgstr "oculta"
 #: main.rs
 msgid "the program keeps a service for the channel, although it is off for letters"
 msgstr "o programa mantém o serviço ativo para o canal, embora ele esteja desativado para mensagens"
+
+#: main.rs
+msgid "This person is not blocked any more"
+msgstr "Essa pessoa não está mais bloqueada"
+
+#: main.rs
+msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
+msgstr "Escreva para {address} e conte o que aconteceu. Não temos suas mensagens e não podemos apagá-las dos aparelhos de outras pessoas."
 
 #: main.rs
 msgid "it will end for everyone and cannot be undone; if you are sure: {command}"
@@ -598,11 +614,11 @@ msgstr "  /pin on|off              fixar a conversa aberta no topo da lista"
 
 #: main.rs
 msgid ""
-"  /hide, /hide off         hide the open chat under a password of its own; /find with it shows\n"
-"                           the chat until /conceal"
+"  /hide, /hide off         hide the open chat under a password of its own; /find alone asks\n"
+"                           for it unseen and shows the chat until /conceal"
 msgstr ""
-"  /hide, /hide off         ocultar a conversa aberta com uma senha própria. Use /find com essa senha para ver\n"
-"                           a conversa até usar /conceal"
+"  /hide, /hide off         ocultar a conversa aberta com uma senha própria. /find sem argumentos\n"
+"                           pede a senha sem exibi-la na tela e mostra a conversa até você usar /conceal"
 
 #: main.rs
 msgid "  /drop-hidden yes         delete everything hidden if the password is forgotten"
@@ -611,6 +627,18 @@ msgstr "  /drop-hidden yes         excluir tudo o que estiver oculto se você es
 #: main.rs
 msgid "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages"
 msgstr "  /rename <nome>, /remove <número>   renomear ou excluir um contato ou grupo com todas as suas mensagens"
+
+#: main.rs
+msgid "  /block [number]          show nothing from this person any more; in a group, the number of a member"
+msgstr "  /block [número]          deixar de mostrar tudo o que essa pessoa enviar. Em um grupo, informe o número de um participante"
+
+#: main.rs
+msgid "  /unblock [number]        show them again"
+msgstr "  /unblock [número]        voltar a mostrar o que essa pessoa enviar"
+
+#: main.rs
+msgid "  /report                  where to complain about a person, a group or a channel"
+msgstr "  /report                  onde denunciar uma pessoa, um grupo ou um canal"
 
 #: main.rs
 msgid "Groups"
