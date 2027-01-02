@@ -212,7 +212,8 @@ async fn run() -> Result<(), BoxError> {
             line = lines.next_segment() => {
                 let aside = std::mem::take(&mut shown.aside);
                 if aside {
-                    first::end_aside()?;
+                    // As above: a terminal that is gone is noticed by the line itself.
+                    let _ = first::end_aside();
                 }
                 let Some(line) = line? else { return Ok(()) };
                 if aside {

@@ -906,7 +906,27 @@ fn accounts() {
     let hold = program.hold();
     let app = App::open(&program, Config { single: true, ..lab.config("a.db") });
     assert!(!app.start.profiles.is_visible(), "there is nothing to choose from yet");
+    // Two windows make the same database: the later one is asked for the password of the other.
+    let late = App::open(&program, Config { single: true, ..lab.config("a.db") });
     app.begin();
+    for button in ["hello-next", "truth-accept", "me-next"] {
+        late.click(button);
+    }
+    late.fill("password", "другой пароль");
+    late.fill("again", "другой пароль");
+    late.click("submit");
+    late.gone("again");
+    assert_eq!(late.start.notice.label(), "База уже существует");
+    late.window.close();
+    // And one that is deleted in another window asks for no password any more.
+    let gone = lab.config("gone.db");
+    std::fs::write(&gone.db, "").unwrap();
+    let late = App::open(&program, Config { single: true, ..gone.clone() });
+    std::fs::remove_file(&gone.db).unwrap();
+    late.fill("password", PASSWORD);
+    late.click("submit");
+    late.see(slogan());
+    late.window.close();
     let client = app.client().unwrap();
     let friend = lab.person("b.db");
     let _running = lab.run(&friend);
@@ -1112,6 +1132,7 @@ fn accounts() {
     app.see(tr("New profile"));
     app.shot("55-choice");
     let old = Arc::downgrade(&client);
+    let former = old.clone();
     drop(client);
     // As if it had been locked before the words of a new identity were shown.
     app.start.untold.set(true);
@@ -1214,6 +1235,10 @@ fn accounts() {
     // The password of the first one is forgotten, and its database is not needed any more.
     let first = second.switch_profile(1).unwrap();
     assert!(first.start.untold.take() && first.news.take().take() == ["news", "late"]);
+    assert!(
+        first.closing().ptr_eq(&former),
+        "whoever comes back waits until the former one is closed"
+    );
     forgotten(second, "the second profile");
     std::fs::write(lab.dir.join("home/a.db.old1"), "earlier").unwrap();
     first.click("switch");
@@ -1935,8 +1960,10 @@ fn first_start(app: &Rc<App>, dir: &Path) {
     app.click("me-next");
     app.fill("password", "верный пароль");
     app.fill("again", "верный пароль");
-    let created = std::fs::create_dir_all(app.config.db.parent().unwrap());
-    created.and_then(|()| std::fs::write(&app.config.db, "taken")).unwrap();
+    let home = app.config.db.parent().unwrap();
+    let away = home.with_extension("away");
+    let moved = std::fs::rename(home, &away);
+    std::fs::write(home, "taken").unwrap();
     // Without a turn of the loop between them: it may fail at once.
     let submit: gtk::Button = app.get("submit");
     submit.emit_clicked();
@@ -1945,7 +1972,8 @@ fn first_start(app: &Rc<App>, dir: &Path) {
     app.see(slogan());
     let said = app.said.borrow().as_ref().map(adw::Toast::timeout);
     assert!(app.start.welcome.back.is_sensitive() && said == Some(0), "it says why");
-    std::fs::remove_file(&app.config.db).unwrap();
+    std::fs::remove_file(home).unwrap();
+    moved.and_then(|()| std::fs::rename(away, home)).ok();
     app.click("hello-next");
     app.click("truth-accept");
     app.fill("me-name", "Анна");
@@ -5650,11 +5678,14 @@ fn scenario() {
     let client = app.client().unwrap();
     client.set_duress(now, Some("последний под ним")).unwrap();
     app.action("win.lock");
-    app.start.busy(true);
+    app.try_cover(Zeroizing::new("не тот пароль".into()));
+    // That mistake is found before the erasing, and nobody hears of it until after.
+    app.pause(1);
+    std::thread::sleep(Duration::from_millis(1500));
     assert!(client.check_screen("последний под ним").is_err());
     assert!(app.forget_erased() && app.resident().is_some());
-    app.start.busy(false);
-    assert!(app.forget_erased() && app.resident().is_none());
     drop(client);
+    until("the erased one is gone", || app.resident().is_none().then_some(()));
+    assert!(!app.start.is_busy());
     app.window.close();
 }

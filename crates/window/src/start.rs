@@ -451,7 +451,7 @@ impl App {
         let copy = s.chosen.borrow().clone().filter(|_| mode == Mode::Restore);
         let (shown, back) = (password.clone(), copy.is_some());
         let (path, options) = (self.db.clone(), self.config.options.clone());
-        let closing = self.closing.borrow().clone();
+        let closing = self.closing();
         s.busy(true);
         let work = move || match mode {
             Mode::Unlock => open(&closing, &path, &password, options),
@@ -479,7 +479,10 @@ impl App {
                 app.start.set_mode(app.start.mode.get());
             }
             let (left, covers) = (app.start.left.take(), app.start.covers.take());
-            if left && result.is_err() && app.start.mode.get() == Mode::Create {
+            if matches!(result, Err(ClientError::Db(DbError::Exists | DbError::Missing))) {
+                // Another window has made it meanwhile, or deleted it: this page would say so for ever.
+                app.show_start();
+            } else if left && result.is_err() && app.start.mode.get() == Mode::Create {
                 // The profile is gone with the rest, and that must be seen before the password.
                 app.start.go(HELLO);
             }

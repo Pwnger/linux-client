@@ -136,6 +136,11 @@ impl App {
             app.start.busy(false);
             // The screen has been locked meanwhile: nothing may open behind it.
             let left = app.start.left.take();
+            let here = matches!(result, Err(ClientError::Db(DbError::Erased)));
+            // Or a dialog was asked just before the lock, and its answer has waited for this one.
+            if !here && app.forget_erased() {
+                return;
+            }
             match result {
                 Ok(()) if left => {}
                 Ok(()) => app.uncover(),
@@ -358,7 +363,7 @@ impl App {
         self.sign_out();
         self.start.busy(true);
         self.start.notice.set_label(tr("Deleting…"));
-        let (closing, path) = (self.closing.borrow().clone(), self.db.clone());
+        let (closing, path) = (self.closing(), self.db.clone());
         let work = move || once_closed(&closing, || Client::destroy(&path));
         self.background(work, move |app, result| {
             app.start.busy(false);

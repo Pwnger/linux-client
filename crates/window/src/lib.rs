@@ -83,6 +83,11 @@ pub struct Config {
 /// What a profile still has to tell whoever comes in.
 type News = Rc<RefCell<Vec<&'static str>>>;
 
+thread_local! {
+    /// The previous sessions by their files: while background work holds one, the database is busy. Any window may ask for it next.
+    static CLOSING: RefCell<HashMap<PathBuf, Weak<Client>>> = RefCell::default();
+}
+
 /// The open database. It stays open while the window is locked: letters go on arriving. The keys leave the memory with it.
 struct Session {
     client: Arc<Client>,
@@ -140,8 +145,6 @@ struct App {
     /// The question to the reader of fingerprints, and whether it has come by itself since the locking.
     asking: RefCell<Option<glib::JoinHandle<()>>>,
     asked: Cell<bool>,
-    /// The previous session: while background work holds it, the database is busy.
-    closing: RefCell<Weak<Client>>,
     /// When the person last did something in the window.
     touched: Cell<i64>,
     #[cfg(target_os = "linux")]
@@ -505,7 +508,6 @@ impl App {
             alive: RefCell::default(),
             asking: RefCell::default(),
             asked: Cell::default(),
-            closing: RefCell::default(),
             touched: Cell::new(guard::uptime()),
             #[cfg(target_os = "linux")]
             watching: RefCell::default(),
@@ -1052,6 +1054,10 @@ impl App {
         }
     }
 
+    fn closing(&self) -> Weak<Client> {
+        CLOSING.with_borrow(|all| all.get(&self.db).cloned()).unwrap_or_default()
+    }
+
     /// Wipes the keys, the database and everything shown from memory.
     fn close_session(&self) {
         self.clear_away();
@@ -1065,7 +1071,7 @@ impl App {
         self.unlisted.take();
         if let Some(Session { client, task }) = self.session.take() {
             task.abort();
-            self.closing.replace(Arc::downgrade(&client));
+            CLOSING.with_borrow_mut(|all| all.insert(self.db.clone(), Arc::downgrade(&client)));
             // The database closes when all exchanges have stopped: that is not waited for on the window thread.
             drop(client);
         }
