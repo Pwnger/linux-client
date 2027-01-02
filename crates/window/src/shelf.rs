@@ -51,6 +51,7 @@ impl App {
         if self.current.get().is_some_and(|id| self.name_of(id).is_none()) {
             // Without a word: nothing tells that somebody was recording here.
             self.stop_recording();
+            self.let_go();
             self.listed.take();
             self.select(None);
         }

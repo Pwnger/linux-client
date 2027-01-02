@@ -10,7 +10,7 @@ use msgr_core::model::{Face, List};
 use msgr_core::stories::Loaded;
 use msgr_words::{fill, tr};
 
-use crate::{BoxError, name, plain, save, sort};
+use crate::{BoxError, go_on, is_gone, name, plain, save, sort};
 
 /// What stood under a number when `/stories` was printed last.
 enum Listed {
@@ -101,9 +101,11 @@ impl Stories {
                     None
                 }
                 // Hidden again: then not a word about it.
-                None if name(client, contact).is_err() => None,
                 None => {
-                    println!("! {}", tr("the story is over"));
+                    match is_gone(client, contact) {
+                        Ok(false) => println!("! {}", tr("the story is over")),
+                        done => go_on(done.map(drop))?,
+                    }
                     None
                 }
                 Some(_) => {
@@ -132,7 +134,6 @@ impl Stories {
     fn list(&mut self, client: &Client) -> Result<(), BoxError> {
         self.listed.clear();
         for s in client.my_stories()? {
-            self.listed.push(Listed::Mine(s.seq));
             let (seen, people) = (s.seen.len().to_string(), s.people.to_string());
             let mut line =
                 fill(tr("seen by {seen} of {all}"), &[("seen", &seen), ("all", &people)]);
@@ -144,11 +145,12 @@ impl Stories {
                 let words = tr("on its way to the mailbox: {percent} %");
                 line = fill(words, &[("percent", &done.to_string())]);
             }
-            let (number, at) = (self.listed.len(), clock(s.time_ms));
+            let (number, at) = (self.listed.len() + 1, clock(s.time_ms));
             println!("  {number}. {}, {at}, {} — {line}", tr("you"), sort(s.kind));
+            // Only what stands on the screen has a number.
+            self.listed.push(Listed::Mine(s.seq));
         }
         for s in client.stories()? {
-            self.listed.push(Listed::Theirs(s.contact, s.id));
             let state = match s.state {
                 Loaded::Comes { here, all } => {
                     let done = (100 * here / all.max(1)).to_string();
@@ -158,9 +160,10 @@ impl Stories {
                 _ if s.seen => tr("seen").into(),
                 _ => tr("new").into(),
             };
-            let (number, at) = (self.listed.len(), clock(s.time_ms));
+            let (number, at) = (self.listed.len() + 1, clock(s.time_ms));
             let who = name(client, s.contact)?;
             println!("  {number}. {who}, {at}, {} — {state}", sort(s.kind));
+            self.listed.push(Listed::Theirs(s.contact, s.id));
         }
         if self.listed.is_empty() {
             println!("{}", tr("no stories"));

@@ -860,6 +860,7 @@ impl App {
         self.chat.composer.set_visible(foreign.is_none() && !blocked);
         self.chat.reader.set_visible(foreign.is_some() || blocked);
         self.chat.unblock.set_visible(blocked);
+        // `true`: files that were told to go do not go any more.
         let write = |may: bool| {
             if !may && self.chat.may_write() {
                 self.chat.drop_photos();
@@ -870,8 +871,8 @@ impl App {
             if !may {
                 // Its buttons do not work any more, and the microphone would go on.
                 self.discard_recording();
-                self.let_go();
             }
+            !may && self.let_go()
         };
         if let Some(c) = channel {
             self.chat.title.set_title(channels::title(c));
@@ -881,13 +882,18 @@ impl App {
         }
         if let Some(g) = group {
             self.chat.title.set_title(&g.name);
-            write(g.standing == Standing::Member);
             let about = groups::trouble(g).map_or_else(|| groups::standing(g), Into::into);
+            if write(g.standing == Standing::Member) {
+                self.toast(&about);
+            }
             return self.chat.title.set_subtitle(&about);
         }
         self.chat.title.set_title(current.map_or("", |c| &c.name));
-        write(current.is_some_and(|c| c.confirmed) && !blocked);
-        self.chat.reader.set_label(tr("You have blocked this person"));
+        let why = tr("You have blocked this person");
+        if write(current.is_some_and(|c| c.confirmed) && !blocked) && blocked {
+            self.toast(why);
+        }
+        self.chat.reader.set_label(why);
         // All is well, so there is nothing to say.
         self.chat.title.set_subtitle(match current {
             Some(c) if !c.confirmed => tr("waiting for the reply"),
@@ -1712,13 +1718,16 @@ impl App {
         if self.recorder.borrow().is_some() {
             return self.send_recording();
         }
+        // The second press of a double one is not for what has come meanwhile.
+        if self.chat.sent.get().is_some_and(|at| at.elapsed() < AGAIN) {
+            return;
+        }
         if !self.chat.held.borrow().is_empty() {
             return self.send_held();
         }
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
         let text = self.chat.emphasis.read(&self.chat.entry);
-        let twice = self.chat.sent.get().is_some_and(|at| at.elapsed() < AGAIN);
-        if text.trim().is_empty() || twice {
+        if text.trim().is_empty() {
             return;
         }
         self.hush();

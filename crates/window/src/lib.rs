@@ -610,7 +610,14 @@ impl App {
         }
         // What failed behind a locked screen waits for whoever comes back.
         let timeout = if start { 0 } else { 5 };
-        let toast = adw::Toast::builder().use_markup(false).title(text).timeout(timeout).build();
+        // Libadwaita cuts a title off at the end of its only line, and a phone is narrow.
+        let words = gtk::Label::builder().label(text).wrap(true).xalign(0.0);
+        let words =
+            words.wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build();
+        let toast = adw::Toast::builder().custom_title(&words).timeout(timeout).build();
+        // For its own title it would do this itself.
+        let window: &gtk::Window = self.window.upcast_ref();
+        window.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
         match prefs {
             Some(prefs) => prefs.add_toast(toast.clone()),
             None => self.toasts.add_toast(toast.clone()),
@@ -690,10 +697,11 @@ impl App {
         move |app| {
             // Nobody else is told: another profile may have come meanwhile.
             let ours = |now: Arc<Client>| sender.ptr_eq(&Arc::downgrade(&now));
-            if app.resident().is_some_and(ours) && !app.covered.get() {
-                return app.toast(words);
-            }
+            let here = app.resident().is_some_and(ours) && !app.covered.get();
             add_news(&news, words);
+            if here {
+                app.tell_news();
+            }
         }
     }
 
@@ -825,18 +833,34 @@ impl App {
     /// Shows the chats of the database that has been opened or uncovered.
     fn come_in(self: &Rc<Self>) {
         self.touched.set(guard::uptime());
+        // First: whatever fails below is told here, or takes us back to the entrance.
+        self.pages.set_visible_child_name("main");
         self.show_contacts();
         self.show_status();
         self.select(None);
-        self.pages.set_visible_child_name("main");
-        let mut news = self.news.borrow().take();
         match self.save_again() {
-            Err(e) if e != ClientError::Db(DbError::Erased) => news.push(tr::error(e)),
+            Err(e) if e != ClientError::Db(DbError::Erased) => {
+                add_news(&self.news.borrow(), tr::error(e));
+            }
             done => _ = self.check(done),
         }
-        if !news.is_empty() && self.client().is_some() {
-            // All at once: each is the only word about its matter, and the window may be locked again at any moment.
-            self.toast(&news.join("\n"));
+        if self.client().is_some() {
+            self.tell_news();
+        }
+    }
+
+    /// All at once: each is the only word about its matter, and the window may be locked again at any moment. One that comes
+    /// while they are on the screen joins them.
+    fn tell_news(&self) {
+        let news = self.news.borrow().clone();
+        let all = news.take();
+        if all.is_empty() {
+            return;
+        }
+        self.toast(&all.join("\n"));
+        if let Some(toast) = self.said.borrow().as_ref() {
+            news.replace(all);
+            toast.connect_dismissed(move |_| _ = news.take());
         }
     }
 
@@ -997,23 +1021,24 @@ fn add_news(news: &RefCell<Vec<&'static str>>, words: &'static str) {
 
 /// Closes a dialog without asking. Libadwaita forgets that for one that has not opened yet, two frames after `present`,
 /// and it would come up over whatever stands there by then, the locked screen included. In a window that is out of sight
-/// nothing is mapped.
+/// nothing is mapped, and nobody can tell one that is open from one that has been forgotten there.
 pub(crate) fn put_away(dialog: &adw::Dialog) {
     dialog.add_css_class(GOING);
     let seen = dialog.root().is_some_and(|window| window.is_mapped());
-    match dialog.child() {
-        Some(child) if seen && !child.is_mapped() => {
-            let dialog = dialog.downgrade();
-            child.connect_map(move |_| {
-                let dialog = dialog.clone();
-                // Not at once: it is in the middle of opening.
-                glib::idle_add_local_once(move || {
-                    dialog.upgrade().iter().for_each(|d| d.force_close());
-                });
+    if let Some(child) = dialog.child().filter(|child| !child.is_mapped()) {
+        let dialog = dialog.downgrade();
+        child.connect_map(move |_| {
+            let dialog = dialog.clone();
+            // Not at once: it is in the middle of opening.
+            glib::idle_add_local_once(move || {
+                dialog.upgrade().iter().for_each(|d| d.force_close());
             });
+        });
+        if seen {
+            return;
         }
-        _ => dialog.force_close(),
     }
+    dialog.force_close();
 }
 
 /// Focus for something just built. It has no layout yet: a view that goes to it would jump to its top.

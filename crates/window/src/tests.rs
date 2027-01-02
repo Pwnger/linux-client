@@ -414,6 +414,12 @@ impl App {
         });
     }
 
+    /// The words of the notice that is on the screen.
+    fn notice(&self) -> Option<String> {
+        let words = self.said.borrow().as_ref()?.custom_title()?;
+        words.downcast::<gtk::Label>().ok().map(|words| words.label().into())
+    }
+
     #[track_caller]
     fn gone(&self, name: &str) {
         until(name, || self.find::<gtk::Widget>(name).is_none().then_some(()));
@@ -2848,7 +2854,21 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.select(Some(1));
     app.pause(500);
     assert!(app.chat.held.borrow().is_empty());
-    let said = || app.said.borrow().as_ref().and_then(adw::Toast::title);
+    // Something was sent a moment ago: this press is the second one of a double.
+    app.hold(vec![notes.clone()]);
+    app.get::<gtk::Widget>("held");
+    app.chat.sent.set(Some(Instant::now()));
+    app.click("send");
+    assert!(app.chat.asking.borrow().is_none() && !app.chat.held.borrow().is_empty());
+    app.chat.sent.set(None);
+    // Blocked meanwhile, they get nothing, and the person is told.
+    app.send_held();
+    client.block(1, true).unwrap();
+    app.show_contacts();
+    assert_eq!(app.notice().as_deref(), Some(tr("You have blocked this person")));
+    assert!(app.chat.asking.borrow().is_none() && app.chat.held.borrow().is_empty());
+    client.block(1, false).unwrap();
+    app.show_contacts();
     // Told to go, and left while it was being looked at: that is told once.
     app.hold(vec![notes.clone()]);
     app.get::<gtk::Widget>("held");
@@ -2856,13 +2876,13 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.send_held();
     app.select(None);
     let words = tr("Not sent: you left the chat while the files were being checked");
-    assert!(said().is_some_and(|said| said == words) && app.chat.asking.borrow().is_none());
+    assert!(app.notice().as_deref() == Some(words) && app.chat.asking.borrow().is_none());
     app.select(Some(1));
     // Dropped together, the one that stays behind is named.
     app.hold(vec![dir.to_owned(), notes]);
     app.get::<gtk::Widget>("held");
     let name = dir.file_name().unwrap().to_string_lossy();
-    assert_eq!(said(), Some(format!("{name}: Это нельзя отправить как файл").into()));
+    assert_eq!(app.notice(), Some(format!("{name}: Это нельзя отправить как файл")));
     app.select(None);
     app.select(Some(1));
     assert!(app.chat.held.borrow().is_empty() && app.find::<gtk::Widget>("held").is_none());
@@ -3839,6 +3859,7 @@ fn desk() {
     app.see("big.bin");
     // It grows while it waits.
     std::fs::File::create(&big).unwrap().set_len(70 << 20).unwrap();
+    app.pause(500);
     app.click("send");
     app.see("а в этом чате советуем до 66.0 МБ");
     app.shot("30-heavy");
@@ -4143,6 +4164,9 @@ fn desk() {
     app.click("submit");
     let words = tr("Something could not be sent while the window was locked");
     app.see(&format!("весть\n{words}"));
+    // One that comes a moment later does not take their place.
+    app.later("поздняя")(&app);
+    assert_eq!(app.notice(), Some(format!("весть\n{words}\nпоздняя")));
     app.shot("45-news");
     app.lock();
     app.get::<adw::PasswordEntryRow>("password");
@@ -4160,6 +4184,17 @@ fn desk() {
     assert!(app.window.visible_dialog().is_none());
     app.pause(500);
     app.get::<adw::PasswordEntryRow>("password");
+    // Nor does one that has come up while the window was out of sight.
+    app.fill("password", "новое место");
+    app.click("submit");
+    app.get::<gtk::ListBoxRow>("contact-1");
+    app.window.set_visible(false);
+    app.sure("Вопрос", "над замком", "Да", |_, _| ());
+    app.pause(500);
+    app.lock();
+    app.window.present();
+    app.pause(1000);
+    assert!(app.window.visible_dialog().is_none() && app.find::<gtk::Button>("yes").is_none());
     app.fill("password", "новое место");
     app.click("submit");
     app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
@@ -4986,7 +5021,7 @@ fn scenario() {
     app.fill("password", "новый пароль");
     app.click("submit");
     app.see("Борис Иванович");
-    let again = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    let again = app.notice();
     assert_eq!(again.as_deref(), Some(tr("Password changed")), "the entrance has one line for all");
     // Refused behind the lock: they must not believe that the new one is in force.
     app.action("win.password");
@@ -5000,7 +5035,7 @@ fn scenario() {
     app.fill("password", "новый пароль");
     app.click("submit");
     until("inside", || app.client());
-    let refused = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    let refused = app.notice();
     assert_eq!(refused.as_deref(), Some(tr("Wrong password")));
     let weak = Arc::downgrade(&client);
     drop(client);
@@ -5133,7 +5168,7 @@ fn scenario() {
     app.pause(500);
     assert_eq!(app.get::<gtk::Label>("notice").label(), "");
     unlock();
-    let said = app.said.borrow().as_ref().and_then(adw::Toast::title);
+    let said = app.notice();
     let lost = tr("Something could not be sent while the window was locked");
     assert_eq!(said.as_deref(), Some(lost));
 
@@ -5229,7 +5264,7 @@ fn scenario() {
     app.fill("password", "четвёртый пароль");
     app.click("submit");
     until("inside", || app.client());
-    assert_eq!(app.said.borrow().as_ref().and_then(adw::Toast::title).as_deref(), Some(done));
+    assert_eq!(app.notice().as_deref(), Some(done));
     app.action("win.words");
     app.fill("confirm-password", "под принуждением");
     app.click("confirm-ok");

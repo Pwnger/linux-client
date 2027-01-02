@@ -54,6 +54,6 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - run: python3 core/tools/deps.py
+      - run: python3 core/tools/deps.py --settled
         env:
           GH_TOKEN: ${{ github.token }}

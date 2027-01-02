@@ -525,9 +525,11 @@ impl App {
         glib::spawn_future_local(async move {
             loop {
                 let frame = tokio::select! {
-                    frame = frames.recv() => frame,
+                    // First of all: a frame that was ready by then is not wanted any more.
+                    biased;
                     // The receiver goes with us, and that turns the camera off.
                     _ = &mut closed => return,
+                    frame = frames.recv() => frame,
                 };
                 let Some(frame) = frame else { break };
                 view.set_paintable(qr::texture(&frame).as_ref());

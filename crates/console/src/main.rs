@@ -247,8 +247,11 @@ async fn run() -> Result<(), BoxError> {
                         let gone = gone.and_then(|id| id.parse().ok());
                         let gone = gone.or(open.filter(|_| line == "/leave"));
                         // A hidden chat has no name either, but it cannot be removed.
-                        if let Some(id) = gone.filter(|id| name(&client, *id).is_err()) {
-                            shown.forget(id);
+                        if let Some(id) = gone {
+                            match is_gone(&client, id) {
+                                Ok(true) => shown.forget(id),
+                                done => go_on(done.map(drop))?,
+                            }
                         }
                     }
                     Ok(false) => return Ok(()),
@@ -1270,6 +1273,15 @@ fn name(client: &Client, chat: u32) -> Result<String, BoxError> {
     Ok(name.ok_or(ClientError::NotFound)?)
 }
 
+/// Whether there is no such chat, or it is hidden. A database that cannot be read says nothing of that.
+fn is_gone(client: &Client, chat: u32) -> Result<bool, BoxError> {
+    match name(client, chat) {
+        Ok(_) => Ok(false),
+        Err(e) if e.downcast_ref() == Some(&ClientError::NotFound) => Ok(true),
+        Err(e) => Err(e),
+    }
+}
+
 /// Other people's text must not command the terminal, and a line of it must not look like a letter
 /// from somebody else.
 fn plain(text: &str) -> String {
@@ -1328,10 +1340,10 @@ fn gist(body: &Body) -> String {
 
 fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
     // Nothing about a hidden chat, and it does not become read because of that.
-    let title = match name(client, chat) {
-        Err(e) if e.downcast_ref() == Some(&ClientError::NotFound) => return Ok(()),
-        title => title?,
-    };
+    if is_gone(client, chat)? {
+        return Ok(());
+    }
+    let title = name(client, chat)?;
     let group = client.groups()?.iter().any(|g| g.id == chat);
     let group = if group { format!("{title} ") } else { String::new() };
     let name = group.is_empty().then_some(title);
