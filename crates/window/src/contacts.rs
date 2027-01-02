@@ -8,7 +8,7 @@ use adw::prelude::*;
 use gtk::accessible::Property;
 use gtk::{gdk, gio, glib};
 use msgr_core::channels::ChannelView;
-use msgr_core::client::{Client, ContactView, Status};
+use msgr_core::client::{Client, ClientError, ContactView, Status};
 use msgr_core::groups::GroupView;
 use msgr_core::model::{Body, Face, Message, Standing};
 use msgr_net::net::State;
@@ -423,10 +423,12 @@ impl App {
     }
 
     pub(crate) fn show_contacts(self: &Rc<Self>) {
-        let Some(client) = self.client() else { return };
-        let Some(all) = self.check(client.contacts()) else { return };
-        let Some(groups) = self.check(client.groups()) else { return };
-        let Some(channels) = self.check(client.channels()) else { return };
+        self.check(self.draw_contacts());
+    }
+
+    pub(crate) fn draw_contacts(self: &Rc<Self>) -> Result<(), ClientError> {
+        let Some(client) = self.client() else { return Ok(()) };
+        let (all, groups, channels) = (client.contacts()?, client.groups()?, client.channels()?);
         // The leader may take the invitation back while the person thinks it over.
         let waits = |id| groups.iter().any(|g| g.id == id && g.standing == Standing::Invited);
         // On its own line: closing a dialog calls back, and the cell must be free by then.
@@ -497,6 +499,7 @@ impl App {
         {
             self.chat_gone(id);
         }
+        Ok(())
     }
 
     /// Only the rows that look different are drawn anew: the others keep the pointer and the keyboard.

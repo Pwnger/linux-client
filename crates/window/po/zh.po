@@ -156,7 +156,7 @@ msgstr "发送"
 msgid "Cancel reply"
 msgstr "取消回复"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "取消屏蔽"
 
@@ -971,6 +971,18 @@ msgstr "你们仍会在以下群聊中，也能看到彼此在群聊里发的消
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "删除联系人？"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "已屏蔽的人"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "你看不到这些人发来的消息"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "你没有屏蔽任何人"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

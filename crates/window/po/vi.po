@@ -156,7 +156,7 @@ msgstr "Gửi"
 msgid "Cancel reply"
 msgstr "Hủy trả lời"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "Bỏ chặn"
 
@@ -971,6 +971,18 @@ msgstr "Hai bạn vẫn sẽ ở cùng nhóm và thấy tin nhắn của nhau tr
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "Xóa liên hệ?"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "Danh sách chặn"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "Những người mà bạn không thấy tin nhắn họ gửi"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "Bạn chưa chặn ai"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

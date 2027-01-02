@@ -321,6 +321,10 @@ msgid "This person is not blocked any more"
 msgstr "تم إلغاء حظر هذا الشخص"
 
 #: main.rs
+msgid "You have not blocked anyone"
+msgstr "لم تحظر أحدا"
+
+#: main.rs
 msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
 msgstr "اكتب لنا على {address} ما حدث. ليست لدينا رسائلك ولا يمكننا حذفها من أجهزة الآخرين."
 
@@ -635,6 +639,10 @@ msgstr "  /block [الرقم]           عدم إظهار أي شيء من هذ�
 #: main.rs
 msgid "  /unblock [number]        show them again"
 msgstr "  /unblock [الرقم]         إظهار ما يرسله هذا الشخص من جديد"
+
+#: main.rs
+msgid "  /blocked [number]        everybody you have blocked; with a number, unblocks that person"
+msgstr "  /blocked [الرقم]         عرض كل من حظرتهم. إذا أدخلت رقما، يُلغى حظر ذلك الشخص"
 
 #: main.rs
 msgid "  /report                  where to complain about a person, a group or a channel"

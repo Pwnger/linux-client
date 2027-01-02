@@ -156,7 +156,7 @@ msgstr "Tuma"
 msgid "Cancel reply"
 msgstr "Ghairi jibu"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "Ondoa kizuizi"
 
@@ -971,6 +971,18 @@ msgstr "Mtaendelea kuwa pamoja katika vikundi hivi na kila mmoja ataona ujumbe w
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "Futa mwasiliani?"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "Watu uliowazuia"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "Watu ambao huoni ujumbe wao"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "Hujamzuia mtu yeyote"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

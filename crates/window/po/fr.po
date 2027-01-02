@@ -156,7 +156,7 @@ msgstr "Envoyer"
 msgid "Cancel reply"
 msgstr "Annuler la réponse"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "Débloquer"
 
@@ -971,6 +971,18 @@ msgstr "Vous resterez ensemble dans les groupes suivants et continuerez à y voi
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "Supprimer le contact ?"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "Personnes bloquées"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "Personnes dont vous ne voyez pas les messages"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "Vous n’avez bloqué personne"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

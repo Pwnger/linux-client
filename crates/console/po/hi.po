@@ -321,6 +321,10 @@ msgid "This person is not blocked any more"
 msgstr "अब यह व्यक्ति ब्लॉक नहीं है"
 
 #: main.rs
+msgid "You have not blocked anyone"
+msgstr "आपने किसी को ब्लॉक नहीं किया है"
+
+#: main.rs
 msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
 msgstr "{address} पर ईमेल करके बताएँ कि क्या हुआ था। आपके मैसेज हमारे पास नहीं हैं और हम उन्हें दूसरों के डिवाइस से मिटा नहीं सकते।"
 
@@ -635,6 +639,10 @@ msgstr "  /block [नंबर]             इस व्यक्ति की 
 #: main.rs
 msgid "  /unblock [number]        show them again"
 msgstr "  /unblock [नंबर]           इस व्यक्ति की भेजी हुई चीज़ें फिर से दिखाएँ"
+
+#: main.rs
+msgid "  /blocked [number]        everybody you have blocked; with a number, unblocks that person"
+msgstr "  /blocked [नंबर]           उन सभी लोगों को देखें जिन्हें आपने ब्लॉक किया है। नंबर देने पर उस व्यक्ति को अनब्लॉक कर दिया जाएगा"
 
 #: main.rs
 msgid "  /report                  where to complain about a person, a group or a channel"

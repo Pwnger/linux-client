@@ -156,7 +156,7 @@ msgstr "送信"
 msgid "Cancel reply"
 msgstr "返信をキャンセル"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "ブロックを解除"
 
@@ -971,6 +971,18 @@ msgstr "次のグループには引き続き2人とも参加し、お互いの�
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "連絡先を削除しますか？"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "ブロックした人"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "この人たちからのメッセージは表示されません"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "ブロックした人はいません"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

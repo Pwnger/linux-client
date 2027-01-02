@@ -156,7 +156,7 @@ msgstr "Odeslat"
 msgid "Cancel reply"
 msgstr "Zrušit odpověď"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "Odblokovat"
 
@@ -971,6 +971,18 @@ msgstr "V těchto skupinách zůstanete spolu a dál uvidíte zprávy toho druh�
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "Smazat kontakt?"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "Blokované osoby"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "Lidé, jejichž zprávy nevidíte"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "Nikoho jste nezablokovali"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

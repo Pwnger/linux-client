@@ -960,6 +960,18 @@ fn three_processes_talk_in_a_group() {
     a.hear("! Вы заблокировали этого человека");
     a.say("/unblock");
     a.hear("* Этот человек больше не заблокирован");
+    a.say("/blocked");
+    a.hear("Вы никого не заблокировали");
+    a.say("/block");
+    a.hear("* Вы заблокировали этого человека");
+    a.say("/blocked");
+    a.hear("1. Вера");
+    a.say("/blocked 2");
+    a.hear("! Не найдено");
+    a.say("/blocked 1");
+    a.hear("* Этот человек больше не заблокирован");
+    a.say("/blocked 1");
+    a.hear("! Не найдено");
     a.say("/report");
     a.hear("Напишите на abuse-pwnger@pwn-all.com");
     a.say("лично");

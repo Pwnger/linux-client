@@ -2217,6 +2217,8 @@ fn stickers(app: &Rc<App>, friend: &Client, at_b: u32) {
         own.then_some(m.seq)
     });
     assert!(drawn(&format!("sticker-{sent}")).is::<gdk::Texture>());
+    // Here the panel has been too.
+    app.mouse(&app.window, (60.0, 300.0), "");
     app.mouse(&button, (14.0, 14.0), "mousedown 1 sleep 1 mouseup 1");
     app.mouse(&app.get::<gtk::Button>(&kept), (30.0, 30.0), "click 3");
     app.see(tr("Remove the sticker?"));
@@ -2892,7 +2894,29 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.show_contacts();
     app.select(Some(1));
     assert_eq!(app.notice().as_deref(), Some(words));
+    // The same if it leaves the list before anything else, and another such chat keeps its own.
+    app.cut_off.borrow_mut().insert(99);
+    app.hold(vec![notes.clone()]);
+    app.get::<gtk::Widget>("held");
+    app.send_held();
+    app.hush();
+    client.conceal();
+    app.show_contacts();
+    assert!(app.current.get().is_none() && app.notice().is_none());
+    client.reveal("тихий омут").unwrap();
+    app.show_contacts();
+    app.select(Some(1));
+    assert_eq!(app.notice().as_deref(), Some(words));
+    assert!(app.cut_off.borrow_mut().drain().eq([99]));
     client.unhide(1).unwrap();
+    // Refused words count as well, and nothing that opens by itself takes the next press for its own.
+    let edits = app.chat.edits.get();
+    app.chat.wrote.set(None);
+    app.chat.entry.set_text(&"я".repeat(40_000));
+    app.click("send");
+    assert!(app.chat.wrote.get().is_some() && !app.chat.entry.text().is_empty());
+    assert_eq!(app.chat.edits.get(), edits.wrapping_add(2));
+    app.chat.entry.set_text("");
     // Words have just gone: this press is the second one of a double, and a file has come in between.
     app.hold(vec![notes.clone()]);
     app.get::<gtk::Widget>("held");
@@ -4205,6 +4229,11 @@ fn desk() {
     app.later("раз")(&app);
     app.later("два")(&app);
     app.see("раз\nдва");
+    // What the form itself has to say does not push them out.
+    app.toast("своё");
+    app.see("раз\nдва\nсвоё");
+    app.toast("");
+    app.see("раз\nдва");
     app.close();
     until("closed", || app.news.borrow().borrow().is_empty().then_some(()));
     app.action("win.find");
@@ -4673,6 +4702,22 @@ fn scenario() {
     app.shot("5-blocked");
     app.click("unblock");
     app.gone("unblock");
+    assert!(app.chat.may_write());
+    client.block(person, true).unwrap();
+    app.action("win.settings");
+    let window = app.window.visible_dialog().and_downcast::<adw::PreferencesDialog>().unwrap();
+    window.set_visible_page_name("security");
+    drop(window);
+    app.pause(600);
+    app.shot("5-blocked-settings");
+    app.action("win.blocked");
+    app.get::<gtk::Button>("blocked-free");
+    app.pause(600);
+    app.shot("5-blocked-people");
+    app.click("blocked-free");
+    app.gone("blocked-free");
+    app.see(tr("You have not blocked anyone"));
+    app.close_dialogs();
     assert!(app.chat.may_write());
     app.deed(person, "report");
     app.see(tr("Report"));

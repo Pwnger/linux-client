@@ -321,6 +321,10 @@ msgid "This person is not blocked any more"
 msgstr "Đã bỏ chặn người này"
 
 #: main.rs
+msgid "You have not blocked anyone"
+msgstr "Bạn chưa chặn ai"
+
+#: main.rs
 msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
 msgstr "Hãy gửi email đến {address} và kể lại chuyện gì đã xảy ra. Chúng tôi không có tin nhắn của bạn và không thể xóa chúng khỏi thiết bị của người khác."
 
@@ -635,6 +639,10 @@ msgstr "  /block [số]              không hiển thị bất cứ nội dung n
 #: main.rs
 msgid "  /unblock [number]        show them again"
 msgstr "  /unblock [số]            hiển thị lại nội dung người này gửi"
+
+#: main.rs
+msgid "  /blocked [number]        everybody you have blocked; with a number, unblocks that person"
+msgstr "  /blocked [số]            hiển thị tất cả những người bạn đã chặn. Nhập số của một người để bỏ chặn họ"
 
 #: main.rs
 msgid "  /report                  where to complain about a person, a group or a channel"

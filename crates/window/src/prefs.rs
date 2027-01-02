@@ -238,6 +238,12 @@ impl App {
         }
         page.add(&group);
 
+        let group = adw::PreferencesGroup::new();
+        let blocked = leads("win.blocked", "action-unavailable-symbolic", tr("Blocked"));
+        blocked.set_subtitle(tr("People whose messages you do not see"));
+        group.add(&blocked);
+        page.add(&group);
+
         let group = adw::PreferencesGroup::builder()
             .description(tr("For when you forgot the password of hidden chats."))
             .build();

@@ -156,7 +156,7 @@ msgstr "إرسال"
 msgid "Cancel reply"
 msgstr "إلغاء الرد"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "إلغاء الحظر"
 
@@ -971,6 +971,18 @@ msgstr "ستظلان معا في المجموعات التالية، وسيرى 
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "حذف جهة الاتصال؟"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "الأشخاص المحظورون"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "الأشخاص الذين لا ترى رسائلهم"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "لم تحظر أحدا"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

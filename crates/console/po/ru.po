@@ -321,6 +321,10 @@ msgid "This person is not blocked any more"
 msgstr "Этот человек больше не заблокирован"
 
 #: main.rs
+msgid "You have not blocked anyone"
+msgstr "Вы никого не заблокировали"
+
+#: main.rs
 msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
 msgstr "Напишите на {address}, что случилось. Ваших сообщений у нас нет, и стереть их с чужих устройств мы не можем."
 
@@ -635,6 +639,10 @@ msgstr "  /block [номер]           больше не показывать �
 #: main.rs
 msgid "  /unblock [number]        show them again"
 msgstr "  /unblock [номер]         снова показывать"
+
+#: main.rs
+msgid "  /blocked [number]        everybody you have blocked; with a number, unblocks that person"
+msgstr "  /blocked [номер]         все, кого вы заблокировали; с номером — разблокировать этого человека"
 
 #: main.rs
 msgid "  /report                  where to complain about a person, a group or a channel"

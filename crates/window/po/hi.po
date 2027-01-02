@@ -156,7 +156,7 @@ msgstr "भेजें"
 msgid "Cancel reply"
 msgstr "जवाब रद्द करें"
 
-#: chat.rs contacts.rs groups.rs
+#: chat.rs contacts.rs dialogs.rs groups.rs
 msgid "Unblock"
 msgstr "अनब्लॉक करें"
 
@@ -971,6 +971,18 @@ msgstr "आप दोनों इन ग्रुप में साथ रह
 #: dialogs.rs
 msgid "Delete the contact?"
 msgstr "कॉन्टैक्ट डिलीट करें?"
+
+#: dialogs.rs prefs.rs
+msgid "Blocked"
+msgstr "ब्लॉक किए गए लोग"
+
+#: dialogs.rs prefs.rs
+msgid "People whose messages you do not see"
+msgstr "जिन लोगों के मैसेज आपको नहीं दिखते"
+
+#: dialogs.rs
+msgid "You have not blocked anyone"
+msgstr "आपने किसी को ब्लॉक नहीं किया है"
 
 #: dialogs.rs
 msgid "Nothing from them will be shown any more, in common groups either. They are not told about it."

@@ -30,6 +30,13 @@ impl App {
         person.or(group).or_else(|| channel.map(|c| channels::title(&c).to_owned()))
     }
 
+    /// Files that were told to go stay here with the chat that is being hidden. It is told when the chat is opened again.
+    fn cut_off(&self, id: u32) {
+        if self.let_go() {
+            self.cut_off.borrow_mut().insert(id);
+        }
+    }
+
     /// The window went aside: what was hidden is hidden again.
     pub(crate) fn veil(self: &Rc<Self>) {
         // Our own file dialog is still our window, for a minute.
@@ -51,9 +58,7 @@ impl App {
         if let Some(id) = self.current.get().filter(|id| self.name_of(*id).is_none()) {
             // Without a word: nothing tells that somebody was recording here. Of files that do not go it is told in the chat.
             self.stop_recording();
-            if self.let_go() {
-                self.cut_off.set(Some(id));
-            }
+            self.cut_off(id);
             self.listed.take();
             self.select(None);
         }
@@ -110,6 +115,7 @@ impl App {
                     if app.check(result).is_some() {
                         window.close();
                         if app.current.get() == Some(id) {
+                            app.cut_off(id);
                             app.select(None);
                         }
                         app.toast(tr("Chat hidden"));

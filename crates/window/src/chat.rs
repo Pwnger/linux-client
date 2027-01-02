@@ -750,9 +750,8 @@ impl App {
         if self.current.get() != id {
             self.discard_recording();
             // Of a chat that was being hidden nothing was said then.
-            let cut_off = id.is_some() && self.cut_off.get() == id;
+            let cut_off = id.is_some_and(|id| self.cut_off.borrow_mut().remove(&id));
             if self.let_go() || cut_off {
-                self.cut_off.take();
                 self.toast(tr("Not sent: you left the chat while the files were being checked"));
             }
             self.unquote();
@@ -896,8 +895,13 @@ impl App {
         }
         self.chat.title.set_title(current.map_or("", |c| &c.name));
         let why = tr("You have blocked this person");
-        if write(current.is_some_and(|c| c.confirmed) && !blocked) && blocked {
-            self.toast(why);
+        if write(current.is_some_and(|c| c.confirmed) && !blocked) {
+            match self.current.get().filter(|_| !any) {
+                // Hidden just now, perhaps: nothing may be said before it is opened again.
+                Some(id) => _ = self.cut_off.borrow_mut().insert(id),
+                None if blocked => self.toast(why),
+                None => {}
+            }
         }
         self.chat.reader.set_label(why);
         // All is well, so there is nothing to say.
@@ -1724,6 +1728,8 @@ impl App {
         if self.recorder.borrow().is_some() {
             return self.send_recording();
         }
+        // What opens by itself from now on must not take the next press.
+        self.chat.edits.set(self.chat.edits.get().wrapping_add(1));
         // The second press of a double one is not for what has come meanwhile.
         let just = |at: &Cell<Option<Instant>>| at.get().is_some_and(|at| at.elapsed() < AGAIN);
         if just(&self.chat.sent) {
@@ -1744,8 +1750,9 @@ impl App {
         // First the draft: the core forgets the one it sends, so a crash cannot leave the words in both places.
         let kept = self.keep_draft();
         let sent = kept.and_then(|()| client.answer_text(id, self.quoted.get(), text));
+        // Refused or not: the second press was meant for the words.
+        self.chat.wrote.set(Some(Instant::now()));
         if self.check(sent).is_some() {
-            self.chat.wrote.set(Some(Instant::now()));
             self.chat.entry.set_text("");
             // The button that was pressed is gone.
             self.chat.entry.grab_focus();

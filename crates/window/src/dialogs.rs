@@ -7,6 +7,7 @@ use std::sync::Arc;
 use adw::prelude::*;
 use gtk::{gio, glib};
 use msgr_core::client::{Client, ClientError};
+use msgr_core::identity::Fingerprint;
 use msgr_core::media::{MAX_PICTURE, read_most};
 use msgr_net::tor::{Rules, missing, parse_bridges, parse_countries, show_countries};
 use msgr_words::first::COMPLAINTS;
@@ -249,7 +250,7 @@ fn copyable(name: &str, text: &str) -> (gtk::Box, gtk::Button) {
 impl App {
     pub(crate) fn connect_dialogs(self: &Rc<Self>) {
         type Action = fn(&Rc<App>);
-        let actions: [(&str, Action); 34] = [
+        let actions: [(&str, Action); 35] = [
             ("group", App::ask_group),
             ("channel", App::ask_channel),
             ("leave", App::ask_leave),
@@ -273,6 +274,7 @@ impl App {
             ("lock", App::lock),
             ("pin", App::ask_pin),
             ("duress-pin", App::ask_duress_pin),
+            ("blocked", App::ask_blocked),
             ("erase", App::ask_farewell),
             ("code", App::show_code),
             ("timer", App::ask_timer),
@@ -1203,6 +1205,81 @@ impl App {
             }
             None => {}
         }
+    }
+
+    /// Everybody of whom nothing is shown, and the way back.
+    fn ask_blocked(self: &Rc<Self>) {
+        let (dialog, body) = dialog("blocked", tr("Blocked"));
+        body.append(&note(tr("People whose messages you do not see")));
+        let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None);
+        let list = list.css_classes(["boxed-list"]).build();
+        let none = note(tr("You have not blocked anyone"));
+        none.set_margin_top(18);
+        none.set_margin_bottom(18);
+        none.set_xalign(0.5);
+        list.set_placeholder(Some(&none));
+        body.append(&list);
+        let rows =
+            RefCell::new(Vec::<(Fingerprint, gtk::Revealer, adw::Avatar, gtk::Label)>::new());
+        let app = Rc::downgrade(self);
+        let draw = move || {
+            let Some(app) = app.upgrade() else { return };
+            let Some(client) = app.client() else { return };
+            let Some(all) = app.check(client.blocked()) else { return };
+            let mut rows = rows.borrow_mut();
+            rows.retain(|(peer, slide, ..)| {
+                let stays = all.iter().any(|b| b.peer == *peer);
+                if !stays {
+                    slide.set_reveal_child(false);
+                }
+                stays
+            });
+            for (at, b) in all.iter().enumerate() {
+                if !rows.iter().any(|(peer, ..)| *peer == b.peer) {
+                    let (slide, avatar, name) = app.blocked_row(b.peer);
+                    list.insert(&slide, i32::try_from(at).unwrap_or(-1));
+                    slide.set_reveal_child(true);
+                    rows.push((b.peer, slide, avatar, name));
+                }
+                let drawn = rows.iter().find(|(peer, ..)| *peer == b.peer);
+                if let Some((_, _, avatar, name)) = drawn {
+                    name.set_label(&b.name);
+                    avatar.set_text(Some(&b.name));
+                    avatar.set_custom_image(b.photo.and_then(|f| app.face(f.blob)).as_ref());
+                }
+            }
+        };
+        self.keep("blocked", &dialog, Rc::new(draw));
+    }
+
+    fn blocked_row(self: &Rc<Self>, peer: Fingerprint) -> (gtk::Revealer, adw::Avatar, gtk::Label) {
+        let avatar = adw::Avatar::new(40, None, true);
+        let name = gtk::Label::builder().xalign(0.0).hexpand(true);
+        let name = name.ellipsize(gtk::pango::EllipsizeMode::End).build();
+        let free = gtk::Button::builder().name("blocked-free").label(tr("Unblock"));
+        let free = free.valign(gtk::Align::Center).build();
+        // Which of them: a screen reader would say the same word for everybody.
+        free.update_relation(&[gtk::accessible::Relation::DescribedBy(&[name.upcast_ref()])]);
+        let app = Rc::downgrade(self);
+        free.connect_clicked(move |_| {
+            let Some(app) = app.upgrade() else { return };
+            app.client().iter().for_each(|client| _ = app.check(client.block_person(&peer, false)));
+        });
+        let row = gtk::Box::builder().spacing(12).margin_top(8).margin_bottom(8);
+        let row = row.margin_start(12).margin_end(12).build();
+        [avatar.upcast_ref::<gtk::Widget>(), name.upcast_ref(), free.upcast_ref()]
+            .iter()
+            .for_each(|part| row.append(*part));
+        let slide = gtk::Revealer::builder().child(&row).build();
+        slide.connect_child_revealed_notify(|slide| {
+            if !slide.reveals_child()
+                && let Some(row) = slide.parent()
+                && let Some(list) = row.parent().and_downcast::<gtk::ListBox>()
+            {
+                list.remove(&row);
+            }
+        });
+        (slide, avatar, name)
     }
 
     pub(crate) fn sure_block(

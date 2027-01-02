@@ -321,6 +321,10 @@ msgid "This person is not blocked any more"
 msgstr "已取消屏蔽此人"
 
 #: main.rs
+msgid "You have not blocked anyone"
+msgstr "你没有屏蔽任何人"
+
+#: main.rs
 msgid "Write to {address} what happened. We do not have your messages and cannot erase them from other devices."
 msgstr "请发邮件到 {address}，说明发生了什么。我们没有你的消息，也无法从他人的设备上删除这些消息。"
 
@@ -635,6 +639,10 @@ msgstr "  /block [编号]            不再显示此人发来的任何内容。�
 #: main.rs
 msgid "  /unblock [number]        show them again"
 msgstr "  /unblock [编号]          重新显示此人发来的内容"
+
+#: main.rs
+msgid "  /blocked [number]        everybody you have blocked; with a number, unblocks that person"
+msgstr "  /blocked [编号]          列出你屏蔽的所有人。指定编号可取消屏蔽对应的人"
 
 #: main.rs
 msgid "  /report                  where to complain about a person, a group or a channel"

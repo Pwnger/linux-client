@@ -118,8 +118,8 @@ struct App {
     watching: RefCell<Vec<gio::SignalSubscription>>,
     /// The unread messages of every chat at the previous event.
     unread: RefCell<HashMap<u32, u32>>,
-    /// The chat that was hidden while its files were on their way out: they did not go.
-    cut_off: Cell<Option<u32>>,
+    /// The chats that were hidden while their files were on their way out: they did not go.
+    cut_off: RefCell<HashSet<u32>>,
     /// How many times the database was opened or closed: work started before that belongs to nobody.
     turns: Cell<u32>,
     /// When the system file dialog was opened.
@@ -480,7 +480,7 @@ impl App {
             #[cfg(target_os = "linux")]
             watching: RefCell::default(),
             unread: RefCell::default(),
-            cut_off: Cell::default(),
+            cut_off: RefCell::default(),
             turns: Cell::default(),
             choosing: Cell::default(),
             picker: RefCell::default(),
@@ -608,7 +608,15 @@ impl App {
         let notice = form.and_downcast::<gtk::Label>();
         let prefs = top.and_downcast::<adw::PreferencesDialog>();
         let login = || self.start.place().cloned().filter(|_| start);
-        if let Some(notice) = notice.or_else(login) {
+        if let Some(notice) = notice {
+            // Beside what has gathered and is told here until the form closes.
+            // What waits behind the lock is not for the forms of the entrance.
+            let mut all =
+                self.client().map_or_else(Vec::new, |_| self.news.borrow().borrow().clone());
+            all.extend((!text.is_empty()).then_some(text));
+            return notice.set_label(&all.join("\n"));
+        }
+        if let Some(notice) = login() {
             return notice.set_label(text);
         }
         // What failed behind a locked screen waits for whoever comes back.
@@ -839,16 +847,10 @@ impl App {
         self.touched.set(guard::uptime());
         // First: whatever fails below is told here, or takes us back to the entrance.
         self.pages.set_visible_child_name("main");
-        self.show_contacts();
         self.show_status();
         self.select(None);
-        // What could not be read has been told already, and the news would take its place.
-        let read = |client: Arc<Client>| {
-            client.contacts()?;
-            client.groups()?;
-            client.channels().map(drop)
-        };
-        for done in [self.client().map_or(Ok(()), read), self.save_again()] {
+        // What has gathered would take the place of an error that was told by itself.
+        for done in [self.draw_contacts(), self.save_again()] {
             match done {
                 Err(e) if e != ClientError::Db(DbError::Erased) => {
                     add_news(&self.news.borrow(), tr::error(e));

@@ -68,6 +68,7 @@ fn text() -> &'static [&'static str] {
         "  /rename <name>, /remove <number>   rename, delete a contact or a group with its messages",
         "  /block [number]          show nothing from this person any more; in a group, the number of a member",
         "  /unblock [number]        show them again",
+        "  /blocked [number]        everybody you have blocked; with a number, unblocks that person",
         "  /report                  where to complain about a person, a group or a channel",
         "Groups",
         "  /group <your name> <title>       a new group led by you",
@@ -738,6 +739,23 @@ fn command(
             };
             println!("* {done}");
         }
+        "/blocked" => {
+            let all = client.blocked()?;
+            // No chat has this number. Until the list has been seen, a number says nothing.
+            if let Some(seen) = listed.get(&0).filter(|_| !rest.is_empty()) {
+                let at = (number(rest)? as usize).checked_sub(1).ok_or(ClientError::NotFound)?;
+                let peer = seen.get(at).ok_or(ClientError::NotFound)?;
+                let who = all.iter().find(|b| b.peer == *peer).ok_or(ClientError::NotFound)?;
+                client.block_person(&who.peer, false)?;
+                println!("* {}", tr("This person is not blocked any more"));
+                return Ok(true);
+            }
+            if all.is_empty() {
+                println!("{}", tr("You have not blocked anyone"));
+            }
+            all.iter().enumerate().for_each(|(n, b)| println!("{}. {}", n + 1, b.name));
+            listed.insert(0, all.iter().map(|b| b.peer).collect());
+        }
         "/report" => {
             let words = tr(
                 "Write to {address} what happened. We do not have your messages and cannot erase them from other devices.",
@@ -834,9 +852,11 @@ fn command(
                 *current = None;
                 client.set_active(None);
             }
-            go_on(gone.map(drop))?;
-            let shown = client.contacts()?;
-            awaited.retain(|id| shown.iter().any(|c| c.id == *id));
+            go_on(gone.and_then(|_| {
+                let shown = client.contacts()?;
+                awaited.retain(|id| shown.iter().any(|c| c.id == *id));
+                Ok(())
+            }))?;
         }
         "/drop-hidden" => {
             if rest != "yes" {
