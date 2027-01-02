@@ -34,6 +34,11 @@ use crate::{App, channels, fading, files, focus_in_place, groups, icon_button, s
 const STEP: usize = 200;
 /// A press this soon after files have gone is the second one of a double click.
 const AGAIN: Duration = Duration::from_millis(500);
+
+/// Whether the next press may still be the second one of a double one.
+pub(crate) fn just(at: &Cell<Option<Instant>>) -> bool {
+    at.get().is_some_and(|at| at.elapsed() < AGAIN)
+}
 /// So many pictures at once, each up to 4 MB: the way to an old letter may lead past hundreds of them.
 const PHOTOS: usize = 100;
 /// Twice the side they are shown with, for sharp screens.
@@ -170,7 +175,7 @@ pub struct Chat {
     pub(crate) recorded: gtk::Box,
     record: gtk::Button,
     pub(crate) cancel: gtk::Button,
-    send: gtk::Button,
+    pub(crate) send: gtk::Button,
 }
 
 impl Chat {
@@ -1728,12 +1733,11 @@ impl App {
         // What opens by itself from now on must not take the next press.
         self.chat.edits.set(self.chat.edits.get().wrapping_add(1));
         if self.recorder.borrow().is_some() {
-            // Nor must a file that comes to its place.
-            self.chat.wrote.set(Some(Instant::now()));
+            // Nor must the words under it, or a file that comes to its place.
+            self.chat.sent.set(Some(Instant::now()));
             return self.send_recording();
         }
         // The second press of a double one is not for what has come meanwhile.
-        let just = |at: &Cell<Option<Instant>>| at.get().is_some_and(|at| at.elapsed() < AGAIN);
         if just(&self.chat.sent) {
             return;
         }

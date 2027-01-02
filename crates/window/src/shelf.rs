@@ -95,6 +95,8 @@ impl App {
         body.append(&rows(&[row.upcast_ref()]));
         body.append(&hide);
         let (app, window) = (self.clone(), dialog.clone());
+        // Also for the next try, if the first one fails.
+        let cut = Cell::new(false);
         hide.connect_clicked(move |hide| {
             let Some(client) = app.client() else { return };
             // The search drops spaces at the ends, and the password must match after that too.
@@ -108,17 +110,27 @@ impl App {
                 return;
             }
             let window = window.clone();
+            // Under it the chat is still open, and what would be sent there now goes on after it is hidden.
+            window.set_can_close(false);
             // Files that are still being looked at must not set off while the chat hides. If it does not, they wait by the field.
-            let cut = app.current.get() == Some(id) && app.chat.asking.take().is_some();
+            if app.current.get() == Some(id) && app.chat.asking.take().is_some() {
+                cut.set(true);
+            }
+            // At once: if the window is locked meanwhile, nobody comes back here.
+            if cut.get() {
+                app.cut_off.borrow_mut().insert(id);
+            }
             app.background_by(
                 hide,
                 move || client.hide(id, &password),
                 move |app, result| {
-                    if app.check(result).is_some() {
+                    window.set_can_close(true);
+                    let hidden = app.check(result).is_some();
+                    if !hidden {
+                        app.cut_off.borrow_mut().remove(&id);
+                    }
+                    if hidden {
                         window.close();
-                        if cut {
-                            app.cut_off.borrow_mut().insert(id);
-                        }
                         if app.current.get() == Some(id) {
                             app.cut_off(id);
                             app.select(None);

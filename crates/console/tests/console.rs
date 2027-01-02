@@ -776,6 +776,9 @@ fn two_processes_share_lists_and_stickers() {
     assert_eq!(b.hear("встреча в два часа там"), "  ▒ встреча в два часа там");
     a.say("/pin-message 1");
     b.hear("* Анна: сообщение закреплено: встреча в ▒▒▒ ▒▒▒▒ там");
+    // Until the list has been seen, a number says nothing.
+    b.say("/unpin-message 1");
+    b.hear("! Не найдено");
     b.say("/pinned");
     b.hear("1. встреча в ▒▒▒ ▒▒▒▒ там");
     // The numbers are those that were printed, whatever has been pinned since.
@@ -968,6 +971,12 @@ fn three_processes_talk_in_a_group() {
     a.hear("1. Вера");
     a.say("/blocked 2");
     a.hear("! Не найдено");
+    // By another list than the one that was seen nobody is set free.
+    a.say("/conceal");
+    a.say("/blocked 1");
+    a.hear("! Не найдено");
+    a.say("/blocked");
+    a.hear("1. Вера");
     a.say("/blocked 1");
     a.hear("* Этот человек больше не заблокирован");
     a.say("/blocked 1");
@@ -977,6 +986,8 @@ fn three_processes_talk_in_a_group() {
     a.say("лично");
     v.hear("Анна: лично");
     a.say("/open 3");
+    a.say("/members");
+    a.hear("Вера");
     // What was meant for one person does not go to the group when that one cannot be written to.
     a.say("/write 99");
     a.hear("! Не найдено");
@@ -1082,6 +1093,9 @@ fn stories_and_what_people_say_about_themselves() {
     a.hear(": Work — Boris (1)");
     a.say("/people 1 2");
     a.hear("2: Work — Boris (1)");
+    // The number of a list that is gone must not become the name of another one.
+    a.say("/people 1 9");
+    a.hear("! Not found");
     // A group is nobody the stories could be kept away from.
     a.say("/group Ann Trip");
     a.say("/open 1");

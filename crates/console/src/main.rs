@@ -741,8 +741,9 @@ fn command(
         }
         "/blocked" => {
             let all = client.blocked()?;
-            // No chat has this number. Until the list has been seen, a number says nothing.
-            if let Some(seen) = listed.get(&0).filter(|_| !rest.is_empty()) {
+            if !rest.is_empty() {
+                // No chat has this number. Until the list has been seen, a number says nothing.
+                let seen = listed.get(&0).ok_or(ClientError::NotFound)?;
                 let at = (number(rest)? as usize).checked_sub(1).ok_or(ClientError::NotFound)?;
                 let peer = seen.get(at).ok_or(ClientError::NotFound)?;
                 let who = all.iter().find(|b| b.peer == *peer).ok_or(ClientError::NotFound)?;
@@ -842,6 +843,7 @@ fn command(
             client.hide(id, &first::secret(rest)?)?;
             awaited.remove(&id);
             listed.clear();
+            shown.stories.listed.clear();
             *current = None;
             client.set_active(None);
         }
@@ -849,6 +851,7 @@ fn command(
             client.conceal();
             // By their numbers the lists would still tell of those who are hidden now.
             listed.clear();
+            shown.stories.listed.clear();
             // The open chat may have been a hidden one: writing into it blindly is not allowed.
             let gone = current.map_or(Ok(false), |c| is_gone(client, c));
             if !matches!(gone, Ok(false)) {
@@ -856,8 +859,10 @@ fn command(
                 client.set_active(None);
             }
             go_on(gone.map(drop))?;
-            let shown = client.contacts().map_err(Into::into);
-            go_on(shown.map(|shown| awaited.retain(|id| shown.iter().any(|c| c.id == *id))))?;
+            let shown = client.contacts();
+            // Unread, nobody is awaited: one who is hidden now must not open by themselves when shown again.
+            awaited.retain(|id| shown.iter().flatten().any(|c| c.id == *id));
+            go_on(shown.map(drop).map_err(Into::into))?;
         }
         "/drop-hidden" => {
             if rest != "yes" {
@@ -1239,6 +1244,7 @@ impl Shown {
         self.turned.retain(|(c, _), _| *c != chat);
         self.order.retain(|((c, _), _)| *c != chat);
         self.lists.retain(|(c, _)| *c != chat);
+        self.pins.borrow_mut().remove(&chat);
         self.last.remove(&chat);
     }
 }

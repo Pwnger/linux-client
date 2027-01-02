@@ -559,6 +559,7 @@ impl App {
         });
         glide::connect(&app.window);
         keys::connect(&app.window);
+        keys::once(&app.window);
         app.alive.replace(Some(app.clone()));
         app.window.connect_close_request({
             let app = Rc::downgrade(&app);

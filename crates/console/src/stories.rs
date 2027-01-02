@@ -13,14 +13,14 @@ use msgr_words::{fill, tr};
 use crate::{BoxError, go_on, is_gone, name, plain, save, sort};
 
 /// What stood under a number when `/stories` was printed last.
-enum Listed {
+pub enum Listed {
     Mine(u64),
     Theirs(u32, MessageId),
 }
 
 #[derive(Default)]
 pub struct Stories {
-    listed: Vec<Listed>,
+    pub listed: Vec<Listed>,
     /// Those that are no news any more.
     known: HashSet<(u32, MessageId)>,
     /// Those the person is waiting for, and where to put them.
@@ -237,11 +237,14 @@ impl Stories {
                     let called = clean_name(tail)?;
                     let number = |l: &List| l.id.to_string() == called;
                     let all = client.lists()?;
-                    // A name may look like the number of another list.
-                    let sure = all.iter().any(number);
+                    // A name may look like the number of a list, also of one that is gone: what looks so is a number.
+                    let sure = called.bytes().all(|b| b.is_ascii_digit());
                     let this = |l: &List| if sure { number(l) } else { l.name == called };
                     let mut all = all.into_iter().filter(this);
                     let old = all.next();
+                    if sure && old.is_none() {
+                        return Err(ClientError::NotFound.into());
+                    }
                     // Two made in the window may have one name: then only the number will do.
                     if all.next().is_some() {
                         return Err(ClientError::BadInput.into());

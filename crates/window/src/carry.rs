@@ -262,6 +262,11 @@ impl App {
         let known = |new: &Held| self.chat.held.borrow().iter().any(|held| held.path == new.path);
         let sized: Vec<_> = sized.into_iter().filter(|new| !known(new)).collect();
         self.chat.held.borrow_mut().extend(sized);
+        // A finger that is on the button already has not seen them: that press comes to nothing.
+        if self.chat.send.state_flags().contains(gtk::StateFlags::ACTIVE) {
+            self.chat.send.set_sensitive(false);
+            self.chat.send.set_sensitive(true);
+        }
         let (words, about, alone) = {
             let held = self.chat.held.borrow();
             let size = weight(held.iter().map(|held| held.size).sum());

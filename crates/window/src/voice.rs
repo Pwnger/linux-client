@@ -13,7 +13,7 @@ use zeroize::Zeroizing;
 
 use crate::App;
 use crate::audio::{Player, Recorder};
-use crate::chat::Taking;
+use crate::chat::{Taking, just};
 use crate::tr::{fill, tr};
 use crate::wave::{Wave, bars};
 
@@ -314,6 +314,10 @@ impl App {
         // A voice to be heard once is being opened: it would be lost. So would the previous recording, if it
         // does not go.
         if self.wanted.borrow().is_some() || self.sending.get() {
+            return;
+        }
+        // The button to send was here a moment ago: the second press of a double one must not open the microphone.
+        if just(&self.chat.sent) || just(&self.chat.wrote) {
             return;
         }
         self.stop_sound();

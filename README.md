@@ -16,6 +16,8 @@
 [Install](#install) · [Window](docs/window.md) · [Console](docs/console.md) · [Core](https://github.com/Pwnger/core) · [Privacy policy](https://github.com/Pwnger/core/blob/main/PRIVACY.md)
 
 <img src="docs/img/window.png" width="720" alt="A conversation in the window">
+<br>
+<img src="docs/img/chat.png" width="236" alt="A photo and a location"> <img src="docs/img/plus.png" width="236" alt="What + offers"> <img src="docs/img/settings.png" width="236" alt="Settings">
 
 </div>
 

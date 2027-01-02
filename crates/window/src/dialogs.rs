@@ -1210,9 +1210,10 @@ impl App {
     /// Everybody of whom nothing is shown, and the way back.
     fn ask_blocked(self: &Rc<Self>) {
         // Unread, the list would say that there is nobody.
-        if self.client().and_then(|client| self.check(client.blocked())).is_none() {
+        let Some(all) = self.client().and_then(|client| self.check(client.blocked())) else {
             return;
-        }
+        };
+        let first = Cell::new(Some(all));
         let (dialog, body) = dialog("blocked", tr("Blocked"));
         body.append(&note(tr("People whose messages you do not see")));
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None);
@@ -1229,7 +1230,8 @@ impl App {
         let draw = move || {
             let Some(app) = app.upgrade() else { return };
             let Some(client) = app.client() else { return };
-            let Some(all) = app.check(client.blocked()) else { return };
+            let all = first.take().or_else(|| app.check(client.blocked()));
+            let Some(all) = all else { return };
             let mut rows = rows.borrow_mut();
             rows.retain(|(peer, slide, ..)| {
                 let stays = all.iter().any(|b| b.peer == *peer);

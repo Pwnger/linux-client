@@ -1,5 +1,8 @@
-//! Shortcuts on a Mac with a layout that is not Latin. GTK knows there only the letters of the layout that is chosen: with a
+//! Keys that are held down, and the shortcuts on a Mac with a layout that is not Latin. GTK knows there only the letters of the layout that is chosen: with a
 //! Russian one Cmd+C is "Cmd+с" and does nothing. Elsewhere it knows them all.
+
+use std::cell::Cell;
+use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, glib};
@@ -42,6 +45,33 @@ pub fn connect(window: &adw::ApplicationWindow) {
             glib::Propagation::Proceed
         }
     });
+    window.add_controller(keys);
+}
+
+/// A key that is held down repeats itself, and the field it was meant for may have given way to another one: what waits there
+/// would be sent too. So to confirm something it is pressed anew.
+pub fn once(window: &adw::ApplicationWindow) {
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.set_propagation_limit(gtk::PropagationLimit::None);
+    let down = Rc::new(Cell::new(false));
+    let confirms = |key| matches!(key, gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::ISO_Enter);
+    let held = down.clone();
+    keys.connect_key_pressed(move |_, key, _, _| {
+        if confirms(key) && held.replace(true) {
+            glib::Propagation::Stop
+        } else {
+            glib::Propagation::Proceed
+        }
+    });
+    let held = down.clone();
+    keys.connect_key_released(move |_, key, _, _| {
+        if confirms(key) {
+            held.set(false);
+        }
+    });
+    // Let go in another window, it is not heard here.
+    window.connect_is_active_notify(move |_| down.set(false));
     window.add_controller(keys);
 }
 

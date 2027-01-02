@@ -190,9 +190,7 @@ pub fn command(
         "/unpin-message" => {
             let chat = chosen()?;
             // By the numbers that were printed: somebody may have pinned or unpinned another one since.
-            let printed = shown.pins.borrow().get(&chat).cloned();
-            let now = || Ok(client.pinned(chat)?.iter().map(|m| m.seq).collect());
-            let all = printed.map_or_else(now, Ok::<Vec<u64>, BoxError>)?;
+            let all = shown.pins.borrow().get(&chat).cloned().ok_or(ClientError::NotFound)?;
             client.pin_letter(chat, *all.get(place(rest)?).ok_or(ClientError::NotFound)?, false)?;
         }
         "/pinned" => {

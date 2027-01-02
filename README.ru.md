@@ -16,6 +16,8 @@
 [Установка](#установка) · [Окно](docs/window.ru.md) · [Консоль](docs/console.ru.md) · [Ядро](https://github.com/Pwnger/core) · [Политика приватности](https://github.com/Pwnger/core/blob/main/PRIVACY.ru.md)
 
 <img src="docs/img/window.ru.png" width="720" alt="Переписка в окне">
+<br>
+<img src="docs/img/chat.ru.png" width="236" alt="Фото и геопозиция"> <img src="docs/img/plus.ru.png" width="236" alt="Что предлагает +"> <img src="docs/img/settings.ru.png" width="236" alt="Настройки">
 
 </div>
 

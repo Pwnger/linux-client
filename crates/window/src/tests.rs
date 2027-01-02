@@ -130,8 +130,9 @@ fn stories_on_x11_in_russian() {
 /// The pictures of the public README: window.png and window.ru.png.
 #[test]
 fn pictures_for_the_readme() {
-    on_x11("poster", "en", 29400);
-    on_x11("poster", "ru", 29450);
+    for (language, port) in [("en", 29400), ("ru", 29450)] {
+        on_screen("poster", language, port, "1180x960x24");
+    }
 }
 
 /// Arabic is written from the right: the whole window is turned around.
@@ -1370,6 +1371,18 @@ fn poster() {
     read(group, tent);
     other.send_text(me_too, six).unwrap();
 
+    let picture = |name: &str| match language.as_str() {
+        "en" => name.to_owned(),
+        language => format!("{name}.{language}"),
+    };
+    if let "en" | "ru" = language.as_str() {
+        app.window.set_default_size(1100, 900);
+        client.set_verified(chat, true).unwrap();
+        app.select(Some(chat));
+        sea(&app, &friend, (chat, me), language == "en", &picture);
+        app.window.close();
+        return running.iter().for_each(JoinHandle::abort);
+    }
     app.window.set_default_size(920, 700);
     app.select(Some(chat));
     client.send_text(chat, there).unwrap();
@@ -1390,16 +1403,110 @@ fn poster() {
     client.send_text(chat, tomorrow).unwrap();
     until("read", || last(&friend, me).filter(|m| m.body == Body::Text(tomorrow.into())));
     app.sign(tr("delivered"));
-    let picture = |name: &str| match language.as_str() {
-        "en" => name.to_owned(),
-        language => format!("{name}.{language}"),
-    };
     app.shot(&picture("window"));
     app.action("win.settings");
     app.pause(600);
     app.shot(&picture("settings"));
     app.window.close();
     running.iter().for_each(JoinHandle::abort);
+}
+
+/// What the public README shows: a conversation in two parts, what "+" offers, the settings.
+fn sea(
+    app: &Rc<App>,
+    friend: &Client,
+    (chat, me): (u32, u32),
+    english: bool,
+    picture: &dyn Fn(&str) -> String,
+) {
+    let [hi, hello, how, you, go, but, money, mood] = if english {
+        [
+            "Hi!",
+            "Hi",
+            "How are you?",
+            "And you?",
+            "Great! Shall we go to the sea?",
+            "Okay! But here is the list first:",
+            "Money",
+            "A good mood",
+        ]
+    } else {
+        [
+            "Привет!",
+            "Привет",
+            "Как дела?",
+            "У тебя как?",
+            "Супер! Поедем на море?",
+            "Окей! Но вот список сразу:",
+            "Деньги",
+            "Хорошее настроение",
+        ]
+    };
+    let client = app.client().unwrap();
+    // The other side has the newest letter of this one. All of them are short, so the numbers tell them apart.
+    let came = |to: &Client, at: u32, what: &dyn Fn(&Body) -> bool| {
+        until("the letter", || {
+            to.messages(at, 1).unwrap().pop().filter(|m| !m.outgoing && what(&m.body))
+        })
+        .seq
+    };
+    let is = |text: &'static str| move |b: &Body| *b == Body::Text(text.into());
+    let theirs = |text: &'static str| {
+        friend.send_text(me, text).unwrap();
+        came(&client, chat, &is(text));
+    };
+    let ours = |text: &'static str| {
+        client.send_text(chat, text).unwrap();
+        came(friend, me, &is(text));
+    };
+    let media = |b: &Body| matches!(b, Body::Media { ready: true, .. });
+
+    theirs(hi);
+    ours(hello);
+    theirs(how);
+    let fine = msgr_core::model::Sticker { set: 0, number: 2, emoji: "👌".into() };
+    client.send_sticker(chat, None, fine).unwrap();
+    let seq = came(friend, me, &|b| matches!(b, Body::Sticker(_)));
+    friend.react(me, seq, "❤️").unwrap();
+    ours(you);
+    theirs(go);
+    // The beach of Lloret de Mar, by PaddyBriggs, in the public domain.
+    let beach = msgr_core::media::prepare_photo(include_bytes!("lloret.jpg")).unwrap();
+    friend.send_media(me, beach.0.clone(), beach.1).unwrap();
+    came(&client, chat, &media);
+    let spot = msgr_core::model::Spot { lat: 416_994_000, lon: 28_480_000, accuracy: 8 };
+    friend.send_spot(me, None, spot, false).unwrap();
+    came(&client, chat, &|b| matches!(b, Body::Spot(_)));
+    app.pause(1500);
+    app.shot(&picture("chat"));
+
+    ours(but);
+    let points = [money, mood].map(Into::into).into();
+    let list = msgr_core::model::Checklist { title: String::new(), points };
+    client.send_list(chat, None, &list).unwrap();
+    let seq = came(friend, me, &|b| matches!(b, Body::List(_)));
+    friend.tick(me, seq, 1, true).unwrap();
+    // Words and pauses, as in speech.
+    let loud =
+        [2, 9, 6, 12, 4, 8, 1, 7, 13, 10, 5, 9, 3, 1, 6, 11, 8, 14, 9, 4, 7, 2, 10, 12, 6, 8, 3];
+    let sound = |i: usize| {
+        let part = loud.get(i / 17_000 % loud.len()).unwrap();
+        ((i as f32 * 0.2).sin() * *part as f32 * 640.0) as i16
+    };
+    let voice = encode_voice(&(0..37 * 16_000).map(sound).collect::<Vec<_>>()).unwrap();
+    friend.send_media(me, voice.0, voice.1).unwrap();
+    client.react(chat, came(&client, chat, &media), "🔥").unwrap();
+    client.answer_media(chat, None, beach.0, beach.1, true).unwrap();
+    came(friend, me, &|b| matches!(b, Body::Media { .. }));
+    app.pause(1500);
+    app.shot(&picture("window"));
+    app.get::<gtk::MenuButton>("add").popup();
+    app.pause(600);
+    app.shot(&picture("plus"));
+    app.get::<gtk::MenuButton>("add").popdown();
+    app.action("win.settings");
+    app.pause(600);
+    app.shot(&picture("settings"));
 }
 
 /// A sun over the sea, as a file.
@@ -2865,6 +2972,24 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.click("send");
     assert!(app.chat.asking.borrow().is_none() && !app.chat.held.borrow().is_empty());
     app.chat.sent.set(None);
+    // A finger that was on the button before another one came has not seen that one.
+    let button: gtk::Button = app.get("send");
+    let later = dir.join("позже.txt");
+    std::fs::write(&later, "ещё").unwrap();
+    app.mouse(&button, (10.0, 10.0), "mousedown 1");
+    app.hold(vec![later]);
+    until("both", || (app.chat.held.borrow().len() == 2).then_some(()));
+    app.mouse(&button, (10.0, 10.0), "mouseup 1");
+    assert!(app.chat.asking.borrow().is_none() && app.chat.held.borrow().len() == 2);
+    // A key that is held down sends them, but not the words that come to light after them.
+    entry.set_text("недописанное");
+    button.grab_focus();
+    app.mouse(&app.window, (60.0, 300.0), "keydown Return sleep 1.5 keyup Return");
+    assert!(app.chat.held.borrow().is_empty());
+    assert_eq!(entry.text(), "недописанное");
+    entry.set_text("");
+    app.hold(vec![notes.clone()]);
+    app.get::<gtk::Widget>("held");
     // Blocked meanwhile, they get nothing, and the person is told.
     app.send_held();
     client.block(1, true).unwrap();
@@ -2917,6 +3042,9 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.chat.entry.set_text(&"я".repeat(40_000));
     app.click("send");
     assert!(app.chat.wrote.get().is_some() && !app.chat.entry.text().is_empty());
+    // When words have gone, the microphone comes to the place of the button.
+    app.toggle_recording();
+    assert!(app.recorder.borrow().is_none());
     assert_eq!(app.chat.edits.get(), edits.wrapping_add(2));
     app.chat.entry.set_text("");
     // Words have just gone: this press is the second one of a double, and a file has come in between.
@@ -3762,10 +3890,12 @@ fn desk() {
     app.fill("hide-password", "тихий омут");
     app.shot("25-hide");
     app.fill("entry", "недописанное");
-    // Files that are still being looked at do not set off while it hides, and that is told when it is opened again.
+    // Files that are still being looked at do not set off while it hides, and that is told when it is opened again: also if the
+    // window is locked meanwhile, so it is written down at once. Until then nothing is sent from under the page.
     app.chat.asking.replace(Some(Rc::default()));
     app.click("hide-ok");
-    assert!(app.chat.asking.borrow().is_none());
+    assert!(app.chat.asking.borrow().is_none() && app.cut_off.borrow().contains(&1));
+    assert!(!app.top_dialog().unwrap().can_close());
     app.gone("contact-1");
     app.see("Чат скрыт");
     assert!(app.cut_off.borrow_mut().drain().eq([1]));
@@ -4610,6 +4740,9 @@ fn scenario() {
     let newest = || client.messages(1, 1).unwrap().remove(0);
     let gone = newest().seq;
     app.letter(gone, "reply");
+    // What was sent before is long ago.
+    app.chat.wrote.set(None);
+    app.chat.sent.set(None);
     app.click("record");
     client.remove_message(1, gone).unwrap();
     let start = Instant::now();
@@ -4620,9 +4753,12 @@ fn scenario() {
     assert!(app.recorder.borrow().is_some() && app.quoted.get().is_none());
     // At once, without looking at it. The next press is not for what opens or comes meanwhile.
     let edits = app.chat.edits.get();
-    app.chat.wrote.set(None);
+    app.chat.sent.set(None);
     app.click("send");
-    assert!(app.chat.edits.get() != edits && app.chat.wrote.get().is_some());
+    assert!(app.chat.edits.get() != edits && app.chat.sent.get().is_some());
+    // Nor does it open the microphone again.
+    app.toggle_recording();
+    assert!(app.recorder.borrow().is_none());
     until("the recording is sent", || {
         let m = newest();
         (m.outgoing && matches!(m.body, Body::Media { kind: Kind::Voice { .. }, .. })).then_some(())
