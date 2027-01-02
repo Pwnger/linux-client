@@ -48,10 +48,12 @@ impl App {
         self.choosing.set(None);
         // While they are closing, none of the dialogs may say a word about what they have shown.
         self.renew.take();
-        if self.current.get().is_some_and(|id| self.name_of(id).is_none()) {
-            // Without a word: nothing tells that somebody was recording here.
+        if let Some(id) = self.current.get().filter(|id| self.name_of(*id).is_none()) {
+            // Without a word: nothing tells that somebody was recording here. Of files that do not go it is told in the chat.
             self.stop_recording();
-            self.let_go();
+            if self.let_go() {
+                self.cut_off.set(Some(id));
+            }
             self.listed.take();
             self.select(None);
         }

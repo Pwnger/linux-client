@@ -690,6 +690,8 @@ fn command(
             *current = Some(number(group)?);
             client.set_active(*current);
         }
+        // A number is for another chat, and this one would be left.
+        "/leave" if !rest.is_empty() => return Err(ClientError::BadInput.into()),
         "/leave" => {
             let id = chosen()?;
             let mut groups = client.groups()?.into_iter();
@@ -827,10 +829,12 @@ fn command(
         "/conceal" => {
             client.conceal();
             // The open chat may have been a hidden one: writing into it blindly is not allowed.
-            if current.is_some_and(|c| name(client, c).is_err()) {
+            let gone = current.map_or(Ok(false), |c| is_gone(client, c));
+            if !matches!(gone, Ok(false)) {
                 *current = None;
                 client.set_active(None);
             }
+            go_on(gone.map(drop))?;
             let shown = client.contacts()?;
             awaited.retain(|id| shown.iter().any(|c| c.id == *id));
         }

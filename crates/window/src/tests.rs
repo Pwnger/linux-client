@@ -2878,6 +2878,30 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     let words = tr("Not sent: you left the chat while the files were being checked");
     assert!(app.notice().as_deref() == Some(words) && app.chat.asking.borrow().is_none());
     app.select(Some(1));
+    // In a chat that is being hidden nothing may be said before it is opened again.
+    client.hide(1, "тихий омут").unwrap();
+    client.reveal("тихий омут").unwrap();
+    app.show_contacts();
+    app.select(Some(1));
+    app.hold(vec![notes.clone()]);
+    app.get::<gtk::Widget>("held");
+    app.send_held();
+    app.veil();
+    assert!(app.current.get().is_none() && app.notice().is_none());
+    client.reveal("тихий омут").unwrap();
+    app.show_contacts();
+    app.select(Some(1));
+    assert_eq!(app.notice().as_deref(), Some(words));
+    client.unhide(1).unwrap();
+    // Words have just gone: this press is the second one of a double, and a file has come in between.
+    app.hold(vec![notes.clone()]);
+    app.get::<gtk::Widget>("held");
+    app.chat.wrote.set(Some(Instant::now()));
+    app.click("send");
+    assert!(app.chat.asking.borrow().is_none() && !app.chat.held.borrow().is_empty());
+    app.chat.wrote.set(None);
+    app.select(None);
+    app.select(Some(1));
     // Dropped together, the one that stays behind is named.
     app.hold(vec![dir.to_owned(), notes]);
     app.get::<gtk::Widget>("held");
@@ -4177,6 +4201,14 @@ fn desk() {
     app.get::<gtk::ListBoxRow>("contact-1");
     app.action("win.find");
     until("the search", || app.top_dialog());
+    // A form has one line for all such words, and they go with it.
+    app.later("раз")(&app);
+    app.later("два")(&app);
+    app.see("раз\nдва");
+    app.close();
+    until("closed", || app.news.borrow().borrow().is_empty().then_some(()));
+    app.action("win.find");
+    until("the search again", || app.top_dialog());
     app.pause(500);
     app.window.set_visible(false);
     app.lock();

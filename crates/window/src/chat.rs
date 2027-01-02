@@ -122,6 +122,8 @@ pub struct Chat {
     pub(crate) hints: gtk::Revealer,
     /// When files that waited by the field were sent.
     pub(crate) sent: Cell<Option<Instant>>,
+    /// The same of words. Words may follow words at once, a file may not.
+    pub(crate) wrote: Cell<Option<Instant>>,
     /// The message being answered, above the input field.
     quote: gtk::Box,
     quoted: gtk::Label,
@@ -346,6 +348,7 @@ impl Chat {
             composer,
             hints,
             sent: Cell::default(),
+            wrote: Cell::default(),
             quote,
             quoted,
             unquote,
@@ -746,7 +749,10 @@ impl App {
         // Opened again, the same chat keeps what was recorded for it, and what it answers.
         if self.current.get() != id {
             self.discard_recording();
-            if self.let_go() {
+            // Of a chat that was being hidden nothing was said then.
+            let cut_off = id.is_some() && self.cut_off.get() == id;
+            if self.let_go() || cut_off {
+                self.cut_off.take();
                 self.toast(tr("Not sent: you left the chat while the files were being checked"));
             }
             self.unquote();
@@ -1719,11 +1725,15 @@ impl App {
             return self.send_recording();
         }
         // The second press of a double one is not for what has come meanwhile.
-        if self.chat.sent.get().is_some_and(|at| at.elapsed() < AGAIN) {
+        let just = |at: &Cell<Option<Instant>>| at.get().is_some_and(|at| at.elapsed() < AGAIN);
+        if just(&self.chat.sent) {
             return;
         }
         if !self.chat.held.borrow().is_empty() {
-            return self.send_held();
+            if !just(&self.chat.wrote) {
+                self.send_held();
+            }
+            return;
         }
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
         let text = self.chat.emphasis.read(&self.chat.entry);
@@ -1735,6 +1745,7 @@ impl App {
         let kept = self.keep_draft();
         let sent = kept.and_then(|()| client.answer_text(id, self.quoted.get(), text));
         if self.check(sent).is_some() {
+            self.chat.wrote.set(Some(Instant::now()));
             self.chat.entry.set_text("");
             // The button that was pressed is gone.
             self.chat.entry.grab_focus();

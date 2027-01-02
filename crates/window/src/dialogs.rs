@@ -531,6 +531,10 @@ impl App {
                     _ = &mut closed => return,
                     frame = frames.recv() => frame,
                 };
+                // Put away before it has opened, it closes only then.
+                if dialog.has_css_class(GOING) {
+                    return;
+                }
                 let Some(frame) = frame else { break };
                 view.set_paintable(qr::texture(&frame).as_ref());
                 if frame.link.is_some_and(|found| put(&found, true)) {

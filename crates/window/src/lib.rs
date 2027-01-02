@@ -118,6 +118,8 @@ struct App {
     watching: RefCell<Vec<gio::SignalSubscription>>,
     /// The unread messages of every chat at the previous event.
     unread: RefCell<HashMap<u32, u32>>,
+    /// The chat that was hidden while its files were on their way out: they did not go.
+    cut_off: Cell<Option<u32>>,
     /// How many times the database was opened or closed: work started before that belongs to nobody.
     turns: Cell<u32>,
     /// When the system file dialog was opened.
@@ -478,6 +480,7 @@ impl App {
             #[cfg(target_os = "linux")]
             watching: RefCell::default(),
             unread: RefCell::default(),
+            cut_off: Cell::default(),
             turns: Cell::default(),
             choosing: Cell::default(),
             picker: RefCell::default(),
@@ -824,6 +827,7 @@ impl App {
         self.session.replace(Some(Session { client, task }));
         self.turns.set(self.turns.get().wrapping_add(1));
         self.unread.take();
+        self.cut_off.take();
         if self.settings.borrow().profile != self.profile {
             self.change_settings(|s| s.profile = self.profile);
         }
@@ -838,11 +842,19 @@ impl App {
         self.show_contacts();
         self.show_status();
         self.select(None);
-        match self.save_again() {
-            Err(e) if e != ClientError::Db(DbError::Erased) => {
-                add_news(&self.news.borrow(), tr::error(e));
+        // What could not be read has been told already, and the news would take its place.
+        let read = |client: Arc<Client>| {
+            client.contacts()?;
+            client.groups()?;
+            client.channels().map(drop)
+        };
+        for done in [self.client().map_or(Ok(()), read), self.save_again()] {
+            match done {
+                Err(e) if e != ClientError::Db(DbError::Erased) => {
+                    add_news(&self.news.borrow(), tr::error(e));
+                }
+                done => _ = self.check(done),
             }
-            done => _ = self.check(done),
         }
         if self.client().is_some() {
             self.tell_news();
@@ -861,6 +873,9 @@ impl App {
         if let Some(toast) = self.said.borrow().as_ref() {
             news.replace(all);
             toast.connect_dismissed(move |_| _ = news.take());
+        } else if let Some(form) = self.top_dialog() {
+            news.replace(all);
+            form.connect_closed(move |_| _ = news.take());
         }
     }
 

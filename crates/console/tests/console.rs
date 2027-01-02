@@ -942,6 +942,9 @@ fn three_processes_talk_in_a_group() {
     a.hear("связь останется, пока вы вместе в группах: Поход в горы");
     a.say("/list");
     a.hear("3: [Поход в горы] — вы ведёте группу");
+    // Meant for another one, it must not touch the group that is open.
+    b.say("/leave 7");
+    b.hear("Не удалось распознать");
     b.say("/leave");
     b.hear("вы больше не в группе");
     v.hear("больше не в группе: Боря");
