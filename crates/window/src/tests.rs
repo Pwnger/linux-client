@@ -2848,12 +2848,21 @@ fn carried(app: &Rc<App>, friend: &Client, at_b: u32, dir: &Path) {
     app.select(Some(1));
     app.pause(500);
     assert!(app.chat.held.borrow().is_empty());
+    let said = || app.said.borrow().as_ref().and_then(adw::Toast::title);
+    // Told to go, and left while it was being looked at: that is told once.
+    app.hold(vec![notes.clone()]);
+    app.get::<gtk::Widget>("held");
+    app.send_held();
+    app.send_held();
+    app.select(None);
+    let words = tr("Not sent: you left the chat while the files were being checked");
+    assert!(said().is_some_and(|said| said == words) && app.chat.asking.borrow().is_none());
+    app.select(Some(1));
     // Dropped together, the one that stays behind is named.
     app.hold(vec![dir.to_owned(), notes]);
     app.get::<gtk::Widget>("held");
     let name = dir.file_name().unwrap().to_string_lossy();
-    let said = app.said.borrow().as_ref().and_then(adw::Toast::title);
-    assert_eq!(said, Some(format!("{name}: Это нельзя отправить как файл").into()));
+    assert_eq!(said(), Some(format!("{name}: Это нельзя отправить как файл").into()));
     app.select(None);
     app.select(Some(1));
     assert!(app.chat.held.borrow().is_empty() && app.find::<gtk::Widget>("held").is_none());
@@ -4119,6 +4128,38 @@ fn desk() {
     app.lock();
     app.get::<adw::PasswordEntryRow>("password");
     until("the photo out of memory", || whole.paintable().is_none().then_some(()));
+    // All that failed behind the lock is told at once, and nothing of it stays over the next lock.
+    app.fill("password", "новое место");
+    app.click("submit");
+    app.get::<gtk::ListBoxRow>("contact-1").emit_activate();
+    let held = lab.dir.join("держу.txt");
+    std::fs::write(&held, "раз").unwrap();
+    app.hold(vec![held]);
+    app.get::<gtk::Widget>("held");
+    app.news.borrow().borrow_mut().push("весть");
+    app.send_held();
+    app.lock();
+    app.fill("password", "новое место");
+    app.click("submit");
+    let words = tr("Something could not be sent while the window was locked");
+    app.see(&format!("весть\n{words}"));
+    app.shot("45-news");
+    app.lock();
+    app.get::<adw::PasswordEntryRow>("password");
+    assert!(app.said.borrow().is_none() && app.news.borrow().borrow().is_empty());
+    // A dialog that was open when the window went out of sight does not come back over the lock.
+    app.fill("password", "новое место");
+    app.click("submit");
+    app.get::<gtk::ListBoxRow>("contact-1");
+    app.action("win.find");
+    until("the search", || app.top_dialog());
+    app.pause(500);
+    app.window.set_visible(false);
+    app.lock();
+    app.window.present();
+    assert!(app.window.visible_dialog().is_none());
+    app.pause(500);
+    app.get::<adw::PasswordEntryRow>("password");
     app.fill("password", "новое место");
     app.click("submit");
     app.get::<gtk::ListBoxRow>("contact-1").emit_activate();

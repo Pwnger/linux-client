@@ -32,10 +32,6 @@ msgstr "Toto nelze odeslat jako soubor"
 msgid "Files: {count}"
 msgstr "Počet souborů: {count}"
 
-#: carry.rs lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "Když bylo okno zamčené, něco se nepodařilo odeslat"
-
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "Soubor má velikost {size}. V tomto chatu doporučujeme soubory do {advised}. Přenos probíhá, dokud jste oba online, a po přerušení pokračuje tam, kde skončil."
@@ -279,6 +275,10 @@ msgstr "Samolepka"
 #: chat.rs
 msgid "List: {name}"
 msgstr "Seznam: {name}"
+
+#: chat.rs
+msgid "Not sent: you left the chat while the files were being checked"
+msgstr "Neodesláno. Během kontroly souborů jste opustili chat"
 
 #: chat.rs groups.rs
 msgid "You have blocked this person"
@@ -1423,6 +1423,10 @@ msgstr "Přidat k mým samolepkám"
 #: letter.rs
 msgid "Delete here"
 msgstr "Smazat jen u sebe"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Když bylo okno zamčené, něco se nepodařilo odeslat"
 
 #: lib.rs stories.rs
 msgid "Something could not be saved while the window was locked"

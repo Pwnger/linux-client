@@ -1328,7 +1328,10 @@ fn gist(body: &Body) -> String {
 
 fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
     // Nothing about a hidden chat, and it does not become read because of that.
-    let Ok(title) = name(client, chat) else { return Ok(()) };
+    let title = match name(client, chat) {
+        Err(e) if e.downcast_ref() == Some(&ClientError::NotFound) => return Ok(()),
+        title => title?,
+    };
     let group = client.groups()?.iter().any(|g| g.id == chat);
     let group = if group { format!("{title} ") } else { String::new() };
     let name = group.is_empty().then_some(title);
@@ -1371,7 +1374,10 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
         let Message { seq, status, body, outgoing, from, missed, reactions, .. } = m;
         // If the disk fails here, nothing of this line has been noted yet, and it is printed the next time.
         let pinned = match body {
-            Body::Pinned { seq, .. } => client.letters(chat, [seq])?.pop(),
+            // One that was printed already is not looked for: nothing new is told about it.
+            Body::Pinned { seq: of, .. } if shown.status.get(&(chat, seq)) != Some(&status) => {
+                client.letters(chat, [of])?.pop()
+            }
             _ => None,
         };
         let ready = !matches!(body, Body::Media { ready: false, .. });
@@ -1459,8 +1465,12 @@ fn show(client: &Client, chat: u32, shown: &mut Shown) -> Result<(), BoxError> {
             Body::Pinned { on, .. } => {
                 let who = from.map(|(_, name)| name).or_else(|| name.clone());
                 let who = who.filter(|_| !outgoing).unwrap_or_else(|| tr("you").into());
-                let text = pinned
-                    .map_or_else(|| tr("the original is gone").into(), |letter| gist(&letter.body));
+                let text = match pinned {
+                    // It would not begin to disappear.
+                    Some(letter) if letter.fading.is_some_and(|f| f.unseen(&letter)) => "…".into(),
+                    Some(letter) => gist(&letter.body),
+                    None => tr("the original is gone").into(),
+                };
                 let what =
                     if on { tr("message pinned: {text}") } else { tr("message unpinned: {text}") };
                 println!("* {group}{who}: {}", fill(what, &[("text", &text)]));

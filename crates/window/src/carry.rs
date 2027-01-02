@@ -296,17 +296,24 @@ impl App {
         true
     }
 
-    /// Throws away what waits by the field.
-    pub(crate) fn let_go(&self) {
+    /// Throws away what waits by the field. `true`: it was already told to go.
+    pub(crate) fn let_go(&self) -> bool {
         self.quiet_held();
         if !self.chat.held.take().is_empty() {
             self.chat.show_taking(Taking::No);
         }
+        self.chat.asking.take().is_some()
     }
 
     /// A heavy file goes only if the person says so.
     pub(crate) fn send_held(self: &Rc<Self>) {
         let (Some(client), Some(id)) = (self.client(), self.current.get()) else { return };
+        // The second press of a double one: the first one may have opened the question by now.
+        if self.chat.asking.borrow().is_some() || self.top_dialog().is_some() {
+            return;
+        }
+        let mine = Rc::new(());
+        self.chat.asking.replace(Some(mine.clone()));
         // What comes to them after this press waits for another one.
         let asked: Vec<_> = self.chat.held.borrow().iter().map(|held| held.path.clone()).collect();
         // The answer chosen after it is for the next letter.
@@ -318,16 +325,12 @@ impl App {
             let sizes: Result<Vec<_>, _> = paths.iter().map(size).collect();
             Ok((client.advised(id)?, sizes.ok().and_then(|sizes| sizes.into_iter().max())))
         };
-        let late = self.later(tr("Something could not be sent while the window was locked"));
-        let then = move |app: &Rc<Self>, looked: Result<(u32, Option<u64>), ClientError>| {
-            // The second press of a double one does not ask again.
-            if app.current.get() != Some(id) || app.top_dialog().is_some() {
+        self.background(work, move |app, looked: Result<(u32, Option<u64>), ClientError>| {
+            // Thrown away while they were looked at: nothing is left to ask about. Whoever did it has told of it.
+            if !app.chat.asking.borrow().as_ref().is_some_and(|now| Rc::ptr_eq(now, &mine)) {
                 return;
             }
-            // Thrown away while they were looked at: nothing is left to ask about.
-            if !app.chat.held.borrow().iter().any(|held| meant(&asked, held)) {
-                return;
-            }
+            app.chat.asking.take();
             let Some((advised, most)) = app.check(looked) else { return };
             let Some(most) = most else {
                 return app.toast(tr("This cannot be sent as a file"));
@@ -344,9 +347,7 @@ impl App {
             app.sure(tr("A big file"), &text, tr("Send anyway"), move |app, _| {
                 app.send_files(id, to, &asked, None);
             });
-        };
-        // The lock throws away what waits by the field.
-        self.background_or(work, then, move |app, _| late(app));
+        });
     }
 
     /// Sends those of the waiting files that were there when it was `asked`. One that has become larger than `most` meanwhile

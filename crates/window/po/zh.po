@@ -32,10 +32,6 @@ msgstr "此内容无法作为文件发送"
 msgid "Files: {count}"
 msgstr "文件数：{count}"
 
-#: carry.rs lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "窗口锁定期间，有内容发送失败"
-
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "文件大小为 {size}，此聊天中建议不超过 {advised}。只有你和对方都在线时才会传输，中断后会从上次中断的位置继续传输。"
@@ -279,6 +275,10 @@ msgstr "贴纸"
 #: chat.rs
 msgid "List: {name}"
 msgstr "任务清单：{name}"
+
+#: chat.rs
+msgid "Not sent: you left the chat while the files were being checked"
+msgstr "未发送。文件检查期间，你离开了聊天界面"
 
 #: chat.rs groups.rs
 msgid "You have blocked this person"
@@ -1423,6 +1423,10 @@ msgstr "添加到我的贴纸"
 #: letter.rs
 msgid "Delete here"
 msgstr "仅在我这边删除"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "窗口锁定期间，有内容发送失败"
 
 #: lib.rs stories.rs
 msgid "Something could not be saved while the window was locked"

@@ -32,10 +32,6 @@ msgstr "これはファイルとして送信できません"
 msgid "Files: {count}"
 msgstr "ファイル数：{count}"
 
-#: carry.rs lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "ウィンドウのロック中に送信できなかったものがあります"
-
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "ファイルのサイズは{size}です。このチャットでは{advised}以下をおすすめします。転送はあなたと相手がともにオンラインの間に進み、中断しても続きから再開されます。"
@@ -279,6 +275,10 @@ msgstr "スタンプ"
 #: chat.rs
 msgid "List: {name}"
 msgstr "チェックリスト「{name}」"
+
+#: chat.rs
+msgid "Not sent: you left the chat while the files were being checked"
+msgstr "ファイルの確認中にチャット画面を離れたため、送信されませんでした"
 
 #: chat.rs groups.rs
 msgid "You have blocked this person"
@@ -1423,6 +1423,10 @@ msgstr "マイスタンプに追加"
 #: letter.rs
 msgid "Delete here"
 msgstr "自分の画面から削除"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "ウィンドウのロック中に送信できなかったものがあります"
 
 #: lib.rs stories.rs
 msgid "Something could not be saved while the window was locked"

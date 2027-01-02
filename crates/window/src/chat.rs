@@ -135,6 +135,8 @@ pub struct Chat {
     attach: gtk::MenuButton,
     /// The files that wait by the field, the sound of the only one, and the photos still to be looked over.
     pub(crate) held: RefCell<Vec<Held>>,
+    /// They were told to go, and are being looked at first. The same press is known by the same pointer.
+    pub(crate) asking: RefCell<Option<Rc<()>>>,
     pub(crate) sound: RefCell<Option<Arc<Zeroizing<Vec<i16>>>>>,
     pub(crate) photos: RefCell<VecDeque<Waiting>>,
     /// One of them is being read or waits for its place on the screen.
@@ -162,6 +164,8 @@ pub struct Chat {
     pub(crate) listen: gtk::Button,
     pub(crate) wave: Wave,
     pub(crate) recording: gtk::Label,
+    /// What it is said to be.
+    pub(crate) recorded: gtk::Box,
     record: gtk::Button,
     pub(crate) cancel: gtk::Button,
     send: gtk::Button,
@@ -230,7 +234,11 @@ impl Chat {
         // In a narrow window the buttons beside it need the room.
         wave.area.set_content_width(60);
         let recording = gtk::Label::builder().name("recording").css_classes(["numeric"]);
+        let recording = recording.accessible_role(gtk::AccessibleRole::Presentation);
         let recording = recording.width_chars(5).build();
+        // The label would give out its text as it is, whatever it is called.
+        let recorded = gtk::Box::builder().accessible_role(gtk::AccessibleRole::Group).build();
+        recorded.append(&recording);
         let file_name = gtk::Label::builder().name("held").xalign(0.0).build();
         file_name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         let file_size = gtk::Label::builder().css_classes(["caption", "dim-label"]).build();
@@ -247,7 +255,7 @@ impl Chat {
             file.upcast_ref(),
             listen.upcast_ref(),
             wave.area.upcast_ref(),
-            recording.upcast_ref(),
+            recorded.upcast_ref(),
         ];
         parts.iter().for_each(|part| voice.append(*part));
         let record = icon_button("record", "audio-input-microphone-symbolic", "");
@@ -347,6 +355,7 @@ impl Chat {
             smiles,
             attach,
             held: RefCell::default(),
+            asking: RefCell::default(),
             sound: RefCell::default(),
             photos: RefCell::default(),
             opening: Cell::default(),
@@ -366,6 +375,7 @@ impl Chat {
             listen,
             wave,
             recording,
+            recorded,
             record,
             cancel,
             send,
@@ -468,7 +478,7 @@ impl Chat {
         let sounds = now != Taking::File { sounds: false };
         self.listen.set_visible(sounds && now != Taking::Live);
         self.wave.area.set_visible(sounds);
-        self.recording.set_visible(sounds);
+        self.recorded.set_visible(sounds);
         // A file goes as it is, and cannot vanish.
         self.once.set_visible(on && !files);
         if before == Taking::No {
@@ -736,7 +746,9 @@ impl App {
         // Opened again, the same chat keeps what was recorded for it, and what it answers.
         if self.current.get() != id {
             self.discard_recording();
-            self.let_go();
+            if self.let_go() {
+                self.toast(tr("Not sent: you left the chat while the files were being checked"));
+            }
             self.unquote();
             self.chat.drop_photos();
         }

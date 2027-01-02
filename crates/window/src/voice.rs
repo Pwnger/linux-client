@@ -401,6 +401,9 @@ impl App {
         self.chat.wave.set_bars(bars(&sound), true);
         self.chat.sound.replace(Some(sound));
         self.show_own(u32::try_from(ms).unwrap_or(u32::MAX));
+        // Not what was said of the last recording.
+        let time = self.chat.recording.label();
+        self.chat.recorded.update_property(&[gtk::accessible::Property::Label(&time)]);
     }
 
     /// What stood by the field is not to be heard any longer.
@@ -526,7 +529,7 @@ impl super::chat::Chat {
         self.recording.set_label(&seconds(ms));
         let words = if live { tr("Recording {time}") } else { tr("Recorded, not sent: {time}") };
         let words = fill(words, &[("time", &seconds(ms))]);
-        self.recording.update_property(&[gtk::accessible::Property::Label(&words)]);
+        self.recorded.update_property(&[gtk::accessible::Property::Label(&words)]);
     }
 }
 

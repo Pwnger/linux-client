@@ -64,15 +64,20 @@ pub(crate) fn shell(name: &str, title: &str, view: &adw::ToolbarView) -> adw::Di
             d.set_content_width(room);
         }
     });
-    dialog.connect_closed(|d| d.add_css_class(GOING));
     // Buttons own the dialog and it owns them: a closed one would never leave memory.
-    dialog.connect_unmap(|d| {
+    let empty = |d: &adw::Dialog| {
         let d = d.clone();
         glib::idle_add_local_once(move || {
             if d.parent().is_none() {
                 d.set_child(gtk::Widget::NONE);
             }
         });
+    };
+    dialog.connect_unmap(empty);
+    dialog.connect_closed(move |d| {
+        d.add_css_class(GOING);
+        // In a window that is out of sight it was unmapped long ago.
+        empty(d);
     });
     dialog
 }
@@ -491,7 +496,10 @@ impl App {
                 let (put, turn, button) = (put.clone(), turn.clone(), button.downgrade());
                 // Too late or for a dialog that is closed: no mistake to be told about.
                 let late = move || {
-                    turn.get() != mine || button.upgrade().is_none_or(|b| b.root().is_none())
+                    let dialog =
+                        button.upgrade().and_then(|b| b.ancestor(adw::Dialog::static_type()));
+                    turn.get() != mine
+                        || dialog.is_none_or(|d| d.root().is_none() || d.has_css_class(GOING))
                 };
                 read(&app, Rc::new(move |text, camera| late() || put(text, camera)));
             });

@@ -32,10 +32,6 @@ msgstr "Không thể gửi nội dung này dưới dạng tệp"
 msgid "Files: {count}"
 msgstr "Số tệp: {count}"
 
-#: carry.rs lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "Có nội dung không gửi được khi cửa sổ bị khóa"
-
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "Tệp này có dung lượng {size}. Trong cuộc trò chuyện này, bạn chỉ nên gửi tệp có dung lượng tối đa {advised}. Tệp được truyền khi cả hai bạn đều đang trực tuyến. Nếu bị gián đoạn, quá trình truyền sẽ tiếp tục từ chỗ đã dừng."
@@ -279,6 +275,10 @@ msgstr "Nhãn dán"
 #: chat.rs
 msgid "List: {name}"
 msgstr "Danh sách: {name}"
+
+#: chat.rs
+msgid "Not sent: you left the chat while the files were being checked"
+msgstr "Không gửi được vì bạn đã rời khỏi cuộc trò chuyện trong lúc các tệp đang được kiểm tra"
 
 #: chat.rs groups.rs
 msgid "You have blocked this person"
@@ -1423,6 +1423,10 @@ msgstr "Thêm vào nhãn dán của tôi"
 #: letter.rs
 msgid "Delete here"
 msgstr "Xóa ở phía tôi"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Có nội dung không gửi được khi cửa sổ bị khóa"
 
 #: lib.rs stories.rs
 msgid "Something could not be saved while the window was locked"

@@ -92,8 +92,8 @@ impl App {
         let chat = self.current.get();
         let work = move || {
             let pack = open(&client)?;
-            let kept = client.sets()?.into_iter().find(|kept| kept.full == pack.full);
-            Ok((pack, kept.map(|kept| kept.id)))
+            let kept = client.number_of(&pack)?;
+            Ok((pack, kept))
         };
         self.background(work, move |app, done| {
             // It offers to send the set to the chat behind it: another one may be open by now, or the list of chats.

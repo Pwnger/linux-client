@@ -32,10 +32,6 @@ msgstr "Це не можна надіслати як файл"
 msgid "Files: {count}"
 msgstr "Файлів: {count}"
 
-#: carry.rs lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "Поки вікно було заблоковано, дещо не вдалося надіслати"
-
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "Розмір файлу — {size}, а в цьому чаті радимо надсилати файли до {advised}. Передавання триває, поки ви обоє в мережі, а після перерви відновлюється з того самого місця."
@@ -279,6 +275,10 @@ msgstr "Наліпка"
 #: chat.rs
 msgid "List: {name}"
 msgstr "Список: {name}"
+
+#: chat.rs
+msgid "Not sent: you left the chat while the files were being checked"
+msgstr "Не надіслано. Ви вийшли з чату під час перевірки файлів"
 
 #: chat.rs groups.rs
 msgid "You have blocked this person"
@@ -1423,6 +1423,10 @@ msgstr "Додати до моїх наліпок"
 #: letter.rs
 msgid "Delete here"
 msgstr "Видалити в себе"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "Поки вікно було заблоковано, дещо не вдалося надіслати"
 
 #: lib.rs stories.rs
 msgid "Something could not be saved while the window was locked"

@@ -32,10 +32,6 @@ msgstr "لا يمكن إرسال هذا كملف"
 msgid "Files: {count}"
 msgstr "الملفات: {count}"
 
-#: carry.rs lib.rs
-msgid "Something could not be sent while the window was locked"
-msgstr "تعذر إرسال شيء ما أثناء قفل النافذة"
-
 #: carry.rs
 msgid "It has {size}, and in this chat we advise up to {advised}. It moves while both of you are online and goes on from the same place after a break."
 msgstr "حجم الملف {size}، وننصح بألا يتجاوز حجم الملف في هذه الدردشة {advised}. يستمر النقل ما دمت أنت والطرف الآخر متصلين، وإذا انقطع يُستأنف من حيث توقف."
@@ -279,6 +275,10 @@ msgstr "ملصق"
 #: chat.rs
 msgid "List: {name}"
 msgstr "قائمة: {name}"
+
+#: chat.rs
+msgid "Not sent: you left the chat while the files were being checked"
+msgstr "لم يتم الإرسال. غادرت الدردشة أثناء فحص الملفات"
 
 #: chat.rs groups.rs
 msgid "You have blocked this person"
@@ -1423,6 +1423,10 @@ msgstr "إضافة إلى ملصقاتي"
 #: letter.rs
 msgid "Delete here"
 msgstr "حذف لديّ"
+
+#: lib.rs
+msgid "Something could not be sent while the window was locked"
+msgstr "تعذر إرسال شيء ما أثناء قفل النافذة"
 
 #: lib.rs stories.rs
 msgid "Something could not be saved while the window was locked"

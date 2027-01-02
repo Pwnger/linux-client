@@ -87,9 +87,10 @@ impl Stories {
     pub fn news(&mut self, client: &Client, quiet: bool) -> Result<(), BoxError> {
         let all = client.stories()?;
         for s in &all {
-            if self.known.insert((s.contact, s.id)) && !s.seen && !quiet {
+            if !self.known.contains(&(s.contact, s.id)) && !s.seen && !quiet {
                 println!("* {}: {}", name(client, s.contact)?, tr("a new story, see /stories"));
             }
+            self.known.insert((s.contact, s.id));
         }
         for (contact, id, path) in std::mem::take(&mut self.wanted) {
             let state = all.iter().find(|s| (s.contact, s.id) == (contact, id)).map(|s| s.state);

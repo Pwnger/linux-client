@@ -693,10 +693,7 @@ impl App {
             if app.resident().is_some_and(ours) && !app.covered.get() {
                 return app.toast(words);
             }
-            let mut news = news.borrow_mut();
-            if !news.contains(&words) {
-                news.push(words);
-            }
+            add_news(&news, words);
         }
     }
 
@@ -832,12 +829,15 @@ impl App {
         self.show_status();
         self.select(None);
         self.pages.set_visible_child_name("main");
-        for words in self.news.borrow().take() {
-            // One after another: each is the only word about its matter.
-            self.said.take();
-            self.toast(words);
+        let mut news = self.news.borrow().take();
+        match self.save_again() {
+            Err(e) if e != ClientError::Db(DbError::Erased) => news.push(tr::error(e)),
+            done => _ = self.check(done),
         }
-        self.check(self.save_again());
+        if !news.is_empty() && self.client().is_some() {
+            // All at once: each is the only word about its matter, and the window may be locked again at any moment.
+            self.toast(&news.join("\n"));
+        }
     }
 
     /// About a new message while the window is out of sight. The name and the text only if the person decided so.
@@ -930,7 +930,10 @@ impl App {
         self.unwanted();
         self.sending.set(false);
         self.stop_recording();
-        self.let_go();
+        if self.let_go() {
+            let words = tr("Something could not be sent while the window was locked");
+            add_news(&self.news.borrow(), words);
+        }
         self.stop_sound();
         self.voices.take();
         self.waves.take();
@@ -984,12 +987,22 @@ pub(crate) fn wipe(field: &impl IsA<gtk::Editable>) {
     field.set_enable_undo(true);
 }
 
+/// For whoever opens these chats the next time.
+fn add_news(news: &RefCell<Vec<&'static str>>, words: &'static str) {
+    let mut news = news.borrow_mut();
+    if !news.contains(&words) {
+        news.push(words);
+    }
+}
+
 /// Closes a dialog without asking. Libadwaita forgets that for one that has not opened yet, two frames after `present`,
-/// and it would come up over whatever stands there by then, the locked screen included.
+/// and it would come up over whatever stands there by then, the locked screen included. In a window that is out of sight
+/// nothing is mapped.
 pub(crate) fn put_away(dialog: &adw::Dialog) {
     dialog.add_css_class(GOING);
+    let seen = dialog.root().is_some_and(|window| window.is_mapped());
     match dialog.child() {
-        Some(child) if dialog.root().is_some() && !child.is_mapped() => {
+        Some(child) if seen && !child.is_mapped() => {
             let dialog = dialog.downgrade();
             child.connect_map(move |_| {
                 let dialog = dialog.clone();
